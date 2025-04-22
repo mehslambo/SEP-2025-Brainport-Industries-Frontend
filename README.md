@@ -1,8 +1,14 @@
-## App
+# Carbon Footprint Calculator
 
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+A web-based tool for SMEs to calculate their product carbon footprint and create Digital Product Passports.
+
+## Project Overview
+
+This application helps manufacturing SMEs calculate their Product Carbon Footprint (PCF) and create Digital Product Passports (DPPs) in a format compliant with Asset Administration Shell (AAS) standards. The tool is designed to be user-friendly and requires no technical knowledge.
 
 ## Getting Started
+
+This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
 First, run the development server:
 
