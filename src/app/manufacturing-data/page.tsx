@@ -26,7 +26,7 @@ export default function ManufacturingDataPage() {
             <input
               type="text"
               id="product-type"
-              className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 dark:bg-gray-700 dark:border-gray-600"
+              className="p-1 mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 dark:bg-gray-700 dark:border-gray-600"
               placeholder="e.g. Electronic component, Automotive part"
             />
           </div>
@@ -38,7 +38,7 @@ export default function ManufacturingDataPage() {
             <input
               type="number"
               id="electricity"
-              className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 dark:bg-gray-700 dark:border-gray-600"
+              className="p-1 mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 dark:bg-gray-700 dark:border-gray-600"
               placeholder="0"
             />
           </div>
@@ -50,7 +50,7 @@ export default function ManufacturingDataPage() {
             <input
               type="number"
               id="fuel"
-              className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 dark:bg-gray-700 dark:border-gray-600"
+              className="p-1 mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 dark:bg-gray-700 dark:border-gray-600"
               placeholder="0"
             />
           </div>
@@ -62,7 +62,7 @@ export default function ManufacturingDataPage() {
             <input
               type="number"
               id="water"
-              className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 dark:bg-gray-700 dark:border-gray-600"
+              className="p-1 mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 dark:bg-gray-700 dark:border-gray-600"
               placeholder="0"
             />
           </div>
@@ -74,7 +74,7 @@ export default function ManufacturingDataPage() {
             <input
               type="number"
               id="waste"
-              className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 dark:bg-gray-700 dark:border-gray-600"
+              className="p-1 mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 dark:bg-gray-700 dark:border-gray-600"
               placeholder="0"
             />
           </div>
