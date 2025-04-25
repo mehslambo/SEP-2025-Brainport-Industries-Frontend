@@ -11,12 +11,12 @@ export default function Navbar() {
               <Link href="/" className="flex items-center space-x-2">
                 <Image 
                   src="/globe.svg" 
-                  alt="Carbon Footprint Calculator" 
+                  alt="Carbon Footprint Calculator"
                   width={32} 
                   height={32} 
                   className="dark:invert"
                 />
-                <span className="text-xl font-bold">Carbon Footprint Calculator</span>
+                <span className="text-2xl font-bold">Carbon Insight</span>
               </Link>
             </div>
           </div>

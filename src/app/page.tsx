@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import Button from "./components/ui/Button";
 import Card from "./components/ui/Card";
@@ -42,7 +41,9 @@ export default function Home() {
 
         <div className="mt-12 grid gap-8 md:grid-cols-2 lg:grid-cols-4">
           <Card className="flex flex-col items-center text-center p-6">
-            <div className="h-12 w-12 rounded-md bg-green-500 flex items-center justify-center text-white text-xl font-bold mb-4">1</div>
+            <div className="flex items-center justify-center mb-4">
+              <div className="h-12 w-12 rounded-md bg-green-500 flex items-center justify-center text-white text-xl font-bold">1</div>
+            </div>
             <h3 className="text-lg font-medium text-gray-900 dark:text-white">Self-Assessment</h3>
             <p className="mt-2 text-base text-gray-500 dark:text-gray-400">
               Complete a simple self-assessment about your organization and operations
@@ -50,7 +51,9 @@ export default function Home() {
           </Card>
 
           <Card className="flex flex-col items-center text-center p-6">
-            <div className="h-12 w-12 rounded-md bg-green-500 flex items-center justify-center text-white text-xl font-bold mb-4">2</div>
+            <div className="flex items-center justify-center mb-4">
+              <div className="h-12 w-12 rounded-md bg-green-500 flex items-center justify-center text-white text-xl font-bold">2</div>
+            </div>
             <h3 className="text-lg font-medium text-gray-900 dark:text-white">Manufacturing Data</h3>
             <p className="mt-2 text-base text-gray-500 dark:text-gray-400">
               Input your manufacturing process data to enhance accuracy
@@ -58,7 +61,9 @@ export default function Home() {
           </Card>
 
           <Card className="flex flex-col items-center text-center p-6">
-            <div className="h-12 w-12 rounded-md bg-green-500 flex items-center justify-center text-white text-xl font-bold mb-4">3</div>
+            <div className="flex items-center justify-center mb-4">
+              <div className="h-12 w-12 rounded-md bg-green-500 flex items-center justify-center text-white text-xl font-bold">3</div>
+            </div>
             <h3 className="text-lg font-medium text-gray-900 dark:text-white">Supply Chain</h3>
             <p className="mt-2 text-base text-gray-500 dark:text-gray-400">
               Connect with your suppliers or use default emission factors
@@ -66,7 +71,9 @@ export default function Home() {
           </Card>
 
           <Card className="flex flex-col items-center text-center p-6">
-            <div className="h-12 w-12 rounded-md bg-green-500 flex items-center justify-center text-white text-xl font-bold mb-4">4</div>
+            <div className="flex items-center justify-center mb-4">
+              <div className="h-12 w-12 rounded-md bg-green-500 flex items-center justify-center text-white text-xl font-bold">4</div>
+            </div>
             <h3 className="text-lg font-medium text-gray-900 dark:text-white">Results & DPP</h3>
             <p className="mt-2 text-base text-gray-500 dark:text-gray-400">
               Receive your carbon footprint results and digital product passport
