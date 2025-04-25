@@ -17,7 +17,7 @@ export default function Home() {
           </p>
           <div className="mt-10 flex justify-center">
             <div className="mr-4">
-              <Link href="/self-assessment">
+              <Link href="/get-started">
                 <Button size="lg">Get Started</Button>
               </Link>
             </div>
