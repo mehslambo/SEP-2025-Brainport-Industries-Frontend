@@ -1,7 +1,40 @@
+'use client';
+
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 
 export default function Navbar() {
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const router = useRouter();
+
+  // Check login status on component mount and when localStorage changes
+  useEffect(() => {
+    const checkLoginStatus = () => {
+      const token = localStorage.getItem('accessToken');
+      setIsLoggedIn(!!token);
+    };
+
+    // Check on initial load
+    checkLoginStatus();
+
+    // Set up event listener for storage changes (in case user logs in/out in another tab)
+    window.addEventListener('storage', checkLoginStatus);
+    
+    return () => {
+      window.removeEventListener('storage', checkLoginStatus);
+    };
+  }, []);
+
+  const handleLogout = () => {
+    localStorage.removeItem('accessToken');
+    localStorage.removeItem('refreshToken');
+    localStorage.removeItem('currentAssessmentId');
+    setIsLoggedIn(false);
+    router.push('/');
+  };
+
   return (
     <nav className="bg-white shadow-sm dark:bg-gray-900">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -11,12 +44,12 @@ export default function Navbar() {
               <Link href="/" className="flex items-center space-x-2">
                 <Image 
                   src="/globe.svg" 
-                  alt="Carbon Footprint Calculator"
+                  alt="Carbon Footprint Calculator" 
                   width={32} 
                   height={32} 
                   className="dark:invert"
                 />
-                <span className="text-2xl font-bold">Carbon Insight</span>
+                <span className="text-xl font-bold">Carbon Footprint Calculator</span>
               </Link>
             </div>
           </div>
@@ -46,6 +79,22 @@ export default function Navbar() {
               >
                 Results
               </Link>
+              
+              {isLoggedIn ? (
+                <button
+                  onClick={handleLogout}
+                  className="px-3 py-2 rounded-md text-sm font-medium text-red-600 hover:text-red-800 hover:bg-red-50 dark:text-red-400 dark:hover:text-red-300 dark:hover:bg-red-900/20"
+                >
+                  Logout
+                </button>
+              ) : (
+                <Link 
+                  href="/login" 
+                  className="px-3 py-2 rounded-md text-sm font-medium text-green-600 hover:text-green-800 hover:bg-green-50 dark:text-green-400 dark:hover:text-green-300 dark:hover:bg-green-900/20"
+                >
+                  Login
+                </Link>
+              )}
             </div>
           </div>
         </div>
