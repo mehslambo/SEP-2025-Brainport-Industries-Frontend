@@ -48,7 +48,7 @@ export default function Navbar() {
                   height={32} 
                   className="dark:invert"
                 />
-                <span className="text-xl font-bold">Carbon Footprint Calculator</span>
+                <span className="text-xl font-bold">Carbon Insight</span>
               </Link>
             </div>
           </div>
@@ -95,7 +95,7 @@ export default function Navbar() {
               ) : (
                 <Link 
                   href="/login" 
-                  className="px-3 py-2 rounded-md text-sm font-medium text-green-600 hover:text-green-800 hover:bg-green-50 dark:text-green-400 dark:hover:text-green-300 dark:hover:bg-green-900/20"
+                  className="px-3 py-2 rounded-md text-sm font-medium text-red-600 hover:text-red-800 hover:bg-green-50 dark:text-red-400 dark:hover:text-red-300 dark:hover:bg-red-900/20"
                 >
                   Login
                 </Link>
