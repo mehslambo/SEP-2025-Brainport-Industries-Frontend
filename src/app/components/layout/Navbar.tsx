@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
+import Button from "@/app/components/ui/Button";
 
 export default function Navbar() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -54,51 +55,62 @@ export default function Navbar() {
           </div>
           <div className="hidden sm:ml-6 sm:flex sm:items-center">
             <div className="flex space-x-4">
-              <Link
-                  href="/get-started"
-                  className="px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-300 dark:hover:text-white dark:hover:bg-gray-700"
-              >
-                Get Started
-              </Link>
-              <Link 
-                href="/self-assessment" 
-                className="px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-300 dark:hover:text-white dark:hover:bg-gray-700"
-              >
-                Self Assessment
-              </Link>
-              <Link 
-                href="/manufacturing-data" 
-                className="px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-300 dark:hover:text-white dark:hover:bg-gray-700"
-              >
-                Manufacturing Data
-              </Link>
-              <Link 
-                href="/supply-chain-data" 
-                className="px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-300 dark:hover:text-white dark:hover:bg-gray-700"
-              >
-                Supply Chain
-              </Link>
-              <Link 
-                href="/results" 
-                className="px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-300 dark:hover:text-white dark:hover:bg-gray-700"
-              >
-                Results
-              </Link>
-              
               {isLoggedIn ? (
-                <button
-                  onClick={handleLogout}
-                  className="px-3 py-2 rounded-md text-sm font-medium text-red-600 hover:text-red-800 hover:bg-red-50 dark:text-red-400 dark:hover:text-red-300 dark:hover:bg-red-900/20"
-                >
-                  Logout
-                </button>
+                  <>
+                    <Link
+                        href="/get-started"
+                        className="px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-300 dark:hover:text-white dark:hover:bg-gray-700"
+                    >
+                      Get Started
+                    </Link>
+                    <Link
+                        href="/self-assessment"
+                        className="px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-300 dark:hover:text-white dark:hover:bg-gray-700"
+                    >
+                      Self Assessment
+                    </Link>
+                    <Link
+                        href="/manufacturing-data"
+                        className="px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-300 dark:hover:text-white dark:hover:bg-gray-700"
+                    >
+                      Manufacturing Data
+                    </Link>
+                    <Link
+                        href="/supply-chain-data"
+                        className="px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-300 dark:hover:text-white dark:hover:bg-gray-700"
+                    >
+                      Supply Chain
+                    </Link>
+                    <Link
+                        href="/results"
+                        className="px-3 py-2 rounded-md text-sm font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-300 dark:hover:text-white dark:hover:bg-gray-700"
+                    >
+                      Results
+                    </Link>
+                    <button
+                      onClick={handleLogout}
+                      className="px-3 py-2 rounded-md text-sm font-medium text-red-600 hover:text-red-800 hover:bg-red-50 dark:text-red-400 dark:hover:text-red-300 dark:hover:bg-red-900/20"
+                    >
+                      Logout
+                    </button>
+                  </>
               ) : (
-                <Link 
-                  href="/login" 
-                  className="px-3 py-2 rounded-md text-sm font-medium text-red-600 hover:text-red-800 hover:bg-green-50 dark:text-red-400 dark:hover:text-red-300 dark:hover:bg-red-900/20"
-                >
-                  Login
-                </Link>
+                  <>
+
+                      <Link
+                        href="/register"
+                        className="py-2 rounded-md text-sm font-bold"
+                      >
+                        <Button size="md">Register</Button>
+                      </Link>
+
+                    <Link
+                        href="/login"
+                        className="py-2 rounded-md text-sm font-bold"
+                    >
+                      <Button size="md">Login</Button>
+                    </Link>
+                  </>
               )}
             </div>
           </div>
