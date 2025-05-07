@@ -1,11 +1,116 @@
-// We definitely need this for the register page implementation
+'use client';
+
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import Card from "../components/ui/Card";
 import Button from "../components/ui/Button";
 import Navbar from "../components/layout/Navbar";
 
 export default function CreateCompanyPage() {
+  const router = useRouter();
+  const [name, setName] = useState('');
+  const [vatNumber, setVatNumber] = useState('');
+  const [businessRegistryNumber, setBusinessRegistryNumber] = useState('');
+  const [error, setError] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoading(true);
+    setError('');
+
+    try {
+      const response = await fetch('/api/companies/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          name,
+          vat_number: vatNumber,
+          business_registration_number: businessRegistryNumber,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Creating a company failed');
+      }
+      
+      router.push('/company-details');
+    } catch (err) {
+      setError('Please check company details.');
+      console.error(err);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   return (
     <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="text-center mb-12">
+        <h1 className="text-3xl font-extrabold tracking-tight text-gray-900 dark:text-white sm:text-4xl">
+          Create company
+        </h1>
+        <p className="mt-4 max-w-2xl mx-auto text-xl text-gray-500 dark:text-gray-400">
+          Enter company data to register company
+        </p>
+      </div>
+
+      <Card className="max-w-md mx-auto">
+        {error && (
+          <div className="mb-4 p-3 bg-red-100 text-red-800 rounded-md">
+            {error}
+          </div>
+        )}
+        
+        <form onSubmit={handleSubmit} className="space-y-6">
+          <div>
+            <label htmlFor="name" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+              Business name
+            </label>
+            <input
+              type="text"
+              id="name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              required
+              className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 dark:bg-gray-700 dark:border-gray-600"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="vatNumber" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+              VAT number
+            </label>
+            <input
+              type="text"
+              id="vatNumber"
+              value={vatNumber}
+              onChange={(e) => setVatNumber(e.target.value)}
+              required
+              className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 dark:bg-gray-700 dark:border-gray-600"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="businessRegistryNumber" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+              Business registry number
+            </label>
+            <input
+              type="text"
+              id="businessRegistryNumber"
+              value={businessRegistryNumber}
+              onChange={(e) => setBusinessRegistryNumber(e.target.value)}
+              required
+              className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 dark:bg-gray-700 dark:border-gray-600"
+            />
+          </div>
+
+          <Button type="submit" disabled={isLoading} className="w-full">
+            {isLoading ? 'Creating company...' : 'Submit'}
+          </Button>
+        </form>
+      </Card>
 
     </div>
   );
