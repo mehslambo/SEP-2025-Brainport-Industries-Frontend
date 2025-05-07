@@ -44,13 +44,20 @@ export default function Navbar() {
             <div className="flex-shrink-0 flex items-center">
               <Link href="/" className="flex items-center space-x-2">
                 <Image 
-                  src="/globe.svg" 
+                  src="/brainport-logo-white.webp"
                   alt="Carbon Footprint Calculator" 
                   width={32} 
                   height={32} 
-                  className="dark:invert"
+                  className="hidden dark:block"
                 />
-                <span className="text-xl font-bold">Carbon Insight</span>
+                <Image
+                  src="/brainport-logo.webp"
+                  alt="Carbon Footprint Calculator"
+                  width={32}
+                  height={32}
+                  className="block dark:hidden"
+                />
+                <span className="text-4xl font-bold ml-1">Carbon Insight</span>
               </Link>
             </div>
           </div>
