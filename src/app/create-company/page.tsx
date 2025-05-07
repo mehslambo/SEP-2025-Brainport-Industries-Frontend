@@ -1,10 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Card from "../components/ui/Card";
 import Button from "../components/ui/Button";
-import Navbar from "../components/layout/Navbar";
 
 export default function CreateCompanyPage() {
   const router = useRouter();
@@ -13,6 +12,17 @@ export default function CreateCompanyPage() {
   const [businessRegistryNumber, setBusinessRegistryNumber] = useState('');
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [accessToken, setAccessToken] = useState<string | null>(null);
+
+  useEffect(() => {
+    const token = localStorage.getItem('accessToken');
+  
+    if (!token) {
+      router.push('/login');
+    } else {
+      setAccessToken(token);
+    }
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -20,10 +30,11 @@ export default function CreateCompanyPage() {
     setError('');
 
     try {
-      const response = await fetch('/api/companies/', {
+      const response = await fetch('https://carboninsight.win.tue.nl/api/companies/', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          'Authorization': `Bearer ${accessToken}`
         },
         body: JSON.stringify({
           name,
@@ -35,6 +46,9 @@ export default function CreateCompanyPage() {
       if (!response.ok) {
         throw new Error('Creating a company failed');
       }
+
+      const createdCompany = await response.json();
+      console.log('Created company:', createdCompany);
       
       router.push('/company-details');
     } catch (err) {
