@@ -11,7 +11,7 @@ export default function Home() {
         <div className="text-center">
           <h1 className="text-4xl font-extrabold tracking-tight text-gray-900 dark:text-white sm:text-5xl md:text-6xl">
             <span className="block">Carbon Footprint Calculator</span>
-            <span className="block text-green-600">for SMEs</span>
+            <span className="block text-red">for SMEs</span>
           </h1>
           <p className="mt-3 max-w-md mx-auto text-base text-gray-500 dark:text-gray-400 sm:text-lg md:mt-5 md:text-xl md:max-w-3xl">
             Calculate your product carbon footprint and create Digital Product Passports (DPPs) with our easy-to-use tool. No technical knowledge required.
@@ -42,7 +42,7 @@ export default function Home() {
 
         <div className="mt-12 grid gap-8 md:grid-cols-2 lg:grid-cols-4">
           <Card className="flex flex-col items-center text-center p-6">
-            <div className="h-12 w-12 rounded-md bg-green-500 flex items-center justify-center text-white text-xl font-bold mb-4">1</div>
+            <div className="h-12 w-12 rounded-md bg-red flex items-center justify-center text-white text-xl font-bold mb-4">1</div>
             <h3 className="text-lg font-medium text-gray-900 dark:text-white">Self-Assessment</h3>
             <p className="mt-2 text-base text-gray-500 dark:text-gray-400">
               Complete a simple self-assessment about your organization and operations
@@ -50,7 +50,7 @@ export default function Home() {
           </Card>
 
           <Card className="flex flex-col items-center text-center p-6">
-            <div className="h-12 w-12 rounded-md bg-green-500 flex items-center justify-center text-white text-xl font-bold mb-4">2</div>
+            <div className="h-12 w-12 rounded-md bg-red flex items-center justify-center text-white text-xl font-bold mb-4">2</div>
             <h3 className="text-lg font-medium text-gray-900 dark:text-white">Manufacturing Data</h3>
             <p className="mt-2 text-base text-gray-500 dark:text-gray-400">
               Input your manufacturing process data to enhance accuracy
@@ -58,7 +58,7 @@ export default function Home() {
           </Card>
 
           <Card className="flex flex-col items-center text-center p-6">
-            <div className="h-12 w-12 rounded-md bg-green-500 flex items-center justify-center text-white text-xl font-bold mb-4">3</div>
+            <div className="h-12 w-12 rounded-md bg-red flex items-center justify-center text-white text-xl font-bold mb-4">3</div>
             <h3 className="text-lg font-medium text-gray-900 dark:text-white">Supply Chain</h3>
             <p className="mt-2 text-base text-gray-500 dark:text-gray-400">
               Connect with your suppliers or use default emission factors
@@ -66,7 +66,7 @@ export default function Home() {
           </Card>
 
           <Card className="flex flex-col items-center text-center p-6">
-            <div className="h-12 w-12 rounded-md bg-green-500 flex items-center justify-center text-white text-xl font-bold mb-4">4</div>
+            <div className="h-12 w-12 rounded-md bg-red flex items-center justify-center text-white text-xl font-bold mb-4">4</div>
             <h3 className="text-lg font-medium text-gray-900 dark:text-white">Results & DPP</h3>
             <p className="mt-2 text-base text-gray-500 dark:text-gray-400">
               Receive your carbon footprint results and digital product passport
