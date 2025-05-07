@@ -5,20 +5,21 @@ import Button from "../components/ui/Button";
 import { useState } from "react";
 
 export default function ManageUserPage() {
-  const [isOpen, setIsOpen] = useState(false);
+  const [isAddingUser, setIsAddingUser] = useState(false);
+  const [isRemovingUser, setIsRemovingUser] = useState(false);
 
   return (
     <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-      {/* Modal */}
-      {isOpen && (
+      {/* Modal Adding User */}
+      {isAddingUser && (
         <div className="fixed inset-0 flex justify-center items-center bg-black/75 z-50">
           <Card className="">
             <div className="flex flex-col justify-center items-center gap-5">
               <div className="flex w-full">
                 <Button className="invisible flex-none"> X </Button>
                 <div className="grow flex justify-center items-center px-4 text-2xl font-bold"> Add User </div>
-                <Button className="flex-none" onClick={() => setIsOpen(false)}> X </Button>
+                <Button className="flex-none" onClick={() => setIsAddingUser(false)}> X </Button>
               </div>
               <div className="w-70"> Type the username of the user you want to authenticate for this company. </div>
               <input
@@ -26,14 +27,30 @@ export default function ManageUserPage() {
                 id="User to Authenticate"
                 name="Username"
                 placeholder="Enter a username"
-                className="border border-gray-300 rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full border border-gray-300 rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
-              <Button onClick={() => setIsOpen(false)}> Add User To Company </Button>
+              <Button className="w-full" onClick={() => setIsAddingUser(false)}> Add User To Company </Button>
             </div>
           </Card>
         </div>
       )}
 
+      {/* Modal Removing User */}
+      {isRemovingUser && (
+        <div className="fixed inset-0 flex justify-center items-center bg-black/75 z-50">
+          <Card className="">
+            <div className="flex flex-col justify-center items-center gap-5">
+              <div className="flex w-full">
+                <Button className="invisible flex-none"> X </Button>
+                <div className="grow flex justify-center items-center px-4 text-2xl font-bold"> Remove User </div>
+                <Button className="flex-none" onClick={() => setIsRemovingUser(false)}> X </Button>
+              </div>
+              <div className="w-70"> Are you sure you want to remove ... from this company? </div>
+              <Button className="w-full" onClick={() => setIsRemovingUser(false)}> Remove User </Button>
+            </div>
+          </Card>
+        </div>
+      )}
 
       <div className="flex flex-col justify-self-center items-center gap-8">
 
@@ -41,7 +58,7 @@ export default function ManageUserPage() {
 
         <Button 
           className="w-auto"
-          onClick={() => setIsOpen(true)}
+          onClick={() => setIsAddingUser(true)}
         > 
           Add user 
         </Button>
@@ -60,47 +77,17 @@ export default function ManageUserPage() {
             <div className="flex items-center py-2"> 
               <div className=""> Mike van der Zande </div>
               <div className="grow"></div>
-              <Button className="!py-0"> Remove </Button>
+              <Button className="!py-0" onClick={() => setIsRemovingUser(true)}> Remove </Button>
             </div>
             <div className="flex items-center py-2"> 
               <div className=""> Mike van der Zande </div>
               <div className="grow"></div>
-              <Button className="!py-0"> Remove </Button>
+              <Button className="!py-0" onClick={() => setIsRemovingUser(true)}> Remove </Button>
             </div>
             <div className="flex items-center py-2"> 
               <div className=""> Mike van der Zande </div>
               <div className="grow"></div>
-              <Button className="!py-0"> Remove </Button>
-            </div>
-            <div className="flex items-center py-2"> 
-              <div className=""> Mike van der Zande </div>
-              <div className="grow"></div>
-              <Button className="!py-0"> Remove </Button>
-            </div>
-            <div className="flex items-center py-2"> 
-              <div className=""> Mike van der Zande </div>
-              <div className="grow"></div>
-              <Button className="!py-0"> Remove </Button>
-            </div>
-            <div className="flex items-center py-2"> 
-              <div className=""> Mike van der Zande </div>
-              <div className="grow"></div>
-              <Button className="!py-0"> Remove </Button>
-            </div>
-            <div className="flex items-center py-2"> 
-              <div className=""> Mike van der Zande </div>
-              <div className="grow"></div>
-              <Button className="!py-0"> Remove </Button>
-            </div>
-            <div className="flex items-center py-2"> 
-              <div className=""> Mike van der Zande </div>
-              <div className="grow"></div>
-              <Button className="!py-0"> Remove </Button>
-            </div>
-            <div className="flex items-center py-2"> 
-              <div className=""> Mike van der Zande </div>
-              <div className="grow"></div>
-              <Button className="!py-0"> Remove </Button>
+              <Button className="!py-0" onClick={() => setIsRemovingUser(true)}> Remove </Button>
             </div>
           </div>
         </Card>
