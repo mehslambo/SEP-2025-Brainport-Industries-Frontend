@@ -1,11 +1,151 @@
-// We definitely need this for the register page implementation
+'use client';
+
+import { useEffect, useState } from 'react';
+import { useParams, useRouter } from 'next/navigation';
 import Card from "../components/ui/Card";
 import Button from "../components/ui/Button";
 
-export default function CompanyPage() {
-  return (
-    <div>
+export default function CompanyDetailsPage() {
+  const router = useRouter();
+  const id = 2; // Hardcoded for now until it is clear how current companyid is stored
+  const companyId = id as unknown as string;
+  const [formData, setFormData] = useState({
+    name: '',
+    vat_number: '',
+    business_registration_number: '',
+  });
+  const [accessToken, setAccessToken] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState('');
 
+  useEffect(() => {
+    const token = localStorage.getItem('accessToken');
+    setAccessToken(token);
+
+    const fetchCompany = async () => {
+      try {
+        const response = await fetch(`https://carboninsight.win.tue.nl/api/companies/${companyId}/`, {
+          headers: {
+            'Authorization': `Bearer ${token}`,
+          },
+        });
+
+        if (!response.ok) throw new Error('Failed to fetch company');
+
+        const data = await response.json();
+        setFormData(data);
+      } catch (err) {
+        console.error(err);
+        setError('Could not load company data.');
+      }
+    };
+
+    fetchCompany();
+  }, [companyId, router]);
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value,
+    });
+  };
+
+  const handleSave = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoading(true);
+    setError('');
+
+    try {
+      const response = await fetch(`https://carboninsight.win.tue.nl/api/companies/${companyId}/`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${accessToken}`,
+        },
+        body: JSON.stringify(formData),
+      });
+
+      if (!response.ok) throw new Error('Update failed');
+
+      const updated = await response.json();
+      setFormData(updated);
+    } catch (err) {
+      console.error(err);
+      setError('Failed to update company.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="text-center mb-12">
+        <h1 className="text-3xl font-extrabold tracking-tight text-gray-900 dark:text-white sm:text-4xl">
+          Edit Company Details
+        </h1>
+        <p className="mt-4 max-w-2xl mx-auto text-xl text-gray-500 dark:text-gray-400">
+          Update your company information below.
+        </p>
+      </div>
+
+      <Card className="max-w-md mx-auto">
+        {error && (
+          <div className="mb-4 p-3 bg-red-100 text-red-800 rounded-md">
+            {error}
+          </div>
+        )}
+
+        <form onSubmit={handleSave} className="space-y-6">
+          <div>
+            <label htmlFor="name" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+              Business name
+            </label>
+            <input
+              type="text"
+              id="name"
+              name="name"
+              value={formData.name || ''}
+              onChange={handleChange}
+              required
+              className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 dark:bg-gray-700 dark:border-gray-600"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="vat_number" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+              VAT number
+            </label>
+            <input
+              type="text"
+              id="vat_number"
+              name="vat_number"
+              value={formData.vat_number || ''}
+              onChange={handleChange}
+              required
+              className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 dark:bg-gray-700 dark:border-gray-600"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="business_registration_number" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+              Business registry number
+            </label>
+            <input
+              type="text"
+              id="business_registration_number"
+              name="business_registration_number"
+              value={formData.business_registration_number || ''}
+              onChange={handleChange}
+              required
+              className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 dark:bg-gray-700 dark:border-gray-600"
+            />
+          </div>
+
+          <Button type="submit" disabled={isLoading} className="w-full">
+            {isLoading ? 'Updating company...' : 'Save Changes'}
+          </Button>
+        </form>
+      </Card>
     </div>
   );
 }
