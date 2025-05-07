@@ -5,7 +5,7 @@ import Navbar from "../components/layout/Navbar";
 
 export default function CreateCompanyPage() {
   return (
-    <div>
+    <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
     </div>
   );
