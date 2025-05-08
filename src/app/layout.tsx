@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Navbar from "./components/layout/Navbar";
 import Footer from "./components/layout/Footer";
+import { AuthProvider } from "./context/AuthContext";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -14,17 +15,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-    <body
-      className={`antialiased flex flex-col min-h-screen`}
-      suppressHydrationWarning // Suppresses hydration warnings
-    >
-      <Navbar />
-      <main className="flex-grow">
-        {children}
-      </main>
-      <Footer />
-    </body>
+    <html lang="en">  
+      <body
+        className={`antialiased flex flex-col min-h-screen`}
+        suppressHydrationWarning
+      >
+        <AuthProvider>
+          <Navbar />
+          <main className="flex-grow">{children}</main>
+          <Footer />
+        </AuthProvider>
+      </body>
     </html>
   );
 }
