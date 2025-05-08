@@ -92,6 +92,7 @@ export default function ManageUserPage() {
 
   const handleAddingUser = async () => {
     if (!userToAdd) return;
+    if (isAddingUser) return;
 
     setIsAddingUser(true);
     setError(null);
@@ -123,6 +124,7 @@ export default function ManageUserPage() {
 
   const handleRemovingUser = async () => {
     if (!userToRemove) return;
+    if (isRemovingUser) return;
 
     setIsRemovingUser(true);
     setError(null);
