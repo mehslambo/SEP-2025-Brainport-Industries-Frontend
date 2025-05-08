@@ -3,6 +3,8 @@
 import Card from "../components/ui/Card";
 import Button from "../components/ui/Button";
 import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { useAuth } from "../context/AuthContext";
 
 interface AuthenticatedUser {
   company_id: number
@@ -13,34 +15,57 @@ interface AuthenticatedUser {
 }
 
 export default function ManageUserPage() {
+  const router = useRouter();
   const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
+  
+  const [token, setToken] = useState<string | null>(null);
+
+  useEffect(() => {
+    const storedToken = localStorage.getItem("access_token");
+    if (storedToken) {
+      setToken(storedToken); 
+    } else {
+      router.push("/login");
+    }
+  }, []);
 
   const [users, setUsers] = useState<AuthenticatedUser[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   // Returns an array of authenticated users.
-  function getAuthenticatedUsers(): Promise<AuthenticatedUser[]> {
-    const request: RequestInfo = new Request(API_URL, {
-      method: 'GET'
-    })
+  const getAuthenticatedUsers = async (): Promise<AuthenticatedUser[]> => {
+    if (!token) {
+      return []; // Avoid fetching if token is null
+    }
+    
+    try {
+      const response = await fetch(`${API_URL}/companies/3/list_users/`, {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
 
-    return fetch(request)
-      .then((res) => {
-        if (!res.ok) {
-          throw new Error(`HTTP error! status: ${res.status}`);
-        }
-        return res.json();
-      })
-      .then((data) => data as AuthenticatedUser[]);
-  }
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      const data = await response.json();
+      return data as AuthenticatedUser[];
+    } catch (error: any) {
+      setError(error.message);
+      return [];
+    }
+  };
 
   useEffect(() => {
-    getAuthenticatedUsers()
-      .then((data) => setUsers(data))
-      .catch((err) => setError(err.message))
-      .finally(() => setIsLoading(false));
-  }, []);
+    if (token) {
+      getAuthenticatedUsers()
+        .then((data) => setUsers(data))
+        .catch((err) => setError(err.message))
+        .finally(() => setIsLoading(false));
+    }
+  }, [token]);
 
   const [isAddingUser, setIsAddingUser] = useState(false);
   const [isRemovingUser, setIsRemovingUser] = useState(false);
