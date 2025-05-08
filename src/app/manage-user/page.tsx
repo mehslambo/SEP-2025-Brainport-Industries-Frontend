@@ -20,6 +20,7 @@ export default function ManageUserPage() {
   
   const [token, setToken] = useState<string | null>(null);
 
+  // Retrieve token.
   useEffect(() => {
     const storedToken = localStorage.getItem("access_token");
     if (storedToken) {
@@ -30,17 +31,19 @@ export default function ManageUserPage() {
   }, []);
 
   const [users, setUsers] = useState<AuthenticatedUser[]>([]);
+  const [currentCompanyID] = useState(3); // TODO: Fix this, currently hardcoded.
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [refreshKey, setRefreshKey] = useState(0);
 
   // Returns an array of authenticated users.
   const getAuthenticatedUsers = async (): Promise<AuthenticatedUser[]> => {
     if (!token) {
-      return []; // Avoid fetching if token is null
+      return [];
     }
     
     try {
-      const response = await fetch(`${API_URL}/companies/3/list_users/`, {
+      const response = await fetch(`${API_URL}/companies/${currentCompanyID}/list_users/`, {
         method: "GET",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -65,50 +68,123 @@ export default function ManageUserPage() {
         .catch((err) => setError(err.message))
         .finally(() => setIsLoading(false));
     }
-  }, [token]);
+  }, [token, refreshKey]); // Rerun when either token or refreshkey updates.
 
+  const [activeAddingModal, setAddingModal] = useState(false);
+  const [userToAdd, setUserToAdd] = useState<string>("");
   const [isAddingUser, setIsAddingUser] = useState(false);
+  const [addingMessage, setAddingMessage] = useState<string | null>(null);
+  const [activeRemovingModal, setRemovingModal] = useState(false);
+  const [userToRemove, setUserToRemove] = useState<string>("");
   const [isRemovingUser, setIsRemovingUser] = useState(false);
+  const [removalMessage, setRemovalMessage] = useState<string | null>(null);
+
+  const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    setUserToAdd(event.target.value);
+  };
+
+  const handleAddingUser = async () => {
+    if (!userToAdd) return;
+
+    setIsAddingUser(true);
+    setError(null);
+
+    try {
+      const response = await fetch(`${API_URL}/companies/${currentCompanyID}/add_user/`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ username: userToAdd }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`Error: ${response.status}`);
+      }
+
+      const data = await response.json(); // Should get a response if the api call was successfull.
+      setAddingMessage("Added user to the company!");
+      setRefreshKey(prev => prev + 1);
+      setUserToAdd("");
+    } catch (err: any) {
+      setError(err.message || "Something went wrong");
+    } finally {
+      setIsAddingUser(false);
+    }
+  };
+
+  const handleRemovingUser = async () => {
+    if (!userToRemove) return;
+
+    setIsRemovingUser(true);
+    setError(null);
+
+    try {
+      const response = await fetch(`${API_URL}/companies/${currentCompanyID}/remove_user/`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ username: userToRemove }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`Error: ${response.status}`);
+      }
+
+      setRemovalMessage("Removed user from the company!");
+      setRefreshKey(prev => prev + 1);
+      setUserToRemove("");
+    } catch (err: any) {
+      setError(err.message || "Something went wrong");
+    } finally {
+      setIsRemovingUser(false);
+    }
+  };
 
   return (
     <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
       {/* Modal Adding User */}
-      {isAddingUser && (
+      {activeAddingModal && (
         <div className="fixed inset-0 flex justify-center items-center bg-black/75 z-50">
           <Card className="">
             <div className="flex flex-col justify-center items-center gap-5">
               <div className="flex w-full">
                 <Button className="invisible flex-none"> X </Button>
                 <div className="grow flex justify-center items-center px-4 text-2xl font-bold"> Add User </div>
-                <Button className="flex-none" onClick={() => setIsAddingUser(false)}> X </Button>
+                <Button className="flex-none" onClick={() => setAddingModal(false)}> X </Button>
               </div>
               <div className="w-70"> Type the username of the user you want to authenticate for this company. </div>
               <input
                 type="text"
                 id="User to Authenticate"
                 name="Username"
+                value={userToAdd}
+                onChange={(e) => setUserToAdd(e.target.value)}
                 placeholder="Enter a username"
                 className="w-full border border-gray-300 rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
-              <Button className="w-full" onClick={() => setIsAddingUser(false)}> Add User To Company </Button>
+              <Button className="w-full" onClick={() => handleAddingUser()}> Add User To Company </Button>
             </div>
           </Card>
         </div>
       )}
 
       {/* Modal Removing User */}
-      {isRemovingUser && (
+      {activeRemovingModal && (
         <div className="fixed inset-0 flex justify-center items-center bg-black/75 z-50">
           <Card className="">
             <div className="flex flex-col justify-center items-center gap-5">
               <div className="flex w-full">
                 <Button className="invisible flex-none"> X </Button>
                 <div className="grow flex justify-center items-center px-4 text-2xl font-bold"> Remove User </div>
-                <Button className="flex-none" onClick={() => setIsRemovingUser(false)}> X </Button>
+                <Button className="flex-none" onClick={() => setRemovingModal(false)}> X </Button>
               </div>
-              <div className="w-70"> Are you sure you want to remove ... from this company? </div>
-              <Button className="w-full" onClick={() => setIsRemovingUser(false)}> Remove User </Button>
+              <div className="w-70"> Are you sure you want to remove {userToRemove} from this company? </div>
+              <Button className="w-full" onClick={() => {handleRemovingUser(); setRemovingModal(false)}}> Remove User </Button>
             </div>
           </Card>
         </div>
@@ -120,7 +196,7 @@ export default function ManageUserPage() {
 
         <Button 
           className="w-auto"
-          onClick={() => setIsAddingUser(true)}
+          onClick={() => setAddingModal(true)}
         > 
           Add user 
         </Button>
@@ -144,7 +220,13 @@ export default function ManageUserPage() {
                 <div className="flex items-center py-2" key={user.username}> 
                   <div className=""> {user.username} </div>
                   <div className="grow"></div>
-                  <Button className="!py-0" onClick={() => setIsRemovingUser(true)}> Remove </Button>
+                  <Button className="!py-0" 
+                    onClick={() => {
+                      setUserToRemove(user.username)
+                      setRemovingModal(true);
+                    }}> 
+                    Remove
+                  </Button>
                 </div>
               ))
             )}
