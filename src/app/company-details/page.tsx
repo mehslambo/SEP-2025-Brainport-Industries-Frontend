@@ -14,24 +14,30 @@ export default function CompanyDetailsPage() {
     vat_number: '',
     business_registration_number: '',
   });
-  const [accessToken, setAccessToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
     const token = localStorage.getItem('accessToken');
-    setAccessToken(token);
-
+    if (!token) {
+      setError('User not authenticated');
+      return;
+    }
+  
     const fetchCompany = async () => {
       try {
         const response = await fetch(`https://carboninsight.win.tue.nl/api/companies/${companyId}/`, {
           headers: {
             'Authorization': `Bearer ${token}`,
+            'Accept': 'application/json',
           },
         });
-
-        if (!response.ok) throw new Error('Failed to fetch company');
-
+  
+        if (!response.ok) {
+          const message = await response.text();
+          throw new Error(`Error ${response.status}: ${message}`);
+        }
+  
         const data = await response.json();
         setFormData(data);
       } catch (err) {
@@ -39,9 +45,10 @@ export default function CompanyDetailsPage() {
         setError('Could not load company data.');
       }
     };
-
+  
     fetchCompany();
-  }, [companyId, router]);
+  }, [companyId]);
+  
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({
@@ -54,28 +61,44 @@ export default function CompanyDetailsPage() {
     e.preventDefault();
     setIsLoading(true);
     setError('');
-
+  
+    const token = localStorage.getItem('accessToken');
+    if (!token) {
+      setError('User not authenticated');
+      return;
+    }
+  
+    const payload = {
+      name: formData.name.trim(),
+      vat_number: formData.vat_number.trim(),
+      business_registration_number: formData.business_registration_number.trim(),
+    };
+  
     try {
       const response = await fetch(`https://carboninsight.win.tue.nl/api/companies/${companyId}/`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${accessToken}`,
+          'Authorization': `Bearer ${token}`,
         },
-        body: JSON.stringify(formData),
+        body: JSON.stringify(payload),
       });
-
-      if (!response.ok) throw new Error('Update failed');
-
+  
+      if (!response.ok) {
+        const msg = await response.text();
+        throw new Error(`Update failed: ${response.status} - ${msg}`);
+      }
+  
       const updated = await response.json();
       setFormData(updated);
     } catch (err) {
       console.error(err);
-      setError('Failed to update company.');
+      setError((err as Error).message);
     } finally {
       setIsLoading(false);
     }
   };
+  
 
   return (
     <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
