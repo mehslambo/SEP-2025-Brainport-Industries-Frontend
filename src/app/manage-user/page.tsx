@@ -1,5 +1,12 @@
 "use client";
 
+// TODO: CompanyID is hardcoded right now. 
+// This needs to be fixed, but this is currently not possible due to company stuff not being implemented yet.
+
+// TODO: UI is not properly scalable yet, I want to fix this when I have access to the nice tabel with pages that someone else used.
+
+// TODO: Display error and success messages properly.
+
 import Card from "../components/ui/Card";
 import Button from "../components/ui/Button";
 import { useState, useEffect } from "react";
