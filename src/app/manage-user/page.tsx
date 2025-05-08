@@ -2,9 +2,46 @@
 
 import Card from "../components/ui/Card";
 import Button from "../components/ui/Button";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+
+interface AuthenticatedUser {
+  company_id: number
+  username: string 
+  email: string 
+  first_name: string 
+  last_name: string 
+}
 
 export default function ManageUserPage() {
+  const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
+
+  const [users, setUsers] = useState<AuthenticatedUser[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  // Returns an array of authenticated users.
+  function getAuthenticatedUsers(): Promise<AuthenticatedUser[]> {
+    const request: RequestInfo = new Request(API_URL, {
+      method: 'GET'
+    })
+
+    return fetch(request)
+      .then((res) => {
+        if (!res.ok) {
+          throw new Error(`HTTP error! status: ${res.status}`);
+        }
+        return res.json();
+      })
+      .then((data) => data as AuthenticatedUser[]);
+  }
+
+  useEffect(() => {
+    getAuthenticatedUsers()
+      .then((data) => setUsers(data))
+      .catch((err) => setError(err.message))
+      .finally(() => setIsLoading(false));
+  }, []);
+
   const [isAddingUser, setIsAddingUser] = useState(false);
   const [isRemovingUser, setIsRemovingUser] = useState(false);
 
@@ -71,24 +108,21 @@ export default function ManageUserPage() {
             <div className="grow"></div>
             <div className="font-medium text-xl"> Remove Users </div>
           </div>
-          {/* Here all children go, ive added a few fake entries for now. */}
+          {/* Here all children go */}
           <div className="flex flex-col p2-3 divide-y-2">
-            {/* Here one such entry which can be reused later on with actual values. */}
-            <div className="flex items-center py-2"> 
-              <div className=""> Mike van der Zande </div>
-              <div className="grow"></div>
-              <Button className="!py-0" onClick={() => setIsRemovingUser(true)}> Remove </Button>
-            </div>
-            <div className="flex items-center py-2"> 
-              <div className=""> Mike van der Zande </div>
-              <div className="grow"></div>
-              <Button className="!py-0" onClick={() => setIsRemovingUser(true)}> Remove </Button>
-            </div>
-            <div className="flex items-center py-2"> 
-              <div className=""> Mike van der Zande </div>
-              <div className="grow"></div>
-              <Button className="!py-0" onClick={() => setIsRemovingUser(true)}> Remove </Button>
-            </div>
+            {/* Map all users to an actual div */}
+            {isLoading && <p>Loading users...</p>}
+            {error && <p className="text-red-500">Error: {error}</p>}
+
+            {!isLoading && !error && (
+              users.map((user) => (
+                <div className="flex items-center py-2" key={user.username}> 
+                  <div className=""> {user.username} </div>
+                  <div className="grow"></div>
+                  <Button className="!py-0" onClick={() => setIsRemovingUser(true)}> Remove </Button>
+                </div>
+              ))
+            )}
           </div>
         </Card>
       </div>
