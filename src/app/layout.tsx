@@ -15,10 +15,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en">  
       <body
         className={`antialiased flex flex-col min-h-screen`}
-        suppressHydrationWarning // Suppresses hydration warnings
+        suppressHydrationWarning
       >
         <AuthProvider>
           <Navbar />
