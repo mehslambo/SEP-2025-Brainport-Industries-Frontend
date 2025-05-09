@@ -13,7 +13,7 @@ export default function CreateCompanyPage() {
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [successMessage, setSuccessMessage] = useState('');
-
+  const [fieldErrors, setFieldErrors] = useState<{ [key: string]: string[] }>({});
 
   // API URL from environment variables with fallback
   const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
@@ -30,11 +30,16 @@ export default function CreateCompanyPage() {
         return;
       }
 
+      setError('');
+      setFieldErrors({});
+      setSuccessMessage('');
+      setIsLoading(true);
+
       const response = await fetch(`${API_URL}/companies/`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('access_token')}`
+          'Authorization': `Bearer ${token}`
         },
         body: JSON.stringify({
           name,
@@ -43,20 +48,26 @@ export default function CreateCompanyPage() {
         }),
       });
 
-      if (!response.ok) {
-        throw new Error('Creating a company failed');
+      if (response.ok) {
+        setSuccessMessage('Company successfully created!');
+        setTimeout(() => {
+          router.push('/company-details');
+        }, 3000);
+        return;
       }
 
-      const createdCompany = await response.json();
-      console.log('Created company:', createdCompany);
-      setSuccessMessage('Company successfully created!');
-      setTimeout(() => {
-        router.push('/company-details');
-      }, 3000);
+      const errorData = await response.json().catch(() => null);
 
-    } catch (err) {
-      setError('Please check company details.');
+      if (errorData && typeof errorData === 'object') {
+        setFieldErrors(errorData);
+        setError('Please check company details.');
+      } else {
+        setError('An unexpected error occurred.');
+      }
+
+    } catch (err: any) {
       console.error(err);
+      setError(err?.message || 'An unexpected error occurred.');
     } finally {
       setIsLoading(false);
     }
@@ -87,7 +98,7 @@ export default function CreateCompanyPage() {
             {successMessage}
           </div>
         )}
-        
+
         <form onSubmit={handleSubmit} className="space-y-6">
           <div>
             <label htmlFor="name" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
@@ -102,6 +113,11 @@ export default function CreateCompanyPage() {
               disabled={isDisabled}
               className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 dark:bg-gray-700 dark:border-gray-600"
             />
+            {fieldErrors.name && (
+              <p className="mt-1 text-sm text-red-600 dark:text-red-400">
+                {fieldErrors.name[0]}
+              </p>
+            )}
           </div>
 
           <div>
@@ -117,6 +133,11 @@ export default function CreateCompanyPage() {
               disabled={isDisabled}
               className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 dark:bg-gray-700 dark:border-gray-600"
             />
+            {fieldErrors.vat_number && (
+              <p className="mt-1 text-sm text-red-600 dark:text-red-400">
+                {fieldErrors.vat_number[0]}
+              </p>
+            )}
           </div>
 
           <div>
@@ -132,6 +153,11 @@ export default function CreateCompanyPage() {
               disabled={isDisabled}
               className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 dark:bg-gray-700 dark:border-gray-600"
             />
+            {fieldErrors.business_registration_number && (
+              <p className="mt-1 text-sm text-red-600 dark:text-red-400">
+                {fieldErrors.business_registration_number[0]}
+              </p>
+            )}
           </div>
 
           <Button type="submit" disabled={isDisabled} className="w-full">
