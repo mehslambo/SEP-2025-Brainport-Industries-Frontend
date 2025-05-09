@@ -11,7 +11,7 @@ import Card from "../components/ui/Card";
 import Button from "../components/ui/Button";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useAuth } from "../context/AuthContext";
+import { Trash } from "lucide-react";
 
 interface AuthenticatedUser {
   company_id: number
@@ -203,43 +203,45 @@ export default function ManageUserPage() {
 
         <div className="font-bold text-4xl w-auto"> Manage Authorized Users </div>
 
-        <Button 
-          className="w-auto"
-          onClick={() => setAddingModal(true)}
-        > 
-          Add user 
-        </Button>
+        <Button className="w-auto" onClick={() => setAddingModal(true)}> Add user </Button>
       
         {/* Table */}
-        <Card className="w-150">
-          {/* Header */}
-          <div className="flex border-b-3"> 
-            <div className="font-medium text-xl"> Authorized Users </div>
-            <div className="grow"></div>
-            <div className="font-medium text-xl"> Remove Users </div>
-          </div>
-          {/* Here all children go */}
-          <div className="flex flex-col p2-3 divide-y-2">
-            {/* Map all users to an actual div */}
-            {isLoading && <p>Loading users...</p>}
-            {error && <p className="text-red-500">Error: {error}</p>}
-
-            {!isLoading && !error && (
-              users.map((user) => (
-                <div className="flex items-center py-2" key={user.username}> 
-                  <div className=""> {user.username} </div>
-                  <div className="grow"></div>
-                  <Button className="!py-0" 
-                    onClick={() => {
-                      setUserToRemove(user.username)
-                      setRemovingModal(true);
-                    }}> 
-                    Remove
-                  </Button>
-                </div>
-              ))
-            )}
-          </div>
+        <Card className="overflow-x-auto max-w-[90vw]">
+          <table className="table-auto">
+            <thead className="border-b uppercase text-md">
+              <tr>
+                <th className="py-3 px-6 text-center">Username</th>
+                <th className="py-3 px-6 text-center">Email</th>
+                <th className="py-3 px-6 text-center">First Name</th>
+                <th className="py-3 px-6 text-center">Last Name</th>
+                <th className="py-3 px-6 text-center">Remove</th>
+              </tr>
+            </thead>
+            <tbody className="text-sm">
+              {/* Map all users to an actual div */}
+              {isLoading && <tr> <td>Loading users...</td> </tr>}
+              {error && <tr> <td className="text-red-500">Error: {error} </td> </tr>}
+              {!isLoading && !error && (
+                users.map((user) => (
+                  <tr key={user.username} className="border-b border-gray-200 hover:bg-slate-700 transition">
+                    <td className="py-3 px-6 text-center whitespace-nowrap">{user.username}</td>
+                    <td className="py-3 px-6 text-center">{user.email}</td>
+                    <td className="py-3 px-6 text-center">{user.first_name}</td>
+                    <td className="py-3 px-6 text-center">{user.last_name}</td>
+                    <td className="py-1 px-6">
+                      <button className="flex justify-center items-center w-full py-2 text-red-500 hover:text-red-700"
+                        onClick={() => {
+                          setUserToRemove(user.username);
+                          setRemovingModal(true);
+                        }}> 
+                        <Trash size={18}/>
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
         </Card>
       </div>
     </div>
