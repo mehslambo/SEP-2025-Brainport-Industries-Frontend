@@ -3,10 +3,6 @@
 // TODO: CompanyID is hardcoded right now. 
 // This needs to be fixed, but this is currently not possible due to company stuff not being implemented yet.
 
-// TODO: UI is not properly scalable yet, I want to fix this when I have access to the nice tabel with pages that someone else used.
-
-// TODO: Display error and success messages properly.
-
 import Card from "../components/ui/Card";
 import Button from "../components/ui/Button";
 import { useState, useEffect } from "react";
@@ -40,7 +36,7 @@ export default function ManageUserPage() {
   const [users, setUsers] = useState<AuthenticatedUser[]>([]);
   const [currentCompanyID] = useState(3); // TODO: Fix this, currently hardcoded.
   const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [loadingError, setLoadingError] = useState<string | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
 
   // Returns an array of authenticated users.
@@ -63,7 +59,7 @@ export default function ManageUserPage() {
       const data = await response.json();
       return data as AuthenticatedUser[];
     } catch (error: any) {
-      setError(error.message);
+      setLoadingError(error.message);
       return [];
     }
   };
@@ -72,7 +68,7 @@ export default function ManageUserPage() {
     if (token) {
       getAuthenticatedUsers()
         .then((data) => setUsers(data))
-        .catch((err) => setError(err.message))
+        .catch((err) => setLoadingError(err.message))
         .finally(() => setIsLoading(false));
     }
   }, [token, refreshKey]); // Rerun when either token or refreshkey updates.
@@ -81,21 +77,19 @@ export default function ManageUserPage() {
   const [userToAdd, setUserToAdd] = useState<string>("");
   const [isAddingUser, setIsAddingUser] = useState(false);
   const [addingMessage, setAddingMessage] = useState<string | null>(null);
+  const [addingError, setAddingError] = useState<string | null>(null);
   const [activeRemovingModal, setRemovingModal] = useState(false);
   const [userToRemove, setUserToRemove] = useState<string>("");
   const [isRemovingUser, setIsRemovingUser] = useState(false);
   const [removalMessage, setRemovalMessage] = useState<string | null>(null);
-
-  const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setUserToAdd(event.target.value);
-  };
+  const [removingError, setRemovingError] = useState<string | null>(null);
 
   const handleAddingUser = async () => {
     if (!userToAdd) return;
     if (isAddingUser) return;
 
     setIsAddingUser(true);
-    setError(null);
+    setAddingError(null);
 
     try {
       const response = await fetch(`${API_URL}/companies/${currentCompanyID}/add_user/`, {
@@ -112,11 +106,11 @@ export default function ManageUserPage() {
       }
 
       const data = await response.json(); // Should get a response if the api call was successfull.
-      setAddingMessage("Added user to the company!");
+      setAddingMessage(`Successfully added  ${userToAdd} to the company!`);
       setRefreshKey(prev => prev + 1);
       setUserToAdd("");
     } catch (err: any) {
-      setError(err.message || "Something went wrong");
+      setAddingError(err.message || "Something went wrong");
     } finally {
       setIsAddingUser(false);
     }
@@ -127,7 +121,7 @@ export default function ManageUserPage() {
     if (isRemovingUser) return;
 
     setIsRemovingUser(true);
-    setError(null);
+    setRemovingError(null);
 
     try {
       const response = await fetch(`${API_URL}/companies/${currentCompanyID}/remove_user/`, {
@@ -143,11 +137,11 @@ export default function ManageUserPage() {
         throw new Error(`Error: ${response.status}`);
       }
 
-      setRemovalMessage("Removed user from the company!");
+      setRemovalMessage(`Successfully removed ${userToRemove} from the company!`);
       setRefreshKey(prev => prev + 1);
       setUserToRemove("");
     } catch (err: any) {
-      setError(err.message || "Something went wrong");
+      setRemovingError(err.message || "Something went wrong");
     } finally {
       setIsRemovingUser(false);
     }
@@ -177,6 +171,20 @@ export default function ManageUserPage() {
                 className="w-full border border-gray-300 rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
               <Button className="w-full" onClick={() => handleAddingUser()}> Add User To Company </Button>
+
+              {/* Display Adding Message */}
+              {addingMessage && (
+                <div className="text-green-500 rounded-md">
+                  {addingMessage}
+                </div>
+              )}
+
+              {/* Display Adding Error */}
+              {addingError && (
+                <div className="text-red-500 rounded-md">
+                  {addingError}
+                </div>
+              )}
             </div>
           </Card>
         </div>
@@ -204,45 +212,59 @@ export default function ManageUserPage() {
         <div className="font-bold text-4xl w-auto"> Manage Authorized Users </div>
 
         <Button className="w-auto" onClick={() => setAddingModal(true)}> Add user </Button>
-      
+
+        {/* Display Removal Message */}
+        {removalMessage && (
+          <div className="text-green-500 rounded-md">
+            {removalMessage}
+          </div>
+        )}
+
+        {/* Display Removing Error */}
+        {removingError && (
+          <div className="text-red-500 rounded-md">
+            {removingError}
+          </div>
+        )}
+
         {/* Table */}
         <Card className="max-w-[90vw]">
           <div className="overflow-x-auto">
-          <table className="table-auto">
-            <thead className="border-b uppercase text-md">
-              <tr>
-                <th className="py-3 px-6 text-center">Username</th>
-                <th className="py-3 px-6 text-center">Email</th>
-                <th className="py-3 px-6 text-center">First Name</th>
-                <th className="py-3 px-6 text-center">Last Name</th>
-                <th className="py-3 px-6 text-center">Remove</th>
-              </tr>
-            </thead>
-            <tbody className="text-sm">
-              {/* Map all users to an actual div */}
-              {isLoading && <tr> <td>Loading users...</td> </tr>}
-              {error && <tr> <td className="text-red-500">Error: {error} </td> </tr>}
-              {!isLoading && !error && (
-                users.map((user) => (
-                  <tr key={user.username} className="border-b border-gray-200 hover:bg-slate-700 transition">
-                    <td className="py-3 px-6 text-center whitespace-nowrap">{user.username}</td>
-                    <td className="py-3 px-6 text-center">{user.email}</td>
-                    <td className="py-3 px-6 text-center">{user.first_name}</td>
-                    <td className="py-3 px-6 text-center">{user.last_name}</td>
-                    <td className="py-1 px-6">
-                      <button className="flex justify-center items-center w-full py-2 text-red-500 hover:text-red-700"
-                        onClick={() => {
-                          setUserToRemove(user.username);
-                          setRemovingModal(true);
-                        }}> 
-                        <Trash size={18}/>
-                      </button>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
+            <table className="table-auto">
+              <thead className="border-b uppercase text-md">
+                <tr>
+                  <th className="py-3 px-6 text-center">Username</th>
+                  <th className="py-3 px-6 text-center">Email</th>
+                  <th className="py-3 px-6 text-center">First Name</th>
+                  <th className="py-3 px-6 text-center">Last Name</th>
+                  <th className="py-3 px-6 text-center">Remove</th>
+                </tr>
+              </thead>
+              <tbody className="text-sm">
+                {/* Map all users to an actual div */}
+                {isLoading && <tr> <td>Loading users...</td> </tr>}
+                {loadingError && <tr> <td className="text-red-500">Error: {loadingError} </td> </tr>}
+                {!isLoading && !loadingError && (
+                  users.map((user) => (
+                    <tr key={user.username} className="border-b border-gray-200 hover:bg-slate-700 transition">
+                      <td className="py-3 px-6 text-center whitespace-nowrap">{user.username}</td>
+                      <td className="py-3 px-6 text-center">{user.email}</td>
+                      <td className="py-3 px-6 text-center">{user.first_name}</td>
+                      <td className="py-3 px-6 text-center">{user.last_name}</td>
+                      <td className="py-1 px-6">
+                        <button className="flex justify-center items-center w-full py-2 text-red-500 hover:text-red-700"
+                          onClick={() => {
+                            setUserToRemove(user.username);
+                            setRemovingModal(true);
+                          }}> 
+                          <Trash size={18}/>
+                        </button>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
           </div>
         </Card>
       </div>
