@@ -7,8 +7,6 @@ import Button from "../components/ui/Button";
 
 export default function CompanyDetailsPage() {
   const router = useRouter();
-  const id = 2; // Hardcoded for now until it is clear how current companyid is stored
-  const companyId = id as unknown as string;
   const [formData, setFormData] = useState({
     name: '',
     vat_number: '',
@@ -16,6 +14,7 @@ export default function CompanyDetailsPage() {
   });
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
+  const companyId = localStorage.getItem("selected_company_id");
 
   // API URL from environment variables with fallback
   const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
@@ -25,6 +24,11 @@ export default function CompanyDetailsPage() {
     if (!token) {
       router.push("/login");
       return;
+    }
+
+    if (!companyId) {
+      router.push("list-companies");
+      console.warn("No company ID found");
     }
   
     const fetchCompany = async () => {
