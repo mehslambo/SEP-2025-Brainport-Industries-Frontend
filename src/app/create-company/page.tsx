@@ -12,6 +12,8 @@ export default function CreateCompanyPage() {
   const [businessRegistryNumber, setBusinessRegistryNumber] = useState('');
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [successMessage, setSuccessMessage] = useState('');
+
 
   // API URL from environment variables with fallback
   const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
@@ -47,8 +49,11 @@ export default function CreateCompanyPage() {
 
       const createdCompany = await response.json();
       console.log('Created company:', createdCompany);
-      
-      router.push('/company-details');
+      setSuccessMessage('Company successfully created!');
+      setTimeout(() => {
+        router.push('/company-details');
+      }, 3000);
+
     } catch (err) {
       setError('Please check company details.');
       console.error(err);
@@ -56,6 +61,8 @@ export default function CreateCompanyPage() {
       setIsLoading(false);
     }
   };
+
+  const isDisabled = isLoading || !!successMessage;
 
   return (
     <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -74,6 +81,12 @@ export default function CreateCompanyPage() {
             {error}
           </div>
         )}
+
+        {successMessage && (
+          <div className="mb-4 p-3 bg-green-100 text-green-800 rounded-md">
+            {successMessage}
+          </div>
+        )}
         
         <form onSubmit={handleSubmit} className="space-y-6">
           <div>
@@ -86,6 +99,7 @@ export default function CreateCompanyPage() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
+              disabled={isDisabled}
               className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 dark:bg-gray-700 dark:border-gray-600"
             />
           </div>
@@ -100,6 +114,7 @@ export default function CreateCompanyPage() {
               value={vatNumber}
               onChange={(e) => setVatNumber(e.target.value)}
               required
+              disabled={isDisabled}
               className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 dark:bg-gray-700 dark:border-gray-600"
             />
           </div>
@@ -114,11 +129,12 @@ export default function CreateCompanyPage() {
               value={businessRegistryNumber}
               onChange={(e) => setBusinessRegistryNumber(e.target.value)}
               required
+              disabled={isDisabled}
               className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 dark:bg-gray-700 dark:border-gray-600"
             />
           </div>
 
-          <Button type="submit" disabled={isLoading} className="w-full">
+          <Button type="submit" disabled={isDisabled} className="w-full">
             {isLoading ? 'Creating company...' : 'Submit'}
           </Button>
         </form>
