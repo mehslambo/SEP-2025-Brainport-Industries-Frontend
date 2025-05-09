@@ -83,7 +83,7 @@ export default function ListCompaniesPage() {
             </thead>
             <tbody>
               {companies.map((company) => (
-                <tr key={company.id} className="border-b hover:bg-gray-50">
+                <tr key={company.id} className="border-b hover:bg-gray-400">
                   <td className="p-2">{company.name}</td>
                   <td className="p-2 w-24 sm:w-32">
                     <div className="flex justify-end w-full">
@@ -91,7 +91,10 @@ export default function ListCompaniesPage() {
                         variant="primary"
                         size="sm"
                         className="flex items-center gap-1"
-                        onClick={() => router.push(`/profile`)}
+                        onClick={() => {
+                          localStorage.setItem("selected_company_id", company.id); 
+                          router.push(`/profile`)
+                        }}
                       >
                         <LogIn className="w-4 h-4" />
                         Enter
