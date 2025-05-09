@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useParams, useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import Card from "../components/ui/Card";
 import Button from "../components/ui/Button";
 
@@ -14,21 +14,27 @@ export default function CompanyDetailsPage() {
   });
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
-  const companyId = localStorage.getItem("selected_company_id");
+  const [companyId, setCompanyId] = useState<string | null>(null);
 
   // API URL from environment variables with fallback
   const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
 
   useEffect(() => {
+    const id = localStorage.getItem("selected_company_id");
+    if (!id) {
+      router.push("/list-companies");
+      return;
+    }
+    setCompanyId(id);
+  }, []);
+
+  useEffect(() => {
+    if (!companyId) return;
+  
     const token = localStorage.getItem("access_token");
     if (!token) {
       router.push("/login");
       return;
-    }
-
-    if (!companyId) {
-      router.push("list-companies");
-      console.warn("No company ID found");
     }
   
     const fetchCompany = async () => {
@@ -54,7 +60,8 @@ export default function CompanyDetailsPage() {
     };
   
     fetchCompany();
-  }, [companyId]);
+  }, [companyId]); 
+  
   
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -72,6 +79,12 @@ export default function CompanyDetailsPage() {
     const token = localStorage.getItem("access_token");
     if (!token) {
       router.push("/login");
+      return;
+    }
+
+    if (!companyId) {
+      setError("No company ID available");
+      setIsLoading(false);
       return;
     }
   
