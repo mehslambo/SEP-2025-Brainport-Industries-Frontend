@@ -206,7 +206,8 @@ export default function ManageUserPage() {
         <Button className="w-auto" onClick={() => setAddingModal(true)}> Add user </Button>
       
         {/* Table */}
-        <Card className="overflow-x-auto max-w-[90vw]">
+        <Card className="max-w-[90vw]">
+          <div className="overflow-x-auto">
           <table className="table-auto">
             <thead className="border-b uppercase text-md">
               <tr>
@@ -242,6 +243,7 @@ export default function ManageUserPage() {
               )}
             </tbody>
           </table>
+          </div>
         </Card>
       </div>
     </div>
