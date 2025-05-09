@@ -93,7 +93,7 @@ export default function ListCompaniesPage() {
                         className="flex items-center gap-1"
                         onClick={() => {
                           localStorage.setItem("selected_company_id", company.id); 
-                          router.push(`/profile`)
+                          router.push(`/get-started`)
                         }}
                       >
                         <LogIn className="w-4 h-4" />
