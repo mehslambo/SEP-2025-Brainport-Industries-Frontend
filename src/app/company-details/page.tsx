@@ -15,6 +15,7 @@ export default function CompanyDetailsPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
   const [companyId, setCompanyId] = useState<string | null>(null);
+  const [successMessage, setSuccessMessage] = useState('');
 
   // API URL from environment variables with fallback
   const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
@@ -111,6 +112,7 @@ export default function CompanyDetailsPage() {
   
       const updated = await response.json();
       setFormData(updated);
+      setSuccessMessage('Company data successfully edited!');
     } catch (err) {
       console.error(err);
       setError((err as Error).message);
@@ -118,7 +120,6 @@ export default function CompanyDetailsPage() {
       setIsLoading(false);
     }
   };
-  
 
   return (
     <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -135,6 +136,12 @@ export default function CompanyDetailsPage() {
         {error && (
           <div className="mb-4 p-3 bg-red-100 text-red-800 rounded-md">
             {error}
+          </div>
+        )}
+
+        {successMessage && (
+          <div className="mb-4 p-3 bg-green-100 text-green-800 rounded-md">
+            {successMessage}
           </div>
         )}
 
