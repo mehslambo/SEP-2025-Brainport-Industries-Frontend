@@ -17,16 +17,19 @@ export default function CompanyDetailsPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
 
+  // API URL from environment variables with fallback
+  const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
+
   useEffect(() => {
-    const token = localStorage.getItem('accessToken');
+    const token = localStorage.getItem("access_token");
     if (!token) {
-      setError('User not authenticated');
+      router.push("/login");
       return;
     }
   
     const fetchCompany = async () => {
       try {
-        const response = await fetch(`https://carboninsight.win.tue.nl/api/companies/${companyId}/`, {
+        const response = await fetch(`${API_URL}/companies/${companyId}/`, {
           headers: {
             'Authorization': `Bearer ${token}`,
             'Accept': 'application/json',
@@ -62,9 +65,9 @@ export default function CompanyDetailsPage() {
     setIsLoading(true);
     setError('');
   
-    const token = localStorage.getItem('accessToken');
+    const token = localStorage.getItem("access_token");
     if (!token) {
-      setError('User not authenticated');
+      router.push("/login");
       return;
     }
   
@@ -75,7 +78,7 @@ export default function CompanyDetailsPage() {
     };
   
     try {
-      const response = await fetch(`https://carboninsight.win.tue.nl/api/companies/${companyId}/`, {
+      const response = await fetch(`${API_URL}/companies/${companyId}/`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
