@@ -16,6 +16,7 @@ export default function CompanyDetailsPage() {
   const [error, setError] = useState('');
   const [companyId, setCompanyId] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<{ [key: string]: string[] }>({});
 
   // API URL from environment variables with fallback
   const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
@@ -76,6 +77,8 @@ export default function CompanyDetailsPage() {
     e.preventDefault();
     setIsLoading(true);
     setError('');
+    setFieldErrors({});
+    setSuccessMessage('');
   
     const token = localStorage.getItem("access_token");
     if (!token) {
@@ -105,21 +108,29 @@ export default function CompanyDetailsPage() {
         body: JSON.stringify(payload),
       });
   
-      if (!response.ok) {
-        const msg = await response.text();
-        throw new Error(`Update failed: ${response.status} - ${msg}`);
+      if (response.ok) {
+        const updated = await response.json();
+        setFormData(updated);
+        setSuccessMessage('Company data successfully edited!');
+        return;
       }
   
-      const updated = await response.json();
-      setFormData(updated);
-      setSuccessMessage('Company data successfully edited!');
+      const errorData = await response.json().catch(() => null);
+  
+      if (errorData && typeof errorData === 'object') {
+        setFieldErrors(errorData);
+        setError('Please check company details.');
+      } else {
+        setError(`Update failed: ${response.status}`);
+      }
+  
     } catch (err) {
       console.error(err);
-      setError((err as Error).message);
+      setError((err as Error).message || 'An unexpected error occurred.');
     } finally {
       setIsLoading(false);
     }
-  };
+  };  
 
   return (
     <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -157,8 +168,13 @@ export default function CompanyDetailsPage() {
               value={formData.name || ''}
               onChange={handleChange}
               required
-              className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 dark:bg-gray-700 dark:border-gray-600"
+              className="p-2 mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-red-500 focus:ring-red-500 dark:bg-gray-700 dark:border-gray-600"
             />
+            {fieldErrors.name && (
+              <p className="mt-1 text-sm text-red-600 dark:text-red-400">
+                {fieldErrors.name[0]}
+              </p>
+            )}
           </div>
 
           <div>
@@ -172,8 +188,13 @@ export default function CompanyDetailsPage() {
               value={formData.vat_number || ''}
               onChange={handleChange}
               required
-              className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 dark:bg-gray-700 dark:border-gray-600"
+              className="p-2 mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-red-500 focus:ring-red-500 dark:bg-gray-700 dark:border-gray-600"
             />
+            {fieldErrors.vat_number && (
+              <p className="mt-1 text-sm text-red-600 dark:text-red-400">
+                {fieldErrors.vat_number[0]}
+              </p>
+            )}
           </div>
 
           <div>
@@ -187,8 +208,13 @@ export default function CompanyDetailsPage() {
               value={formData.business_registration_number || ''}
               onChange={handleChange}
               required
-              className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 dark:bg-gray-700 dark:border-gray-600"
+              className="p-2 mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-red-500 focus:ring-red-500 dark:bg-gray-700 dark:border-gray-600"
             />
+            {fieldErrors.business_registration_number && (
+              <p className="mt-1 text-sm text-red-600 dark:text-red-400">
+                {fieldErrors.business_registration_number[0]}
+              </p>
+            )}
           </div>
 
           <Button type="submit" disabled={isLoading} className="w-full">
