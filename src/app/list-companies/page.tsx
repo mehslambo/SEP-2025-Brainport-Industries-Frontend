@@ -18,14 +18,23 @@ export default function ListCompaniesPage() {
   const [loading, setLoading] = useState(true);
   const router = useRouter();
 
+  // API URL from environment variables with fallback
+  const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
+
   useEffect(() => {
     async function fetchCompanies() {
       try {
-        const response = await fetch("https://carboninsight.win.tue.nl/api/companies/", {
+        const token = localStorage.getItem("access_token");
+        if (!token) {
+          router.push("/login");
+          return;
+        }
+
+        const response = await fetch(`${API_URL}/companies/my/`, {
           method: "GET",
           headers: {
             'Content-Type': "application/json",
-            'Authorization': `Bearer ${localStorage.getItem("accessToken")}`,
+            'Authorization': `Bearer ${token}`,
           }
         });
 
