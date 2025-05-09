@@ -12,17 +12,9 @@ export default function CreateCompanyPage() {
   const [businessRegistryNumber, setBusinessRegistryNumber] = useState('');
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [accessToken, setAccessToken] = useState<string | null>(null);
 
-  useEffect(() => {
-    const token = localStorage.getItem('accessToken');
-  
-    if (!token) {
-      router.push('/login');
-    } else {
-      setAccessToken(token);
-    }
-  }, []);
+  // API URL from environment variables with fallback
+  const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -30,11 +22,17 @@ export default function CreateCompanyPage() {
     setError('');
 
     try {
-      const response = await fetch('https://carboninsight.win.tue.nl/api/companies/', {
+      const token = localStorage.getItem("access_token");
+      if (!token) {
+        router.push("/login");
+        return;
+      }
+
+      const response = await fetch(`${API_URL}/companies/`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${accessToken}`
+          'Authorization': `Bearer ${localStorage.getItem('access_token')}`
         },
         body: JSON.stringify({
           name,
