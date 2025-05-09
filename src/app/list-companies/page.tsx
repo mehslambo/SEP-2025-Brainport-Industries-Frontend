@@ -25,7 +25,7 @@ export default function ListCompaniesPage() {
           method: "GET",
           headers: {
             'Content-Type': "application/json",
-            'Authorization': `Bearer ${localStorage.getItem("token")}`,
+            'Authorization': `Bearer ${localStorage.getItem("accessToken")}`,
           }
         });
 
@@ -46,40 +46,48 @@ export default function ListCompaniesPage() {
   return (
     <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div className="text-center mb-12">
-        <h1 className="text-3xl font-extrabold tracking-tight text-gray-900 dark:text-white sm:text-4xl">
+        <h1 className="text-3xl font-extrabold tracking-tight dark:text-white sm:text-4xl">
           List of companies
         </h1>
       </div>
 
       <Card className="p-4">
         {loading ? (
-          <p className="text-sm text-gray-500">Loading...</p>
+          <p className="text-sm">Loading...</p>
         ) : (
-          <table className="min-w-full text-sm">
+          <table className="min-w-full table-auto text-sm">
             <thead>
               <tr className="text-left border-b">
-                <th className="p-2 flex items-center gap-1 text-gray-700">
-                  <Building2 className="w-4 h-4" />
-                  Company
+                <th className="p-2">
+                  <div className="flex items-center gap-1">
+                    <Building2 className="w-4 h-4" />
+                    Company
+                  </div>
                 </th>
-                <th className="p-2 flex items-center gap-1 text-gray-700">
-                  <LogIn className="w-4 h-4" />
-                  Action
-                </th>
+                  <th className="p-2 w-24 sm:w-32 text-right">
+                    <span className="inline-flex items-center justify-end w-full px-3 py-1 text-sm">
+                      <LogIn className="w-4 h-4 mr-1" />
+                      Action
+                    </span>
+                  </th>
               </tr>
             </thead>
             <tbody>
               {companies.map((company) => (
                 <tr key={company.id} className="border-b hover:bg-gray-50">
                   <td className="p-2">{company.name}</td>
-                  <td className="p-2">
-                    <Button
-                      className="text-sm px-3 py-1 rounded bg-blue-600 text-white hover:bg-blue-700 flex items-center gap-1"
-                      onClick={() => router.push(`/profile`)}
-                    >
-                      <LogIn className="w-4 h-4" />
-                      Enter
-                    </Button>
+                  <td className="p-2 w-24 sm:w-32">
+                    <div className="flex justify-end w-full">
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        className="flex items-center gap-1"
+                        onClick={() => router.push(`/profile`)}
+                      >
+                        <LogIn className="w-4 h-4" />
+                        Enter
+                      </Button>
+                    </div>
                   </td>
                 </tr>
               ))}
