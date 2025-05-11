@@ -1,8 +1,5 @@
 "use client";
 
-// TODO: CompanyID is hardcoded right now. 
-// This needs to be fixed, but this is currently not possible due to company stuff not being implemented yet.
-
 import Card from "../components/ui/Card";
 import Button from "../components/ui/Button";
 import { useState, useEffect } from "react";
@@ -22,6 +19,7 @@ export default function ManageUserPage() {
   const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
   
   const [token, setToken] = useState<string | null>(null);
+  const [companyId, setCompanyId] = useState<string | null>(null);
 
   // Retrieve token.
   useEffect(() => {
@@ -33,8 +31,16 @@ export default function ManageUserPage() {
     }
   }, []);
 
+  useEffect(() => {
+    const id = localStorage.getItem("selected_company_id");
+    if (!id) {
+      router.push("/list-companies");
+      return;
+    }
+    setCompanyId(id);
+  }, []);
+
   const [users, setUsers] = useState<AuthenticatedUser[]>([]);
-  const [currentCompanyID] = useState(3); // TODO: Fix this, currently hardcoded.
   const [isLoading, setIsLoading] = useState(true);
   const [loadingError, setLoadingError] = useState<string | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -46,7 +52,7 @@ export default function ManageUserPage() {
     }
     
     try {
-      const response = await fetch(`${API_URL}/companies/${currentCompanyID}/list_users/`, {
+      const response = await fetch(`${API_URL}/companies/${companyId}/list_users/`, {
         method: "GET",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -92,7 +98,7 @@ export default function ManageUserPage() {
     setAddingError(null);
 
     try {
-      const response = await fetch(`${API_URL}/companies/${currentCompanyID}/add_user/`, {
+      const response = await fetch(`${API_URL}/companies/${companyId}/add_user/`, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -124,7 +130,7 @@ export default function ManageUserPage() {
     setRemovingError(null);
 
     try {
-      const response = await fetch(`${API_URL}/companies/${currentCompanyID}/remove_user/`, {
+      const response = await fetch(`${API_URL}/companies/${companyId}/remove_user/`, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -230,7 +236,7 @@ export default function ManageUserPage() {
         {/* Table */}
         <Card className="max-w-[90vw]">
           <div className="overflow-x-auto">
-            <table className="table-auto">
+            <table className="min-w-full table-auto">
               <thead className="border-b uppercase text-md">
                 <tr>
                   <th className="py-3 px-6 text-center">Username</th>
