@@ -5,15 +5,15 @@ import Card from "../components/ui/Card";
 import Button from "../components/ui/Button";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Info, ChevronLeft, ChevronRight } from "lucide-react";
+import { Info } from "lucide-react";
 
 type Product = {
-  company: string;
-  productName: string;
+  company_name: string;
+  product_name: string;
   sku: string;
   status: "Imported" | "Estimated" | "Pending" | string;
-  pcfMethod: string;
-  pcfValue: string;
+  pcf_calculation_method: string;
+  pcf_value: string;
 };
 
 export default function ProductListPage() {
@@ -45,47 +45,54 @@ export default function ProductListPage() {
     async function fetchProducts() {
       try {
         const token = localStorage.getItem("access_token");
-      if (!token) {
-        router.push("/login");
-        return;
-      }
-        const res = await fetch(`https://carboninsight.win.tue.nl/api/companies/${companyPk}/products/`, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-          },
-        });
+        if (!token) {
+          router.push("/login");
+          return;
+        }
+        const res = await fetch(
+          `https://carboninsight.win.tue.nl/api/companies/${companyPk}/products/`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "application/json",
+            },
+          }
+        );
 
         if (!res.ok) throw new Error("Failed to fetch products");
 
         const data = await res.json();
 
         // might not b necessary: transforming api data to match local type if needed
-        const transformed: Product[] = data.map((p: any) => ({
-          company: p.company_name ?? "Unknown",
-          productName: p.product_name,
+        const transformed: Product[] = data.map((p: Product) => ({
+          company_name: p.company_name ?? "Unknown",
+          product_name: p.product_name,
           sku: p.sku,
           status: p.status,
-          pcfMethod: p.pcf_calculation_method,
-          pcfValue: p.pcf_value,
+          pcf_calculation_method: p.pcf_calculation_method,
+          pcf_value: p.pcf_value,
         }));
 
         setProducts(transformed);
         setFilteredProducts(transformed);
-      } catch (err: any) {
-        setError(err.message || "Something went wrong");
+      } catch (err: unknown) {
+        if (err instanceof Error) {
+          setError(err.message);
+        } else {
+          setError("Something went wrong");
+        }
       } finally {
         setLoading(false);
       }
     }
 
     fetchProducts();
-  }, [companyPk]);
+  }, [companyPk, router]);
 
   //search stuff
   useEffect(() => {
-    const filtered = products.filter((product) =>
-      product.company.toLowerCase().includes(searchQuery.toLowerCase())
+    const filtered = products.filter(product =>
+      product.company_name.toLowerCase().includes(searchQuery.toLowerCase())
     );
     setFilteredProducts(filtered);
     setCurrentPage(1);
@@ -109,7 +116,7 @@ export default function ProductListPage() {
           type="text"
           placeholder="Search by company name..."
           value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
+          onChange={e => setSearchQuery(e.target.value)}
           className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
       </div>
@@ -134,17 +141,19 @@ export default function ProductListPage() {
             <tbody>
               {paginatedProducts.map((product, idx) => (
                 <tr key={idx} className="border-b hover:bg-gray-50">
-                  <td className="p-2">{product.company}</td>
-                  <td className="p-2">{product.productName}</td>
+                  <td className="p-2">{product.company_name}</td>
+                  <td className="p-2">{product.product_name}</td>
                   <td className="p-2">{product.sku}</td>
                   <td className="p-2">
-                    <span className={`text-xs font-medium px-2 py-1 rounded ${getStatusColor(product.status)}`}>
+                    <span
+                      className={`text-xs font-medium px-2 py-1 rounded ${getStatusColor(product.status)}`}
+                    >
                       {product.status}
                     </span>
                   </td>
-                  <td className="p-2">{product.pcfMethod}</td>
+                  <td className="p-2">{product.pcf_calculation_method}</td>
                   <td className="p-2 flex items-center gap-1">
-                    {product.pcfValue}
+                    {product.pcf_value}
                     <Info className="w-4 h-4 text-gray-400" />
                   </td>
                 </tr>
