@@ -1,11 +1,10 @@
 "use client";
 
-// We definitely need this for the register page implementation
 import Card from "../components/ui/Card";
 import Button from "../components/ui/Button";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Info } from "lucide-react";
+import { ChevronLeft, ChevronRight, Info } from "lucide-react";
 
 type Product = {
   company_name: string;
@@ -18,14 +17,13 @@ type Product = {
 
 export default function ProductListPage() {
   const [products, setProducts] = useState<Product[]>([]);
-  const [filteredProducts, setFilteredProducts] = useState<Product[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const rowsPerPage = 15;
-  const companyPk = 2; // Replace with actual company_pk
+  const [rowsPerPage, setRowsPerPage] = useState(15);
+  const companyPk = 2;
   const router = useRouter();
 
   const getStatusColor = (status: string) => {
@@ -41,64 +39,63 @@ export default function ProductListPage() {
     }
   };
 
-  useEffect(() => {
-    async function fetchProducts() {
-      try {
-        const token = localStorage.getItem("access_token");
-        if (!token) {
-          router.push("/login");
-          return;
-        }
-        const res = await fetch(
-          `https://carboninsight.win.tue.nl/api/companies/${companyPk}/products/`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-              "Content-Type": "application/json",
-            },
-          }
-        );
-
-        if (!res.ok) throw new Error("Failed to fetch products");
-
-        const data = await res.json();
-
-        // might not b necessary: transforming api data to match local type if needed
-        const transformed: Product[] = data.map((p: Product) => ({
-          company_name: p.company_name ?? "Unknown",
-          product_name: p.product_name,
-          sku: p.sku,
-          status: p.status,
-          pcf_calculation_method: p.pcf_calculation_method,
-          pcf_value: p.pcf_value,
-        }));
-
-        setProducts(transformed);
-        setFilteredProducts(transformed);
-      } catch (err: unknown) {
-        if (err instanceof Error) {
-          setError(err.message);
-        } else {
-          setError("Something went wrong");
-        }
-      } finally {
-        setLoading(false);
+  const fetchProducts = async (query = "") => {
+    try {
+      setLoading(true);
+      const token = localStorage.getItem("access_token");
+      if (!token) {
+        router.push("/login");
+        return;
       }
+
+      const searchParam = query.length >= 3 ? `?search=${encodeURIComponent(query)}` : "";
+      const url = `https://carboninsight.win.tue.nl/api/companies/${companyPk}/products/${searchParam}`;
+
+      const res = await fetch(url, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+      });
+
+      if (!res.ok) throw new Error("Failed to fetch products");
+
+      const data = await res.json();
+      const transformed: Product[] = data.map((p: Product) => ({
+        company_name: p.company_name ?? "Unknown",
+        product_name: p.product_name,
+        sku: p.sku,
+        status: p.status,
+        pcf_calculation_method: p.pcf_calculation_method,
+        pcf_value: p.pcf_value,
+      }));
+
+      setProducts(transformed);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Something went wrong");
+    } finally {
+      setLoading(false);
     }
+  };
 
-    fetchProducts();
-  }, [companyPk, router]);
-
-  //search stuff
   useEffect(() => {
-    const filtered = products.filter(product =>
-      product.company_name.toLowerCase().includes(searchQuery.toLowerCase())
-    );
-    setFilteredProducts(filtered);
-    setCurrentPage(1);
-  }, [searchQuery, products]);
+    fetchProducts();
+  }, [companyPk]);
 
-  const paginatedProducts = filteredProducts.slice(
+  useEffect(() => {
+    const delayDebounce = setTimeout(() => {
+      if (searchQuery.length === 0 || searchQuery.length >= 4) {
+        fetchProducts(searchQuery);
+        setCurrentPage(1);
+      } else {
+        setProducts([]);
+      }
+    }, 300); // debounce
+
+    return () => clearTimeout(delayDebounce);
+  }, [searchQuery]);
+
+  const paginatedProducts = products.slice(
     (currentPage - 1) * rowsPerPage,
     currentPage * rowsPerPage
   );
@@ -114,9 +111,9 @@ export default function ProductListPage() {
       <div className="mb-6">
         <input
           type="text"
-          placeholder="Search by company name..."
+          placeholder="Search by product, sku or manufacturer name..."
           value={searchQuery}
-          onChange={e => setSearchQuery(e.target.value)}
+          onChange={(e) => setSearchQuery(e.target.value)}
           className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
       </div>
@@ -158,10 +155,12 @@ export default function ProductListPage() {
                   </td>
                 </tr>
               ))}
-              {paginatedProducts.length === 0 && (
+              {paginatedProducts.length === 0 && !loading && (
                 <tr>
                   <td colSpan={6} className="text-center text-gray-500 py-4">
-                    No products found.
+                    {searchQuery.length < 4 && searchQuery.length > 0
+                      ? "Please enter at least 4 characters to search."
+                      : "No products found."}
                   </td>
                 </tr>
               )}
@@ -169,7 +168,8 @@ export default function ProductListPage() {
           </table>
         )}
 
-        {/*!loading && filteredProducts.length > 0 && (
+        {/* Pagination */}
+        {!loading && products.length > 0 && (
           <div className="flex justify-between items-center mt-4">
             <div className="flex items-center gap-2">
               <Button
@@ -180,26 +180,34 @@ export default function ProductListPage() {
                 <ChevronLeft className="w-4 h-4" />
               </Button>
               <span className="text-sm">
-                {currentPage} / {Math.ceil(filteredProducts.length / rowsPerPage)}
+                {currentPage} / {Math.ceil(products.length / rowsPerPage)}
               </span>
               <Button
                 className="px-2 py-1 rounded hover:bg-gray-100 transition-colors"
                 onClick={() => setCurrentPage((p) => p + 1)}
-                disabled={currentPage * rowsPerPage >= filteredProducts.length}
+                disabled={currentPage * rowsPerPage >= products.length}
               >
                 <ChevronRight className="w-4 h-4" />
               </Button>
             </div>
             <div>
               <label className="text-sm">Rows per page:</label>{" "}
-              <select className="border rounded px-2 py-1 text-sm ml-2" value={rowsPerPage}>
-                <option>15</option>
-                <option>30</option>
-                <option>50</option>
+              <select
+                className="border rounded px-2 py-1 text-sm ml-2"
+                value={rowsPerPage}
+                onChange={(e) => {
+                  setRowsPerPage(Number(e.target.value));
+                  setCurrentPage(1); // Reset to first page on change
+                }}
+              >
+                <option value={15}>15</option>
+                <option value={30}>30</option>
+                <option value={50}>50</option>
               </select>
             </div>
+
           </div>
-        )*/}
+        )}
       </Card>
     </div>
   );
