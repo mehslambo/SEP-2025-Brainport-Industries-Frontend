@@ -16,7 +16,7 @@ interface DataSharingRequestAPI {
   id: number;
   product_name: string;
   status: Status;
-  date: string; // Date-time format.
+  created_at: string; // Date-time format.
   product: number;
   requester: number; // Id of requesting company.
 }
@@ -61,11 +61,38 @@ export default function ProductDataSharing() {
   const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
-    const getRequests = async (): Promise<DataSharingRequestDisplay[]> => {
-      if (!token) {
-        return [];
-      }
+    if (!token) {
+        return;
+    }
 
+    const getCompanyName = async (requesting_company_id: number): Promise<string> => {
+      try {
+        const response = await fetch(`${API_URL}/companies/${requesting_company_id}/`, {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        const companyData = await response.json();
+        const companyName: string = companyData.name;
+
+        return companyName as string;
+      } catch (err: unknown) {
+        if (err instanceof Error) {
+          setLoadingError(err.message);
+        } else {
+          setLoadingError("Something went wrong");
+        }
+        return "";
+      }
+    }
+
+    const getRequests = async (): Promise<DataSharingRequestDisplay[]> => {
       try {
         const response = await fetch(`${API_URL}/companies/${companyId}/product_sharing_requests/`, {
           method: "GET",
@@ -83,9 +110,9 @@ export default function ProductDataSharing() {
         const displayData: DataSharingRequestDisplay[] = APIdata.map((request: DataSharingRequestAPI) => ({
           id: request.id,
           product_name: request.product_name,
-          requesting_company_name: "yo",
+          requesting_company_name: getCompanyName(request.requester),
           status: request.status,
-          formattedDate: new Date(request.date).toLocaleString()
+          formattedDate: new Date(request.created_at).toString(),
         }));
 
         return displayData as DataSharingRequestDisplay[];
@@ -316,10 +343,10 @@ export default function ProductDataSharing() {
                       <td className="py-3 px-6 text-center">{request.product_name}</td>
                       <td className="py-3 px-6 text-center">{request.requesting_company_name}</td>
                       <td className="py-3 px-6 text-center">{request.status}</td>
-                      <td className="py-3 px-6 text-center">{request.formatted_date}</td>
-                      <td className="py-1 px-6">
+                      <td className="py-3 px-6 text-center">{request.formatted_date ?? "No date found"}</td>
+                      <td className="py-1 px-6 flex">
                         <button
-                          className="flex justify-center items-center w-full py-2 text-green-500 hover:text-red-700"
+                          className="flex justify-center items-center w-full py-2 text-green-500 hover:text-green-700"
                           onClick={() => {
                             setRequestToApprove(request.id.toString());
                             setApprovingModal(true);
