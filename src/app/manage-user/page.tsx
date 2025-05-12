@@ -252,7 +252,7 @@ export default function ManageUserPage() {
       )}
 
       <div className="flex flex-col justify-self-center items-center gap-8">
-        <div className="font-bold text-4xl w-auto"> Manage Authorized Users </div>
+        <div className="font-bold text-4xl text-center w-auto"> Manage Authorized Users </div>
 
         <Button className="w-auto" onClick={() => setAddingModal(true)}>
           {" "}
