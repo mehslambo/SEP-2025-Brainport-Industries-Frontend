@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Card from "../components/ui/Card";
 import Button from "../components/ui/Button";
-import Modal from "../components/ui/PopupModal"
+import Modal from "../components/ui/PopupModal";
 
 export default function CompanyDetailsPage() {
   const router = useRouter();
@@ -266,16 +266,13 @@ export default function CompanyDetailsPage() {
           </Button>
         </form>
       </Card>
-      
+
       <Card className="max-w-md mx-auto mt-8">
         <h2 className="text-xl font-semibold mb-6">Delete Company</h2>
         <div className="bg-red-50 border border-red-200 rounded-md p-4 dark:bg-red-900/20 dark:border-red-900">
-          <h3 className="text-lg font-medium text-red-800 dark:text-red-300">
-            Delete Company
-          </h3>
+          <h3 className="text-lg font-medium text-red-800 dark:text-red-300">Delete Company</h3>
           <p className="mt-1 text-sm text-red-700 dark:text-red-200">
-            Once you delete this company, there is no going back. This action
-            cannot be undone.
+            Once you delete this company, there is no going back. This action cannot be undone.
           </p>
           <div className="mt-4">
             <Button
@@ -291,16 +288,9 @@ export default function CompanyDetailsPage() {
         </div>
       </Card>
 
-      
       {showDeleteConfirm && (
-        <Modal
-          title="Confirm Delete Company"
-          onClose={() => setShowDeleteConfirm(false)}
-        >
-          <p>
-            Are you sure you want to delete this company? This action cannot be
-            undone.
-          </p>
+        <Modal title="Confirm Delete Company" onClose={() => setShowDeleteConfirm(false)}>
+          <p>Are you sure you want to delete this company? This action cannot be undone.</p>
           <div className="mt-4 flex justify-end space-x-2">
             <Button variant="outline" onClick={() => setShowDeleteConfirm(false)}>
               Cancel
