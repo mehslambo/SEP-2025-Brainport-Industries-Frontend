@@ -57,5 +57,5 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: "Kievit";
+  font-family: "Kievit", Arial, Helvetica, sans-serif;
 }
