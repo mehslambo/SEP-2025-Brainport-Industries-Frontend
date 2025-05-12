@@ -95,10 +95,10 @@ export default function Navbar() {
 
   useEffect(() => {
     const id = localStorage.getItem("selected_company_id");
-    if (!id) {
-      router.push("/list-companies");
-      return;
-    }
+    // if (!id) {
+    //   router.push("/list-companies");
+    //   return;
+    // }
     setCompanyId(id);
   }, [router]);
 
