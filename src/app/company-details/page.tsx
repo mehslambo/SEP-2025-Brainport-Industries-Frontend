@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Card from "../components/ui/Card";
 import Button from "../components/ui/Button";
+import Modal from "../components/ui/PopupModal"
 
 export default function CompanyDetailsPage() {
   const router = useRouter();
@@ -17,6 +18,9 @@ export default function CompanyDetailsPage() {
   const [companyId, setCompanyId] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState("");
   const [fieldErrors, setFieldErrors] = useState<{ [key: string]: string[] }>({});
+
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   // API URL from environment variables with fallback
   const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
@@ -129,6 +133,48 @@ export default function CompanyDetailsPage() {
     }
   };
 
+  const handleDeleteCompany = () => {
+    setShowDeleteConfirm(true);
+  };
+
+  const confirmDeleteCompany = async () => {
+    setIsDeleting(true);
+    setError("");
+
+    try {
+      const token = localStorage.getItem("access_token");
+      if (!token) {
+        router.push("/login");
+        return;
+      }
+      if (!companyId) {
+        setError("No company ID available");
+        return;
+      }
+
+      const response = await fetch(`${API_URL}/companies/${companyId}/`, {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(errorText || `Delete failed: ${response.status}`);
+      }
+
+      // on success, go back to the list
+      router.push("/list-companies");
+    } catch (err) {
+      console.error(err);
+      setError(err instanceof Error ? err.message : "An unknown error occurred");
+    } finally {
+      setIsDeleting(false);
+      setShowDeleteConfirm(false);
+    }
+  };
+
   return (
     <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div className="text-center mb-12">
@@ -220,6 +266,55 @@ export default function CompanyDetailsPage() {
           </Button>
         </form>
       </Card>
+      
+      <Card className="max-w-md mx-auto mt-8">
+        <h2 className="text-xl font-semibold mb-6">Delete Company</h2>
+        <div className="bg-red-50 border border-red-200 rounded-md p-4 dark:bg-red-900/20 dark:border-red-900">
+          <h3 className="text-lg font-medium text-red-800 dark:text-red-300">
+            Delete Company
+          </h3>
+          <p className="mt-1 text-sm text-red-700 dark:text-red-200">
+            Once you delete this company, there is no going back. This action
+            cannot be undone.
+          </p>
+          <div className="mt-4">
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={handleDeleteCompany}
+              disabled={isDeleting}
+              className="bg-red-600 text-white hover:bg-red-700 focus:ring-red-500"
+            >
+              {isDeleting ? "Deleting..." : "Delete Company"}
+            </Button>
+          </div>
+        </div>
+      </Card>
+
+      
+      {showDeleteConfirm && (
+        <Modal
+          title="Confirm Delete Company"
+          onClose={() => setShowDeleteConfirm(false)}
+        >
+          <p>
+            Are you sure you want to delete this company? This action cannot be
+            undone.
+          </p>
+          <div className="mt-4 flex justify-end space-x-2">
+            <Button variant="outline" onClick={() => setShowDeleteConfirm(false)}>
+              Cancel
+            </Button>
+            <Button
+              onClick={confirmDeleteCompany}
+              disabled={isDeleting}
+              className="bg-red-600 text-white hover:bg-red-700 focus:ring-red-500"
+            >
+              {isDeleting ? "Deleting..." : "Delete"}
+            </Button>
+          </div>
+        </Modal>
+      )}
     </div>
   );
 }
