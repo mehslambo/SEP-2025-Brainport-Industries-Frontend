@@ -1,36 +1,36 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState } from "react";
+import { useRouter } from "next/navigation";
 import Card from "../components/ui/Card";
 import Button from "../components/ui/Button";
 import Link from "next/link";
-import { carbonFootprintApi } from '../../lib/api/carbonFootprintApi';
+import { carbonFootprintApi } from "../../lib/api/carbonFootprintApi";
 
 export default function SelfAssessmentPage() {
   const router = useRouter();
   const [formData, setFormData] = useState({
-    industry_sector: '',
-    employee_count: '',
-    location: '',
-    annual_revenue: '',
-    has_environmental_policy: false
+    industry_sector: "",
+    employee_count: "",
+    location: "",
+    annual_revenue: "",
+    has_environmental_policy: false,
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value, type } = e.target;
-    
-    if (type === 'checkbox') {
+
+    if (type === "checkbox") {
       setFormData({
         ...formData,
-        [name]: (e.target as HTMLInputElement).checked
+        [name]: (e.target as HTMLInputElement).checked,
       });
     } else {
       setFormData({
         ...formData,
-        [name]: value
+        [name]: value,
       });
     }
   };
@@ -38,15 +38,15 @@ export default function SelfAssessmentPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
-    setError('');
-    
+    setError("");
+
     try {
       const response = await carbonFootprintApi.createSelfAssessment(formData);
       // Store the assessment ID in localStorage for the next steps
-      localStorage.setItem('currentAssessmentId', response.id);
-      router.push('/manufacturing-data');
+      localStorage.setItem("currentAssessmentId", response.id);
+      router.push("/manufacturing-data");
     } catch (err) {
-      setError('Failed to submit self-assessment. Please try again.');
+      setError("Failed to submit self-assessment. Please try again.");
       console.error(err);
     } finally {
       setIsSubmitting(false);
@@ -66,16 +66,15 @@ export default function SelfAssessmentPage() {
 
       <Card className="max-w-3xl mx-auto">
         <h2 className="text-xl font-semibold mb-6">Company Information</h2>
-        
-        {error && (
-          <div className="mb-4 p-3 bg-red-100 text-red-800 rounded-md">
-            {error}
-          </div>
-        )}
-        
+
+        {error && <div className="mb-4 p-3 bg-red-100 text-red-800 rounded-md">{error}</div>}
+
         <form onSubmit={handleSubmit} className="space-y-6">
           <div>
-            <label htmlFor="industry_sector" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+            <label
+              htmlFor="industry_sector"
+              className="block text-sm font-medium text-gray-700 dark:text-gray-300"
+            >
               Industry Sector
             </label>
             <select
@@ -90,13 +89,18 @@ export default function SelfAssessmentPage() {
               <option value="Manufacturing - Electronics">Manufacturing - Electronics</option>
               <option value="Manufacturing - Automotive">Manufacturing - Automotive</option>
               <option value="Manufacturing - Textiles">Manufacturing - Textiles</option>
-              <option value="Manufacturing - Food & Beverage">Manufacturing - Food & Beverage</option>
+              <option value="Manufacturing - Food & Beverage">
+                Manufacturing - Food & Beverage
+              </option>
               <option value="Other">Other</option>
             </select>
           </div>
 
           <div>
-            <label htmlFor="employee_count" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+            <label
+              htmlFor="employee_count"
+              className="block text-sm font-medium text-gray-700 dark:text-gray-300"
+            >
               Number of Employees
             </label>
             <select
@@ -116,7 +120,10 @@ export default function SelfAssessmentPage() {
           </div>
 
           <div>
-            <label htmlFor="location" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+            <label
+              htmlFor="location"
+              className="block text-sm font-medium text-gray-700 dark:text-gray-300"
+            >
               Primary Manufacturing Location
             </label>
             <input
@@ -132,7 +139,10 @@ export default function SelfAssessmentPage() {
           </div>
 
           <div>
-            <label htmlFor="annual_revenue" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+            <label
+              htmlFor="annual_revenue"
+              className="block text-sm font-medium text-gray-700 dark:text-gray-300"
+            >
               Annual Revenue (Optional)
             </label>
             <input
@@ -155,14 +165,17 @@ export default function SelfAssessmentPage() {
               onChange={handleChange}
               className="h-4 w-4 rounded border-gray-300 text-green-600 focus:ring-green-500"
             />
-            <label htmlFor="has_environmental_policy" className="ml-2 block text-sm text-gray-700 dark:text-gray-300">
+            <label
+              htmlFor="has_environmental_policy"
+              className="ml-2 block text-sm text-gray-700 dark:text-gray-300"
+            >
               Our company has an environmental policy
             </label>
           </div>
 
           <div className="flex justify-end pt-6">
             <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? 'Submitting...' : 'Continue to Manufacturing Data'}
+              {isSubmitting ? "Submitting..." : "Continue to Manufacturing Data"}
             </Button>
           </div>
         </form>

@@ -15,11 +15,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">  
-      <body
-        className={`antialiased flex flex-col min-h-screen`}
-        suppressHydrationWarning
-      >
+    <html lang="en">
+      <body className={`antialiased flex flex-col min-h-screen`} suppressHydrationWarning>
         <AuthProvider>
           <Navbar />
           <main className="flex-grow">{children}</main>

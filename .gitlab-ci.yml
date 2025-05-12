@@ -11,4 +11,3 @@ test-can-build:
     - npm install
     - npm run build
     # npm run build should run without errors, checking types and linting
-

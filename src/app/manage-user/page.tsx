@@ -7,17 +7,17 @@ import { useRouter } from "next/navigation";
 import { Trash } from "lucide-react";
 
 interface AuthenticatedUser {
-  company_id: number
-  username: string 
-  email: string 
-  first_name: string 
-  last_name: string 
+  company_id: number;
+  username: string;
+  email: string;
+  first_name: string;
+  last_name: string;
 }
 
 export default function ManageUserPage() {
   const router = useRouter();
   const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
-  
+
   const [token, setToken] = useState<string | null>(null);
   const [companyId, setCompanyId] = useState<string | null>(null);
 
@@ -25,7 +25,7 @@ export default function ManageUserPage() {
   useEffect(() => {
     const storedToken = localStorage.getItem("access_token");
     if (storedToken) {
-      setToken(storedToken); 
+      setToken(storedToken);
     } else {
       router.push("/login");
     }
@@ -50,7 +50,7 @@ export default function ManageUserPage() {
     if (!token) {
       return [];
     }
-    
+
     try {
       const response = await fetch(`${API_URL}/companies/${companyId}/list_users/`, {
         method: "GET",
@@ -73,8 +73,8 @@ export default function ManageUserPage() {
   useEffect(() => {
     if (token) {
       getAuthenticatedUsers()
-        .then((data) => setUsers(data))
-        .catch((err) => setLoadingError(err.message))
+        .then(data => setUsers(data))
+        .catch(err => setLoadingError(err.message))
         .finally(() => setIsLoading(false));
     }
   }, [token, refreshKey]); // Rerun when either token or refreshkey updates.
@@ -155,7 +155,6 @@ export default function ManageUserPage() {
 
   return (
     <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-
       {/* Modal Adding User */}
       {activeAddingModal && (
         <div className="fixed inset-0 flex justify-center items-center bg-black/75 z-50">
@@ -163,34 +162,38 @@ export default function ManageUserPage() {
             <div className="flex flex-col justify-center items-center gap-5">
               <div className="flex w-full">
                 <Button className="invisible flex-none"> X </Button>
-                <div className="grow flex justify-center items-center px-4 text-2xl font-bold"> Add User </div>
-                <Button className="flex-none" onClick={() => setAddingModal(false)}> X </Button>
+                <div className="grow flex justify-center items-center px-4 text-2xl font-bold">
+                  {" "}
+                  Add User{" "}
+                </div>
+                <Button className="flex-none" onClick={() => setAddingModal(false)}>
+                  {" "}
+                  X{" "}
+                </Button>
               </div>
-              <div className="w-70"> Type the username of the user you want to authenticate for this company. </div>
+              <div className="w-70">
+                {" "}
+                Type the username of the user you want to authenticate for this company.{" "}
+              </div>
               <input
                 type="text"
                 id="User to Authenticate"
                 name="Username"
                 value={userToAdd}
-                onChange={(e) => setUserToAdd(e.target.value)}
+                onChange={e => setUserToAdd(e.target.value)}
                 placeholder="Enter a username"
                 className="w-full border border-gray-300 rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
-              <Button className="w-full" onClick={() => handleAddingUser()}> Add User To Company </Button>
+              <Button className="w-full" onClick={() => handleAddingUser()}>
+                {" "}
+                Add User To Company{" "}
+              </Button>
 
               {/* Display Adding Message */}
-              {addingMessage && (
-                <div className="text-green-500 rounded-md">
-                  {addingMessage}
-                </div>
-              )}
+              {addingMessage && <div className="text-green-500 rounded-md">{addingMessage}</div>}
 
               {/* Display Adding Error */}
-              {addingError && (
-                <div className="text-red-500 rounded-md">
-                  {addingError}
-                </div>
-              )}
+              {addingError && <div className="text-red-500 rounded-md">{addingError}</div>}
             </div>
           </Card>
         </div>
@@ -203,35 +206,47 @@ export default function ManageUserPage() {
             <div className="flex flex-col justify-center items-center gap-5">
               <div className="flex w-full">
                 <Button className="invisible flex-none"> X </Button>
-                <div className="grow flex justify-center items-center px-4 text-2xl font-bold"> Remove User </div>
-                <Button className="flex-none" onClick={() => setRemovingModal(false)}> X </Button>
+                <div className="grow flex justify-center items-center px-4 text-2xl font-bold">
+                  {" "}
+                  Remove User{" "}
+                </div>
+                <Button className="flex-none" onClick={() => setRemovingModal(false)}>
+                  {" "}
+                  X{" "}
+                </Button>
               </div>
-              <div className="w-70"> Are you sure you want to remove {userToRemove} from this company? </div>
-              <Button className="w-full" onClick={() => {handleRemovingUser(); setRemovingModal(false)}}> Remove User </Button>
+              <div className="w-70">
+                {" "}
+                Are you sure you want to remove {userToRemove} from this company?{" "}
+              </div>
+              <Button
+                className="w-full"
+                onClick={() => {
+                  handleRemovingUser();
+                  setRemovingModal(false);
+                }}
+              >
+                {" "}
+                Remove User{" "}
+              </Button>
             </div>
           </Card>
         </div>
       )}
 
       <div className="flex flex-col justify-self-center items-center gap-8">
-
         <div className="font-bold text-4xl w-auto"> Manage Authorized Users </div>
 
-        <Button className="w-auto" onClick={() => setAddingModal(true)}> Add user </Button>
+        <Button className="w-auto" onClick={() => setAddingModal(true)}>
+          {" "}
+          Add user{" "}
+        </Button>
 
         {/* Display Removal Message */}
-        {removalMessage && (
-          <div className="text-green-500 rounded-md">
-            {removalMessage}
-          </div>
-        )}
+        {removalMessage && <div className="text-green-500 rounded-md">{removalMessage}</div>}
 
         {/* Display Removing Error */}
-        {removingError && (
-          <div className="text-red-500 rounded-md">
-            {removingError}
-          </div>
-        )}
+        {removingError && <div className="text-red-500 rounded-md">{removingError}</div>}
 
         {/* Table */}
         <Card className="max-w-[90vw]">
@@ -248,27 +263,42 @@ export default function ManageUserPage() {
               </thead>
               <tbody className="text-sm">
                 {/* Map all users to an actual div */}
-                {isLoading && <tr> <td>Loading users...</td> </tr>}
-                {loadingError && <tr> <td className="text-red-500">Error: {loadingError} </td> </tr>}
-                {!isLoading && !loadingError && (
-                  users.map((user) => (
-                    <tr key={user.username} className="border-b border-gray-200 hover:bg-slate-700 transition">
+                {isLoading && (
+                  <tr>
+                    {" "}
+                    <td>Loading users...</td>{" "}
+                  </tr>
+                )}
+                {loadingError && (
+                  <tr>
+                    {" "}
+                    <td className="text-red-500">Error: {loadingError} </td>{" "}
+                  </tr>
+                )}
+                {!isLoading &&
+                  !loadingError &&
+                  users.map(user => (
+                    <tr
+                      key={user.username}
+                      className="border-b border-gray-200 hover:bg-slate-700 transition"
+                    >
                       <td className="py-3 px-6 text-center whitespace-nowrap">{user.username}</td>
                       <td className="py-3 px-6 text-center">{user.email}</td>
                       <td className="py-3 px-6 text-center">{user.first_name}</td>
                       <td className="py-3 px-6 text-center">{user.last_name}</td>
                       <td className="py-1 px-6">
-                        <button className="flex justify-center items-center w-full py-2 text-red-500 hover:text-red-700"
+                        <button
+                          className="flex justify-center items-center w-full py-2 text-red-500 hover:text-red-700"
                           onClick={() => {
                             setUserToRemove(user.username);
                             setRemovingModal(true);
-                          }}> 
-                          <Trash size={18}/>
+                          }}
+                        >
+                          <Trash size={18} />
                         </button>
                       </td>
                     </tr>
-                  ))
-                )}
+                  ))}
               </tbody>
             </table>
           </div>

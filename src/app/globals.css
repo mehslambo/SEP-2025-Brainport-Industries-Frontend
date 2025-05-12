@@ -6,36 +6,36 @@
 }
 
 @font-face {
-  font-family: 'Kievit';
-  src: url('/font/KievitOT-Regular.otf') format('opentype');
+  font-family: "Kievit";
+  src: url("/font/KievitOT-Regular.otf") format("opentype");
   font-weight: 400;
   font-style: normal;
 }
 
 @font-face {
-  font-family: 'Kievit';
-  src: url('/font/KievitOT-Medium.otf') format('opentype');
+  font-family: "Kievit";
+  src: url("/font/KievitOT-Medium.otf") format("opentype");
   font-weight: 500;
   font-style: normal;
 }
 
 @font-face {
-  font-family: 'Kievit';
-  src: url('/font/KievitOT-Bold.otf') format('opentype');
+  font-family: "Kievit";
+  src: url("/font/KievitOT-Bold.otf") format("opentype");
   font-weight: 700;
   font-style: normal;
 }
 
 @font-face {
-  font-family: 'Kievit';
-  src: url('/font/KievitOT-ExtraBold.otf') format('opentype');
+  font-family: "Kievit";
+  src: url("/font/KievitOT-ExtraBold.otf") format("opentype");
   font-weight: 800;
   font-style: normal;
 }
 
 @font-face {
-  font-family: 'Kievit';
-  src: url('/font/KievitOT-Black.otf') format('opentype');
+  font-family: "Kievit";
+  src: url("/font/KievitOT-Black.otf") format("opentype");
   font-weight: 900;
   font-style: normal;
 }
@@ -44,7 +44,7 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-kievit: "Kievit";
-  --color-red: #C20016;
+  --color-red: #c20016;
 }
 
 @media (prefers-color-scheme: dark) {

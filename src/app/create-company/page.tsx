@@ -1,18 +1,18 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import Card from "../components/ui/Card";
 import Button from "../components/ui/Button";
 
 export default function CreateCompanyPage() {
   const router = useRouter();
-  const [name, setName] = useState('');
-  const [vatNumber, setVatNumber] = useState('');
-  const [businessRegistryNumber, setBusinessRegistryNumber] = useState('');
-  const [error, setError] = useState('');
+  const [name, setName] = useState("");
+  const [vatNumber, setVatNumber] = useState("");
+  const [businessRegistryNumber, setBusinessRegistryNumber] = useState("");
+  const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [successMessage, setSuccessMessage] = useState('');
+  const [successMessage, setSuccessMessage] = useState("");
   const [fieldErrors, setFieldErrors] = useState<{ [key: string]: string[] }>({});
 
   // API URL from environment variables with fallback
@@ -21,7 +21,7 @@ export default function CreateCompanyPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
-    setError('');
+    setError("");
 
     try {
       const token = localStorage.getItem("access_token");
@@ -30,16 +30,16 @@ export default function CreateCompanyPage() {
         return;
       }
 
-      setError('');
+      setError("");
       setFieldErrors({});
-      setSuccessMessage('');
+      setSuccessMessage("");
       setIsLoading(true);
 
       const response = await fetch(`${API_URL}/companies/`, {
-        method: 'POST',
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
           name,
@@ -49,25 +49,24 @@ export default function CreateCompanyPage() {
       });
 
       if (response.ok) {
-        setSuccessMessage('Company successfully created!');
+        setSuccessMessage("Company successfully created!");
         setTimeout(() => {
-          router.push('/company-details');
+          router.push("/company-details");
         }, 3000);
         return;
       }
 
       const errorData = await response.json().catch(() => null);
 
-      if (errorData && typeof errorData === 'object') {
+      if (errorData && typeof errorData === "object") {
         setFieldErrors(errorData);
-        setError('Please check company details.');
+        setError("Please check company details.");
       } else {
-        setError('An unexpected error occurred.');
+        setError("An unexpected error occurred.");
       }
-
     } catch (err: any) {
       console.error(err);
-      setError(err?.message || 'An unexpected error occurred.');
+      setError(err?.message || "An unexpected error occurred.");
     } finally {
       setIsLoading(false);
     }
@@ -87,48 +86,46 @@ export default function CreateCompanyPage() {
       </div>
 
       <Card className="max-w-md mx-auto">
-        {error && (
-          <div className="mb-4 p-3 bg-red-100 text-red-800 rounded-md">
-            {error}
-          </div>
-        )}
+        {error && <div className="mb-4 p-3 bg-red-100 text-red-800 rounded-md">{error}</div>}
 
         {successMessage && (
-          <div className="mb-4 p-3 bg-green-100 text-green-800 rounded-md">
-            {successMessage}
-          </div>
+          <div className="mb-4 p-3 bg-green-100 text-green-800 rounded-md">{successMessage}</div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-6">
           <div>
-            <label htmlFor="name" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+            <label
+              htmlFor="name"
+              className="block text-sm font-medium text-gray-700 dark:text-gray-300"
+            >
               Business name
             </label>
             <input
               type="text"
               id="name"
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={e => setName(e.target.value)}
               required
               disabled={isDisabled}
               className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 dark:bg-gray-700 dark:border-gray-600"
             />
             {fieldErrors.name && (
-              <p className="mt-1 text-sm text-red-600 dark:text-red-400">
-                {fieldErrors.name[0]}
-              </p>
+              <p className="mt-1 text-sm text-red-600 dark:text-red-400">{fieldErrors.name[0]}</p>
             )}
           </div>
 
           <div>
-            <label htmlFor="vatNumber" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+            <label
+              htmlFor="vatNumber"
+              className="block text-sm font-medium text-gray-700 dark:text-gray-300"
+            >
               VAT number
             </label>
             <input
               type="text"
               id="vatNumber"
               value={vatNumber}
-              onChange={(e) => setVatNumber(e.target.value)}
+              onChange={e => setVatNumber(e.target.value)}
               required
               disabled={isDisabled}
               className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 dark:bg-gray-700 dark:border-gray-600"
@@ -141,14 +138,17 @@ export default function CreateCompanyPage() {
           </div>
 
           <div>
-            <label htmlFor="businessRegistryNumber" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+            <label
+              htmlFor="businessRegistryNumber"
+              className="block text-sm font-medium text-gray-700 dark:text-gray-300"
+            >
               Business registry number
             </label>
             <input
               type="text"
               id="businessRegistryNumber"
               value={businessRegistryNumber}
-              onChange={(e) => setBusinessRegistryNumber(e.target.value)}
+              onChange={e => setBusinessRegistryNumber(e.target.value)}
               required
               disabled={isDisabled}
               className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 dark:bg-gray-700 dark:border-gray-600"
@@ -161,11 +161,10 @@ export default function CreateCompanyPage() {
           </div>
 
           <Button type="submit" disabled={isDisabled} className="w-full">
-            {isLoading ? 'Creating company...' : 'Submit'}
+            {isLoading ? "Creating company..." : "Submit"}
           </Button>
         </form>
       </Card>
-
     </div>
   );
 }

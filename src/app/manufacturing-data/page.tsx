@@ -1,54 +1,54 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import Card from "../components/ui/Card";
 import Button from "../components/ui/Button";
 import Link from "next/link";
-import { carbonFootprintApi } from '../../lib/api/carbonFootprintApi';
+import { carbonFootprintApi } from "../../lib/api/carbonFootprintApi";
 
 export default function ManufacturingDataPage() {
   const router = useRouter();
   const [formData, setFormData] = useState({
-    self_assessment: '',
-    product_type: '',
+    self_assessment: "",
+    product_type: "",
     annual_production: 0,
-    production_unit: 'units',
+    production_unit: "units",
     electricity_consumption: 0,
     electricity_renewable_percentage: 0,
     fuel_consumption: 0,
-    fuel_type: 'diesel',
+    fuel_type: "diesel",
     water_consumption: 0,
     waste_production: 0,
     recycled_waste_percentage: 0,
-    is_complete: true
+    is_complete: true,
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
 
   useEffect(() => {
     // Get the current assessment ID from localStorage
-    const assessmentId = localStorage.getItem('currentAssessmentId');
+    const assessmentId = localStorage.getItem("currentAssessmentId");
     if (assessmentId) {
       setFormData(prev => ({ ...prev, self_assessment: assessmentId }));
     } else {
       // Redirect to self-assessment if no assessment ID is found
-      router.push('/self-assessment');
+      router.push("/self-assessment");
     }
   }, [router]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value, type } = e.target;
-    
-    if (type === 'number') {
+
+    if (type === "number") {
       setFormData({
         ...formData,
-        [name]: parseFloat(value) || 0
+        [name]: parseFloat(value) || 0,
       });
     } else {
       setFormData({
         ...formData,
-        [name]: value
+        [name]: value,
       });
     }
   };
@@ -56,13 +56,13 @@ export default function ManufacturingDataPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
-    setError('');
-    
+    setError("");
+
     try {
       await carbonFootprintApi.createManufacturingData(formData);
-      router.push('/supply-chain-data');
+      router.push("/supply-chain-data");
     } catch (err) {
-      setError('Failed to submit manufacturing data. Please try again.');
+      setError("Failed to submit manufacturing data. Please try again.");
       console.error(err);
     } finally {
       setIsSubmitting(false);
@@ -82,16 +82,15 @@ export default function ManufacturingDataPage() {
 
       <Card className="max-w-3xl mx-auto">
         <h2 className="text-xl font-semibold mb-6">Energy & Resource Consumption</h2>
-        
-        {error && (
-          <div className="mb-4 p-3 bg-red-100 text-red-800 rounded-md">
-            {error}
-          </div>
-        )}
-        
+
+        {error && <div className="mb-4 p-3 bg-red-100 text-red-800 rounded-md">{error}</div>}
+
         <form onSubmit={handleSubmit} className="space-y-6">
           <div>
-            <label htmlFor="product_type" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+            <label
+              htmlFor="product_type"
+              className="block text-sm font-medium text-gray-700 dark:text-gray-300"
+            >
               Primary Product Type
             </label>
             <input
@@ -107,7 +106,10 @@ export default function ManufacturingDataPage() {
           </div>
 
           <div>
-            <label htmlFor="annual_production" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+            <label
+              htmlFor="annual_production"
+              className="block text-sm font-medium text-gray-700 dark:text-gray-300"
+            >
               Annual Production Quantity
             </label>
             <div className="mt-1 flex rounded-md shadow-sm">
@@ -115,7 +117,7 @@ export default function ManufacturingDataPage() {
                 type="number"
                 id="annual_production"
                 name="annual_production"
-                value={formData.annual_production || ''}
+                value={formData.annual_production || ""}
                 onChange={handleChange}
                 required
                 min="1"
@@ -135,14 +137,17 @@ export default function ManufacturingDataPage() {
           </div>
 
           <div>
-            <label htmlFor="electricity_consumption" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+            <label
+              htmlFor="electricity_consumption"
+              className="block text-sm font-medium text-gray-700 dark:text-gray-300"
+            >
               Annual Electricity Consumption (kWh)
             </label>
             <input
               type="number"
               id="electricity_consumption"
               name="electricity_consumption"
-              value={formData.electricity_consumption || ''}
+              value={formData.electricity_consumption || ""}
               onChange={handleChange}
               required
               min="0"
@@ -151,14 +156,17 @@ export default function ManufacturingDataPage() {
           </div>
 
           <div>
-            <label htmlFor="electricity_renewable_percentage" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+            <label
+              htmlFor="electricity_renewable_percentage"
+              className="block text-sm font-medium text-gray-700 dark:text-gray-300"
+            >
               Percentage of Renewable Electricity (%)
             </label>
             <input
               type="number"
               id="electricity_renewable_percentage"
               name="electricity_renewable_percentage"
-              value={formData.electricity_renewable_percentage || ''}
+              value={formData.electricity_renewable_percentage || ""}
               onChange={handleChange}
               required
               min="0"
@@ -168,14 +176,17 @@ export default function ManufacturingDataPage() {
           </div>
 
           <div>
-            <label htmlFor="fuel_consumption" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+            <label
+              htmlFor="fuel_consumption"
+              className="block text-sm font-medium text-gray-700 dark:text-gray-300"
+            >
               Annual Fuel Consumption (Liters/m³)
             </label>
             <input
               type="number"
               id="fuel_consumption"
               name="fuel_consumption"
-              value={formData.fuel_consumption || ''}
+              value={formData.fuel_consumption || ""}
               onChange={handleChange}
               required
               min="0"
@@ -184,7 +195,10 @@ export default function ManufacturingDataPage() {
           </div>
 
           <div>
-            <label htmlFor="fuel_type" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+            <label
+              htmlFor="fuel_type"
+              className="block text-sm font-medium text-gray-700 dark:text-gray-300"
+            >
               Fuel Type
             </label>
             <select
@@ -204,14 +218,17 @@ export default function ManufacturingDataPage() {
           </div>
 
           <div>
-            <label htmlFor="water_consumption" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+            <label
+              htmlFor="water_consumption"
+              className="block text-sm font-medium text-gray-700 dark:text-gray-300"
+            >
               Annual Water Consumption (m³)
             </label>
             <input
               type="number"
               id="water_consumption"
               name="water_consumption"
-              value={formData.water_consumption || ''}
+              value={formData.water_consumption || ""}
               onChange={handleChange}
               required
               min="0"
@@ -220,14 +237,17 @@ export default function ManufacturingDataPage() {
           </div>
 
           <div>
-            <label htmlFor="waste_production" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+            <label
+              htmlFor="waste_production"
+              className="block text-sm font-medium text-gray-700 dark:text-gray-300"
+            >
               Annual Waste Production (kg)
             </label>
             <input
               type="number"
               id="waste_production"
               name="waste_production"
-              value={formData.waste_production || ''}
+              value={formData.waste_production || ""}
               onChange={handleChange}
               required
               min="0"
@@ -236,14 +256,17 @@ export default function ManufacturingDataPage() {
           </div>
 
           <div>
-            <label htmlFor="recycled_waste_percentage" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+            <label
+              htmlFor="recycled_waste_percentage"
+              className="block text-sm font-medium text-gray-700 dark:text-gray-300"
+            >
               Percentage of Waste Recycled (%)
             </label>
             <input
               type="number"
               id="recycled_waste_percentage"
               name="recycled_waste_percentage"
-              value={formData.recycled_waste_percentage || ''}
+              value={formData.recycled_waste_percentage || ""}
               onChange={handleChange}
               required
               min="0"
@@ -257,7 +280,7 @@ export default function ManufacturingDataPage() {
               <Button variant="outline">Back to Self-Assessment</Button>
             </Link>
             <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? 'Submitting...' : 'Continue to Supply Chain'}
+              {isSubmitting ? "Submitting..." : "Continue to Supply Chain"}
             </Button>
           </div>
         </form>

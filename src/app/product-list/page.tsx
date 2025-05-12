@@ -45,16 +45,19 @@ export default function ProductListPage() {
     async function fetchProducts() {
       try {
         const token = localStorage.getItem("access_token");
-      if (!token) {
-        router.push("/login");
-        return;
-      }
-        const res = await fetch(`https://carboninsight.win.tue.nl/api/companies/${companyPk}/products/`, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-          },
-        });
+        if (!token) {
+          router.push("/login");
+          return;
+        }
+        const res = await fetch(
+          `https://carboninsight.win.tue.nl/api/companies/${companyPk}/products/`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "application/json",
+            },
+          }
+        );
 
         if (!res.ok) throw new Error("Failed to fetch products");
 
@@ -84,7 +87,7 @@ export default function ProductListPage() {
 
   //search stuff
   useEffect(() => {
-    const filtered = products.filter((product) =>
+    const filtered = products.filter(product =>
       product.company.toLowerCase().includes(searchQuery.toLowerCase())
     );
     setFilteredProducts(filtered);
@@ -109,7 +112,7 @@ export default function ProductListPage() {
           type="text"
           placeholder="Search by company name..."
           value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
+          onChange={e => setSearchQuery(e.target.value)}
           className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
       </div>
@@ -138,7 +141,9 @@ export default function ProductListPage() {
                   <td className="p-2">{product.productName}</td>
                   <td className="p-2">{product.sku}</td>
                   <td className="p-2">
-                    <span className={`text-xs font-medium px-2 py-1 rounded ${getStatusColor(product.status)}`}>
+                    <span
+                      className={`text-xs font-medium px-2 py-1 rounded ${getStatusColor(product.status)}`}
+                    >
                       {product.status}
                     </span>
                   </td>

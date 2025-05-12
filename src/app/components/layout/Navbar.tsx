@@ -16,9 +16,9 @@ export default function Navbar() {
   const profileButtonRef = useRef<HTMLButtonElement>(null);
   const [companyId, setCompanyId] = useState<string | null>(null);
   const [companyData, setCompanyData] = useState({
-    name: '',
-    vat_number: '',
-    business_registration_number: '',
+    name: "",
+    vat_number: "",
+    business_registration_number: "",
   });
   const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
 
@@ -32,39 +32,39 @@ export default function Navbar() {
 
   const handleLogout = () => {
     logout();
-    router.push('/');
+    router.push("/");
   };
 
   useEffect(() => {
     if (!companyId) return;
-  
+
     const token = localStorage.getItem("access_token");
     if (!token) {
       router.push("/login");
       return;
     }
-  
+
     const fetchCompany = async () => {
       try {
         const response = await fetch(`${API_URL}/companies/${companyId}/`, {
           headers: {
-            'Authorization': `Bearer ${token}`,
-            'Accept': 'application/json',
+            Authorization: `Bearer ${token}`,
+            Accept: "application/json",
           },
         });
-  
+
         if (!response.ok) {
           const message = await response.text();
           throw new Error(`Error ${response.status}: ${message}`);
         }
-  
+
         const data = await response.json();
         setCompanyData(data);
       } catch (err) {
         console.error(err);
       }
     };
-  
+
     fetchCompany();
   }, [companyId]);
 
@@ -221,7 +221,9 @@ export default function Navbar() {
                     {isProfileMenuOpen && (
                       <div className="origin-top-right absolute right-0 mt-2 w-48 rounded-md shadow-lg py-1 bg-white ring-1 ring-black ring-opacity-5 focus:outline-none dark:bg-gray-800 dark:ring-gray-700">
                         <div className="px-4 py-2 text-sm text-gray-700 dark:text-gray-300 border-b border-gray-200 dark:border-gray-700">
-                          <p className="text-gray-500 dark:text-gray-400 truncate">{companyData.name}</p>
+                          <p className="text-gray-500 dark:text-gray-400 truncate">
+                            {companyData.name}
+                          </p>
                           <p className="font-medium">{user?.username}</p>
                           <p className="text-gray-500 dark:text-gray-400 truncate">{user?.email}</p>
                         </div>

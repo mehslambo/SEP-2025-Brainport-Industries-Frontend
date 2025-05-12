@@ -33,9 +33,9 @@ export default function ListCompaniesPage() {
         const response = await fetch(`${API_URL}/companies/my/`, {
           method: "GET",
           headers: {
-            'Content-Type': "application/json",
-            'Authorization': `Bearer ${token}`,
-          }
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
         });
 
         if (!response.ok) throw new Error("Failed to fetch");
@@ -73,16 +73,16 @@ export default function ListCompaniesPage() {
                     Company
                   </div>
                 </th>
-                  <th className="p-2 w-24 sm:w-32 text-right">
-                    <span className="inline-flex items-center justify-end w-full px-3 py-1 text-sm">
-                      <LogIn className="w-4 h-4 mr-1" />
-                      Action
-                    </span>
-                  </th>
+                <th className="p-2 w-24 sm:w-32 text-right">
+                  <span className="inline-flex items-center justify-end w-full px-3 py-1 text-sm">
+                    <LogIn className="w-4 h-4 mr-1" />
+                    Action
+                  </span>
+                </th>
               </tr>
             </thead>
             <tbody>
-              {companies.map((company) => (
+              {companies.map(company => (
                 <tr key={company.id} className="border-b hover:bg-gray-400">
                   <td className="p-2">{company.name}</td>
                   <td className="p-2 w-24 sm:w-32">
@@ -92,8 +92,8 @@ export default function ListCompaniesPage() {
                         size="sm"
                         className="flex items-center gap-1"
                         onClick={() => {
-                          localStorage.setItem("selected_company_id", company.id); 
-                          router.push(`/get-started`)
+                          localStorage.setItem("selected_company_id", company.id);
+                          router.push(`/get-started`);
                         }}
                       >
                         <LogIn className="w-4 h-4" />

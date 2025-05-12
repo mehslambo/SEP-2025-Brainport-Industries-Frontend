@@ -141,9 +141,9 @@ export default function AccountPage() {
         const errorData = await response.json();
         throw new Error(
           errorData.current_password?.[0] ||
-          errorData.new_password?.[0] ||
-          errorData.detail ||
-          "Failed to change password"
+            errorData.new_password?.[0] ||
+            errorData.detail ||
+            "Failed to change password"
         );
       }
 
@@ -401,47 +401,46 @@ export default function AccountPage() {
           )}
         </Card>
 
+        <Card className="max-w-3xl mx-auto">
+          <h2 className="text-xl font-semibold mb-6">Account Management</h2>
 
-      <Card className="max-w-3xl mx-auto">
-        <h2 className="text-xl font-semibold mb-6">Account Management</h2>
-
-        <div className="bg-red-50 border border-red-200 rounded-md p-4 dark:bg-red-900/20 dark:border-red-900">
-          <h3 className="text-lg font-medium text-red-800 dark:text-red-300">Delete Account</h3>
-          <p className="mt-1 text-sm text-red-700 dark:text-red-200">
-            Once you delete your account, there is no going back. This action cannot be undone.
-          </p>
-          <div className="mt-4">
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={handleDeleteAccount}
-              disabled={isLoading}
-              className="bg-red-600 text-white hover:bg-red-700 focus:ring-red-500"
-            >
-              {isLoading ? "Processing..." : "Delete Account"}
-            </Button>
+          <div className="bg-red-50 border border-red-200 rounded-md p-4 dark:bg-red-900/20 dark:border-red-900">
+            <h3 className="text-lg font-medium text-red-800 dark:text-red-300">Delete Account</h3>
+            <p className="mt-1 text-sm text-red-700 dark:text-red-200">
+              Once you delete your account, there is no going back. This action cannot be undone.
+            </p>
+            <div className="mt-4">
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={handleDeleteAccount}
+                disabled={isLoading}
+                className="bg-red-600 text-white hover:bg-red-700 focus:ring-red-500"
+              >
+                {isLoading ? "Processing..." : "Delete Account"}
+              </Button>
+            </div>
           </div>
-        </div>
-      </Card>
+        </Card>
 
-      {showDeleteConfirm && (
-        <Modal title="Confirm Delete Account" onClose={() => setShowDeleteConfirm(false)}>
-          <p>Are you sure you want to delete your account? This action cannot be undone.</p>
-          <div className="mt-4 flex justify-end space-x-2">
-            <Button variant="outline" onClick={() => setShowDeleteConfirm(false)}>
-              Cancel
-            </Button>
-            <Button
-              onClick={confirmDeleteAccount}
-              disabled={isLoading}
-              className="bg-red-600 text-white hover:bg-red-700 focus:ring-red-500"
-            >
-              {isLoading ? "Processing..." : "Delete"}
-            </Button>
-          </div>
-        </Modal>
-      )}
+        {showDeleteConfirm && (
+          <Modal title="Confirm Delete Account" onClose={() => setShowDeleteConfirm(false)}>
+            <p>Are you sure you want to delete your account? This action cannot be undone.</p>
+            <div className="mt-4 flex justify-end space-x-2">
+              <Button variant="outline" onClick={() => setShowDeleteConfirm(false)}>
+                Cancel
+              </Button>
+              <Button
+                onClick={confirmDeleteAccount}
+                disabled={isLoading}
+                className="bg-red-600 text-white hover:bg-red-700 focus:ring-red-500"
+              >
+                {isLoading ? "Processing..." : "Delete"}
+              </Button>
+            </div>
+          </Modal>
+        )}
+      </div>
     </div>
-  </div>
   );
 }

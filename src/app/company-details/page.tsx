@@ -1,21 +1,21 @@
-'use client';
+"use client";
 
-import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import Card from "../components/ui/Card";
 import Button from "../components/ui/Button";
 
 export default function CompanyDetailsPage() {
   const router = useRouter();
   const [formData, setFormData] = useState({
-    name: '',
-    vat_number: '',
-    business_registration_number: '',
+    name: "",
+    vat_number: "",
+    business_registration_number: "",
   });
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
   const [companyId, setCompanyId] = useState<string | null>(null);
-  const [successMessage, setSuccessMessage] = useState('');
+  const [successMessage, setSuccessMessage] = useState("");
   const [fieldErrors, setFieldErrors] = useState<{ [key: string]: string[] }>({});
 
   // API URL from environment variables with fallback
@@ -32,39 +32,37 @@ export default function CompanyDetailsPage() {
 
   useEffect(() => {
     if (!companyId) return;
-  
+
     const token = localStorage.getItem("access_token");
     if (!token) {
       router.push("/login");
       return;
     }
-  
+
     const fetchCompany = async () => {
       try {
         const response = await fetch(`${API_URL}/companies/${companyId}/`, {
           headers: {
-            'Authorization': `Bearer ${token}`,
-            'Accept': 'application/json',
+            Authorization: `Bearer ${token}`,
+            Accept: "application/json",
           },
         });
-  
+
         if (!response.ok) {
           const message = await response.text();
           throw new Error(`Error ${response.status}: ${message}`);
         }
-  
+
         const data = await response.json();
         setFormData(data);
       } catch (err) {
         console.error(err);
-        setError('Could not load company data.');
+        setError("Could not load company data.");
       }
     };
-  
+
     fetchCompany();
-  }, [companyId]); 
-  
-  
+  }, [companyId]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({
@@ -76,10 +74,10 @@ export default function CompanyDetailsPage() {
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
-    setError('');
+    setError("");
     setFieldErrors({});
-    setSuccessMessage('');
-  
+    setSuccessMessage("");
+
     const token = localStorage.getItem("access_token");
     if (!token) {
       router.push("/login");
@@ -91,46 +89,45 @@ export default function CompanyDetailsPage() {
       setIsLoading(false);
       return;
     }
-  
+
     const payload = {
       name: formData.name.trim(),
       vat_number: formData.vat_number.trim(),
       business_registration_number: formData.business_registration_number.trim(),
     };
-  
+
     try {
       const response = await fetch(`${API_URL}/companies/${companyId}/`, {
-        method: 'PUT',
+        method: "PUT",
         headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`,
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify(payload),
       });
-  
+
       if (response.ok) {
         const updated = await response.json();
         setFormData(updated);
-        setSuccessMessage('Company data successfully edited!');
+        setSuccessMessage("Company data successfully edited!");
         return;
       }
-  
+
       const errorData = await response.json().catch(() => null);
-  
-      if (errorData && typeof errorData === 'object') {
+
+      if (errorData && typeof errorData === "object") {
         setFieldErrors(errorData);
-        setError('Please check company details.');
+        setError("Please check company details.");
       } else {
         setError(`Update failed: ${response.status}`);
       }
-  
     } catch (err) {
       console.error(err);
-      setError((err as Error).message || 'An unexpected error occurred.');
+      setError((err as Error).message || "An unexpected error occurred.");
     } finally {
       setIsLoading(false);
     }
-  };  
+  };
 
   return (
     <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -144,48 +141,46 @@ export default function CompanyDetailsPage() {
       </div>
 
       <Card className="max-w-md mx-auto">
-        {error && (
-          <div className="mb-4 p-3 bg-red-100 text-red-800 rounded-md">
-            {error}
-          </div>
-        )}
+        {error && <div className="mb-4 p-3 bg-red-100 text-red-800 rounded-md">{error}</div>}
 
         {successMessage && (
-          <div className="mb-4 p-3 bg-green-100 text-green-800 rounded-md">
-            {successMessage}
-          </div>
+          <div className="mb-4 p-3 bg-green-100 text-green-800 rounded-md">{successMessage}</div>
         )}
 
         <form onSubmit={handleSave} className="space-y-6">
           <div>
-            <label htmlFor="name" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+            <label
+              htmlFor="name"
+              className="block text-sm font-medium text-gray-700 dark:text-gray-300"
+            >
               Business name
             </label>
             <input
               type="text"
               id="name"
               name="name"
-              value={formData.name || ''}
+              value={formData.name || ""}
               onChange={handleChange}
               required
               className="p-2 mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-red-500 focus:ring-red-500 dark:bg-gray-700 dark:border-gray-600"
             />
             {fieldErrors.name && (
-              <p className="mt-1 text-sm text-red-600 dark:text-red-400">
-                {fieldErrors.name[0]}
-              </p>
+              <p className="mt-1 text-sm text-red-600 dark:text-red-400">{fieldErrors.name[0]}</p>
             )}
           </div>
 
           <div>
-            <label htmlFor="vat_number" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+            <label
+              htmlFor="vat_number"
+              className="block text-sm font-medium text-gray-700 dark:text-gray-300"
+            >
               VAT number
             </label>
             <input
               type="text"
               id="vat_number"
               name="vat_number"
-              value={formData.vat_number || ''}
+              value={formData.vat_number || ""}
               onChange={handleChange}
               required
               className="p-2 mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-red-500 focus:ring-red-500 dark:bg-gray-700 dark:border-gray-600"
@@ -198,14 +193,17 @@ export default function CompanyDetailsPage() {
           </div>
 
           <div>
-            <label htmlFor="business_registration_number" className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+            <label
+              htmlFor="business_registration_number"
+              className="block text-sm font-medium text-gray-700 dark:text-gray-300"
+            >
               Business registry number
             </label>
             <input
               type="text"
               id="business_registration_number"
               name="business_registration_number"
-              value={formData.business_registration_number || ''}
+              value={formData.business_registration_number || ""}
               onChange={handleChange}
               required
               className="p-2 mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-red-500 focus:ring-red-500 dark:bg-gray-700 dark:border-gray-600"
@@ -218,7 +216,7 @@ export default function CompanyDetailsPage() {
           </div>
 
           <Button type="submit" disabled={isLoading} className="w-full">
-            {isLoading ? 'Updating company...' : 'Save Changes'}
+            {isLoading ? "Updating company..." : "Save Changes"}
           </Button>
         </form>
       </Card>

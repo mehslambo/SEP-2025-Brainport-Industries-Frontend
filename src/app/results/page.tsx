@@ -1,11 +1,11 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import Card from "../components/ui/Card";
 import Button from "../components/ui/Button";
 import Link from "next/link";
-import { carbonFootprintApi } from '../../lib/api/carbonFootprintApi';
+import { carbonFootprintApi } from "../../lib/api/carbonFootprintApi";
 
 interface Recommendation {
   id: string;
@@ -29,21 +29,21 @@ interface CarbonFootprintResult {
 
 export default function ResultsPage() {
   const router = useRouter();
-  const [selfAssessmentId, setSelfAssessmentId] = useState('');
+  const [selfAssessmentId, setSelfAssessmentId] = useState("");
   const [result, setResult] = useState<CarbonFootprintResult | null>(null);
   const [isGeneratingDPP, setIsGeneratingDPP] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
 
   useEffect(() => {
     // Get the current assessment ID from localStorage
-    const assessmentId = localStorage.getItem('currentAssessmentId');
+    const assessmentId = localStorage.getItem("currentAssessmentId");
     if (assessmentId) {
       setSelfAssessmentId(assessmentId);
       fetchResults(parseInt(assessmentId));
     } else {
       // Redirect to self-assessment if no assessment ID is found
-      router.push('/self-assessment');
+      router.push("/self-assessment");
     }
   }, [router]);
 
@@ -59,12 +59,12 @@ export default function ResultsPage() {
           const calculatedResult = await carbonFootprintApi.calculateFootprint(assessmentId);
           setResult(calculatedResult);
         } catch (calcError) {
-          setError('Failed to calculate carbon footprint. Please check your input data.');
+          setError("Failed to calculate carbon footprint. Please check your input data.");
           console.error(calcError);
         }
       }
     } catch (err) {
-      setError('Failed to load results. Please try again.');
+      setError("Failed to load results. Please try again.");
       console.error(err);
     } finally {
       setIsLoading(false);
@@ -73,14 +73,14 @@ export default function ResultsPage() {
 
   const handleGenerateDPP = async () => {
     if (!selfAssessmentId) return;
-    
+
     setIsGeneratingDPP(true);
     try {
       const response = await carbonFootprintApi.generateDPP(parseInt(selfAssessmentId));
       // Update result with new DPP information
       setResult(response.result);
     } catch (err) {
-      setError('Failed to generate Digital Product Passport. Please try again.');
+      setError("Failed to generate Digital Product Passport. Please try again.");
       console.error(err);
     } finally {
       setIsGeneratingDPP(false);
@@ -89,9 +89,9 @@ export default function ResultsPage() {
 
   const handleDownloadDPP = async () => {
     if (!result || !result.dpp_file_path) return;
-    
+
     // In a real implementation, this would navigate to a download endpoint
-    alert('Download functionality to be implemented. DPP path: ' + result.dpp_file_path);
+    alert("Download functionality to be implemented. DPP path: " + result.dpp_file_path);
   };
 
   if (isLoading) {
@@ -114,65 +114,67 @@ export default function ResultsPage() {
       </div>
 
       {error && (
-        <div className="max-w-3xl mx-auto mb-6 p-4 bg-red-100 text-red-800 rounded-md">
-          {error}
-        </div>
+        <div className="max-w-3xl mx-auto mb-6 p-4 bg-red-100 text-red-800 rounded-md">{error}</div>
       )}
 
       {result ? (
         <div className="grid gap-8 md:grid-cols-2">
           <Card className="md:col-span-2">
             <h2 className="text-xl font-semibold mb-6">Carbon Footprint Overview</h2>
-            
+
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
               <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-4 text-center">
-                <p className="text-sm font-medium text-gray-500 dark:text-gray-400">Total Carbon Footprint</p>
+                <p className="text-sm font-medium text-gray-500 dark:text-gray-400">
+                  Total Carbon Footprint
+                </p>
                 <p className="text-3xl font-bold text-gray-900 dark:text-white mt-1">
                   {result.total_carbon_footprint.toFixed(1)}
                 </p>
                 <p className="text-sm text-gray-500 dark:text-gray-400">tons CO₂e</p>
               </div>
-              
+
               <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-4 text-center">
-                <p className="text-sm font-medium text-gray-500 dark:text-gray-400">Carbon Intensity</p>
+                <p className="text-sm font-medium text-gray-500 dark:text-gray-400">
+                  Carbon Intensity
+                </p>
                 <p className="text-3xl font-bold text-gray-900 dark:text-white mt-1">
                   {result.carbon_intensity.toFixed(1)}
                 </p>
                 <p className="text-sm text-gray-500 dark:text-gray-400">kg CO₂e per unit</p>
               </div>
-              
+
               <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-4 text-center">
-                <p className="text-sm font-medium text-gray-500 dark:text-gray-400">Circularity Index</p>
+                <p className="text-sm font-medium text-gray-500 dark:text-gray-400">
+                  Circularity Index
+                </p>
                 <p className="text-3xl font-bold text-gray-900 dark:text-white mt-1">
                   {result.circularity_index.toFixed(0)}%
                 </p>
                 <p className="text-sm text-gray-500 dark:text-gray-400">recycled materials</p>
               </div>
             </div>
-            
+
             {/* Placeholder chart */}
             <div className="h-64 bg-gray-100 dark:bg-gray-700 rounded-lg flex items-center justify-center mb-6">
               <p className="text-gray-500 dark:text-gray-400">Carbon footprint breakdown chart</p>
             </div>
-            
+
             <div className="flex flex-wrap justify-center space-x-4">
               {result.dpp_generated ? (
-                <Button onClick={handleDownloadDPP}>
-                  Download Digital Product Passport
-                </Button>
+                <Button onClick={handleDownloadDPP}>Download Digital Product Passport</Button>
               ) : (
                 <Button onClick={handleGenerateDPP} disabled={isGeneratingDPP}>
-                  {isGeneratingDPP ? 'Generating...' : 'Generate Digital Product Passport'}
+                  {isGeneratingDPP ? "Generating..." : "Generate Digital Product Passport"}
                 </Button>
               )}
               <Button variant="outline">Export as CSV</Button>
               <Button variant="outline">Print Report</Button>
             </div>
           </Card>
-          
+
           <Card>
             <h2 className="text-xl font-semibold mb-6">Emissions by Category</h2>
-            
+
             <div className="space-y-4">
               <div className="flex justify-between items-center">
                 <span className="text-sm text-gray-600 dark:text-gray-400">Direct Operations</span>
@@ -181,29 +183,31 @@ export default function ResultsPage() {
                 </span>
               </div>
               <div className="w-full bg-gray-200 rounded-full h-2.5 dark:bg-gray-700">
-                <div 
-                  className="bg-green-600 h-2.5 rounded-full" 
-                  style={{ 
-                    width: `${(result.direct_operations_emissions / result.total_carbon_footprint * 100).toFixed(0)}%` 
+                <div
+                  className="bg-green-600 h-2.5 rounded-full"
+                  style={{
+                    width: `${((result.direct_operations_emissions / result.total_carbon_footprint) * 100).toFixed(0)}%`,
                   }}
                 ></div>
               </div>
-              
+
               <div className="flex justify-between items-center">
-                <span className="text-sm text-gray-600 dark:text-gray-400">Purchased Electricity</span>
+                <span className="text-sm text-gray-600 dark:text-gray-400">
+                  Purchased Electricity
+                </span>
                 <span className="text-sm font-medium">
                   {result.purchased_electricity_emissions.toFixed(1)} tons CO₂e
                 </span>
               </div>
               <div className="w-full bg-gray-200 rounded-full h-2.5 dark:bg-gray-700">
-                <div 
-                  className="bg-green-600 h-2.5 rounded-full" 
-                  style={{ 
-                    width: `${(result.purchased_electricity_emissions / result.total_carbon_footprint * 100).toFixed(0)}%` 
+                <div
+                  className="bg-green-600 h-2.5 rounded-full"
+                  style={{
+                    width: `${((result.purchased_electricity_emissions / result.total_carbon_footprint) * 100).toFixed(0)}%`,
                   }}
                 ></div>
               </div>
-              
+
               <div className="flex justify-between items-center">
                 <span className="text-sm text-gray-600 dark:text-gray-400">Supply Chain</span>
                 <span className="text-sm font-medium">
@@ -211,23 +215,26 @@ export default function ResultsPage() {
                 </span>
               </div>
               <div className="w-full bg-gray-200 rounded-full h-2.5 dark:bg-gray-700">
-                <div 
-                  className="bg-green-600 h-2.5 rounded-full" 
-                  style={{ 
-                    width: `${(result.supply_chain_emissions / result.total_carbon_footprint * 100).toFixed(0)}%` 
+                <div
+                  className="bg-green-600 h-2.5 rounded-full"
+                  style={{
+                    width: `${((result.supply_chain_emissions / result.total_carbon_footprint) * 100).toFixed(0)}%`,
                   }}
                 ></div>
               </div>
             </div>
           </Card>
-          
+
           <Card>
             <h2 className="text-xl font-semibold mb-6">AI Reduction Recommendations</h2>
-            
+
             <div className="space-y-4">
               {result.recommendations && result.recommendations.length > 0 ? (
-                result.recommendations.map((rec) => (
-                  <div key={rec.id} className="p-3 bg-green-50 border border-green-200 rounded-md dark:bg-green-900/20 dark:border-green-900">
+                result.recommendations.map(rec => (
+                  <div
+                    key={rec.id}
+                    className="p-3 bg-green-50 border border-green-200 rounded-md dark:bg-green-900/20 dark:border-green-900"
+                  >
                     <h3 className="font-medium text-green-800 dark:text-green-400">{rec.title}</h3>
                     <p className="text-sm text-green-700 dark:text-green-300 mt-1">
                       {rec.description}
@@ -244,7 +251,7 @@ export default function ResultsPage() {
               )}
             </div>
           </Card>
-          
+
           <div className="md:col-span-2 flex justify-between mt-6">
             <Link href="/supply-chain-data">
               <Button variant="outline">Back to Supply Chain</Button>
@@ -257,7 +264,8 @@ export default function ResultsPage() {
       ) : (
         <div className="text-center">
           <p className="text-lg text-gray-600 dark:text-gray-400 mb-6">
-            No results available. Please complete the assessment process to see your carbon footprint results.
+            No results available. Please complete the assessment process to see your carbon
+            footprint results.
           </p>
           <Link href="/self-assessment">
             <Button>Start Assessment</Button>

@@ -1,23 +1,23 @@
-"use client"
+"use client";
 
-import { ReactNode, useEffect } from "react"
-import ReactDOM from "react-dom"
-import Button from "./Button"
+import { ReactNode, useEffect } from "react";
+import ReactDOM from "react-dom";
+import Button from "./Button";
 
 interface ModalProps {
-  title: string
-  children: ReactNode
-  onClose: () => void
+  title: string;
+  children: ReactNode;
+  onClose: () => void;
 }
 
 export default function Modal({ title, children, onClose }: ModalProps) {
   // Lock background scroll while modal is open
   useEffect(() => {
-    document.body.style.overflow = "hidden"
+    document.body.style.overflow = "hidden";
     return () => {
-      document.body.style.overflow = ""
-    }
-  }, [])
+      document.body.style.overflow = "";
+    };
+  }, []);
 
   // Render modal into document.body via a portal
   return ReactDOM.createPortal(
@@ -30,11 +30,9 @@ export default function Modal({ title, children, onClose }: ModalProps) {
             ×
           </Button>
         </header>
-        <div>
-          {children}
-        </div>
+        <div>{children}</div>
       </div>
     </div>,
     document.body
-  )
+  );
 }
