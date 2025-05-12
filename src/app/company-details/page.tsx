@@ -28,7 +28,7 @@ export default function CompanyDetailsPage() {
       return;
     }
     setCompanyId(id);
-  }, []);
+  }, [router]);
 
   useEffect(() => {
     if (!companyId) return;
@@ -62,7 +62,7 @@ export default function CompanyDetailsPage() {
     };
 
     fetchCompany();
-  }, [companyId]);
+  }, [API_URL, router, companyId]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({

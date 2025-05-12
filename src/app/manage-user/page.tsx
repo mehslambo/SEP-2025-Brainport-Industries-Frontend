@@ -29,7 +29,7 @@ export default function ManageUserPage() {
     } else {
       router.push("/login");
     }
-  }, []);
+  }, [router]);
 
   useEffect(() => {
     const id = localStorage.getItem("selected_company_id");
@@ -38,46 +38,50 @@ export default function ManageUserPage() {
       return;
     }
     setCompanyId(id);
-  }, []);
+  }, [router]);
 
   const [users, setUsers] = useState<AuthenticatedUser[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadingError, setLoadingError] = useState<string | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
 
-  // Returns an array of authenticated users.
-  const getAuthenticatedUsers = async (): Promise<AuthenticatedUser[]> => {
-    if (!token) {
-      return [];
-    }
-
-    try {
-      const response = await fetch(`${API_URL}/companies/${companyId}/list_users/`, {
-        method: "GET",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
-      const data = await response.json();
-      return data as AuthenticatedUser[];
-    } catch (error: any) {
-      setLoadingError(error.message);
-      return [];
-    }
-  };
-
   useEffect(() => {
+    // Returns an array of authenticated users.
+    const getAuthenticatedUsers = async (): Promise<AuthenticatedUser[]> => {
+      if (!token) {
+        return [];
+      }
+
+      try {
+        const response = await fetch(`${API_URL}/companies/${companyId}/list_users/`, {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        const data = await response.json();
+        return data as AuthenticatedUser[];
+      } catch (err: unknown) {
+        if (err instanceof Error) {
+          setLoadingError(err.message);
+        } else {
+          setLoadingError("Something went wrong");
+        }
+        return [];
+      }
+    };
+
     if (token) {
       getAuthenticatedUsers()
         .then(data => setUsers(data))
         .catch(err => setLoadingError(err.message))
         .finally(() => setIsLoading(false));
     }
-  }, [token, refreshKey]); // Rerun when either token or refreshkey updates.
+  }, [API_URL, companyId, token, refreshKey]); // Rerun when either token or refreshkey updates.
 
   const [activeAddingModal, setAddingModal] = useState(false);
   const [userToAdd, setUserToAdd] = useState<string>("");
@@ -111,12 +115,16 @@ export default function ManageUserPage() {
         throw new Error(`Error: ${response.status}`);
       }
 
-      const data = await response.json(); // Should get a response if the api call was successfull.
+      await response.json(); // Should get a response if the api call was successfull.
       setAddingMessage(`Successfully added  ${userToAdd} to the company!`);
       setRefreshKey(prev => prev + 1);
       setUserToAdd("");
-    } catch (err: any) {
-      setAddingError(err.message || "Something went wrong");
+    } catch (err: unknown) {
+      if (err instanceof Error) {
+        setAddingError(err.message);
+      } else {
+        setAddingError("Something went wrong");
+      }
     } finally {
       setIsAddingUser(false);
     }
@@ -146,8 +154,12 @@ export default function ManageUserPage() {
       setRemovalMessage(`Successfully removed ${userToRemove} from the company!`);
       setRefreshKey(prev => prev + 1);
       setUserToRemove("");
-    } catch (err: any) {
-      setRemovingError(err.message || "Something went wrong");
+    } catch (err: unknown) {
+      if (err instanceof Error) {
+        setRemovingError(err.message);
+      } else {
+        setRemovingError("Something went wrong");
+      }
     } finally {
       setIsRemovingUser(false);
     }

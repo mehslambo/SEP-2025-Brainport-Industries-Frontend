@@ -66,7 +66,7 @@ export default function Navbar() {
     };
 
     fetchCompany();
-  }, [companyId]);
+  }, [API_URL, router, companyId]);
 
   // Close profile dropdown when clicking outside
   useEffect(() => {
@@ -100,7 +100,7 @@ export default function Navbar() {
       return;
     }
     setCompanyId(id);
-  }, []);
+  }, [router]);
 
   return (
     <nav className="sticky top-0 z-50 h-16 bg-white shadow-sm dark:bg-gray-900">
