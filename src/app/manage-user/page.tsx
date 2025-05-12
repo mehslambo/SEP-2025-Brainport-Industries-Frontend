@@ -99,6 +99,8 @@ export default function ManageUserPage() {
     if (isAddingUser) return;
 
     setIsAddingUser(true);
+    setRemovalMessage(null);
+    setRemovingError(null);
     setAddingError(null);
 
     try {
@@ -135,6 +137,8 @@ export default function ManageUserPage() {
     if (isRemovingUser) return;
 
     setIsRemovingUser(true);
+    setAddingError(null);
+    setAddingMessage(null);
     setRemovingError(null);
 
     try {
@@ -183,7 +187,7 @@ export default function ManageUserPage() {
                   X{" "}
                 </Button>
               </div>
-              <div className="w-70">
+              <div className="w-100 max-w-full text-center">
                 {" "}
                 Type the username of the user you want to authenticate for this company.{" "}
               </div>
@@ -196,16 +200,17 @@ export default function ManageUserPage() {
                 placeholder="Enter a username"
                 className="w-full border border-gray-300 rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
+
+              {/* Display Adding Message */}
+              {addingMessage && <div className="w-100 max-w-full text-center text-green-500 rounded-md">{addingMessage}</div>}
+
+              {/* Display Adding Error */}
+              {addingError && <div className="w-100 max-w-full text-center text-red-500 rounded-md">{addingError}</div>}
+
               <Button className="w-full" onClick={() => handleAddingUser()}>
                 {" "}
                 Add User To Company{" "}
               </Button>
-
-              {/* Display Adding Message */}
-              {addingMessage && <div className="text-green-500 rounded-md">{addingMessage}</div>}
-
-              {/* Display Adding Error */}
-              {addingError && <div className="text-red-500 rounded-md">{addingError}</div>}
             </div>
           </Card>
         </div>
@@ -227,7 +232,7 @@ export default function ManageUserPage() {
                   X{" "}
                 </Button>
               </div>
-              <div className="w-70">
+              <div className="w-100 max-w-full text-center">
                 {" "}
                 Are you sure you want to remove {userToRemove} from this company?{" "}
               </div>
