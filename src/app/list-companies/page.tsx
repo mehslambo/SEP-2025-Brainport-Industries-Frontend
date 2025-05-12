@@ -83,7 +83,10 @@ export default function ListCompaniesPage() {
             </thead>
             <tbody className="text-xl">
               {companies.map(company => (
-                <tr key={company.id} className="border-b hover:bg-gray-500 transition-colors duration-200">
+                <tr
+                  key={company.id}
+                  className="border-b hover:bg-gray-500 transition-colors duration-200"
+                >
                   <td className="p-2">{company.name}</td>
                   <td className="py-3 px-6 whitespace-nowrap text-left">
                     <div className="flex justify-end w-full">
