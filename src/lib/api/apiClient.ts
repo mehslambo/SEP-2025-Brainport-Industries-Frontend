@@ -20,15 +20,18 @@ export class ApiError extends Error {
 // Types
 export type RequestMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
-export interface RequestOptions {
+export interface RequestOptions<T = Record<string, unknown>> {
   method?: RequestMethod;
-  body?: Record<string, unknown>;
+  body?: T;
   headers?: Record<string, string>;
   requiresAuth?: boolean;
 }
 
 // Core API client function
-export async function apiRequest<T>(endpoint: string, options: RequestOptions = {}): Promise<T> {
+export async function apiRequest<R, T = Record<string, unknown>>(
+  endpoint: string,
+  options: RequestOptions<T> = {}
+): Promise<R> {
   const { method = "GET", body, headers = {}, requiresAuth = true } = options;
 
   // Get authentication token if required
@@ -84,7 +87,7 @@ export async function apiRequest<T>(endpoint: string, options: RequestOptions = 
       throw new ApiError(response.status, errorMessage, data);
     }
 
-    return data as T;
+    return data as R;
   } catch (error) {
     // Catch network errors or JSON parsing errors
     if (!(error instanceof ApiError)) {
@@ -98,9 +101,12 @@ export async function apiRequest<T>(endpoint: string, options: RequestOptions = 
 export function useApi() {
   const router = useRouter();
 
-  const request = async <T>(endpoint: string, options: RequestOptions = {}): Promise<T> => {
+  const request = async <R, T = Record<string, unknown>>(
+    endpoint: string,
+    options: RequestOptions<T> = {}
+  ): Promise<R> => {
     try {
-      return await apiRequest<T>(endpoint, options);
+      return await apiRequest<R, T>(endpoint, options);
     } catch (error) {
       // Handle authentication errors by redirecting to login
       if (error instanceof ApiError && error.status === 401) {
@@ -114,28 +120,28 @@ export function useApi() {
   };
 
   return {
-    get: <T>(endpoint: string, options?: Omit<RequestOptions, "method">) =>
-      request<T>(endpoint, { ...options, method: "GET" }),
+    get: <R>(endpoint: string, options?: Omit<RequestOptions, "method">) =>
+      request<R>(endpoint, { ...options, method: "GET" }),
 
-    post: <T>(
+    post: <R, T = Record<string, unknown>>(
       endpoint: string,
-      body: Record<string, unknown>,
-      options?: Omit<RequestOptions, "method" | "body">
-    ) => request<T>(endpoint, { ...options, method: "POST", body }),
+      body: T,
+      options?: Omit<RequestOptions<T>, "method" | "body">
+    ) => request<R, T>(endpoint, { ...options, method: "POST", body }),
 
-    put: <T>(
+    put: <R, T = Record<string, unknown>>(
       endpoint: string,
-      body: Record<string, unknown>,
-      options?: Omit<RequestOptions, "method" | "body">
-    ) => request<T>(endpoint, { ...options, method: "PUT", body }),
+      body: T,
+      options?: Omit<RequestOptions<T>, "method" | "body">
+    ) => request<R, T>(endpoint, { ...options, method: "PUT", body }),
 
-    patch: <T>(
+    patch: <R, T = Record<string, unknown>>(
       endpoint: string,
-      body: Record<string, unknown>,
-      options?: Omit<RequestOptions, "method" | "body">
-    ) => request<T>(endpoint, { ...options, method: "PATCH", body }),
+      body: T,
+      options?: Omit<RequestOptions<T>, "method" | "body">
+    ) => request<R, T>(endpoint, { ...options, method: "PATCH", body }),
 
-    delete: <T>(endpoint: string, options?: Omit<RequestOptions, "method">) =>
-      request<T>(endpoint, { ...options, method: "DELETE" }),
+    delete: <R>(endpoint: string, options?: Omit<RequestOptions, "method">) =>
+      request<R>(endpoint, { ...options, method: "DELETE" }),
   };
 }

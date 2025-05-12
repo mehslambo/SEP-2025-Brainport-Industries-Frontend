@@ -28,7 +28,7 @@ export const userApi = {
   updateProfile: (data: UserProfileUpdateData) =>
     apiRequest<User>("/user_profile/", {
       method: "PATCH",
-      body: data,
+      body: data as unknown as Record<string, unknown>,
     }),
 
   // Delete the current user's account
@@ -41,6 +41,6 @@ export const userApi = {
   changePassword: (data: PasswordChangeData) =>
     apiRequest("/change_password/", {
       method: "POST",
-      body: data,
+      body: data as unknown as Record<string, unknown>,
     }),
 };

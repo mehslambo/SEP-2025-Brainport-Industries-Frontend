@@ -35,7 +35,7 @@ export const authApi = {
   login: (credentials: LoginCredentials) =>
     apiRequest<AuthTokens>("/login/", {
       method: "POST",
-      body: credentials,
+      body: credentials as unknown as Record<string, unknown>,
       requiresAuth: false,
     }),
 
@@ -43,7 +43,7 @@ export const authApi = {
   register: (userData: RegisterData) =>
     apiRequest<RegisterResponse>("/register/", {
       method: "POST",
-      body: userData,
+      body: userData as unknown as Record<string, unknown>,
       requiresAuth: false,
     }),
 
@@ -51,7 +51,7 @@ export const authApi = {
   refreshToken: (refreshToken: string) =>
     apiRequest<{ access: string }>("/token/refresh/", {
       method: "POST",
-      body: { refresh: refreshToken },
+      body: { refresh: refreshToken } as Record<string, unknown>,
       requiresAuth: false,
     }),
 };
