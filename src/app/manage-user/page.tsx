@@ -202,10 +202,18 @@ export default function ManageUserPage() {
               />
 
               {/* Display Adding Message */}
-              {addingMessage && <div className="w-100 max-w-full text-center text-green-500 rounded-md">{addingMessage}</div>}
+              {addingMessage && (
+                <div className="w-100 max-w-full text-center text-green-500 rounded-md">
+                  {addingMessage}
+                </div>
+              )}
 
               {/* Display Adding Error */}
-              {addingError && <div className="w-100 max-w-full text-center text-red-500 rounded-md">{addingError}</div>}
+              {addingError && (
+                <div className="w-100 max-w-full text-center text-red-500 rounded-md">
+                  {addingError}
+                </div>
+              )}
 
               <Button className="w-full" onClick={() => handleAddingUser()}>
                 {" "}
