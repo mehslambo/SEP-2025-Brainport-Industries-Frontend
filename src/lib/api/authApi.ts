@@ -1,4 +1,4 @@
-import { apiRequest } from './apiClient';
+import { apiRequest } from "./apiClient";
 
 export interface LoginCredentials {
   username: string;
@@ -32,26 +32,26 @@ export interface RegisterResponse {
 
 export const authApi = {
   // Login a user with username/password
-  login: (credentials: LoginCredentials) => 
-    apiRequest<AuthTokens>('/login/', { 
-      method: 'POST', 
-      body: credentials, 
-      requiresAuth: false 
+  login: (credentials: LoginCredentials) =>
+    apiRequest<AuthTokens>("/login/", {
+      method: "POST",
+      body: credentials,
+      requiresAuth: false,
     }),
 
   // Register a new user
-  register: (userData: RegisterData) => 
-    apiRequest<RegisterResponse>('/register/', {
-      method: 'POST', 
-      body: userData, 
-      requiresAuth: false 
+  register: (userData: RegisterData) =>
+    apiRequest<RegisterResponse>("/register/", {
+      method: "POST",
+      body: userData,
+      requiresAuth: false,
     }),
 
   // Refresh the access token using the refresh token
-  refreshToken: (refreshToken: string) => 
-    apiRequest<{ access: string }>('/token/refresh/', {
-      method: 'POST', 
+  refreshToken: (refreshToken: string) =>
+    apiRequest<{ access: string }>("/token/refresh/", {
+      method: "POST",
       body: { refresh: refreshToken },
-      requiresAuth: false
+      requiresAuth: false,
     }),
 };

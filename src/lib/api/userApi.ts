@@ -1,4 +1,4 @@
-import { apiRequest } from './apiClient';
+import { apiRequest } from "./apiClient";
 
 export interface User {
   id: number;
@@ -22,26 +22,25 @@ export interface PasswordChangeData {
 
 export const userApi = {
   // Get the current user's profile
-  getProfile: () => 
-    apiRequest<User>('/user_profile/'),
-  
+  getProfile: () => apiRequest<User>("/user_profile/"),
+
   // Update the current user's profile
-  updateProfile: (data: UserProfileUpdateData) => 
-    apiRequest<User>('/user_profile/', { 
-      method: 'PATCH', 
-      body: data 
+  updateProfile: (data: UserProfileUpdateData) =>
+    apiRequest<User>("/user_profile/", {
+      method: "PATCH",
+      body: data,
     }),
-  
+
   // Delete the current user's account
-  deleteAccount: () => 
-    apiRequest('/user_profile/', { 
-      method: 'DELETE' 
+  deleteAccount: () =>
+    apiRequest("/user_profile/", {
+      method: "DELETE",
     }),
-  
+
   // Change the current user's password
-  changePassword: (data: PasswordChangeData) => 
-    apiRequest('/change_password/', { 
-      method: 'POST', 
-      body: data 
+  changePassword: (data: PasswordChangeData) =>
+    apiRequest("/change_password/", {
+      method: "POST",
+      body: data,
     }),
 };

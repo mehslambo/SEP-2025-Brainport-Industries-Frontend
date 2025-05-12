@@ -1,4 +1,5 @@
-import { useRouter } from 'next/navigation';
+// src/lib/api/apiClient.ts
+import { useRouter } from "next/navigation";
 
 // Base configuration
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
@@ -6,41 +7,33 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
 // Error class for API errors
 export class ApiError extends Error {
   status: number;
-  data: any;
-  
-  constructor(status: number, message: string, data?: any) {
+  data: unknown;
+
+  constructor(status: number, message: string, data?: unknown) {
     super(message);
-    this.name = 'ApiError';
+    this.name = "ApiError";
     this.status = status;
     this.data = data;
   }
 }
 
 // Types
-export type RequestMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+export type RequestMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
 export interface RequestOptions {
   method?: RequestMethod;
-  body?: any;
+  body?: Record<string, unknown>;
   headers?: Record<string, string>;
   requiresAuth?: boolean;
 }
 
 // Core API client function
-export async function apiRequest<T = any>(
-  endpoint: string, 
-  options: RequestOptions = {}
-): Promise<T> {
-  const { 
-    method = 'GET', 
-    body, 
-    headers = {}, 
-    requiresAuth = true 
-  } = options;
+export async function apiRequest<T>(endpoint: string, options: RequestOptions = {}): Promise<T> {
+  const { method = "GET", body, headers = {}, requiresAuth = true } = options;
 
   // Get authentication token if required
   const token = requiresAuth ? localStorage.getItem("access_token") : null;
-  
+
   // If auth is required but no token is present, throw an error
   if (requiresAuth && !token) {
     throw new ApiError(401, "Authentication required");
@@ -48,13 +41,13 @@ export async function apiRequest<T = any>(
 
   // Prepare headers
   const requestHeaders: HeadersInit = {
-    'Content-Type': 'application/json',
+    "Content-Type": "application/json",
     ...headers,
   };
 
   // Add auth header if token exists
   if (token) {
-    requestHeaders['Authorization'] = `Bearer ${token}`;
+    requestHeaders["Authorization"] = `Bearer ${token}`;
   }
 
   // Prepare request options
@@ -64,7 +57,7 @@ export async function apiRequest<T = any>(
   };
 
   // Add body for non-GET requests
-  if (body && method !== 'GET') {
+  if (body && method !== "GET") {
     requestOptions.body = JSON.stringify(body);
   }
 
@@ -73,9 +66,9 @@ export async function apiRequest<T = any>(
     const response = await fetch(`${API_URL}${endpoint}`, requestOptions);
 
     // Parse response
-    let data;
-    const contentType = response.headers.get('content-type');
-    if (contentType && contentType.includes('application/json')) {
+    let data: unknown;
+    const contentType = response.headers.get("content-type");
+    if (contentType && contentType.includes("application/json")) {
       data = await response.json();
     } else {
       data = await response.text();
@@ -83,24 +76,19 @@ export async function apiRequest<T = any>(
 
     // Handle errors
     if (!response.ok) {
-      throw new ApiError(
-        response.status,
-        typeof data === 'object' && data?.detail 
-          ? data.detail 
-          : `API Error: ${response.status}`,
-        data
-      );
+      const errorMessage =
+        typeof data === "object" && data !== null && "detail" in data
+          ? String(data.detail)
+          : `API Error: ${response.status}`;
+
+      throw new ApiError(response.status, errorMessage, data);
     }
 
-    return data;
+    return data as T;
   } catch (error) {
     // Catch network errors or JSON parsing errors
     if (!(error instanceof ApiError)) {
-      throw new ApiError(
-        0, 
-        error instanceof Error ? error.message : "Network error",
-        null
-      );
+      throw new ApiError(0, error instanceof Error ? error.message : "Network error", null);
     }
     throw error;
   }
@@ -110,18 +98,15 @@ export async function apiRequest<T = any>(
 export function useApi() {
   const router = useRouter();
 
-  const request = async <T = any>(
-    endpoint: string,
-    options: RequestOptions = {}
-  ): Promise<T> => {
+  const request = async <T>(endpoint: string, options: RequestOptions = {}): Promise<T> => {
     try {
       return await apiRequest<T>(endpoint, options);
     } catch (error) {
       // Handle authentication errors by redirecting to login
       if (error instanceof ApiError && error.status === 401) {
         // Only redirect if we're in the browser
-        if (typeof window !== 'undefined') {
-          router.push('/login');
+        if (typeof window !== "undefined") {
+          router.push("/login");
         }
       }
       throw error;
@@ -129,19 +114,28 @@ export function useApi() {
   };
 
   return {
-    get: <T = any>(endpoint: string, options?: Omit<RequestOptions, 'method'>) => 
-      request<T>(endpoint, { ...options, method: 'GET' }),
-    
-    post: <T = any>(endpoint: string, body: any, options?: Omit<RequestOptions, 'method' | 'body'>) => 
-      request<T>(endpoint, { ...options, method: 'POST', body }),
-    
-    put: <T = any>(endpoint: string, body: any, options?: Omit<RequestOptions, 'method' | 'body'>) => 
-      request<T>(endpoint, { ...options, method: 'PUT', body }),
-    
-    patch: <T = any>(endpoint: string, body: any, options?: Omit<RequestOptions, 'method' | 'body'>) => 
-      request<T>(endpoint, { ...options, method: 'PATCH', body }),
-    
-    delete: <T = any>(endpoint: string, options?: Omit<RequestOptions, 'method'>) => 
-      request<T>(endpoint, { ...options, method: 'DELETE' }),
+    get: <T>(endpoint: string, options?: Omit<RequestOptions, "method">) =>
+      request<T>(endpoint, { ...options, method: "GET" }),
+
+    post: <T>(
+      endpoint: string,
+      body: Record<string, unknown>,
+      options?: Omit<RequestOptions, "method" | "body">
+    ) => request<T>(endpoint, { ...options, method: "POST", body }),
+
+    put: <T>(
+      endpoint: string,
+      body: Record<string, unknown>,
+      options?: Omit<RequestOptions, "method" | "body">
+    ) => request<T>(endpoint, { ...options, method: "PUT", body }),
+
+    patch: <T>(
+      endpoint: string,
+      body: Record<string, unknown>,
+      options?: Omit<RequestOptions, "method" | "body">
+    ) => request<T>(endpoint, { ...options, method: "PATCH", body }),
+
+    delete: <T>(endpoint: string, options?: Omit<RequestOptions, "method">) =>
+      request<T>(endpoint, { ...options, method: "DELETE" }),
   };
 }

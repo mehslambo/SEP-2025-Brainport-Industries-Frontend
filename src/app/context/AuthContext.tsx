@@ -97,8 +97,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(userData);
     } catch (error) {
       console.error("Login failed:", error);
-      throw error instanceof ApiError 
-        ? new Error(error.message) 
+      throw error instanceof ApiError
+        ? new Error(error.message)
         : new Error("Login failed. Please try again.");
     } finally {
       setIsLoading(false);
@@ -116,15 +116,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       console.error("Registration failed:", error);
       if (error instanceof ApiError) {
         // Extract field-specific errors if available
-        if (typeof error.data === 'object' && error.data !== null) {
+        if (typeof error.data === "object" && error.data !== null) {
           const fieldErrors = Object.entries(error.data)
             .map(([field, errors]) => {
               // Handle both string and array error messages
               const errorMsg = Array.isArray(errors) ? errors[0] : errors;
               return `${field}: ${errorMsg}`;
             })
-            .join('. ');
-          
+            .join(". ");
+
           if (fieldErrors) {
             throw new Error(fieldErrors);
           }

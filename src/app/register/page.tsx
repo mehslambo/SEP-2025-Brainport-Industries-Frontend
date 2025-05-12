@@ -6,7 +6,7 @@ import Link from "next/link";
 import Card from "../components/ui/Card";
 import Button from "../components/ui/Button";
 import { useAuth } from "../context/AuthContext";
-import { RegisterData } from "@/lib/api/authApi"; 
+import { RegisterData } from "@/lib/api/authApi";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -54,7 +54,7 @@ export default function RegisterPage() {
     try {
       // Use the register method from AuthContext which now uses our API client
       await register(formData);
-      
+
       // Redirect to home page or dashboard on success
       router.push("/");
     } catch (err) {
