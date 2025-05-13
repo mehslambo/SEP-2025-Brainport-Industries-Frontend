@@ -112,7 +112,7 @@ export default function ProductDataSharing() {
           product_name: request.product_name,
           requesting_company_name: getCompanyName(request.requester),
           status: request.status,
-          formattedDate: new Date(request.created_at).toString(),
+          formatted_date: new Date(request.created_at).toLocaleString(),
         }));
 
         return displayData as DataSharingRequestDisplay[];
@@ -150,11 +150,13 @@ export default function ProductDataSharing() {
     if (isApprovingUser) return;
 
     setIsApprovingUser(true);
-    setDenyMessage(null);
+    setApproveError(null);
+    setApproveMessage(null);
     setDenyError(null);
+    setDenyMessage(null);
 
     try {
-      const response = await fetch(`${API_URL}/companies/${companyId}/product_sharing_request/bulk_approve/`, {
+      const response = await fetch(`${API_URL}/companies/${companyId}/product_sharing_requests/bulk_approve/`, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -189,6 +191,8 @@ export default function ProductDataSharing() {
     setIsDenyingRequest(true);
     setApproveError(null);
     setApproveMessage(null);
+    setDenyError(null);
+    setDenyMessage(null);
 
     try {
       const response = await fetch(`${API_URL}/companies/${companyId}/product_sharing_requests/bulk_deny/`, {
@@ -310,17 +314,17 @@ export default function ProductDataSharing() {
         <Card className="max-w-[90vw]">
           <div className="overflow-x-auto">
             <table className="min-w-full table-auto">
-              <thead className="border-b uppercase text-md">
+              <thead className="border-b uppercase text-xl">
                 <tr>
-                  <th className="py-3 px-6 text-center">Request Id</th>
-                  <th className="py-3 px-6 text-center">Product Name</th>
-                  <th className="py-3 px-6 text-center">Requesting Company</th>
-                  <th className="py-3 px-6 text-center">Status</th>
-                  <th className="py-3 px-6 text-center">Request Date</th>
-                  <th className="py-3 px-6 text-center">Action</th>
+                  <th className="py-3 px-6 text-left">Request Id</th>
+                  <th className="py-3 px-6 text-left">Product Name</th>
+                  <th className="py-3 px-6 text-left">Requesting Company</th>
+                  <th className="py-3 px-6 text-left">Status</th>
+                  <th className="py-3 px-6 text-left">Request Date</th>
+                  <th className="py-3 px-6 text-left">Action</th>
                 </tr>
               </thead>
-              <tbody className="text-sm">
+              <tbody className="text-lg">
                 {/* Map all requests to an actual div */}
                 {isLoading && (
                   <tr>
@@ -337,32 +341,46 @@ export default function ProductDataSharing() {
                   requests.map(request => (
                     <tr
                       key={request.id}
-                      className="border-b border-gray-200 hover:bg-slate-700 transition"
+                      className="border-b hover:bg-slate-700 transition"
                     >
-                      <td className="py-3 px-6 text-center whitespace-nowrap">{request.id}</td>
-                      <td className="py-3 px-6 text-center">{request.product_name}</td>
-                      <td className="py-3 px-6 text-center">{request.requesting_company_name}</td>
-                      <td className="py-3 px-6 text-center">{request.status}</td>
-                      <td className="py-3 px-6 text-center">{request.formatted_date ?? "No date found"}</td>
-                      <td className="py-1 px-6 flex">
-                        <button
-                          className="flex justify-center items-center w-full py-2 text-green-500 hover:text-green-700"
-                          onClick={() => {
-                            setRequestToApprove(request.id.toString());
-                            setApprovingModal(true);
-                          }}
-                        >
-                          <Check size={18} />
-                        </button>
-                        <button
-                          className="flex justify-center items-center w-full py-2 text-red-500 hover:text-red-700"
-                          onClick={() => {
-                            setRequestToDeny(request.id.toString());
-                            setDenyModal(true);
-                          }}
-                        >
-                          <Trash size={18} />
-                        </button>
+                      <td className="py-3 px-6 text-left whitespace-nowrap">{request.id}</td>
+                      <td className="py-3 px-6 text-left">{request.product_name}</td>
+                      <td className="py-3 px-6 text-left">{request.requesting_company_name}</td>
+                      <td
+                        className={`py-3 px-6 text-left ${
+                          request.status == "Accepted"
+                            ? "text-green-500"
+                            : request.status == "Pending"
+                            ? "text-yellow-500"
+                            : request.status == "Rejected"
+                            ? "text-red-500"
+                            : "text-gray-500"
+                        }`}
+                      >
+                        {request.status}
+                      </td>
+                      <td className="py-3 px-6 text-left">{request.formatted_date ?? "No date found"}</td>
+                      <td className="py-3 px-6">
+                        <div className="flex justify-center items-center gap-4">
+                          <button
+                            className="text-green-500 hover:text-green-700"
+                            onClick={() => {
+                              setRequestToApprove(request.id.toString());
+                              setApprovingModal(true);
+                            }}
+                          >
+                            <Check size={24} />
+                          </button>
+                          <button
+                            className="text-red-500 hover:text-red-700"
+                            onClick={() => {
+                              setRequestToDeny(request.id.toString());
+                              setDenyModal(true);
+                            }}
+                          >
+                            <Trash size={24} />
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))}
