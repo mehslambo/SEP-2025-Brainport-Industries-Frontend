@@ -9,7 +9,7 @@ import { Check, Trash } from "lucide-react";
 enum Status {
   Pending = "Pending",
   Accepted = "Accepted",
-  Rejected = "Rejected"
+  Rejected = "Rejected",
 }
 
 interface DataSharingRequestAPI {
@@ -62,7 +62,7 @@ export default function ProductDataSharing() {
 
   useEffect(() => {
     if (!token) {
-        return;
+      return;
     }
 
     const getCompanyName = async (requesting_company_id: number): Promise<string> => {
@@ -90,16 +90,19 @@ export default function ProductDataSharing() {
         }
         return "";
       }
-    }
+    };
 
     const getRequests = async (): Promise<DataSharingRequestDisplay[]> => {
       try {
-        const response = await fetch(`${API_URL}/companies/${companyId}/product_sharing_requests/`, {
-          method: "GET",
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        });
+        const response = await fetch(
+          `${API_URL}/companies/${companyId}/product_sharing_requests/`,
+          {
+            method: "GET",
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
 
         if (!response.ok) {
           throw new Error(`HTTP error! status: ${response.status}`);
@@ -107,13 +110,15 @@ export default function ProductDataSharing() {
 
         const APIdata = await response.json();
 
-        const displayData: DataSharingRequestDisplay[] = APIdata.map((request: DataSharingRequestAPI) => ({
-          id: request.id,
-          product_name: request.product_name,
-          requesting_company_name: getCompanyName(request.requester),
-          status: request.status,
-          formatted_date: new Date(request.created_at).toLocaleString(),
-        }));
+        const displayData: DataSharingRequestDisplay[] = APIdata.map(
+          (request: DataSharingRequestAPI) => ({
+            id: request.id,
+            product_name: request.product_name,
+            requesting_company_name: getCompanyName(request.requester),
+            status: request.status,
+            formatted_date: new Date(request.created_at).toLocaleString(),
+          })
+        );
 
         return displayData as DataSharingRequestDisplay[];
       } catch (err: unknown) {
@@ -156,14 +161,17 @@ export default function ProductDataSharing() {
     setDenyMessage(null);
 
     try {
-      const response = await fetch(`${API_URL}/companies/${companyId}/product_sharing_requests/bulk_approve/`, {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ ids: [requestToApprove] }),
-      });
+      const response = await fetch(
+        `${API_URL}/companies/${companyId}/product_sharing_requests/bulk_approve/`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ ids: [requestToApprove] }),
+        }
+      );
 
       if (!response.ok) {
         throw new Error(`Error: ${response.status}`);
@@ -195,14 +203,17 @@ export default function ProductDataSharing() {
     setDenyMessage(null);
 
     try {
-      const response = await fetch(`${API_URL}/companies/${companyId}/product_sharing_requests/bulk_deny/`, {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ ids: [requestToDeny] }),
-      });
+      const response = await fetch(
+        `${API_URL}/companies/${companyId}/product_sharing_requests/bulk_deny/`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ ids: [requestToDeny] }),
+        }
+      );
 
       if (!response.ok) {
         throw new Error(`Error: ${response.status}`);
@@ -245,7 +256,8 @@ export default function ProductDataSharing() {
                 Are you sure you want to approve request: {requestToApprove}?{" "}
               </div>
 
-              <Button className="w-full" 
+              <Button
+                className="w-full"
                 onClick={() => {
                   handleApproveUser();
                   setApprovingModal(false);
@@ -270,8 +282,7 @@ export default function ProductDataSharing() {
                   {" "}
                   Remove User{" "}
                 </div>
-                <Button 
-                  className="flex-none" onClick={() => setDenyModal(false)}>
+                <Button className="flex-none" onClick={() => setDenyModal(false)}>
                   {" "}
                   X{" "}
                 </Button>
@@ -339,10 +350,7 @@ export default function ProductDataSharing() {
                 {!isLoading &&
                   !loadingError &&
                   requests.map(request => (
-                    <tr
-                      key={request.id}
-                      className="border-b hover:bg-slate-700 transition"
-                    >
+                    <tr key={request.id} className="border-b hover:bg-slate-700 transition">
                       <td className="py-3 px-6 text-left whitespace-nowrap">{request.id}</td>
                       <td className="py-3 px-6 text-left">{request.product_name}</td>
                       <td className="py-3 px-6 text-left">{request.requesting_company_name}</td>
@@ -351,15 +359,17 @@ export default function ProductDataSharing() {
                           request.status == "Accepted"
                             ? "text-green-500"
                             : request.status == "Pending"
-                            ? "text-yellow-500"
-                            : request.status == "Rejected"
-                            ? "text-red-500"
-                            : "text-gray-500"
+                              ? "text-yellow-500"
+                              : request.status == "Rejected"
+                                ? "text-red-500"
+                                : "text-gray-500"
                         }`}
                       >
                         {request.status}
                       </td>
-                      <td className="py-3 px-6 text-left">{request.formatted_date ?? "No date found"}</td>
+                      <td className="py-3 px-6 text-left">
+                        {request.formatted_date ?? "No date found"}
+                      </td>
                       <td className="py-3 px-6">
                         <div className="flex justify-center items-center gap-4">
                           <button
