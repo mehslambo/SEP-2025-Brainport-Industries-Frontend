@@ -1,19 +1,25 @@
 "use client";
 
-// We definitely need this for the register page implementation
-import Card from "../components/ui/Card";
-import Button from "../components/ui/Button";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Info } from "lucide-react";
+import Link from "next/link";
+import Card from "../components/ui/Card";
+import Button from "../components/ui/Button";
+import { Info, Plus, ChevronLeft, ChevronRight, Filter, Search } from "lucide-react";
+import EmptyState from "../components/ui/EmptyState";
+import ErrorBanner from "../components/ui/ErrorBanner";
+import LoadingSkeleton from "../components/ui/LoadingSkeleton";
 
 type Product = {
-  company_name: string;
-  product_name: string;
+  id: string;
+  name: string;
   sku: string;
-  status: "Imported" | "Estimated" | "Pending" | string;
-  pcf_calculation_method: string;
-  pcf_value: string;
+  manufacturer: string;
+  description?: string;
+  is_public: boolean;
+  co_2_emissions_override?: number;
+  // Backend fields
+  supplier: string;
 };
 
 export default function ProductListPage() {
@@ -23,12 +29,23 @@ export default function ProductListPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [rowsPerPage] = useState(15);
+  const [selectedStatusFilter, setSelectedStatusFilter] = useState<string | null>(null);
+  const [isFilterOpen, setIsFilterOpen] = useState(false);
+  const [companyName, setCompanyName] = useState("");
 
-  const rowsPerPage = 15;
-  const companyPk = 2; // Replace with actual company_pk
   const router = useRouter();
+  
+  // Get the company ID from localStorage
+  const companyId = localStorage.getItem("selected_company_id");
+  
+  // API URL from environment variables with fallback
+  const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
 
-  const getStatusColor = (status: string) => {
+  const getStatusColor = (product: Product) => {
+    // Determine status based on product data
+    const status = getProductStatus(product);
+    
     switch (status) {
       case "Imported":
         return "bg-green-100 text-green-700";
@@ -41,165 +58,392 @@ export default function ProductListPage() {
     }
   };
 
+  // Helper function to determine product status
+  const getProductStatus = (product: Product): string => {
+    if (product.co_2_emissions_override !== undefined && product.co_2_emissions_override > 0) {
+      return "Estimated";
+    }
+    
+    // We would need to check if this product has emissions data
+    // For now, default to "Pending" if no override is set
+    return "Pending";
+  };
+
+  // Get PCF calculation method
+  const getPCFMethod = (product: Product): string => {
+    if (product.co_2_emissions_override !== undefined && product.co_2_emissions_override > 0) {
+      return "Emission Factor";
+    }
+    return "Pending";
+  };
+
+  // Get PCF value as formatted string
+  const getPCFValue = (product: Product): string => {
+    if (product.co_2_emissions_override !== undefined && product.co_2_emissions_override > 0) {
+      return `${product.co_2_emissions_override} kg CO2e`;
+    }
+    return "Pending";
+  };
+
+  // Fetch company data to display the name
   useEffect(() => {
-    async function fetchProducts() {
+    const fetchCompanyData = async () => {
+      if (!companyId) return;
+      
       try {
         const token = localStorage.getItem("access_token");
         if (!token) {
           router.push("/login");
           return;
         }
-        const res = await fetch(
-          `https://carboninsight.win.tue.nl/api/companies/${companyPk}/products/`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-              "Content-Type": "application/json",
-            },
-          }
-        );
 
-        if (!res.ok) throw new Error("Failed to fetch products");
+        const response = await fetch(`${API_URL}/companies/${companyId}/`, {
+          headers: {
+            "Authorization": `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        });
 
-        const data = await res.json();
+        if (!response.ok) {
+          throw new Error(`Failed to fetch company data: ${response.status}`);
+        }
 
-        // might not b necessary: transforming api data to match local type if needed
-        const transformed: Product[] = data.map((p: Product) => ({
-          company_name: p.company_name ?? "Unknown",
-          product_name: p.product_name,
-          sku: p.sku,
-          status: p.status,
-          pcf_calculation_method: p.pcf_calculation_method,
-          pcf_value: p.pcf_value,
-        }));
+        const data = await response.json();
+        setCompanyName(data.name);
+      } catch (err) {
+        console.error("Error fetching company data:", err);
+      }
+    };
 
-        setProducts(transformed);
-        setFilteredProducts(transformed);
-      } catch (err: unknown) {
+    fetchCompanyData();
+  }, [API_URL, companyId, router]);
+
+  useEffect(() => {
+    if (!companyId) {
+      setError("No company selected. Please select a company first.");
+      setLoading(false);
+      return;
+    }
+
+    const fetchProducts = async () => {
+      try {
+        const token = localStorage.getItem("access_token");
+        if (!token) {
+          router.push("/login");
+          return;
+        }
+
+        setLoading(true);
+        const response = await fetch(`${API_URL}/companies/${companyId}/products/`, {
+          headers: {
+            "Authorization": `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        });
+
+        if (!response.ok) {
+          throw new Error(`Failed to fetch products: ${response.status}`);
+        }
+
+        const data = await response.json();
+        setProducts(data);
+        setFilteredProducts(data);
+      } catch (err) {
+        console.error("Error fetching products:", err);
         if (err instanceof Error) {
           setError(err.message);
         } else {
-          setError("Something went wrong");
+          setError("An unknown error occurred while fetching products");
         }
       } finally {
         setLoading(false);
       }
-    }
+    };
 
     fetchProducts();
-  }, [companyPk, router]);
+  }, [API_URL, companyId, router]);
 
-  //search stuff
+  // Search and filter products
   useEffect(() => {
-    const filtered = products.filter(product =>
-      product.company_name.toLowerCase().includes(searchQuery.toLowerCase())
-    );
+    let filtered = [...products];
+    
+    // Apply search
+    if (searchQuery) {
+      filtered = filtered.filter(
+        product => 
+          product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          product.sku.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          product.manufacturer.toLowerCase().includes(searchQuery.toLowerCase())
+      );
+    }
+    
+    // Apply status filter
+    if (selectedStatusFilter) {
+      filtered = filtered.filter(product => getProductStatus(product) === selectedStatusFilter);
+    }
+    
     setFilteredProducts(filtered);
     setCurrentPage(1);
-  }, [searchQuery, products]);
+  }, [searchQuery, products, selectedStatusFilter]);
 
+  // Pagination calculation
+  const totalPages = Math.ceil(filteredProducts.length / rowsPerPage);
   const paginatedProducts = filteredProducts.slice(
     (currentPage - 1) * rowsPerPage,
     currentPage * rowsPerPage
   );
 
+  const navigateToProductDetails = (productId: string) => {
+    router.push(`/product-list/${productId}`);
+  };
+
   return (
     <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div className="flex justify-between items-center mb-4">
-        <h1 className="text-3xl font-bold">Products</h1>
-        <Button className="bg-black text-white rounded-full px-4 py-2 text-xl">+</Button>
+      <div className="flex justify-between items-center mb-6">
+        <div>
+          <h1 className="text-3xl font-bold">Products</h1>
+          <p className="text-gray-500 mt-1">
+            {companyName ? `Manage products for ${companyName}` : 'Manage your product catalog and carbon footprint data'}
+          </p>
+        </div>
+        <Link href="/product-list/add-product">
+          <Button className="flex items-center gap-2">
+            <Plus size={16} />
+            <span>Add Product</span>
+          </Button>
+        </Link>
       </div>
 
-      {/* Search Bar */}
-      <div className="mb-6">
-        <input
-          type="text"
-          placeholder="Search by company name..."
-          value={searchQuery}
-          onChange={e => setSearchQuery(e.target.value)}
-          className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-        />
+      {/* Search and Filter Bar */}
+      <div className="mb-6 flex flex-col sm:flex-row gap-3">
+        <div className="relative flex-grow">
+          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+            <Search className="h-5 w-5 text-gray-400" />
+          </div>
+          <input
+            type="text"
+            placeholder="Search products..."
+            value={searchQuery}
+            onChange={e => setSearchQuery(e.target.value)}
+            className="p-2 pl-10 block w-full border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 dark:bg-gray-700 dark:border-gray-600"
+          />
+        </div>
+        
+        <div className="sm:ml-3">
+          <Button 
+            variant="outline" 
+            className="flex items-center gap-2"
+            onClick={() => setIsFilterOpen(!isFilterOpen)}
+          >
+            <Filter size={16} />
+            <span>Filter</span>
+          </Button>
+        </div>
       </div>
 
-      <Card className="p-4">
+      {/* Filter options */}
+      {isFilterOpen && (
+        <Card className="mb-6 p-4">
+          <h3 className="font-medium mb-3">Filter by Status</h3>
+          <div className="flex flex-wrap gap-2">
+            <button
+              onClick={() => setSelectedStatusFilter(null)}
+              className={`px-3 py-1 rounded-full text-sm ${
+                selectedStatusFilter === null
+                ? "bg-gray-800 text-white"
+                : "bg-gray-100 text-gray-700"
+              }`}
+            >
+              All
+            </button>
+            <button
+              onClick={() => setSelectedStatusFilter("Imported")}
+              className={`px-3 py-1 rounded-full text-sm ${
+                selectedStatusFilter === "Imported"
+                ? "bg-green-600 text-white"
+                : "bg-green-100 text-green-700"
+              }`}
+            >
+              Imported
+            </button>
+            <button
+              onClick={() => setSelectedStatusFilter("Estimated")}
+              className={`px-3 py-1 rounded-full text-sm ${
+                selectedStatusFilter === "Estimated"
+                ? "bg-red-600 text-white"
+                : "bg-red-100 text-red-700"
+              }`}
+            >
+              Estimated
+            </button>
+            <button
+              onClick={() => setSelectedStatusFilter("Pending")}
+              className={`px-3 py-1 rounded-full text-sm ${
+                selectedStatusFilter === "Pending"
+                ? "bg-yellow-600 text-white"
+                : "bg-yellow-100 text-yellow-700"
+              }`}
+            >
+              Pending
+            </button>
+          </div>
+        </Card>
+      )}
+
+      <Card className="overflow-hidden">
         {loading ? (
-          <p>Loading products...</p>
+          <div className="p-4">
+            <LoadingSkeleton count={5} />
+          </div>
         ) : error ? (
-          <p className="text-red-500">{error}</p>
-        ) : (
-          <table className="min-w-full text-sm">
-            <thead>
-              <tr className="text-left border-b">
-                <th className="p-2">Company</th>
-                <th className="p-2">Product name</th>
-                <th className="p-2">SKU</th>
-                <th className="p-2">Status</th>
-                <th className="p-2">PCF calculation method</th>
-                <th className="p-2">PCF</th>
-              </tr>
-            </thead>
-            <tbody>
-              {paginatedProducts.map((product, idx) => (
-                <tr key={idx} className="border-b hover:bg-gray-50">
-                  <td className="p-2">{product.company_name}</td>
-                  <td className="p-2">{product.product_name}</td>
-                  <td className="p-2">{product.sku}</td>
-                  <td className="p-2">
-                    <span
-                      className={`text-xs font-medium px-2 py-1 rounded ${getStatusColor(product.status)}`}
-                    >
-                      {product.status}
-                    </span>
-                  </td>
-                  <td className="p-2">{product.pcf_calculation_method}</td>
-                  <td className="p-2 flex items-center gap-1">
-                    {product.pcf_value}
-                    <Info className="w-4 h-4 text-gray-400" />
-                  </td>
-                </tr>
-              ))}
-              {paginatedProducts.length === 0 && (
-                <tr>
-                  <td colSpan={6} className="text-center text-gray-500 py-4">
-                    No products found.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        )}
-
-        {/*!loading && filteredProducts.length > 0 && (
-          <div className="flex justify-between items-center mt-4">
-            <div className="flex items-center gap-2">
-              <Button
-                className="px-2 py-1 rounded hover:bg-gray-100 transition-colors"
-                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                disabled={currentPage === 1}
-              >
-                <ChevronLeft className="w-4 h-4" />
-              </Button>
-              <span className="text-sm">
-                {currentPage} / {Math.ceil(filteredProducts.length / rowsPerPage)}
-              </span>
-              <Button
-                className="px-2 py-1 rounded hover:bg-gray-100 transition-colors"
-                onClick={() => setCurrentPage((p) => p + 1)}
-                disabled={currentPage * rowsPerPage >= filteredProducts.length}
-              >
-                <ChevronRight className="w-4 h-4" />
-              </Button>
-            </div>
-            <div>
-              <label className="text-sm">Rows per page:</label>{" "}
-              <select className="border rounded px-2 py-1 text-sm ml-2" value={rowsPerPage}>
-                <option>15</option>
-                <option>30</option>
-                <option>50</option>
-              </select>
+          <div className="p-4">
+            <ErrorBanner error={error} />
+            <div className="mt-4 text-center">
+              <Link href="/list-companies">
+                <Button>Select a Company</Button>
+              </Link>
             </div>
           </div>
-        )*/}
+        ) : (
+          <div className="overflow-x-auto">
+            {paginatedProducts.length > 0 ? (
+              <>
+                <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                  <thead className="bg-gray-50 dark:bg-gray-800">
+                    <tr>
+                      <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">
+                        Product Name
+                      </th>
+                      <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">
+                        SKU
+                      </th>
+                      <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">
+                        Status
+                      </th>
+                      <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">
+                        PCF Method
+                      </th>
+                      <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">
+                        PCF Value
+                      </th>
+                      <th scope="col" className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">
+                        Actions
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="bg-white divide-y divide-gray-200 dark:bg-gray-900 dark:divide-gray-700">
+                    {paginatedProducts.map((product) => (
+                      <tr 
+                        key={product.id} 
+                        className="hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer"
+                        onClick={() => navigateToProductDetails(product.id)}
+                      >
+                        <td className="px-4 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">
+                          {product.name}
+                        </td>
+                        <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                          {product.sku}
+                        </td>
+                        <td className="px-4 py-4 whitespace-nowrap">
+                          <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${getStatusColor(product)}`}>
+                            {getProductStatus(product)}
+                          </span>
+                        </td>
+                        <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                          {getPCFMethod(product)}
+                        </td>
+                        <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                          <div className="flex items-center">
+                            {getPCFValue(product)}
+                            <Info className="ml-1 h-4 w-4 text-gray-400" />
+                          </div>
+                        </td>
+                        <td className="px-4 py-4 whitespace-nowrap text-right text-sm font-medium">
+                          <Button 
+                            size="sm" 
+                            variant="outline"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              navigateToProductDetails(product.id);
+                            }}
+                          >
+                            View
+                          </Button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+
+                {/* Pagination */}
+                <div className="px-4 py-3 flex items-center justify-between border-t border-gray-200 dark:border-gray-700">
+                  <div className="flex-1 flex justify-between sm:hidden">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
+                      disabled={currentPage === 1}
+                    >
+                      Previous
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
+                      disabled={currentPage === totalPages}
+                    >
+                      Next
+                    </Button>
+                  </div>
+                  <div className="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
+                    <div>
+                      <p className="text-sm text-gray-700 dark:text-gray-300">
+                        Showing <span className="font-medium">{(currentPage - 1) * rowsPerPage + 1}</span> to{" "}
+                        <span className="font-medium">
+                          {Math.min(currentPage * rowsPerPage, filteredProducts.length)}
+                        </span>{" "}
+                        of <span className="font-medium">{filteredProducts.length}</span> results
+                      </p>
+                    </div>
+                    <div>
+                      <nav className="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
+                        <button
+                          onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
+                          disabled={currentPage === 1}
+                          className="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed dark:bg-gray-800 dark:border-gray-600 dark:text-gray-400 dark:hover:bg-gray-700"
+                        >
+                          <span className="sr-only">Previous</span>
+                          <ChevronLeft className="h-5 w-5" />
+                        </button>
+                        
+                        <div className="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700 dark:bg-gray-800 dark:border-gray-600 dark:text-gray-300">
+                          Page {currentPage} of {totalPages}
+                        </div>
+                        
+                        <button
+                          onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
+                          disabled={currentPage === totalPages || totalPages === 0}
+                          className="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed dark:bg-gray-800 dark:border-gray-600 dark:text-gray-400 dark:hover:bg-gray-700"
+                        >
+                          <span className="sr-only">Next</span>
+                          <ChevronRight className="h-5 w-5" />
+                        </button>
+                      </nav>
+                    </div>
+                  </div>
+                </div>
+              </>
+            ) : (
+              <div className="p-8">
+                <EmptyState message={
+                  searchQuery 
+                    ? "No products match your search criteria" 
+                    : "No products found. Add your first product by clicking the 'Add Product' button."
+                } />
+              </div>
+            )}
+          </div>
+        )}
       </Card>
     </div>
   );
