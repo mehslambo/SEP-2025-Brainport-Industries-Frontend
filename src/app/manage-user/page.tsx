@@ -305,7 +305,7 @@ export default function ManageUserPage() {
                   users.map(user => (
                     <tr
                       key={user.username}
-                      className="border-b border-gray-500 hover:bg-slate-700 transition"
+                      className="border-b border-gray-500 hover:bg-gray-500 transition"
                     >
                       <td className="py-3 px-6 text-left whitespace-nowrap">{user.username}</td>
                       <td className="py-3 px-6 text-left">{user.email}</td>
