@@ -44,16 +44,11 @@ export default function BillOfMaterials({ validate }: { validate: (isValid: bool
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
 
-  // Example materials for demonstration
-  useEffect(() => {
-    const exampleMaterials = [
-      { id: "M001", productName: "Steel Frame", supplierName: "Steel Co.", quantity: 1, carbonFootprint: 25.4 },
-      { id: "M002", productName: "Plastic Housing", supplierName: "Polymer Inc.", quantity: 2, carbonFootprint: 12.7 },
-    ];
 
-    setMaterials(exampleMaterials);
-    validate(exampleMaterials.length > 0);
-  }, [validate]);
+  useEffect(() => {
+    // Start with empty materials and validate as false
+    validate(materials.length > 0);
+  }, []);
 
   // Fetch companies
   const fetchCompanies = async (search = "") => {
