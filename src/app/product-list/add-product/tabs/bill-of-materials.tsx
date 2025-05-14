@@ -4,7 +4,6 @@ import { useState, useEffect } from "react";
 import { Info, Trash, Edit, Plus, X, Search, ChevronRight } from "lucide-react";
 import Button from "../../../components/ui/Button";
 import Card from "../../../components/ui/Card";
-import { useRouter } from "next/navigation";
 
 type Material = {
   id: string;
@@ -42,33 +41,30 @@ export default function BillOfMaterials({ validate }: { validate: (isValid: bool
   const [searchCompany, setSearchCompany] = useState("");
   const [searchProduct, setSearchProduct] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const router = useRouter();
 
-
+  // Example materials for demonstration
   useEffect(() => {
-    // Start with empty materials and validate as false
-    validate(materials.length > 0);
-  }, []);
+    const exampleMaterials = [
+      { id: "M001", productName: "Steel Frame", supplierName: "Steel Co.", quantity: 1, carbonFootprint: 25.4 },
+      { id: "M002", productName: "Plastic Housing", supplierName: "Polymer Inc.", quantity: 2, carbonFootprint: 12.7 },
+    ];
+
+    setMaterials(exampleMaterials);
+    validate(exampleMaterials.length > 0);
+  }, [validate]);
 
   // Fetch companies
   const fetchCompanies = async (search = "") => {
     setIsLoading(true);
     try {
-      const token = localStorage.getItem("access_token");
-        if (!token) {
-          router.push("/login");
-          return;
-        }
-
-      const searchParam = search.length >= 4 ? `?search=${encodeURIComponent(search)}` : "";
-      const url = new URL(`${process.env.NEXT_PUBLIC_API_URL}/companies${searchParam}/`);
+      const url = new URL(`${process.env.NEXT_PUBLIC_API_URL}/companies/`);
       if (search) {
         url.searchParams.append('search', search);
       }
 
       const response = await fetch(url.toString(), {
         headers: {
-          'Authorization': 'Bearer ' + (token), // Assuming you store JWT in localStorage
+          'Authorization': 'Bearer ' + localStorage.getItem('token'), // Assuming you store JWT in localStorage
         }
       });
 
@@ -88,22 +84,14 @@ export default function BillOfMaterials({ validate }: { validate: (isValid: bool
   const fetchProducts = async (companyId: string, search = "") => {
     setIsLoading(true);
     try {
-      const token = localStorage.getItem("access_token");
-        if (!token) {
-          router.push("/login");
-          return;
-        }
-
-      const searchParam = search.length >= 4 ? `?search=${encodeURIComponent(search)}` : "";
-
-      const url = new URL(`${process.env.NEXT_PUBLIC_API_URL}/companies/${companyId}/products${searchParam}/`);
+      const url = new URL(`${process.env.NEXT_PUBLIC_API_URL}/companies/${companyId}/products/`);
       if (search) {
         url.searchParams.append('search', search);
       }
 
       const response = await fetch(url.toString(), {
         headers: {
-          'Authorization': 'Bearer ' + (token),
+          'Authorization': 'Bearer ' + localStorage.getItem('token'),
         }
       });
 
@@ -120,14 +108,13 @@ export default function BillOfMaterials({ validate }: { validate: (isValid: bool
   };
 
   useEffect(() => {
-    if (isModalOpen && currentStep === 1 && (searchCompany.length >= 4 || searchCompany.length === 0)) {
+    if (isModalOpen && currentStep === 1) {
       fetchCompanies(searchCompany);
     }
   }, [isModalOpen, searchCompany]);
 
   useEffect(() => {
-    // Here is length at least 2 since there are 2 character products (e.g. "TV")
-    if (selectedCompany && currentStep === 2 && (searchProduct.length >= 2 || searchProduct.length === 0)) {
+    if (selectedCompany && currentStep === 2) {
       fetchProducts(selectedCompany.id, searchProduct);
     }
   }, [selectedCompany, searchProduct, currentStep]);
