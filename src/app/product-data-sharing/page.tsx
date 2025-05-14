@@ -350,7 +350,7 @@ export default function ProductDataSharing() {
                 {!isLoading &&
                   !loadingError &&
                   requests.map(request => (
-                    <tr key={request.id} className="border-b hover:bg-slate-700 transition">
+                    <tr key={request.id} className="border-b hover:bg-gray-500 transition">
                       <td className="py-3 px-6 text-left whitespace-nowrap">{request.id}</td>
                       <td className="py-3 px-6 text-left">{request.product_name}</td>
                       <td className="py-3 px-6 text-left">{request.requesting_company_name}</td>
@@ -396,6 +396,8 @@ export default function ProductDataSharing() {
                   ))}
               </tbody>
             </table>
+             {!isLoading && !loadingError &&
+                requests.length == 0 ? <div className="p-5"> This company currently has no data sharing requests. </div> : <div></div>}
           </div>
         </Card>
       </div>
