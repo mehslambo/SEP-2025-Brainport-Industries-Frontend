@@ -65,7 +65,8 @@ export default function BillOfMaterials({ validate }: { validate: (isValid: bool
           return;
         }
 
-      const url = new URL(`${process.env.NEXT_PUBLIC_API_URL}/companies/`);
+      const searchParam = search.length >= 4 ? `?search=${encodeURIComponent(search)}` : "";
+      const url = new URL(`${process.env.NEXT_PUBLIC_API_URL}/companies${searchParam}/`);
       if (search) {
         url.searchParams.append('search', search);
       }
@@ -97,8 +98,10 @@ export default function BillOfMaterials({ validate }: { validate: (isValid: bool
           router.push("/login");
           return;
         }
-        
-      const url = new URL(`${process.env.NEXT_PUBLIC_API_URL}/companies/${companyId}/products/`);
+
+      const searchParam = search.length >= 4 ? `?search=${encodeURIComponent(search)}` : "";
+
+      const url = new URL(`${process.env.NEXT_PUBLIC_API_URL}/companies/${companyId}/products${searchParam}/`);
       if (search) {
         url.searchParams.append('search', search);
       }
@@ -122,13 +125,14 @@ export default function BillOfMaterials({ validate }: { validate: (isValid: bool
   };
 
   useEffect(() => {
-    if (isModalOpen && currentStep === 1) {
+    if (isModalOpen && currentStep === 1 && (searchCompany.length >= 4 || searchCompany.length === 0)) {
       fetchCompanies(searchCompany);
     }
   }, [isModalOpen, searchCompany]);
 
   useEffect(() => {
-    if (selectedCompany && currentStep === 2) {
+    // Here is length at least 2 since there are 2 character products (e.g. "TV")
+    if (selectedCompany && currentStep === 2 && (searchProduct.length >= 2 || searchProduct.length === 0)) {
       fetchProducts(selectedCompany.id, searchProduct);
     }
   }, [selectedCompany, searchProduct, currentStep]);
