@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { Info, Trash, Edit, Plus, X, Search, ChevronRight } from "lucide-react";
 import Button from "../../../components/ui/Button";
 import Card from "../../../components/ui/Card";
+import { useRouter } from "next/navigation";
 
 type Material = {
   id: string;
@@ -41,6 +42,7 @@ export default function BillOfMaterials({ validate }: { validate: (isValid: bool
   const [searchCompany, setSearchCompany] = useState("");
   const [searchProduct, setSearchProduct] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const router = useRouter();
 
   // Example materials for demonstration
   useEffect(() => {
@@ -57,6 +59,12 @@ export default function BillOfMaterials({ validate }: { validate: (isValid: bool
   const fetchCompanies = async (search = "") => {
     setIsLoading(true);
     try {
+      const token = localStorage.getItem("access_token");
+        if (!token) {
+          router.push("/login");
+          return;
+        }
+
       const url = new URL(`${process.env.NEXT_PUBLIC_API_URL}/companies/`);
       if (search) {
         url.searchParams.append('search', search);
@@ -64,7 +72,7 @@ export default function BillOfMaterials({ validate }: { validate: (isValid: bool
 
       const response = await fetch(url.toString(), {
         headers: {
-          'Authorization': 'Bearer ' + localStorage.getItem('token'), // Assuming you store JWT in localStorage
+          'Authorization': 'Bearer ' + (token), // Assuming you store JWT in localStorage
         }
       });
 
@@ -84,6 +92,12 @@ export default function BillOfMaterials({ validate }: { validate: (isValid: bool
   const fetchProducts = async (companyId: string, search = "") => {
     setIsLoading(true);
     try {
+      const token = localStorage.getItem("access_token");
+        if (!token) {
+          router.push("/login");
+          return;
+        }
+        
       const url = new URL(`${process.env.NEXT_PUBLIC_API_URL}/companies/${companyId}/products/`);
       if (search) {
         url.searchParams.append('search', search);
@@ -91,7 +105,7 @@ export default function BillOfMaterials({ validate }: { validate: (isValid: bool
 
       const response = await fetch(url.toString(), {
         headers: {
-          'Authorization': 'Bearer ' + localStorage.getItem('token'),
+          'Authorization': 'Bearer ' + (token),
         }
       });
 
