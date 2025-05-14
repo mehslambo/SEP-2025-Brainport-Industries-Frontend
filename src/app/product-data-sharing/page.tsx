@@ -396,8 +396,11 @@ export default function ProductDataSharing() {
                   ))}
               </tbody>
             </table>
-             {!isLoading && !loadingError &&
-                requests.length == 0 ? <div className="p-5"> This company currently has no data sharing requests. </div> : <div></div>}
+            {!isLoading && !loadingError && requests.length == 0 ? (
+              <div className="p-5"> This company currently has no data sharing requests. </div>
+            ) : (
+              <div></div>
+            )}
           </div>
         </Card>
       </div>
