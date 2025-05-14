@@ -325,9 +325,8 @@ export default function ProductDataSharing() {
         <Card className="max-w-[90vw]">
           <div className="overflow-x-auto">
             <table className="min-w-full table-auto">
-              <thead className="border-b uppercase text-xl">
+              <thead className="border-b text-xl">
                 <tr>
-                  <th className="py-3 px-6 text-left">Request Id</th>
                   <th className="py-3 px-6 text-left">Product Name</th>
                   <th className="py-3 px-6 text-left">Requesting Company</th>
                   <th className="py-3 px-6 text-left">Status</th>
@@ -351,7 +350,6 @@ export default function ProductDataSharing() {
                   !loadingError &&
                   requests.map(request => (
                     <tr key={request.id} className="border-b hover:bg-gray-500 transition">
-                      <td className="py-3 px-6 text-left whitespace-nowrap">{request.id}</td>
                       <td className="py-3 px-6 text-left">{request.product_name}</td>
                       <td className="py-3 px-6 text-left">{request.requesting_company_name}</td>
                       <td
