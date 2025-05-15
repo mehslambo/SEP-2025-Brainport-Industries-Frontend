@@ -7,8 +7,8 @@ import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, Info } from "lucide-react";
 
 type Product = {
-  company_name: string;
-  product_name: string;
+  manufacturer: string;
+  name: string;
   sku: string;
   status: "Imported" | "Estimated" | "Pending" | string;
   pcf_calculation_method: string;
@@ -81,8 +81,8 @@ export default function ProductListPage() {
       const data = await res.json();
 
       const transformed: Product[] = data.map((p: Product) => ({
-        company_name: p.company_name ?? "Unknown",
-        product_name: p.product_name,
+        manufacturer: p.manufacturer ?? "Unknown",
+        name: p.name,
         sku: p.sku,
         status: p.status,
         pcf_calculation_method: p.pcf_calculation_method,
@@ -174,8 +174,8 @@ export default function ProductListPage() {
             <tbody>
               {paginatedProducts.map((product, idx) => (
                 <tr key={idx} className="border-b hover:bg-gray-50">
-                  <td className="p-2">{product.company_name}</td>
-                  <td className="p-2">{product.product_name}</td>
+                  <td className="p-2">{product.manufacturer}</td>
+                  <td className="p-2">{product.name}</td>
                   <td className="p-2">{product.sku}</td>
                   <td className="p-2">
                     <span
