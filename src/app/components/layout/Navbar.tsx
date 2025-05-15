@@ -248,12 +248,28 @@ export default function Navbar() {
                           <p className="font-medium">{user?.username}</p>
                           <p className="text-gray-500 dark:text-gray-400 truncate">{user?.email}</p>
                         </div>
+                        <div className="border-b border-gray-200 dark:border-gray-700">
+                          <Link
+                            href="/account"
+                            className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
+                            onClick={() => setIsProfileMenuOpen(false)}
+                          >
+                            Account Settings
+                          </Link>
+                          <Link
+                            href="/company-details"
+                            className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
+                            onClick={() => setIsProfileMenuOpen(false)}
+                          >
+                            Company Details
+                          </Link>
+                        </div>
                         <Link
-                          href="/account"
+                          href="/list-companies"
                           className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
                           onClick={() => setIsProfileMenuOpen(false)}
                         >
-                          Account Settings
+                          Switch company
                         </Link>
                         <button
                           onClick={() => {
@@ -342,7 +358,19 @@ export default function Navbar() {
                 <SettingsIcon size={16} className="mr-2" />
                 Account Settings
               </Link>
-              
+              <Link
+                href="/company-details"
+                className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-50 dark:text-gray-300 dark:hover:text-white dark:hover:bg-gray-700"
+              >
+                Company details
+              </Link>
+              <Link
+                href="/list-companies"
+                className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-50 dark:text-gray-300 dark:hover:text-white dark:hover:bg-gray-700"
+                onClick={() => setIsProfileMenuOpen(false)}
+              >
+                Switch company
+              </Link>
               <button
                 onClick={handleLogout}
                 className="flex items-center w-full text-left px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-50 dark:text-gray-300 dark:hover:text-white dark:hover:bg-gray-700"

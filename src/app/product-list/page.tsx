@@ -296,12 +296,78 @@ export default function ProductListPage() {
             <LoadingSkeleton count={5} />
           </div>
         ) : error ? (
-          <div className="p-4">
-            <ErrorBanner error={error} />
-            <div className="mt-4 text-center">
-              <Link href="/list-companies">
-                <Button>Select a Company</Button>
-              </Link>
+          <p className="text-red-500">{error}</p>
+        ) : (
+          <table className="min-w-full table-auto text-xl">
+            <thead>
+              <tr className="text-left border-b">
+                <th className="py-3 px-6 font-medium text-left">Company</th>
+                <th className="py-3 px-6 font-medium text-left">Product name</th>
+                <th className="py-3 px-6 font-medium text-left">SKU</th>
+                <th className="py-3 px-6 font-medium text-left">Status</th>
+                <th className="py-3 px-6 font-medium text-left">PCF calculation method</th>
+                <th className="py-3 px-6 font-medium text-left">PCF</th>
+              </tr>
+            </thead>
+            <tbody className="text-xl">
+              {paginatedProducts.map((product, idx) => (
+                <tr key={idx} className="border-b hover:bg-gray-500 transition-colors duration-200">
+                  <td className="p-2">{product.company_name}</td>
+                  <td className="p-2">{product.product_name}</td>
+                  <td className="p-2">{product.sku}</td>
+                  <td className="p-2">
+                    <span
+                      className={`text-xs font-medium px-2 py-1 rounded ${getStatusColor(product.status)}`}
+                    >
+                      {product.status}
+                    </span>
+                  </td>
+                  <td className="p-2">{product.pcf_calculation_method}</td>
+                  <td className="py-3 px-6 whitespace-nowrap text-left">
+                    {product.pcf_value}
+                    <Info className="w-4 h-4 text-gray-400" />
+                  </td>
+                </tr>
+              ))}
+              {paginatedProducts.length === 0 && (
+                <tr>
+                  <td colSpan={6} className="text-center text-gray-500 py-4">
+                    No products found.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        )}
+
+        {/*!loading && filteredProducts.length > 0 && (
+          <div className="flex justify-between items-center mt-4">
+            <div className="flex items-center gap-2">
+              <Button
+                className="px-2 py-1 rounded hover:bg-gray-100 transition-colors"
+                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                disabled={currentPage === 1}
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </Button>
+              <span className="text-sm">
+                {currentPage} / {Math.ceil(filteredProducts.length / rowsPerPage)}
+              </span>
+              <Button
+                className="px-2 py-1 rounded hover:bg-gray-100 transition-colors"
+                onClick={() => setCurrentPage((p) => p + 1)}
+                disabled={currentPage * rowsPerPage >= filteredProducts.length}
+              >
+                <ChevronRight className="w-4 h-4" />
+              </Button>
+            </div>
+            <div>
+              <label className="text-sm">Rows per page:</label>{" "}
+              <select className="border rounded px-2 py-1 text-sm ml-2" value={rowsPerPage}>
+                <option>15</option>
+                <option>30</option>
+                <option>50</option>
+              </select>
             </div>
           </div>
         ) : (
