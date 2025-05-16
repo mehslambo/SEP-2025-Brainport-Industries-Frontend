@@ -2,7 +2,7 @@ import { apiRequest } from "./apiClient";
 
 type Status = "Pending" | "Accepted" | "Rejected";
 
-interface product {
+interface Product {
   id: number;
   supplier: number;
   emmision_total: number;
@@ -16,8 +16,8 @@ interface product {
 export interface LineItem {
   id: number;
   quantity: number;
-  line_item_product: product;
-  parent_product: product;
+  line_item_product: Product;
+  parent_product: number;
   calculate_emissions: unknown; // Uhh idk abt this one.
   product_sharing_request_status: Status;
 }
