@@ -34,13 +34,14 @@ export default function TestBomApiPage() {
 
     return (
         <div className="p-6">
+            <div>Display line items.</div>
             <table>
                 <thead>
                     <tr>
-                        <th>Id</th>
-                        <th>Quantity</th>
-                        <th>Parent Product Id</th>
-                        <th>Product Sharing Status</th>
+                        <th className="py-3 px-6 text-center">Id</th>
+                        <th className="py-3 px-6 text-center">Quantity</th>
+                        <th className="py-3 px-6 text-center">Parent Product Id</th>
+                        <th className="py-3 px-6 text-center">Product Sharing Status</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -49,7 +50,7 @@ export default function TestBomApiPage() {
                         key={LineItem.id}
                         className="border-b border-gray-200 hover:bg-slate-700 transition"
                         >
-                        <td className="py-3 px-6 text-center whitespace-nowrap">{LineItem.id}</td>
+                        <td className="py-3 px-6 text-center">{LineItem.id}</td>
                         <td className="py-3 px-6 text-center">{LineItem.quantity}</td>
                         <td className="py-3 px-6 text-center">{LineItem.parent_product}</td>
                         <td className="py-3 px-6 text-center">{LineItem.product_sharing_request_status}</td>
