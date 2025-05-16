@@ -49,8 +49,8 @@ export default function ListCompaniesPage() {
 
       <div className="mb-6 flex justify-between items-center">
         <div></div>
-        <Button 
-          onClick={() => router.push('/create-company')}
+        <Button
+          onClick={() => router.push("/create-company")}
           className="bg-green-600 hover:bg-green-700"
         >
           Create New Company
@@ -62,9 +62,9 @@ export default function ListCompaniesPage() {
           <p className="text-base">Loading...</p>
         ) : companies.length === 0 ? (
           <div className="text-center p-6">
-            <p className="text-gray-500 mb-4">You don't have any companies yet.</p>
-            <Button 
-              onClick={() => router.push('/create-company')}
+            <p className="text-gray-500 mb-4">You do not have any companies yet.</p>
+            <Button
+              onClick={() => router.push("/create-company")}
               className="bg-green-600 hover:bg-green-700"
             >
               Create Your First Company
@@ -98,7 +98,9 @@ export default function ListCompaniesPage() {
                 >
                   <td className="p-2">{company.name}</td>
                   <td className="p-2 hidden md:table-cell">{company.vat_number}</td>
-                  <td className="p-2 hidden md:table-cell">{company.business_registration_number}</td>
+                  <td className="p-2 hidden md:table-cell">
+                    {company.business_registration_number}
+                  </td>
                   <td className="py-3 px-6 whitespace-nowrap text-left">
                     <div className="flex justify-end w-full">
                       <Button

@@ -39,7 +39,7 @@ export default function ProductListPage() {
     if (!token) {
       router.push("/login");
     }
-    
+
     const id = localStorage.getItem("selected_company_id");
     if (!id) {
       router.push("/list-companies");
@@ -56,7 +56,8 @@ export default function ProductListPage() {
       try {
         setLoading(true);
         // Using productApi instead of direct fetch - with type safety
-        if (companyId) {  // Explicit null check for TypeScript
+        if (companyId) {
+          // Explicit null check for TypeScript
           const data = await productApi.listProducts(companyId);
           setProducts(data);
           setFilteredProducts(data);
@@ -75,9 +76,10 @@ export default function ProductListPage() {
 
   // Filter products based on search query
   useEffect(() => {
-    const filtered = products.filter(product =>
-      product.company_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      product.product_name.toLowerCase().includes(searchQuery.toLowerCase())
+    const filtered = products.filter(
+      product =>
+        product.company_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        product.product_name.toLowerCase().includes(searchQuery.toLowerCase())
     );
     setFilteredProducts(filtered);
     setCurrentPage(1);
@@ -97,7 +99,7 @@ export default function ProductListPage() {
     <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div className="flex justify-between items-center mb-4">
         <h1 className="text-3xl font-bold">Products</h1>
-        <Button 
+        <Button
           onClick={handleAddProduct}
           className="bg-green-600 hover:bg-green-700 rounded-full px-4 py-2 text-xl"
         >
@@ -177,7 +179,11 @@ export default function ProductListPage() {
               </span>
               <Button
                 className="px-2 py-1 rounded hover:bg-gray-100 transition-colors"
-                onClick={() => setCurrentPage(p => Math.min(Math.ceil(filteredProducts.length / rowsPerPage), p + 1))}
+                onClick={() =>
+                  setCurrentPage(p =>
+                    Math.min(Math.ceil(filteredProducts.length / rowsPerPage), p + 1)
+                  )
+                }
                 disabled={currentPage * rowsPerPage >= filteredProducts.length}
               >
                 Next

@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import Card from "../components/ui/Card";
 import Button from "../components/ui/Button";
 import Modal from "../components/ui/PopupModal";
-import { companyApi, Company, CompanyCreateData } from "@/lib/api/companyApi";
+import { companyApi, CompanyCreateData } from "@/lib/api/companyApi";
+import { ApiError } from "@/lib/api/apiClient";
 
 export default function CompanyDetailsPage() {
   const router = useRouter();
@@ -76,15 +77,15 @@ export default function CompanyDetailsPage() {
       const updatedCompany = await companyApi.updateCompany(companyId, formData);
       setFormData(updatedCompany);
       setSuccessMessage("Company data successfully edited!");
-    } catch (err: any) {
+    } catch (err) {
       console.error("Error updating company:", err);
-      
+
       // Handle validation errors from API
-      if (err.data && typeof err.data === "object") {
-        setFieldErrors(err.data);
+      if (err instanceof ApiError && err.data && typeof err.data === "object") {
+        setFieldErrors(err.data as { [key: string]: string[] });
         setError("Please check company details.");
       } else {
-        setError(err.message || "An unexpected error occurred.");
+        setError(err instanceof Error ? err.message : "An unexpected error occurred.");
       }
     } finally {
       setIsLoading(false);
@@ -107,7 +108,7 @@ export default function CompanyDetailsPage() {
 
       // Using the companyApi instead of direct fetch
       await companyApi.deleteCompany(companyId);
-      
+
       // On success, go back to the list
       router.push("/list-companies");
     } catch (err) {

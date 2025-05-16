@@ -30,8 +30,7 @@ export interface ProductSharingRequest {
 
 export const productApi = {
   // List products for a company
-  listProducts: (companyId: string) =>
-    apiRequest<Product[]>(`/companies/${companyId}/products/`),
+  listProducts: (companyId: string) => apiRequest<Product[]>(`/companies/${companyId}/products/`),
 
   // Get a specific product
   getProduct: (productId: string) => apiRequest<Product>(`/products/${productId}/`),
@@ -61,16 +60,22 @@ export const productApi = {
     apiRequest<ProductSharingRequest[]>(`/companies/${companyId}/product_sharing_requests/`),
 
   approveProductSharingRequests: (companyId: string, ids: string[]) =>
-    apiRequest<{ success: boolean }>(`/companies/${companyId}/product_sharing_requests/bulk_approve/`, {
-      method: "POST",
-      body: { ids } as unknown as Record<string, unknown>,
-    }),
+    apiRequest<{ success: boolean }>(
+      `/companies/${companyId}/product_sharing_requests/bulk_approve/`,
+      {
+        method: "POST",
+        body: { ids } as unknown as Record<string, unknown>,
+      }
+    ),
 
   denyProductSharingRequests: (companyId: string, ids: string[]) =>
-    apiRequest<{ success: boolean }>(`/companies/${companyId}/product_sharing_requests/bulk_deny/`, {
-      method: "POST",
-      body: { ids } as unknown as Record<string, unknown>,
-    }),
+    apiRequest<{ success: boolean }>(
+      `/companies/${companyId}/product_sharing_requests/bulk_deny/`,
+      {
+        method: "POST",
+        body: { ids } as unknown as Record<string, unknown>,
+      }
+    ),
 
   requestProductSharing: (companyId: string, productId: string) =>
     apiRequest<{ id: string }>(`/companies/${companyId}/request_product_sharing/`, {

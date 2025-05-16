@@ -37,19 +37,19 @@ export default function CreateCompanyPage() {
     try {
       // Using companyApi instead of direct fetch
       const newCompany = await companyApi.createCompany(formData);
-      
+
       setSuccessMessage("Company successfully created!");
-      
+
       // Store the new company ID in localStorage
       localStorage.setItem("selected_company_id", newCompany.id);
-      
+
       // Redirect after a short delay to show the success message
       setTimeout(() => {
         router.push("/company-details");
       }, 2000);
     } catch (err) {
       console.error("Error creating company:", err);
-      
+
       // Handle validation errors from API
       if (err instanceof ApiError && err.data && typeof err.data === "object") {
         setFieldErrors(err.data as { [key: string]: string[] });

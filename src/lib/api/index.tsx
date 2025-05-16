@@ -2,6 +2,6 @@
 export * from "./apiClient";
 export * from "./authApi";
 export * from "./userApi";
-export * from './companyApi';
-export * from './productApi';
+export * from "./companyApi";
+export * from "./productApi";
 // export * from './carbonFootprintApi';

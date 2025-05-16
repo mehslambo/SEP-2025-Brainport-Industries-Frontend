@@ -35,7 +35,7 @@ export default function ManageUserPage() {
     if (!token) {
       router.push("/login");
     }
-    
+
     const id = localStorage.getItem("selected_company_id");
     if (!id) {
       router.push("/list-companies");
@@ -51,16 +51,15 @@ export default function ManageUserPage() {
     const fetchUsers = async () => {
       try {
         setIsLoading(true);
-        if (companyId) { // Explicit null check for TypeScript
+        if (companyId) {
+          // Explicit null check for TypeScript
           const userData = await companyApi.listUsers(companyId);
           setUsers(userData);
           setLoadingError(null);
         }
       } catch (err) {
         console.error("Error fetching users:", err);
-        setLoadingError(
-          err instanceof Error ? err.message : "Failed to load authorized users"
-        );
+        setLoadingError(err instanceof Error ? err.message : "Failed to load authorized users");
       } finally {
         setIsLoading(false);
       }
@@ -84,9 +83,7 @@ export default function ManageUserPage() {
       setUserToAdd("");
     } catch (err) {
       console.error("Error adding user:", err);
-      setAddingError(
-        err instanceof Error ? err.message : "Failed to add user to company"
-      );
+      setAddingError(err instanceof Error ? err.message : "Failed to add user to company");
     } finally {
       setIsAddingUser(false);
     }
@@ -107,9 +104,7 @@ export default function ManageUserPage() {
       setUserToRemove("");
     } catch (err) {
       console.error("Error removing user:", err);
-      setRemovingError(
-        err instanceof Error ? err.message : "Failed to remove user from company"
-      );
+      setRemovingError(err instanceof Error ? err.message : "Failed to remove user from company");
     } finally {
       setIsRemovingUser(false);
     }
