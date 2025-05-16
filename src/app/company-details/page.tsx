@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Card from "../components/ui/Card";
 import Button from "../components/ui/Button";
-import Modal from "../components/ui/PopupModal";
+import PopupModal from "../components/ui/PopupModal";
 
 export default function CompanyDetailsPage() {
   const router = useRouter();
@@ -289,21 +289,9 @@ export default function CompanyDetailsPage() {
       </Card>
 
       {showDeleteConfirm && (
-        <Modal title="Confirm Delete Company" onClose={() => setShowDeleteConfirm(false)}>
-          <p>Are you sure you want to delete this company? This action cannot be undone.</p>
-          <div className="mt-4 flex justify-end space-x-2">
-            <Button variant="outline" onClick={() => setShowDeleteConfirm(false)}>
-              Cancel
-            </Button>
-            <Button
-              onClick={confirmDeleteCompany}
-              disabled={isDeleting}
-              className="bg-red-600 text-white hover:bg-red-700 focus:ring-red-500"
-            >
-              {isDeleting ? "Deleting..." : "Delete"}
-            </Button>
-          </div>
-        </Modal>
+        <PopupModal title="Delete Company" confirmationRequiredText={formData.name} confirmLabel="Delete Company" onConfirm={confirmDeleteCompany} onClose={() => setShowDeleteConfirm(false)}>
+          <p className="text-white">This will permanently delete <strong>{formData.name}</strong>.</p>
+        </PopupModal>
       )}
     </div>
   );

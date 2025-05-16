@@ -3,6 +3,7 @@
 // We definitely need this for the register page implementation
 import Card from "../components/ui/Card";
 import Button from "../components/ui/Button";
+import PopupModal from "../components/ui/PopupModal";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Info } from "lucide-react";
@@ -23,6 +24,9 @@ export default function ProductListPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  const [toDeleteProduct, setToDeleteProduct] = useState<Product | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const rowsPerPage = 15;
   const companyPk = 2; // Replace with actual company_pk
@@ -103,11 +107,53 @@ export default function ProductListPage() {
     currentPage * rowsPerPage
   );
 
-  return (
-    <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+  const handleDeleteProduct = (product: Product) => {
+    setToDeleteProduct(product);
+  }; 
+
+  const confirmDeleteProduct = async () => {
+    if (!toDeleteProduct) return;
+    setIsDeleting(true);
+    setError("");
+    try {
+      const token = localStorage.getItem("access_token");
+      if (!token) {
+        router.push("/login");
+        return;
+      }
+      // Assuming DELETE by SKU under the same endpoint
+      const res = await fetch(
+        `https://carboninsight.win.tue.nl/api/companies/${companyPk}/products/${encodeURIComponent(
+          toDeleteProduct.sku
+        )}/`,
+        {
+          method: "DELETE",
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+      if (!res.ok) throw new Error(await res.text());
+      // Remove from local list
+      setProducts((prev) =>
+        prev.filter((p) => p.sku !== toDeleteProduct.sku)
+      );
+      setFilteredProducts((prev) =>
+        prev.filter((p) => p.sku !== toDeleteProduct.sku)
+      );
+      setToDeleteProduct(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Delete failed");
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+    return (
+    <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
       <div className="flex justify-between items-center mb-4">
         <h1 className="text-3xl font-bold">Products</h1>
-        <Button className="bg-black text-white rounded-full px-4 py-2 text-xl">+</Button>
+        <Button className="bg-black text-white rounded-full px-4 py-2 text-xl">
+          +
+        </Button>
       </div>
 
       {/* Search Bar */}
@@ -116,7 +162,7 @@ export default function ProductListPage() {
           type="text"
           placeholder="Search by company name..."
           value={searchQuery}
-          onChange={e => setSearchQuery(e.target.value)}
+          onChange={(e) => setSearchQuery(e.target.value)}
           className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
       </div>
@@ -130,37 +176,59 @@ export default function ProductListPage() {
           <table className="min-w-full table-auto text-xl">
             <thead>
               <tr className="text-left border-b">
-                <th className="py-3 px-6 font-medium text-left">Company</th>
-                <th className="py-3 px-6 font-medium text-left">Product name</th>
-                <th className="py-3 px-6 font-medium text-left">SKU</th>
-                <th className="py-3 px-6 font-medium text-left">Status</th>
-                <th className="py-3 px-6 font-medium text-left">PCF calculation method</th>
-                <th className="py-3 px-6 font-medium text-left">PCF</th>
+                <th className="py-3 px-6 font-medium">Company</th>
+                <th className="py-3 px-6 font-medium">Product name</th>
+                <th className="py-3 px-6 font-medium">SKU</th>
+                <th className="py-3 px-6 font-medium">Status</th>
+                <th className="py-3 px-6 font-medium">
+                  PCF calculation method
+                </th>
+                <th className="py-3 px-6 font-medium">PCF</th>
+                <th className="py-3 px-6 font-medium text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="text-xl">
               {paginatedProducts.map((product, idx) => (
-                <tr key={idx} className="border-b hover:bg-gray-500 transition-colors duration-200">
+                <tr
+                  key={idx}
+                  className="border-b hover:bg-gray-500 transition-colors duration-200"
+                >
                   <td className="p-2">{product.company_name}</td>
                   <td className="p-2">{product.product_name}</td>
                   <td className="p-2">{product.sku}</td>
                   <td className="p-2">
                     <span
-                      className={`text-xs font-medium px-2 py-1 rounded ${getStatusColor(product.status)}`}
+                      className={`text-xs font-medium px-2 py-1 rounded ${getStatusColor(
+                        product.status
+                      )}`}
                     >
                       {product.status}
                     </span>
                   </td>
                   <td className="p-2">{product.pcf_calculation_method}</td>
-                  <td className="py-3 px-6 whitespace-nowrap text-left">
+                  <td className="py-3 px-6 whitespace-nowrap text-left flex items-center gap-2">
                     {product.pcf_value}
                     <Info className="w-4 h-4 text-gray-400" />
+                  </td>
+                  <td className="py-3 px-6 text-right">
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      className="border-red-600 text-red-600 hover:bg-red-50"
+                      onClick={() => handleDeleteProduct(product)}
+                      disabled={isDeleting}
+                    >
+                      Delete
+                    </Button>
                   </td>
                 </tr>
               ))}
               {paginatedProducts.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="text-center text-gray-500 py-4">
+                  <td
+                    colSpan={7}
+                    className="text-center text-gray-500 py-4"
+                  >
                     No products found.
                   </td>
                 </tr>
@@ -168,7 +236,6 @@ export default function ProductListPage() {
             </tbody>
           </table>
         )}
-
         {/*!loading && filteredProducts.length > 0 && (
           <div className="flex justify-between items-center mt-4">
             <div className="flex items-center gap-2">
@@ -200,7 +267,24 @@ export default function ProductListPage() {
             </div>
           </div>
         )*/}
+
       </Card>
+
+      {/* Delete‐Product Confirmation Modal */}
+      {toDeleteProduct && (
+        <PopupModal
+          title="Delete Product"
+          confirmationRequiredText={toDeleteProduct.product_name}
+          confirmLabel="Delete Product"
+          onConfirm={confirmDeleteProduct}
+          onClose={() => setToDeleteProduct(null)}
+        >
+          <p className="text-white">
+            This will permanently delete{" "}
+            <strong>{toDeleteProduct.product_name}</strong>.
+          </p>
+        </PopupModal>
+      )}
     </div>
   );
 }
