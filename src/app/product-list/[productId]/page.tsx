@@ -5,8 +5,9 @@ import { useRouter, useParams } from "next/navigation";
 import Link from "next/link";
 import Card from "../../components/ui/Card";
 import Button from "../../components/ui/Button";
-import { ArrowLeft, Download, Edit, Plus, Trash2, BarChart4, FileText, SquarePlus, SquareMinus } from "lucide-react";
+import { ArrowLeft, Download, Edit, Plus, Trash2, BarChart4, FileText } from "lucide-react";
 import Modal from "../../components/ui/PopupModal";
+import { EmissionsTable } from "./EmissionsTable";
 
 interface Mention {
   mention_class: MentionClass;
@@ -19,7 +20,7 @@ interface EmissionTrace {
   total: number;
   label: string;
   methodology: string;
-  emissions_subtotal: { [key: string]: number }; // Changed from Map to object
+  emissions_subtotal: { [key: string]: number };
   children: {
     emission_trace: EmissionTrace;
     quantity: number;
@@ -72,46 +73,6 @@ interface Product {
   dpp_available: boolean;
 }
 
-const EmissionTreeItem = ({ emission, depth = 0, quantity = 1 }: { 
-  emission: EmissionTrace, 
-  depth?: number,
-  quantity?: number 
-}) => {
-  const [isOpen, setIsOpen] = useState(false);
-  const emissionValue = Object.values(emission.emissions_subtotal)[0] * quantity;
-
-  return (
-    <>
-      <tr className="hover:bg-gray-50 dark:hover:bg-gray-800">
-        <td className="px-4 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">
-          <div className="flex items-center" style={{ paddingLeft: `${depth * 20}px` }}>
-            {emission.children?.length > 0 && (
-              <button onClick={() => setIsOpen(!isOpen)} className="mr-2">
-                {isOpen ? <SquareMinus size={16} /> : <SquarePlus size={16} />}
-              </button>
-            )}
-            {emission.label}
-          </div>
-        </td>
-        <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-          {emission.methodology}
-        </td>
-        <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-          {emissionValue}
-        </td>
-      </tr>
-      {isOpen && emission.children?.map((child, index) => (
-        <EmissionTreeItem 
-          key={`${child.emission_trace.label}-${index}`}
-          emission={child.emission_trace}
-          depth={depth + 1}
-          quantity={child.quantity}
-        />
-      ))}
-    </>
-  );
-};
-
 export default function ProductDetailsPage() {
   // Get params from the URL using useParams hook instead of props
   const params = useParams();
@@ -123,7 +84,6 @@ export default function ProductDetailsPage() {
   const [error, setError] = useState("");
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
-
   const [emissions, setEmissions] = useState<EmissionTrace | null>(null);
 
   // API URL from environment variables with fallback
@@ -216,8 +176,6 @@ export default function ProductDetailsPage() {
 
         const emissionData = await emissionTraceResponse.json();
         setEmissions(emissionData);
-
-
       } catch (err: unknown) {
         if (err instanceof Error) {
           setError(err.message);
@@ -577,33 +535,7 @@ export default function ProductDetailsPage() {
             </div>
 
             {emissions && emissions.children.length > 0 ? (
-              <div className="overflow-x-auto">
-                <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-                  <thead className="bg-gray-50 dark:bg-gray-800">
-                    <tr>
-                      <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">
-                        Label
-                      </th>
-                      <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">
-                        Methodology
-                      </th>
-                      <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500  tracking-wider dark:text-gray-400">
-                        EMISSIONS (kg CO2e)
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="bg-white divide-y divide-gray-200 dark:bg-gray-900 dark:divide-gray-700">
-                    {emissions.children.map((child, index) => (
-                      <EmissionTreeItem
-                        key={`${child.emission_trace.label}-${index}`}
-                        emission={child.emission_trace}
-                        depth={0}
-                        quantity={child.quantity}
-                      />
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <EmissionsTable emissions={emissions} />
             ) : (
               <div className="text-center py-6">
                 <p className="text-gray-500 dark:text-gray-400 mb-4">No emission data found.</p>
