@@ -6,12 +6,12 @@ import Button from "../../../components/ui/Button";
 import Card from "../../../components/ui/Card";
 import { useRouter } from "next/navigation";
 
-type Material = {
+export type Material = {
   id: string;
   productName: string;
   supplierName: string;
   quantity: number;
-  carbonFootprint: number;
+  emission_total: number;
 };
 
 type Company = {
@@ -30,8 +30,14 @@ type Product = {
   emission_total: number;
 };
 
-export default function BillOfMaterials({ validate }: { validate: (isValid: boolean) => void }) {
-  const [materials, setMaterials] = useState<Material[]>([]);
+interface BillOfMaterialsProps {
+  validate: (isValid: boolean) => void;
+  materials: Material[];
+  setMaterials: (materials: Material[]) => void;
+}
+
+export default function BillOfMaterials({ validate, materials, setMaterials }: BillOfMaterialsProps) {
+
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [currentStep, setCurrentStep] = useState(1);
   const [companies, setCompanies] = useState<Company[]>([]);
@@ -44,6 +50,10 @@ export default function BillOfMaterials({ validate }: { validate: (isValid: bool
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
 
+  // Send materials whenever it changes
+  useEffect(() => {
+    validate(materials.length > 0);
+  }, [materials, validate]);
 
   useEffect(() => {
     // Start with empty materials and validate as false
@@ -159,19 +169,51 @@ export default function BillOfMaterials({ validate }: { validate: (isValid: bool
     setProducts([]);
   };
 
-  const handleAddProduct = () => {
+  const handleAddProduct = async () => {
     if (selectedProduct && selectedCompany) {
-      const newMaterial = {
-        id: selectedProduct.id,
-        productName: selectedProduct.name,
-        supplierName: selectedCompany.name,
-        quantity: quantity,
-        carbonFootprint: selectedProduct.emission_total * quantity
-      };
+      try {
+        const token = localStorage.getItem("access_token");
+        const company_pk = localStorage.getItem("selected_company_id");
+        const product_pk = ""; // Please add product_pk here
 
-      setMaterials([...materials, newMaterial]);
-      validate(true);
-      setIsModalOpen(false);
+        if (!token || !company_pk) {
+          router.push("/login");
+          return;
+        }
+
+        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/companies/${company_pk}/products/${product_pk}/bom`, {
+          method: "POST",
+          headers: {
+            'Authorization': 'Bearer ' + (token),
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            company_pk: company_pk,
+            product_pk: product_pk,
+            quantity: quantity,
+            line_item_product_id: parseInt(selectedProduct.id),
+          }),
+        });
+
+        if (!response.ok) {
+          throw new Error("Failed to add material to BOM");
+        }
+
+        const newMaterial = {
+          id: selectedProduct.id,
+          productName: selectedProduct.name,
+          supplierName: selectedCompany.name,
+          quantity,
+          emission_total: selectedProduct.emission_total * quantity,
+        };
+
+        const updatedMaterials = [...materials, newMaterial];
+        setMaterials(updatedMaterials);
+        validate(true);
+        setIsModalOpen(false);
+      } catch (error) {
+        console.error("Error adding material:", error);
+      }
     }
   };
 
@@ -189,7 +231,7 @@ export default function BillOfMaterials({ validate }: { validate: (isValid: bool
             <th className="p-2">Product Name</th>
             <th className="p-2">Supplier</th>
             <th className="p-2">Quantity</th>
-            <th className="p-2">Carbon Footprint (kg)</th>
+            <th className="p-2">Total Emission (kg)</th>
             <th className="p-2">Actions</th>
           </tr>
           </thead>
@@ -201,7 +243,7 @@ export default function BillOfMaterials({ validate }: { validate: (isValid: bool
               <td className="p-2">{material.supplierName}</td>
               <td className="p-2">{material.quantity}</td>
               <td className="p-2 flex items-center gap-1">
-                {material.carbonFootprint}
+                {material.emission_total}
                 <Info className="w-4 h-4 text-gray-400" />
               </td>
               <td className="p-2">
