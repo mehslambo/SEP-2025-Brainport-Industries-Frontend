@@ -27,7 +27,7 @@ type Product = {
   description?: string;
   sku?: string;
   manufacturer?: string;
-  carbon_footprint: number;
+  emission_total: number;
 };
 
 export default function BillOfMaterials({ validate }: { validate: (isValid: boolean) => void }) {
@@ -166,7 +166,7 @@ export default function BillOfMaterials({ validate }: { validate: (isValid: bool
         productName: selectedProduct.name,
         supplierName: selectedCompany.name,
         quantity: quantity,
-        carbonFootprint: selectedProduct.carbon_footprint * quantity
+        carbonFootprint: selectedProduct.emission_total * quantity
       };
 
       setMaterials([...materials, newMaterial]);
@@ -339,7 +339,7 @@ export default function BillOfMaterials({ validate }: { validate: (isValid: bool
                           <p className="font-medium">{product.name}</p>
                           <div className="flex justify-between text-sm text-gray-500 mt-1">
                             <span>SKU: {product.sku || 'N/A'}</span>
-                            <span>Carbon: {product.carbon_footprint} kg</span>
+                            <span>Carbon: {product.emission_total} kg</span>
                           </div>
                         </div>
                       ))
