@@ -99,6 +99,8 @@ export default function ManageUserPage() {
     if (isAddingUser) return;
 
     setIsAddingUser(true);
+    setRemovalMessage(null);
+    setRemovingError(null);
     setAddingError(null);
 
     try {
@@ -135,6 +137,8 @@ export default function ManageUserPage() {
     if (isRemovingUser) return;
 
     setIsRemovingUser(true);
+    setAddingError(null);
+    setAddingMessage(null);
     setRemovingError(null);
 
     try {
@@ -183,7 +187,7 @@ export default function ManageUserPage() {
                   X{" "}
                 </Button>
               </div>
-              <div className="w-70">
+              <div className="w-100 max-w-full text-center">
                 {" "}
                 Type the username of the user you want to authenticate for this company.{" "}
               </div>
@@ -196,16 +200,25 @@ export default function ManageUserPage() {
                 placeholder="Enter a username"
                 className="w-full border border-gray-300 rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
+
+              {/* Display Adding Message */}
+              {addingMessage && (
+                <div className="w-100 max-w-full text-center text-green-500 rounded-md">
+                  {addingMessage}
+                </div>
+              )}
+
+              {/* Display Adding Error */}
+              {addingError && (
+                <div className="w-100 max-w-full text-center text-red-500 rounded-md">
+                  {addingError}
+                </div>
+              )}
+
               <Button className="w-full" onClick={() => handleAddingUser()}>
                 {" "}
                 Add User To Company{" "}
               </Button>
-
-              {/* Display Adding Message */}
-              {addingMessage && <div className="text-green-500 rounded-md">{addingMessage}</div>}
-
-              {/* Display Adding Error */}
-              {addingError && <div className="text-red-500 rounded-md">{addingError}</div>}
             </div>
           </Card>
         </div>
@@ -227,7 +240,7 @@ export default function ManageUserPage() {
                   X{" "}
                 </Button>
               </div>
-              <div className="w-70">
+              <div className="w-100 max-w-full text-center">
                 {" "}
                 Are you sure you want to remove {userToRemove} from this company?{" "}
               </div>
@@ -247,7 +260,7 @@ export default function ManageUserPage() {
       )}
 
       <div className="flex flex-col justify-self-center items-center gap-8">
-        <div className="font-bold text-4xl w-auto"> Manage Authorized Users </div>
+        <div className="font-bold text-4xl text-center w-auto"> Manage Authorized Users </div>
 
         <Button className="w-auto" onClick={() => setAddingModal(true)}>
           {" "}
@@ -264,16 +277,16 @@ export default function ManageUserPage() {
         <Card className="max-w-[90vw]">
           <div className="overflow-x-auto">
             <table className="min-w-full table-auto">
-              <thead className="border-b uppercase text-md">
+              <thead className="border-b uppercase text-xl">
                 <tr>
-                  <th className="py-3 px-6 text-center">Username</th>
-                  <th className="py-3 px-6 text-center">Email</th>
-                  <th className="py-3 px-6 text-center">First Name</th>
-                  <th className="py-3 px-6 text-center">Last Name</th>
-                  <th className="py-3 px-6 text-center">Remove</th>
+                  <th className="py-3 px-6 text-left">Username</th>
+                  <th className="py-3 px-6 text-left">Email</th>
+                  <th className="py-3 px-6 text-left">First Name</th>
+                  <th className="py-3 px-6 text-left">Last Name</th>
+                  <th className="py-3 px-6 text-left">Remove</th>
                 </tr>
               </thead>
-              <tbody className="text-sm">
+              <tbody className="text-lg">
                 {/* Map all users to an actual div */}
                 {isLoading && (
                   <tr>
@@ -292,12 +305,12 @@ export default function ManageUserPage() {
                   users.map(user => (
                     <tr
                       key={user.username}
-                      className="border-b border-gray-200 hover:bg-slate-700 transition"
+                      className="border-b border-gray-500 hover:bg-gray-500 transition"
                     >
-                      <td className="py-3 px-6 text-center whitespace-nowrap">{user.username}</td>
-                      <td className="py-3 px-6 text-center">{user.email}</td>
-                      <td className="py-3 px-6 text-center">{user.first_name}</td>
-                      <td className="py-3 px-6 text-center">{user.last_name}</td>
+                      <td className="py-3 px-6 text-left whitespace-nowrap">{user.username}</td>
+                      <td className="py-3 px-6 text-left">{user.email}</td>
+                      <td className="py-3 px-6 text-left">{user.first_name}</td>
+                      <td className="py-3 px-6 text-left">{user.last_name}</td>
                       <td className="py-1 px-6">
                         <button
                           className="flex justify-center items-center w-full py-2 text-red-500 hover:text-red-700"
