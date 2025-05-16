@@ -24,12 +24,12 @@ export interface LineItem {
 
 export interface CreateLineItemData {
   quantity: number;
-  line_item_id: number;
+  line_item_product_id: number;
 }
 
 export interface UpdateLineItemData {
   quantity?: number;
-  line_item_id?: number;
+  line_item_product_id?: number;
 }
 
 export const bomApi = {
@@ -55,7 +55,7 @@ export const bomApi = {
     line_item_id: number,
     data: UpdateLineItemData
   ) => {
-    if (data.line_item_id != null && data.quantity != null) {
+    if (data.line_item_product_id != null && data.quantity != null) {
       return apiRequest(`/companies/${company_id}/products/${product_id}/bom/${line_item_id}/`, {
         method: "PUT",
         body: data as unknown as Record<string, unknown>,
