@@ -37,9 +37,11 @@ export default function CompanyDetailsPage() {
 
     const fetchCompany = async () => {
       try {
-        // Using the companyApi instead of direct fetch
-        const companyData = await companyApi.getCompany(companyId);
-        setFormData(companyData);
+        // Using the companyApi instead of direct fetch, with explicit null check
+        if (companyId) {
+          const companyData = await companyApi.getCompany(companyId);
+          setFormData(companyData);
+        }
       } catch (err) {
         console.error("Error fetching company:", err);
         setError("Could not load company data.");

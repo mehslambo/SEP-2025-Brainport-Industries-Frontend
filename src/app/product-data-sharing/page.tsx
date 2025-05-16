@@ -62,33 +62,35 @@ export default function ProductDataSharing() {
       try {
         setIsLoading(true);
         // Using productApi instead of direct fetch
-        const sharingRequests = await productApi.getProductSharingRequests(companyId);
-        
-        // Process the requests to include company names
-        const requestsWithCompanyNames: DataSharingRequestDisplay[] = await Promise.all(
-          sharingRequests.map(async (request: ProductSharingRequest) => {
-            let companyName = "Unknown Company";
-            
-            try {
-              // Get the requesting company details
-              const companyData = await companyApi.getCompany(request.requester.toString());
-              companyName = companyData.name;
-            } catch (err) {
-              console.error("Error fetching company name:", err);
-            }
-            
-            return {
-              id: request.id,
-              product_name: request.product_name,
-              requesting_company_name: companyName,
-              status: request.status,
-              formatted_date: new Date(request.created_at).toLocaleString()
-            };
-          })
-        );
-        
-        setRequests(requestsWithCompanyNames);
-        setLoadingError(null);
+        if (companyId) { // Explicit null check for TypeScript
+          const sharingRequests = await productApi.getProductSharingRequests(companyId);
+          
+          // Process the requests to include company names
+          const requestsWithCompanyNames: DataSharingRequestDisplay[] = await Promise.all(
+            sharingRequests.map(async (request: ProductSharingRequest) => {
+              let companyName = "Unknown Company";
+              
+              try {
+                // Get the requesting company details
+                const companyData = await companyApi.getCompany(request.requester.toString());
+                companyName = companyData.name;
+              } catch (err) {
+                console.error("Error fetching company name:", err);
+              }
+              
+              return {
+                id: request.id,
+                product_name: request.product_name,
+                requesting_company_name: companyName,
+                status: request.status,
+                formatted_date: new Date(request.created_at).toLocaleString()
+              };
+            })
+          );
+          
+          setRequests(requestsWithCompanyNames);
+          setLoadingError(null);
+        }
       } catch (err) {
         console.error("Error fetching sharing requests:", err);
         setLoadingError(
@@ -112,12 +114,14 @@ export default function ProductDataSharing() {
     setDenyMessage(null);
 
     try {
-      // Using productApi instead of direct fetch
-      await productApi.approveProductSharingRequests(companyId, [requestToApprove]);
-      
-      setApproveMessage(`Successfully approved request: ${requestToApprove}!`);
-      setRefreshKey(prev => prev + 1); // Trigger a refresh of the requests list
-      setRequestToApprove("");
+      if (companyId) { // Explicit null check for TypeScript
+        // Using productApi instead of direct fetch
+        await productApi.approveProductSharingRequests(companyId, [requestToApprove]);
+        
+        setApproveMessage(`Successfully approved request: ${requestToApprove}!`);
+        setRefreshKey(prev => prev + 1); // Trigger a refresh of the requests list
+        setRequestToApprove("");
+      }
     } catch (err) {
       console.error("Error approving request:", err);
       setApproveError(
@@ -138,12 +142,14 @@ export default function ProductDataSharing() {
     setDenyMessage(null);
 
     try {
-      // Using productApi instead of direct fetch
-      await productApi.denyProductSharingRequests(companyId, [requestToDeny]);
-      
-      setDenyMessage(`Successfully denied request: ${requestToDeny}!`);
-      setRefreshKey(prev => prev + 1); // Trigger a refresh of the requests list
-      setRequestToDeny("");
+      if (companyId) { // Explicit null check for TypeScript
+        // Using productApi instead of direct fetch
+        await productApi.denyProductSharingRequests(companyId, [requestToDeny]);
+        
+        setDenyMessage(`Successfully denied request: ${requestToDeny}!`);
+        setRefreshKey(prev => prev + 1); // Trigger a refresh of the requests list
+        setRequestToDeny("");
+      }
     } catch (err) {
       console.error("Error denying request:", err);
       setDenyError(

@@ -51,9 +51,11 @@ export default function ManageUserPage() {
     const fetchUsers = async () => {
       try {
         setIsLoading(true);
-        const userData = await companyApi.listUsers(companyId);
-        setUsers(userData);
-        setLoadingError(null);
+        if (companyId) { // Explicit null check for TypeScript
+          const userData = await companyApi.listUsers(companyId);
+          setUsers(userData);
+          setLoadingError(null);
+        }
       } catch (err) {
         console.error("Error fetching users:", err);
         setLoadingError(
