@@ -1,10 +1,9 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { Tab, TabGroup, TabList, TabPanel, TabPanels } from '@headlessui/react'
+import { useState } from "react";
+import { Tab, TabGroup, TabList, TabPanel, TabPanels } from "@headlessui/react";
 import Card from "../../components/ui/Card";
 import Button from "../../components/ui/Button";
-
 
 import ProductInfo from "./tabs/product-info";
 import BillOfMaterials from "./tabs/bill-of-materials";
@@ -29,32 +28,45 @@ export default function TabsPage() {
   });
   const [showError, setShowError] = useState(false); // Track error message visibility
 
-
   const tabs = [
-    { label: "Product Information", content: <ProductInfo validate={(isValid) => updateValidation(0, isValid)} /> },
-    { label: "Bill of Materials", content: <BillOfMaterials validate={(isValid) => updateValidation(1, isValid)} /> },
-    { label: "Production Energy", content: <ProductionEnergy validate={(isValid) => updateValidation(2, isValid)} /> },
-    { label: "User Energy", content: <UserEnergy validate={(isValid) => updateValidation(3, isValid)} /> },
-    { label: "Transportation", content: <Transportation validate={(isValid) => updateValidation(4, isValid)} /> }
+    {
+      label: "Product Information",
+      content: <ProductInfo validate={isValid => updateValidation(0, isValid)} />,
+    },
+    {
+      label: "Bill of Materials",
+      content: <BillOfMaterials validate={isValid => updateValidation(1, isValid)} />,
+    },
+    {
+      label: "Production Energy",
+      content: <ProductionEnergy validate={isValid => updateValidation(2, isValid)} />,
+    },
+    {
+      label: "User Energy",
+      content: <UserEnergy validate={isValid => updateValidation(3, isValid)} />,
+    },
+    {
+      label: "Transportation",
+      content: <Transportation validate={isValid => updateValidation(4, isValid)} />,
+    },
   ];
 
   const updateValidation = (tabIndex: number, isValid: boolean) => {
-    setValidationState((prev) => ({
+    setValidationState(prev => ({
       ...prev,
       [tabIndex]: isValid,
     }));
   };
 
-  const isFormValid = Object.values(validationState).every((isValid) => isValid);
+  const isFormValid = Object.values(validationState).every(isValid => isValid);
 
   const handleAddProductClick = () => {
-  if (!isFormValid) {
-    setShowError(true); // Show error message
-    return;
-  }
-  addNewProductToDB();
+    if (!isFormValid) {
+      setShowError(true); // Show error message
+      return;
+    }
+    addNewProductToDB();
   };
-
 
   return (
     <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -92,25 +104,23 @@ export default function TabsPage() {
           </TabPanels>
         </TabGroup>
         <div className="flex justify-end mt-6">
-                    <Button
-          onClick={() =>
-            activeTab === tabs.length - 1
-              ? addNewProductToDB()
-              : setActiveTab(activeTab + 1)
-          }
-          disabled = {activeTab === tabs.length - 1} 
-          variant = {activeTab === tabs.length - 1 ? "secondary" : "primary"}
-          className="mr-4" // Add margin-right to create space between buttons
-        > 
-          { "Next"}
-        </Button>
-        <Button
-          onClick={ () => handleAddProductClick() }
-          disabled = {false}
-          variant = {isFormValid ? "secondary" : "secondary"}
-        > 
-          { "Add Product"}
-        </Button>
+          <Button
+            onClick={() =>
+              activeTab === tabs.length - 1 ? addNewProductToDB() : setActiveTab(activeTab + 1)
+            }
+            disabled={activeTab === tabs.length - 1}
+            variant={activeTab === tabs.length - 1 ? "secondary" : "primary"}
+            className="mr-4" // Add margin-right to create space between buttons
+          >
+            {"Next"}
+          </Button>
+          <Button
+            onClick={() => handleAddProductClick()}
+            disabled={false}
+            variant={isFormValid ? "secondary" : "secondary"}
+          >
+            {"Add Product"}
+          </Button>
         </div>
         {showError && (
           <div className="mt-4 text-red-500 text-sm">

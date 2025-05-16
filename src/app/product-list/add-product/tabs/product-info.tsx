@@ -1,10 +1,11 @@
-import { useState, useEffect} from 'react';
-import { CircleHelp } from 'lucide-react'; // Import the icon
+import { useState, useEffect } from "react";
+import { CircleHelp } from "lucide-react"; // Import the icon
 
 // Tooltip texts for each field
 const tooltipTexts = {
   name: "Enter the full name of the product. This field is required.",
-  amount: "Specify the amount of material in kilograms. Must be a positive number (e.g., 2.5). This field is required.",
+  amount:
+    "Specify the amount of material in kilograms. Must be a positive number (e.g., 2.5). This field is required.",
   inStock: "Indicate if the product is currently available in stock.",
 };
 
@@ -14,7 +15,7 @@ export default function ProductInfo({ validate }: { validate: (isValid: boolean)
     amount: "", // Initialize amount as empty string
     inStock: false,
     productUnits: "kg",
-    lifespanUnits: "years"
+    lifespanUnits: "years",
   });
 
   // errors state will now primarily be used to determine if a field is invalid (for red border)
@@ -58,7 +59,7 @@ export default function ProductInfo({ validate }: { validate: (isValid: boolean)
     const { name, value, type, checked } = e.target;
     const newFieldValue = type === "checkbox" ? checked : value;
 
-    setFormData((prev) => ({
+    setFormData(prev => ({
       ...prev,
       [name]: newFieldValue,
     }));
@@ -66,7 +67,8 @@ export default function ProductInfo({ validate }: { validate: (isValid: boolean)
   };
 
   // Base CSS classes for the tooltip
-  const tooltipBaseClass = "absolute left-full ml-2 top-1/2 transform -translate-y-1/2 w-max max-w-xs px-3 py-1.5 text-xs text-white bg-gray-800 rounded-md shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10";
+  const tooltipBaseClass =
+    "absolute left-full ml-2 top-1/2 transform -translate-y-1/2 w-max max-w-xs px-3 py-1.5 text-xs text-white bg-gray-800 rounded-md shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10";
 
   return (
     <div>
@@ -79,9 +81,7 @@ export default function ProductInfo({ validate }: { validate: (isValid: boolean)
           </label>
           <div className="relative group ml-2">
             <CircleHelp className="h-5 w-5 text-gray-400 hover:text-gray-600 cursor-pointer" />
-            <span className={tooltipBaseClass}>
-              {tooltipTexts.name}
-            </span>
+            <span className={tooltipBaseClass}>{tooltipTexts.name}</span>
           </div>
         </div>
         <input
@@ -106,9 +106,7 @@ export default function ProductInfo({ validate }: { validate: (isValid: boolean)
           </label>
           <div className="relative group ml-2">
             <CircleHelp className="h-5 w-5 text-gray-400 hover:text-gray-600 cursor-pointer" />
-            <span className={tooltipBaseClass}>
-              {tooltipTexts.name}
-            </span>
+            <span className={tooltipBaseClass}>{tooltipTexts.name}</span>
           </div>
         </div>
         <input
@@ -133,9 +131,7 @@ export default function ProductInfo({ validate }: { validate: (isValid: boolean)
           </label>
           <div className="relative group ml-2">
             <CircleHelp className="h-5 w-5 text-gray-400 hover:text-gray-600 cursor-pointer" />
-            <span className={tooltipBaseClass}>
-              {tooltipTexts.amount}
-            </span>
+            <span className={tooltipBaseClass}>{tooltipTexts.amount}</span>
           </div>
         </div>
         <input
@@ -160,9 +156,7 @@ export default function ProductInfo({ validate }: { validate: (isValid: boolean)
           </label>
           <div className="relative group ml-2">
             <CircleHelp className="h-5 w-5 text-gray-400 hover:text-gray-600 cursor-pointer" />
-            <span className={tooltipBaseClass}>
-              {tooltipTexts.inStock}
-            </span>
+            <span className={tooltipBaseClass}>{tooltipTexts.inStock}</span>
           </div>
         </div>
         <div className="mt-1 flex items-center">

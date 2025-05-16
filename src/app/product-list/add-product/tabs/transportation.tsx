@@ -6,4 +6,3 @@ export default function UserEnergy() {
     </div>
   );
 }
-
