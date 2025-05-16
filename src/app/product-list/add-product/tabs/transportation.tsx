@@ -1,4 +1,4 @@
-export default function UserEnergy() {
+export default function UserEnergy({ validate }: { validate: (isValid: boolean) => void }) {
   return (
     <div>
       <h2 className="text-xl font-semibold mb-4">Transportation</h2>

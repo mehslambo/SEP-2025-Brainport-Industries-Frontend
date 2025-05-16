@@ -1,4 +1,4 @@
-export default function billOfMaterials() {
+export default function billOfMaterials({ validate }: { validate: (isValid: boolean) => void }) {
   return (
     <div>
       <h2 className="text-xl font-semibold mb-4">Company Information</h2>
