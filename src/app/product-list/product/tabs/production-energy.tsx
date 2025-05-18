@@ -1,4 +1,4 @@
-export default function ProductionEnergy() {
+export default function ProductionEnergy({ validate }: { validate: (isValid: boolean) => void }) {
   return (
     <div>
       <h2 className="text-xl font-semibold mb-4">Production Energy</h2>
