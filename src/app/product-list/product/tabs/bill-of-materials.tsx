@@ -141,9 +141,32 @@ export default function BillOfMaterials({ materials, setMaterials }: BillOfMater
     }
   }, [selectedCompany, searchProduct, currentStep]);
 
-  const handleDelete = (id: string) => {
-    const updatedMaterials = materials.filter(material => material.id !== id);
-    setMaterials(updatedMaterials);
+  const handleDelete = async (id: string) => {
+    try {
+      const token = localStorage.getItem("access_token");
+      const company_pk = localStorage.getItem("selected_company_id");
+      const product_pk = ""; // Please add product_pk here
+
+      if (!token || !company_pk) {
+        router.push("/login");
+        return;
+      }
+
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/companies/${company_pk}/products/${product_pk}/bom/${id}`, {
+        method: "DELETE",
+        headers: {
+          'Authorization': 'Bearer ' + (token),
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to delete material");
+      }
+      const updatedMaterials = materials.filter(material => material.id !== id);
+      setMaterials(updatedMaterials);
+    } catch (error) {
+      console.error("Error deleting material:", error);
+    }
   };
 
   const handleEdit = (id: string) => {
