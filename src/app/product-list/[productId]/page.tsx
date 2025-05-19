@@ -534,7 +534,7 @@ export default function ProductDetailsPage() {
               <h2 className="text-xl font-semibold">Emissions Breakdown</h2>
             </div>
 
-            {emissions && emissions.children.length > 0 ? (
+            {emissions && (emissions.children.length + emissions.mentions.length) > 0 ? (
               <EmissionsTable emissions={emissions} />
             ) : (
               <div className="text-center py-6">

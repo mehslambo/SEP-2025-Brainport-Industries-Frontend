@@ -47,9 +47,11 @@ export const EmissionTreeItem: FC<EmissionTreeItemProps> = ({
   return (
     <>
       <tr data-open={isOpen} className="hover:bg-gray-50 dark:hover:bg-gray-800">
-        <td className="px-4 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">
-          <div className="flex items-center" style={{ paddingLeft: `${depth * 20}px` }}>
-            {emission.children?.length > 0 && (
+        <td 
+          className="px-2 py-2 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white"
+          style={{ paddingLeft: `${depth * 25}px` }}>
+          <div className="px-2 flex items-center">
+            {(emission.children?.length + emission.mentions?.length) > 0 && (
               <button onClick={handleClick} className="mr-2">
                 {isOpen ? <SquareMinus size={16} /> : <SquarePlus size={16} />}
               </button>
@@ -57,16 +59,16 @@ export const EmissionTreeItem: FC<EmissionTreeItemProps> = ({
             {emission.label}
           </div>
         </td>
-        <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+        <td className="px-2 py-2 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
           {emission.methodology}
         </td>
-        <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400 hidden-when-closed">
+        <td className="px-2 py-2 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400 hidden-when-closed">
           {isChild ? quantity : ""}
         </td>
-        <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400 hidden-when-closed">
+        <td className="px-2 py-2 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400 hidden-when-closed">
           {isChild ? emissionFactor : ""}
         </td>
-        <td className="px-4 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+        <td className="px-2 py-2 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
           {emissionValue}
         </td>
       </tr>
@@ -80,6 +82,23 @@ export const EmissionTreeItem: FC<EmissionTreeItemProps> = ({
             isChild={true}
             toggleRow={toggleRow}
           />
+        ))}
+        {isOpen && emission.mentions?.map((mention, index) => (
+          <tr
+            key={`mention-${index}`}
+            className="hover:bg-gray-50 dark:hover:bg-gray-800"
+          >
+            <td
+              colSpan={5}
+              className="py-2 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white"
+              style={{ paddingLeft: `${(depth + 1) * 25}px` }}
+            >
+              <div className="flex items-center">
+                <span className="px-2 font-bold">{mention.mention_class}:</span>{"\u00A0"}
+                {mention.message}
+              </div>
+            </td>
+          </tr>
         ))}
     </>
   );
@@ -97,14 +116,10 @@ export const EmissionsTable: FC<EmissionsTableProps> = ({ emissions }) => {
       >
         <style jsx>{`
           .hidden-when-closed {
-            width: 0;
-            padding: 0;
-            visibility: collapse;
+            visibility: hidden;
           }
           /* Reveal Quantity and Factor when at least one row is open */
           table[data-expanded="true"] .hidden-when-closed {
-            width: auto;
-            padding: inherit;
             visibility: visible;
           }
         `}</style>
@@ -112,31 +127,31 @@ export const EmissionsTable: FC<EmissionsTableProps> = ({ emissions }) => {
           <tr>
             <th
               scope="col"
-              className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400"
+              className="px-2 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400"
             >
               Label
             </th>
             <th
               scope="col"
-              className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400"
+              className="px-2 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400"
             >
               Methodology
             </th>
             <th
               scope="col"
-              className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400 hidden-when-closed min-w-[80px]"
+              className="px-2 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400 hidden-when-closed min-w-[70px]"
             >
               Quantity
             </th>
             <th
               scope="col"
-              className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400 hidden-when-closed min-w-[80px]"
+              className="px-2 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400 hidden-when-closed min-w-[70px]"
             >
               Factor
             </th>
             <th
               scope="col"
-              className="px-4 py-3 text-left text-xs font-medium text-gray-500 tracking-wider dark:text-gray-400"
+              className="px-2 py-2 text-left text-xs font-medium text-gray-500 tracking-wider dark:text-gray-400"
             >
               EMISSIONS (kg CO2e)
             </th>
