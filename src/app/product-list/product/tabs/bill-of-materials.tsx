@@ -2,16 +2,16 @@
 
 import { useState, useEffect } from "react";
 import { Info, Trash, Edit, Plus, X, Search, ChevronRight } from "lucide-react";
-import Button from "../../../components/ui/Button";
-import Card from "../../../components/ui/Card";
+import Card from "@/app/components/ui/Card";
+import Button from "@/app/components/ui/Button";
 import { useRouter } from "next/navigation";
 
-type Material = {
+export type Material = {
   id: string;
   productName: string;
   supplierName: string;
   quantity: number;
-  carbonFootprint: number;
+  emission_total: number;
 };
 
 type Company = {
@@ -27,11 +27,20 @@ type Product = {
   description?: string;
   sku?: string;
   manufacturer?: string;
-  carbon_footprint: number;
+  emission_total: number;
 };
 
-export default function BillOfMaterials({ validate }: { validate: (isValid: boolean) => void }) {
-  const [materials, setMaterials] = useState<Material[]>([]);
+interface BillOfMaterialsProps {
+  materials: Material[];
+  setMaterials: (materials: Material[]) => void;
+  product_id: string;
+}
+
+export default function BillOfMaterials({
+  materials,
+  setMaterials,
+  product_id,
+}: BillOfMaterialsProps) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [currentStep, setCurrentStep] = useState(1);
   const [companies, setCompanies] = useState<Company[]>([]);
@@ -141,10 +150,35 @@ export default function BillOfMaterials({ validate }: { validate: (isValid: bool
     }
   }, [selectedCompany, searchProduct, currentStep]);
 
-  const handleDelete = (id: string) => {
-    const updatedMaterials = materials.filter(material => material.id !== id);
-    setMaterials(updatedMaterials);
-    validate(updatedMaterials.length > 0);
+  const handleDelete = async (id: string) => {
+    try {
+      const token = localStorage.getItem("access_token");
+      const company_pk = localStorage.getItem("selected_company_id");
+      const product_pk = product_id;
+
+      if (!token || !company_pk) {
+        router.push("/login");
+        return;
+      }
+
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/companies/${company_pk}/products/${product_pk}/bom/${id}`,
+        {
+          method: "DELETE",
+          headers: {
+            Authorization: "Bearer " + token,
+          },
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error("Failed to delete material");
+      }
+      const updatedMaterials = materials.filter(material => material.id !== id);
+      setMaterials(updatedMaterials);
+    } catch (error) {
+      console.error("Error deleting material:", error);
+    }
   };
 
   const handleEdit = (id: string) => {
@@ -168,7 +202,7 @@ export default function BillOfMaterials({ validate }: { validate: (isValid: bool
     setProducts([]);
   };
 
-  const handleAddProduct = () => {
+  const handleAddProduct = async () => {
     if (selectedProduct && selectedCompany) {
       const newMaterial = {
         id: selectedProduct.id,
@@ -177,10 +211,51 @@ export default function BillOfMaterials({ validate }: { validate: (isValid: bool
         quantity: quantity,
         carbonFootprint: selectedProduct.carbon_footprint * quantity,
       };
+      try {
+        const token = localStorage.getItem("access_token");
+        const company_pk = localStorage.getItem("selected_company_id");
+        const product_pk = product_id;
 
-      setMaterials([...materials, newMaterial]);
-      validate(true);
-      setIsModalOpen(false);
+        if (!token || !company_pk) {
+          router.push("/login");
+          return;
+        }
+
+        const response = await fetch(
+          `${process.env.NEXT_PUBLIC_API_URL}/companies/${company_pk}/products/${product_pk}/bom`,
+          {
+            method: "POST",
+            headers: {
+              Authorization: "Bearer " + token,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              company_pk: company_pk,
+              product_pk: product_pk,
+              quantity: quantity,
+              line_item_product_id: parseInt(selectedProduct.id),
+            }),
+          }
+        );
+
+        if (!response.ok) {
+          throw new Error("Failed to add material to BOM");
+        }
+
+        const newMaterial = {
+          id: selectedProduct.id,
+          productName: selectedProduct.name,
+          supplierName: selectedCompany.name,
+          quantity,
+          emission_total: selectedProduct.emission_total * quantity,
+        };
+
+        const updatedMaterials = [...materials, newMaterial];
+        setMaterials(updatedMaterials);
+        setIsModalOpen(false);
+      } catch (error) {
+        console.error("Error adding material:", error);
+      }
     }
   };
 
@@ -198,7 +273,7 @@ export default function BillOfMaterials({ validate }: { validate: (isValid: bool
               <th className="p-2">Product Name</th>
               <th className="p-2">Supplier</th>
               <th className="p-2">Quantity</th>
-              <th className="p-2">Carbon Footprint (kg)</th>
+              <th className="p-2">Total Emission (kg)</th>
               <th className="p-2">Actions</th>
             </tr>
           </thead>
@@ -210,7 +285,7 @@ export default function BillOfMaterials({ validate }: { validate: (isValid: bool
                 <td className="p-2">{material.supplierName}</td>
                 <td className="p-2">{material.quantity}</td>
                 <td className="p-2 flex items-center gap-1">
-                  {material.carbonFootprint}
+                  {material.emission_total}
                   <Info className="w-4 h-4 text-gray-400" />
                 </td>
                 <td className="p-2">
@@ -357,7 +432,7 @@ export default function BillOfMaterials({ validate }: { validate: (isValid: bool
                           <p className="font-medium">{product.name}</p>
                           <div className="flex justify-between text-sm text-gray-500 mt-1">
                             <span>SKU: {product.sku || "N/A"}</span>
-                            <span>Carbon: {product.carbon_footprint} kg</span>
+                            <span>Carbon: {product.emission_total} kg</span>
                           </div>
                         </div>
                       ))
