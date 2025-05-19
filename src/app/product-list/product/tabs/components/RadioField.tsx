@@ -1,19 +1,28 @@
-import React from 'react'
-import { CircleHelp } from 'lucide-react';
+import React from "react";
+import { CircleHelp } from "lucide-react";
 
-export interface RadioOption { label:string; value:boolean }
+export interface RadioOption {
+  label: string;
+  value: boolean;
+}
 export interface RadioFieldProps {
-  name:     string
-  label:    string
-  value:    boolean
-  options:  RadioOption[]
-  error?:   string
-  disabled?:boolean
-  onChange:(val:boolean)=>void
+  name: string;
+  label: string;
+  value: boolean;
+  options: RadioOption[];
+  error?: string;
+  disabled?: boolean;
+  onChange: (val: boolean) => void;
 }
 
 export default function RadioField({
-  name, label, value, options, error, disabled, onChange
+  name,
+  label,
+  value,
+  options,
+  error,
+  disabled,
+  onChange,
 }: RadioFieldProps) {
   return (
     <fieldset className="space-y-1">
@@ -36,5 +45,5 @@ export default function RadioField({
       </div>
       {error && <p className="text-xs text-red-500">{error}</p>}
     </fieldset>
-  )
+  );
 }
