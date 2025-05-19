@@ -1,34 +1,25 @@
 "use client";
 
-import Card from "../components/ui/Card";
-import Button from "../components/ui/Button";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronLeft, ChevronRight, Info } from "lucide-react";
-import Link from "next/link";
-
-// Product type
-type Product = {
-  manufacturer: string;
-  name: string;
-  sku: string;
-  status: "Imported" | "Estimated" | "Pending" | string;
-  pcf_calculation_method: string;
-  pcf_value: string;
-};
+import Card from "../components/ui/Card";
+import Button from "../components/ui/Button";
+import { Info } from "lucide-react";
+import { productApi, Product } from "@/lib/api/productApi";
 
 export default function ProductListPage() {
-  const [companyId, setCompanyId] = useState<string | null>(null);
   const [products, setProducts] = useState<Product[]>([]);
+  const [filteredProducts, setFilteredProducts] = useState<Product[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
-  const [loading, setLoading] = useState(false);
-  const [initializing, setInitializing] = useState(true);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [rowsPerPage, setRowsPerPage] = useState(15);
-  const [editMode, setEditMode] = useState(false);
+  const [companyId, setCompanyId] = useState<string | null>(null);
+
+  const rowsPerPage = 15;
   const router = useRouter();
 
+  // Get status color for display
   const getStatusColor = (status: string) => {
     switch (status) {
       case "Imported":
@@ -42,147 +33,118 @@ export default function ProductListPage() {
     }
   };
 
+  // Check authentication and get company ID
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      const id = localStorage.getItem("selected_company_id");
-      if (!id) {
-        router.push("/list-companies");
-      } else {
-        setCompanyId(id);
-      }
-      setInitializing(false);
+    const token = localStorage.getItem("access_token");
+    if (!token) {
+      router.push("/login");
     }
+
+    const id = localStorage.getItem("selected_company_id");
+    if (!id) {
+      router.push("/list-companies");
+      return;
+    }
+    setCompanyId(id);
   }, [router]);
 
-  const fetchProducts = async (query = "") => {
-    if (!companyId) return;
-    try {
-      setLoading(true);
-      setError("");
-      const token = localStorage.getItem("access_token");
-      if (!token) {
-        router.push("/login");
-        return;
-      }
-      const searchParam = query.length >= 4 ? `?search=${encodeURIComponent(query)}` : "";
-      const url = `${process.env.NEXT_PUBLIC_API_URL}/companies/${companyId}/products${searchParam}`;
-      const res = await fetch(url, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
-      });
-      if (!res.ok) throw new Error("Failed to fetch products");
-      const data = await res.json();
-      const transformed: Product[] = data.map((p: Product) => ({
-        manufacturer: p.manufacturer ?? "Unknown",
-        name: p.name,
-        sku: p.sku,
-        status: p.status,
-        pcf_calculation_method: p.pcf_calculation_method,
-        pcf_value: p.pcf_value,
-      }));
-      setProducts(transformed);
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Something went wrong");
-    } finally {
-      setLoading(false);
-    }
-  };
-
+  // Fetch products when company ID is available
   useEffect(() => {
-    if (companyId) fetchProducts();
+    if (!companyId) return;
+
+    async function fetchProducts() {
+      try {
+        setLoading(true);
+        // Using productApi instead of direct fetch - with type safety
+        if (companyId) {
+          // Explicit null check for TypeScript
+          const data = await productApi.listProducts(companyId);
+          setProducts(data);
+          setFilteredProducts(data);
+          setError("");
+        }
+      } catch (err) {
+        console.error("Error fetching products:", err);
+        setError(err instanceof Error ? err.message : "Failed to fetch products");
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchProducts();
   }, [companyId]);
 
+  // Filter products based on search query
   useEffect(() => {
-    const delayDebounce = setTimeout(() => {
-      if (!companyId) return;
-      if (searchQuery.length === 0 || searchQuery.length >= 4) {
-        fetchProducts(searchQuery);
-        setCurrentPage(1);
-      } else {
-        setProducts([]);
-      }
-    }, 300);
-    return () => clearTimeout(delayDebounce);
-  }, [searchQuery]);
+    const filtered = products.filter(
+      product =>
+        product.company_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        product.product_name.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+    setFilteredProducts(filtered);
+    setCurrentPage(1);
+  }, [searchQuery, products]);
 
-  const paginatedProducts = products.slice(
+  // Calculate pagination
+  const paginatedProducts = filteredProducts.slice(
     (currentPage - 1) * rowsPerPage,
     currentPage * rowsPerPage
   );
 
-  if (initializing) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-gray-600"></div>
-        <span className="ml-4 text-gray-600">Loading company information...</span>
-      </div>
-    );
-  }
-
-  const handleProductClick = (sku: string) => {
-    if (editMode) {
-      router.push(`/product-list/add-product?sku=${sku}`);
-    }
+  const handleAddProduct = () => {
+    router.push("/product-list/add-product");
   };
 
   return (
     <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div className="flex justify-between items-center mb-4">
         <h1 className="text-3xl font-bold">Products</h1>
-        <div className="flex gap-2">
-          <Button
-            onClick={() => setEditMode(prev => !prev)}
-            className={`rounded-full px-4 py-2 text-sm font-medium ${editMode ? "bg-gray-500 text-white" : "bg-gray-200 text-black"}`}
-          >
-            {editMode ? "Cancel" : "Edit"}
-          </Button>
-          <Link href="/product-list/add-product">
-            <Button className="bg-black text-white rounded-full px-4 py-2 text-xl">+</Button>
-          </Link>
-        </div>
+        <Button
+          onClick={handleAddProduct}
+          className="bg-green-600 hover:bg-green-700 rounded-full px-4 py-2 text-xl"
+        >
+          +
+        </Button>
       </div>
 
+      {/* Search Bar */}
       <div className="mb-6">
         <input
           type="text"
-          placeholder="Search by product, SKU or manufacturer name..."
+          placeholder="Search by company or product name..."
           value={searchQuery}
           onChange={e => setSearchQuery(e.target.value)}
           className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
       </div>
 
+      {error && <div className="mb-4 p-3 bg-red-100 text-red-800 rounded-md">{error}</div>}
+
       <Card className="p-4">
         {loading ? (
-          <div className="flex justify-center items-center py-8">
-            <div className="animate-spin rounded-full h-6 w-6 border-t-2 border-b-2 border-gray-400"></div>
-            <span className="ml-3 text-gray-500">Loading products...</span>
+          <p>Loading products...</p>
+        ) : filteredProducts.length === 0 ? (
+          <div className="text-center p-6">
+            <p className="text-gray-500 mb-4">No products found.</p>
+            <Button onClick={handleAddProduct}>Add Your First Product</Button>
           </div>
-        ) : error ? (
-          <p className="text-red-500">{error}</p>
         ) : (
-          <table className="min-w-full text-sm">
+          <table className="min-w-full table-auto text-xl">
             <thead>
               <tr className="text-left border-b">
-                <th className="p-2">Company</th>
-                <th className="p-2">Product name</th>
-                <th className="p-2">SKU</th>
-                <th className="p-2">Status</th>
-                <th className="p-2">PCF calculation method</th>
-                <th className="p-2">PCF</th>
+                <th className="py-3 px-6 font-medium text-left">Company</th>
+                <th className="py-3 px-6 font-medium text-left">Product name</th>
+                <th className="py-3 px-6 font-medium text-left">SKU</th>
+                <th className="py-3 px-6 font-medium text-left">Status</th>
+                <th className="py-3 px-6 font-medium text-left">PCF calculation method</th>
+                <th className="py-3 px-6 font-medium text-left">PCF</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="text-xl">
               {paginatedProducts.map((product, idx) => (
-                <tr
-                  key={idx}
-                  className={`border-b hover:bg-gray-50 cursor-${editMode ? "pointer" : "default"} ${editMode ? "opacity-50 hover:opacity-100" : ""}`}
-                  onClick={() => handleProductClick(product.sku)}
-                >
-                  <td className="p-2">{product.manufacturer}</td>
-                  <td className="p-2">{product.name}</td>
+                <tr key={idx} className="border-b hover:bg-gray-500 transition-colors duration-200">
+                  <td className="p-2">{product.company_name}</td>
+                  <td className="p-2">{product.product_name}</td>
                   <td className="p-2">{product.sku}</td>
                   <td className="p-2">
                     <span
@@ -192,26 +154,17 @@ export default function ProductListPage() {
                     </span>
                   </td>
                   <td className="p-2">{product.pcf_calculation_method}</td>
-                  <td className="p-2 flex items-center gap-1">
+                  <td className="py-3 px-6 whitespace-nowrap text-left">
                     {product.pcf_value}
-                    <Info className="w-4 h-4 text-gray-400" />
+                    <Info className="w-4 h-4 text-gray-400 ml-1 inline-block" />
                   </td>
                 </tr>
               ))}
-              {paginatedProducts.length === 0 && !loading && (
-                <tr>
-                  <td colSpan={6} className="text-center text-gray-500 py-4">
-                    {searchQuery.length < 4 && searchQuery.length > 0
-                      ? "Please enter at least 4 characters to search."
-                      : "No products found."}
-                  </td>
-                </tr>
-              )}
             </tbody>
           </table>
         )}
 
-        {!loading && products.length > 0 && (
+        {!loading && filteredProducts.length > rowsPerPage && (
           <div className="flex justify-between items-center mt-4">
             <div className="flex items-center gap-2">
               <Button
@@ -219,33 +172,22 @@ export default function ProductListPage() {
                 onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
                 disabled={currentPage === 1}
               >
-                <ChevronLeft className="w-4 h-4" />
+                Previous
               </Button>
               <span className="text-sm">
-                {currentPage} / {Math.ceil(products.length / rowsPerPage)}
+                Page {currentPage} of {Math.ceil(filteredProducts.length / rowsPerPage)}
               </span>
               <Button
                 className="px-2 py-1 rounded hover:bg-gray-100 transition-colors"
-                onClick={() => setCurrentPage(p => p + 1)}
-                disabled={currentPage * rowsPerPage >= products.length}
+                onClick={() =>
+                  setCurrentPage(p =>
+                    Math.min(Math.ceil(filteredProducts.length / rowsPerPage), p + 1)
+                  )
+                }
+                disabled={currentPage * rowsPerPage >= filteredProducts.length}
               >
-                <ChevronRight className="w-4 h-4" />
+                Next
               </Button>
-            </div>
-            <div>
-              <label className="text-sm">Rows per page:</label>{" "}
-              <select
-                className="border rounded px-2 py-1 text-sm ml-2"
-                value={rowsPerPage}
-                onChange={e => {
-                  setRowsPerPage(Number(e.target.value));
-                  setCurrentPage(1);
-                }}
-              >
-                <option value={15}>15</option>
-                <option value={30}>30</option>
-                <option value={50}>50</option>
-              </select>
             </div>
           </div>
         )}
