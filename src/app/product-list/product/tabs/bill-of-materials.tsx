@@ -53,11 +53,6 @@ export default function BillOfMaterials({
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
 
-  useEffect(() => {
-    // Start with empty materials and validate as false
-    validate(materials.length > 0);
-  }, []);
-
   // Fetch companies
   const fetchCompanies = async (search = "") => {
     setIsLoading(true);
@@ -204,13 +199,6 @@ export default function BillOfMaterials({
 
   const handleAddProduct = async () => {
     if (selectedProduct && selectedCompany) {
-      const newMaterial = {
-        id: selectedProduct.id,
-        productName: selectedProduct.name,
-        supplierName: selectedCompany.name,
-        quantity: quantity,
-        carbonFootprint: selectedProduct.carbon_footprint * quantity,
-      };
       try {
         const token = localStorage.getItem("access_token");
         const company_pk = localStorage.getItem("selected_company_id");
