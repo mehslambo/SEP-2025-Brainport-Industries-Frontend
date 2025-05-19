@@ -9,12 +9,33 @@ import Link from "next/link";
 
 // Product type
 type Product = {
-  manufacturer: string;
+  id: string; 
+  supplier: string;
+  emission_total: string; //pcf_value
   name: string;
+  description: string;
+  manufacturer_name: string;
   sku: string;
-  status: "Imported" | "Estimated" | "Pending" | string;
-  pcf_calculation_method: string;
-  pcf_value: string;
+  is_public: true; 
+  status: "Imported" | "Estimated" | "Pending" | string; //not yet implemented
+  pcf_calculation_method: string; //not yet implemented
+
+
+//   "id": 0,
+// "supplier": 0,
+// "emission_total": 0.1,
+// "name": "string",
+// "description": "string",
+// "manufacturer_name": "string",
+// "manufacturer_country": "AF",
+// "manufacturer_city": "string",
+// "manufacturer_street": "string",
+// "manufacturer_zip_code": "string",
+// "year_of_construction": 1900,
+// "family": "string",
+// "sku": "string",
+// "reference_impact_unit": "A1",
+// "is_public": true
 };
 
 export default function ProductListPage() {
@@ -75,12 +96,12 @@ export default function ProductListPage() {
       if (!res.ok) throw new Error("Failed to fetch products");
       const data = await res.json();
       const transformed: Product[] = data.map((p: Product) => ({
-        manufacturer: p.manufacturer ?? "Unknown",
+        manufacturer_name: p.manufacturer_name ?? "Unknown",
         name: p.name,
         sku: p.sku,
         status: p.status,
         pcf_calculation_method: p.pcf_calculation_method,
-        pcf_value: p.pcf_value,
+        emission_total: p.emission_total,
       }));
       setProducts(transformed);
     } catch (err: unknown) {
@@ -192,7 +213,7 @@ export default function ProductListPage() {
                   className={`border-b hover:bg-gray-50 cursor-${editMode ? "pointer" : "default"} ${editMode ? "opacity-50 hover:opacity-100" : ""}`}
                   onClick={() => handleProductClick(product.sku)}
                 >
-                  <td className="p-2">{product.manufacturer}</td>
+                  <td className="p-2">{product.manufacturer_name}</td>
                   <td className="p-2">{product.name}</td>
                   <td className="p-2">{product.sku}</td>
                   <td className="p-2">
@@ -204,7 +225,7 @@ export default function ProductListPage() {
                   </td>
                   <td className="p-2">{product.pcf_calculation_method}</td>
                   <td className="p-2 flex items-center gap-1">
-                    {product.pcf_value}
+                    {product.emission_total}
                     <Info className="w-4 h-4 text-gray-400" />
                   </td>
                 </tr>
