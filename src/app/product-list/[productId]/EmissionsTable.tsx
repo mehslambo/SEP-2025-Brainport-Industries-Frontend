@@ -36,6 +36,7 @@ export const EmissionTreeItem: FC<EmissionTreeItemProps> = ({
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const emissionFactor = Object.values(emission.emissions_subtotal)[0];
+  const lifeCycleStage = Object.keys(emission.emissions_subtotal)[0];
   const emissionValue = emissionFactor * quantity;
 
   const handleClick = () => {
@@ -67,7 +68,7 @@ export const EmissionTreeItem: FC<EmissionTreeItemProps> = ({
           {isChild ? quantity : ""}
         </td>
         <td className="px-2 py-2 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400 hidden-when-closed">
-          {isChild ? emissionFactor : ""}
+          {isChild ? `${lifeCycleStage}: ${emissionFactor}` : ""}
         </td>
         <td className="px-2 py-2 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
           {emissionValue}
