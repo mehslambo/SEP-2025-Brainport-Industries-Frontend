@@ -36,7 +36,11 @@ interface BillOfMaterialsProps {
   product_id: string;
 }
 
-export default function BillOfMaterials({ materials, setMaterials }: BillOfMaterialsProps) {
+export default function BillOfMaterials({
+  materials,
+  setMaterials,
+  product_id,
+}: BillOfMaterialsProps) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [currentStep, setCurrentStep] = useState(1);
   const [companies, setCompanies] = useState<Company[]>([]);
@@ -145,19 +149,22 @@ export default function BillOfMaterials({ materials, setMaterials }: BillOfMater
     try {
       const token = localStorage.getItem("access_token");
       const company_pk = localStorage.getItem("selected_company_id");
-      const product_pk = ""; // Please add product_pk here
+      const product_pk = product_id;
 
       if (!token || !company_pk) {
         router.push("/login");
         return;
       }
 
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/companies/${company_pk}/products/${product_pk}/bom/${id}`, {
-        method: "DELETE",
-        headers: {
-          'Authorization': 'Bearer ' + (token),
-        },
-      });
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/companies/${company_pk}/products/${product_pk}/bom/${id}`,
+        {
+          method: "DELETE",
+          headers: {
+            Authorization: "Bearer " + token,
+          },
+        }
+      );
 
       if (!response.ok) {
         throw new Error("Failed to delete material");
@@ -195,7 +202,7 @@ export default function BillOfMaterials({ materials, setMaterials }: BillOfMater
       try {
         const token = localStorage.getItem("access_token");
         const company_pk = localStorage.getItem("selected_company_id");
-        const product_pk = ""; // Please add product_pk here
+        const product_pk = product_id;
 
         if (!token || !company_pk) {
           router.push("/login");
