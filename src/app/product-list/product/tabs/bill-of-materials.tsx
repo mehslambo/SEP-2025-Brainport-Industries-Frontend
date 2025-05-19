@@ -33,13 +33,13 @@ type Product = {
 interface BillOfMaterialsProps {
   materials: Material[];
   setMaterials: (materials: Material[]) => void;
-  product_id: string;
+  productId: string;
 }
 
 export default function BillOfMaterials({
   materials,
   setMaterials,
-  product_id,
+  productId,
 }: BillOfMaterialsProps) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [currentStep, setCurrentStep] = useState(1);
@@ -149,7 +149,7 @@ export default function BillOfMaterials({
     try {
       const token = localStorage.getItem("access_token");
       const company_pk = localStorage.getItem("selected_company_id");
-      const product_pk = product_id;
+      const product_pk = productId;
 
       if (!token || !company_pk) {
         router.push("/login");
@@ -157,7 +157,7 @@ export default function BillOfMaterials({
       }
 
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/companies/${company_pk}/products/${product_pk}/bom/${id}`,
+        `${process.env.NEXT_PUBLIC_API_URL}/companies/${company_pk}/products/${product_pk}/bom/${id}/`,
         {
           method: "DELETE",
           headers: {
@@ -202,7 +202,7 @@ export default function BillOfMaterials({
       try {
         const token = localStorage.getItem("access_token");
         const company_pk = localStorage.getItem("selected_company_id");
-        const product_pk = product_id;
+        const product_pk = productId;
 
         if (!token || !company_pk) {
           router.push("/login");
@@ -210,7 +210,7 @@ export default function BillOfMaterials({
         }
 
         const response = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/companies/${company_pk}/products/${product_pk}/bom`,
+          `${process.env.NEXT_PUBLIC_API_URL}/companies/${company_pk}/products/${product_pk}/bom/`,
           {
             method: "POST",
             headers: {

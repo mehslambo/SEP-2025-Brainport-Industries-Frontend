@@ -23,7 +23,7 @@ interface ProductInfoData {
 }
 interface BillOfMatData {
   materials: Material[];
-  product_id: string;
+  productId: string;
 }
 interface ProductionEnergyData {
   annualUse: number;
@@ -83,7 +83,7 @@ export interface StandardTabData<K extends TabKey> {
 export interface BomTabData {
   materials: Material[];
   setMaterials: (materials: Material[]) => void;
-  product_id: string;
+  productId: string;
 }
 
 // 1) common fields
@@ -137,10 +137,13 @@ const URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
 console.log("API URL:", URL);
 
 export default function ProductClientPage({
-  product_id,
+  viewingMode,
+  productId,
+  setProductId,
 }: {
   viewingMode: ViewingMode;
-  product_id: string;
+  productId: string;
+  setProductId: (id: string) => void;
 }) {
   const company_pk = localStorage.getItem("selected_company_id");
   const access_token = localStorage.getItem("access_token");
@@ -151,7 +154,7 @@ export default function ProductClientPage({
   // State for all tabs
   const [formData, setFormData] = useState<FormData>({
     productInfo: { name: "", description: "", manufacturer: "", sku: "", is_public: false },
-    billOfMaterials: { materials: [], product_id: product_id },
+    billOfMaterials: { materials: [], productId: productId },
     productionEnergy: { annualUse: 0 },
     userEnergy: { dailyUse: 0 },
     transportation: { distance: 0, method: "" },
@@ -166,7 +169,7 @@ export default function ProductClientPage({
       sku: "Please enter the value",
       is_public: "",
     },
-    billOfMaterials: { materials: "", product_id: "" },
+    billOfMaterials: { materials: "", productId: "" },
     productionEnergy: { annualUse: "Please enter the value" },
     userEnergy: { dailyUse: "Please enter the value" },
     transportation: { distance: "Please enter the value", method: "Please enter the value" },
@@ -180,7 +183,7 @@ export default function ProductClientPage({
       manufacturer: "Apple",
       sku: "1337",
     },
-    billOfMaterials: { materials: "", product_id: product_id },
+    billOfMaterials: { materials: "", productId: productId },
     productionEnergy: { annualUse: "Please enter the value" },
     userEnergy: { dailyUse: "Please enter the value" },
     transportation: { distance: "Please enter the value", method: "Please enter the value" },
@@ -195,7 +198,7 @@ export default function ProductClientPage({
       sku: "Enter the SKU (Stock Keeping Unit) of the product. This field is required.",
       is_public: "Enter the public status of the product. This field is required.",
     },
-    billOfMaterials: { materials: "", product_id: "" },
+    billOfMaterials: { materials: "", productId: "" },
     productionEnergy: { annualUse: "Please enter the value" },
     userEnergy: { dailyUse: "Please enter the value" },
     transportation: { distance: "Please enter the value", method: "Please enter the value" },
@@ -210,7 +213,7 @@ export default function ProductClientPage({
       sku: "text",
       is_public: "radio",
     },
-    billOfMaterials: { materials: "", product_id: "" },
+    billOfMaterials: { materials: "", productId: "" },
     productionEnergy: { annualUse: "text" },
     userEnergy: { dailyUse: "text" },
     transportation: { distance: "text", method: "text" },
@@ -225,7 +228,7 @@ export default function ProductClientPage({
       sku: "SKU",
       is_public: "Publicly listed in company catalog?",
     },
-    billOfMaterials: { materials: "", product_id: "" },
+    billOfMaterials: { materials: "", productId: "" },
     productionEnergy: { annualUse: "text" },
     userEnergy: { dailyUse: "text" },
     transportation: { distance: "text", method: "text" },
@@ -234,7 +237,7 @@ export default function ProductClientPage({
   // These don't need to be in the state, but are used for rendering
   const requiredFields: requiredFields = {
     productInfo: { name: true, description: false, manufacturer: true, sku: true, is_public: true },
-    billOfMaterials: { materials: false, product_id: false },
+    billOfMaterials: { materials: false, productId: false },
     productionEnergy: { annualUse: true },
     userEnergy: { dailyUse: true },
     transportation: { distance: true, method: true },
@@ -255,7 +258,7 @@ export default function ProductClientPage({
       key: "billOfMaterials",
       label: "Bill of Materials",
       Comp: BillOfMaterials,
-      endpoint: `/companies/${company_pk}/products/${product_id}/bom/`,
+      endpoint: `/companies/${company_pk}/products/${productId}/bom/`,
       saved: false,
       disabled: true, // disabled until productInfo is saved
       errorBannerText: "",
@@ -264,7 +267,7 @@ export default function ProductClientPage({
       key: "productionEnergy",
       label: "Production Energy",
       Comp: ProductionEnergy,
-      endpoint: `/companies/${company_pk}/products/${product_id}/production_energy/`,
+      endpoint: `/companies/${company_pk}/products/${productId}/production_energy/`,
       saved: false,
       disabled: true, // disabled until productInfo is saved
       errorBannerText: "",
@@ -273,7 +276,7 @@ export default function ProductClientPage({
       key: "userEnergy",
       label: "User Energy",
       Comp: UserEnergy,
-      endpoint: `/companies/${company_pk}/products/${product_id}/user_energy/`,
+      endpoint: `/companies/${company_pk}/products/${productId}/user_energy/`,
       saved: false,
       disabled: true, // disabled until productInfo is saved
       errorBannerText: "",
@@ -282,7 +285,7 @@ export default function ProductClientPage({
       key: "transportation",
       label: "Transportation",
       Comp: Transportation,
-      endpoint: `/companies/${company_pk}/products/${product_id}/transportation/`,
+      endpoint: `/companies/${company_pk}/products/${productId}/transportation/`,
       saved: false,
       disabled: true, // disabled until productInfo is saved
       errorBannerText: "",
@@ -342,9 +345,10 @@ export default function ProductClientPage({
         }));
 
         // save the product id for the next tab
-        res.json().then((data: { id: string }) => {
-          product_id = data.id;
-        });
+        const data = await res.json();
+
+        setProductId(data.id.toString());
+
         return true;
       }
       if (res.status === 400) {
@@ -442,7 +446,7 @@ export default function ProductClientPage({
                 case "billOfMaterials":
                   return (
                     <TabPanel key={t.key}>
-                      <t.Comp materials={bom} setMaterials={setBom} product_id={product_id} />
+                      <t.Comp materials={bom} setMaterials={setBom} productId={productId} />
                     </TabPanel>
                   );
                 case "productInfo":
