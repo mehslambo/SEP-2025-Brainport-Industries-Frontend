@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, Info } from "lucide-react";
 import Link from "next/link";
 
+// Product type
 type Product = {
   manufacturer: string;
   name: string;
@@ -22,9 +23,10 @@ export default function ProductListPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(false);
-  const [initializing, setInitializing] = useState(true); // for localStorage check
+  const [initializing, setInitializing] = useState(true);
   const [error, setError] = useState("");
   const [rowsPerPage, setRowsPerPage] = useState(15);
+  const [editMode, setEditMode] = useState(false);
   const router = useRouter();
 
   const getStatusColor = (status: string) => {
@@ -40,7 +42,6 @@ export default function ProductListPage() {
     }
   };
 
-  // Load company ID from localStorage (client-only)
   useEffect(() => {
     if (typeof window !== "undefined") {
       const id = localStorage.getItem("selected_company_id");
@@ -53,34 +54,26 @@ export default function ProductListPage() {
     }
   }, [router]);
 
-  // Fetch products from API
   const fetchProducts = async (query = "") => {
     if (!companyId) return;
-
     try {
       setLoading(true);
       setError("");
-
       const token = localStorage.getItem("access_token");
       if (!token) {
         router.push("/login");
         return;
       }
-
       const searchParam = query.length >= 4 ? `?search=${encodeURIComponent(query)}` : "";
       const url = `${process.env.NEXT_PUBLIC_API_URL}/companies/${companyId}/products${searchParam}`;
-      
       const res = await fetch(url, {
         headers: {
           Authorization: `Bearer ${token}`,
           "Content-Type": "application/json",
         },
       });
-
       if (!res.ok) throw new Error("Failed to fetch products");
-
       const data = await res.json();
-
       const transformed: Product[] = data.map((p: Product) => ({
         manufacturer: p.manufacturer ?? "Unknown",
         name: p.name,
@@ -89,7 +82,6 @@ export default function ProductListPage() {
         pcf_calculation_method: p.pcf_calculation_method,
         pcf_value: p.pcf_value,
       }));
-
       setProducts(transformed);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Something went wrong");
@@ -98,16 +90,13 @@ export default function ProductListPage() {
     }
   };
 
-  // Trigger fetch on companyId init
   useEffect(() => {
     if (companyId) fetchProducts();
   }, [companyId]);
 
-  // Trigger fetch on search
   useEffect(() => {
     const delayDebounce = setTimeout(() => {
       if (!companyId) return;
-
       if (searchQuery.length === 0 || searchQuery.length >= 4) {
         fetchProducts(searchQuery);
         setCurrentPage(1);
@@ -115,7 +104,6 @@ export default function ProductListPage() {
         setProducts([]);
       }
     }, 300);
-
     return () => clearTimeout(delayDebounce);
   }, [searchQuery]);
 
@@ -124,7 +112,6 @@ export default function ProductListPage() {
     currentPage * rowsPerPage
   );
 
-  // Show loading state while checking for company ID
   if (initializing) {
     return (
       <div className="flex items-center justify-center min-h-screen">
@@ -134,16 +121,40 @@ export default function ProductListPage() {
     );
   }
 
+  const handleProductClick = (sku: string) => {
+    if (editMode) {
+      router.push(`/product-list/add-product?sku=${sku}`);
+    }
+  };
+
   return (
     <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div className="flex justify-between items-center mb-4">
-        <h1 className="text-3xl font-bold">Products</h1>
-        <Link href="http://localhost:3000/product-list/add-product">
-          <Button className="bg-black text-white rounded-full px-4 py-2 text-xl">+</Button>
-        </Link>
+      <div className="mb-4">
+        <h1 className="text-3xl font-bold mb-2">Products</h1>
+
+        {loading && (
+          <div className="flex items-center text-sm text-gray-500 mb-2">
+            <div className="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-gray-500 mr-2"></div>
+            Loading product data...
+          </div>
+        )}
+
+        <div className="flex justify-between items-center">
+          <div></div>
+          <div className="flex gap-2">
+            <Button
+              onClick={() => setEditMode((prev) => !prev)}
+              className={`rounded-full px-4 py-2 text-sm font-medium ${editMode ? "bg-gray-500 text-white" : "bg-gray-200 text-black"}`}
+            >
+              {editMode ? "Cancel" : "Edit"}
+            </Button>
+            <Link href="/product-list/add-product">
+              <Button className="bg-black text-white rounded-full px-4 py-2 text-xl">+</Button>
+            </Link>
+          </div>
+        </div>
       </div>
 
-      {/* Search Bar */}
       <div className="mb-6">
         <input
           type="text"
@@ -176,7 +187,11 @@ export default function ProductListPage() {
             </thead>
             <tbody>
               {paginatedProducts.map((product, idx) => (
-                <tr key={idx} className="border-b hover:bg-gray-50">
+                <tr
+                  key={idx}
+                  className={`border-b hover:bg-gray-50 cursor-${editMode ? "pointer" : "default"} ${editMode ? "opacity-50 hover:opacity-100" : ""}`}
+                  onClick={() => handleProductClick(product.sku)}
+                >
                   <td className="p-2">{product.manufacturer}</td>
                   <td className="p-2">{product.name}</td>
                   <td className="p-2">{product.sku}</td>
@@ -207,7 +222,6 @@ export default function ProductListPage() {
           </table>
         )}
 
-        {/* Pagination */}
         {!loading && products.length > 0 && (
           <div className="flex justify-between items-center mt-4">
             <div className="flex items-center gap-2">
