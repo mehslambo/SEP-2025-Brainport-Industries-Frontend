@@ -6,6 +6,7 @@ import Link from "next/link";
 import Card from "../../components/ui/Card";
 import Button from "../../components/ui/Button";
 import { ArrowLeft } from "lucide-react";
+import { productApi } from "@/lib/api/productApi";
 
 export default function AddProductPage() {
   const router = useRouter();

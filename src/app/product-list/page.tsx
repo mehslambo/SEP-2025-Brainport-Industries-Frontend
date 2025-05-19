@@ -8,27 +8,19 @@ import Button from "../components/ui/Button";
 import { Info, Plus, ChevronLeft, ChevronRight, Filter, Search } from "lucide-react";
 import ErrorBanner from "../components/ui/ErrorBanner";
 import LoadingSkeleton from "../components/ui/LoadingSkeleton";
+import { productApi, Product as ApiProduct } from "@/lib/api/productApi";
+import { companyApi } from "@/lib/api/companyApi";
 
-type Product = {
-  id: string;
-  name: string;
-  sku: string;
-  manufacturer: string;
-  description?: string;
-  is_public: boolean;
+// Extended product interface to handle the UI-specific properties
+interface ExtendedProduct extends ApiProduct {
+  name?: string;
+  manufacturer?: string;
   co_2_emissions_override?: number;
-  // Backend fields returned from API
-  supplier: string;
-  // Additional fields used in the rendering (may come from API or be derived)
-  company_name?: string;
-  status?: string;
-  pcf_calculation_method?: string;
-  pcf_value?: string;
-};
+}
 
 export default function ProductListPage() {
-  const [products, setProducts] = useState<Product[]>([]);
-  const [filteredProducts, setFilteredProducts] = useState<Product[]>([]);
+  const [products, setProducts] = useState<ExtendedProduct[]>([]);
+  const [filteredProducts, setFilteredProducts] = useState<ExtendedProduct[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(true);
@@ -37,19 +29,27 @@ export default function ProductListPage() {
   const [selectedStatusFilter, setSelectedStatusFilter] = useState<string | null>(null);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [companyName, setCompanyName] = useState("");
+  const [companyId, setCompanyId] = useState<string | null>(null);
 
   const router = useRouter();
 
-  // Get the company ID from localStorage
-  const companyId = localStorage.getItem("selected_company_id");
+  // Helper function to determine product status
+  const getProductStatus = (product: ExtendedProduct): string => {
+    if (product.status) {
+      return product.status;
+    }
 
-  // API URL from environment variables with fallback
-  const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
+    if (product.co_2_emissions_override && product.co_2_emissions_override > 0) {
+      return "Estimated";
+    }
 
-  const getStatusColor = (product: Product) => {
-    // Determine status based on product data
-    const status = getProductStatus(product);
+    // We would need to check if this product has emissions data
+    // For now, default to "Pending" if no override is set
+    return "Pending";
+  };
 
+  // Get status color for display
+  const getStatusColor = (status: string) => {
     switch (status) {
       case "Imported":
         return "bg-green-100 text-green-700";
@@ -62,69 +62,52 @@ export default function ProductListPage() {
     }
   };
 
-  // Helper function to determine product status
-  const getProductStatus = (product: Product): string => {
-    if (product.status) {
-      return product.status;
-    }
-
-    if (product.co_2_emissions_override !== undefined && product.co_2_emissions_override > 0) {
-      return "Estimated";
-    }
-
-    // We would need to check if this product has emissions data
-    // For now, default to "Pending" if no override is set
-    return "Pending";
-  };
-
   // Get PCF calculation method
-  const getPCFMethod = (product: Product): string => {
+  const getPCFMethod = (product: ExtendedProduct): string => {
     if (product.pcf_calculation_method) {
       return product.pcf_calculation_method;
     }
 
-    if (product.co_2_emissions_override !== undefined && product.co_2_emissions_override > 0) {
+    if (product.co_2_emissions_override && product.co_2_emissions_override > 0) {
       return "Emission Factor";
     }
     return "Pending";
   };
 
   // Get PCF value as formatted string
-  const getPCFValue = (product: Product): string => {
+  const getPCFValue = (product: ExtendedProduct): string => {
     if (product.pcf_value) {
       return product.pcf_value;
     }
 
-    if (product.co_2_emissions_override !== undefined && product.co_2_emissions_override > 0) {
+    if (product.co_2_emissions_override && product.co_2_emissions_override > 0) {
       return `${product.co_2_emissions_override} kg CO2e`;
     }
     return "Pending";
   };
 
+  // Check authentication and get company ID
+  useEffect(() => {
+    const token = localStorage.getItem("access_token");
+    if (!token) {
+      router.push("/login");
+    }
+
+    const id = localStorage.getItem("selected_company_id");
+    if (!id) {
+      router.push("/list-companies");
+      return;
+    }
+    setCompanyId(id);
+  }, [router]);
+
   // Fetch company data to display the name
   useEffect(() => {
+    if (!companyId) return;
+
     const fetchCompanyData = async () => {
-      if (!companyId) return;
-
       try {
-        const token = localStorage.getItem("access_token");
-        if (!token) {
-          router.push("/login");
-          return;
-        }
-
-        const response = await fetch(`${API_URL}/companies/${companyId}/`, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-          },
-        });
-
-        if (!response.ok) {
-          throw new Error(`Failed to fetch company data: ${response.status}`);
-        }
-
-        const data = await response.json();
+        const data = await companyApi.getCompany(companyId);
         setCompanyName(data.name);
       } catch (err) {
         console.error("Error fetching company data:", err);
@@ -132,8 +115,9 @@ export default function ProductListPage() {
     };
 
     fetchCompanyData();
-  }, [API_URL, companyId, router]);
+  }, [companyId]);
 
+  // Fetch products when company ID is available
   useEffect(() => {
     if (!companyId) {
       setError("No company selected. Please select a company first.");
@@ -141,53 +125,36 @@ export default function ProductListPage() {
       return;
     }
 
-    const fetchProducts = async () => {
+    async function fetchProducts() {
       try {
-        const token = localStorage.getItem("access_token");
-        if (!token) {
-          router.push("/login");
-          return;
-        }
-
         setLoading(true);
-        const response = await fetch(`${API_URL}/companies/${companyId}/products/`, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-          },
-        });
+        // Using productApi instead of direct fetch
+        if (companyId) {
+          const data = await productApi.listProducts(companyId);
+          
+          // Add derived properties for display if they don't exist
+          const processedData = data.map((product: ApiProduct): ExtendedProduct => ({
+            ...product,
+            status: product.status || getProductStatus(product as ExtendedProduct),
+            pcf_calculation_method: product.pcf_calculation_method || getPCFMethod(product as ExtendedProduct),
+            pcf_value: product.pcf_value || getPCFValue(product as ExtendedProduct),
+            company_name: product.company_name || companyName,
+          }));
 
-        if (!response.ok) {
-          throw new Error(`Failed to fetch products: ${response.status}`);
+          setProducts(processedData);
+          setFilteredProducts(processedData);
+          setError("");
         }
-
-        const data = await response.json();
-
-        // Add derived properties for display if they don't exist
-        const processedData = data.map((product: Product) => ({
-          ...product,
-          status: product.status || getProductStatus(product),
-          pcf_calculation_method: product.pcf_calculation_method || getPCFMethod(product),
-          pcf_value: product.pcf_value || getPCFValue(product),
-          company_name: product.company_name || companyName,
-        }));
-
-        setProducts(processedData);
-        setFilteredProducts(processedData);
       } catch (err) {
         console.error("Error fetching products:", err);
-        if (err instanceof Error) {
-          setError(err.message);
-        } else {
-          setError("An unknown error occurred while fetching products");
-        }
+        setError(err instanceof Error ? err.message : "Failed to fetch products");
       } finally {
         setLoading(false);
       }
     };
 
     fetchProducts();
-  }, [API_URL, companyId, router, companyName]);
+  }, [companyId, companyName]);
 
   // Search and filter products
   useEffect(() => {
@@ -196,10 +163,17 @@ export default function ProductListPage() {
     // Apply search
     if (searchQuery) {
       filtered = filtered.filter(
-        product =>
-          product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          product.sku.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          product.manufacturer.toLowerCase().includes(searchQuery.toLowerCase())
+        product => {
+          const productName = product.product_name || product.name || '';
+          const productSku = product.sku || '';
+          const productManufacturer = product.manufacturer || '';
+          const companyName = product.company_name || '';
+          
+          return productName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                 productSku.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                 productManufacturer.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                 companyName.toLowerCase().includes(searchQuery.toLowerCase());
+        }
       );
     }
 
@@ -347,11 +321,11 @@ export default function ProductListPage() {
                       onClick={() => navigateToProductDetails(product.id)}
                     >
                       <td className="py-3 px-6">{product.company_name || companyName}</td>
-                      <td className="py-3 px-6">{product.name}</td>
-                      <td className="py-3 px-6">{product.sku}</td>
+                      <td className="py-3 px-6">{product.product_name || product.name || ''}</td>
+                      <td className="py-3 px-6">{product.sku || ''}</td>
                       <td className="py-3 px-6">
                         <span
-                          className={`text-xs font-medium px-2 py-1 rounded ${getStatusColor(product)}`}
+                          className={`text-xs font-medium px-2 py-1 rounded ${getStatusColor(product.status || getProductStatus(product))}`}
                         >
                           {product.status || getProductStatus(product)}
                         </span>
