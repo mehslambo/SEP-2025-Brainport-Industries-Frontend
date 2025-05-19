@@ -50,6 +50,7 @@ export default function ProductListPage() {
   const [editMode, setEditMode] = useState(false);
   const router = useRouter();
 
+  // Get status color for display
   const getStatusColor = (status: string) => {
     switch (status) {
       case "Imported":
@@ -63,6 +64,7 @@ export default function ProductListPage() {
     }
   };
 
+  // Check authentication and get company ID
   useEffect(() => {
     if (typeof window !== "undefined") {
       const id = localStorage.getItem("selected_company_id");
@@ -181,10 +183,12 @@ export default function ProductListPage() {
           type="text"
           placeholder="Search by product, SKU or manufacturer name..."
           value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
+          onChange={e => setSearchQuery(e.target.value)}
           className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
       </div>
+
+      {error && <div className="mb-4 p-3 bg-red-100 text-red-800 rounded-md">{error}</div>}
 
       <Card className="p-4">
         {loading ? (
@@ -195,18 +199,18 @@ export default function ProductListPage() {
         ) : error ? (
           <p className="text-red-500">{error}</p>
         ) : (
-          <table className="min-w-full text-sm">
+          <table className="min-w-full table-auto text-xl">
             <thead>
               <tr className="text-left border-b">
-                <th className="p-2">Company</th>
-                <th className="p-2">Product name</th>
-                <th className="p-2">SKU</th>
-                <th className="p-2">Status</th>
-                <th className="p-2">PCF calculation method</th>
-                <th className="p-2">PCF</th>
+                <th className="py-3 px-6 font-medium text-left">Company</th>
+                <th className="py-3 px-6 font-medium text-left">Product name</th>
+                <th className="py-3 px-6 font-medium text-left">SKU</th>
+                <th className="py-3 px-6 font-medium text-left">Status</th>
+                <th className="py-3 px-6 font-medium text-left">PCF calculation method</th>
+                <th className="py-3 px-6 font-medium text-left">PCF</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="text-xl">
               {paginatedProducts.map((product, idx) => (
                 <tr
                   key={idx}
@@ -248,10 +252,10 @@ export default function ProductListPage() {
             <div className="flex items-center gap-2">
               <Button
                 className="px-2 py-1 rounded hover:bg-gray-100 transition-colors"
-                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
                 disabled={currentPage === 1}
               >
-                <ChevronLeft className="w-4 h-4" />
+                Previous
               </Button>
               <span className="text-sm">
                 {currentPage} / {Math.ceil(products.length / rowsPerPage)}
@@ -261,7 +265,7 @@ export default function ProductListPage() {
                 onClick={() => setCurrentPage((p) => p + 1)}
                 disabled={currentPage * rowsPerPage >= products.length}
               >
-                <ChevronRight className="w-4 h-4" />
+                Next
               </Button>
             </div>
             <div>
