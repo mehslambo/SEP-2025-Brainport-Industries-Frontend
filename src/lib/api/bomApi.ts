@@ -1,6 +1,14 @@
 import { apiRequest } from "./apiClient";
 
+type EmissionType = "TransportEmission" | "MaterialEmission" | "UserEnergyEmission" | "ProductionEnergyEmission";
 type Status = "Pending" | "Accepted" | "Rejected";
+
+interface Emission {
+  id: number;
+  quantity: number;
+  type: EmissionType;
+  url: string | null ;
+}
 
 interface Product {
   id: number;
@@ -18,7 +26,7 @@ export interface LineItem {
   quantity: number;
   line_item_product: Product;
   parent_product: number;
-  calculate_emissions: unknown; // Uhh idk abt this one.
+  calculate_emissions: Emission[];
   product_sharing_request_status: Status;
 }
 
