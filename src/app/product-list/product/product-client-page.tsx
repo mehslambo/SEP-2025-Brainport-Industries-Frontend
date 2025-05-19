@@ -68,7 +68,7 @@ export type requiredFields = {
 };
 
 // 5) Generic props for any tab
-export interface TabData<K extends TabKey> {
+export interface StandardTabData<K extends TabKey> {
   data: FormData[K];
   placeholderTexts: FormPlaceholders[K];
   tooltipTexts: FormTooltips[K];
@@ -80,21 +80,39 @@ export interface TabData<K extends TabKey> {
   onFieldChange: <F extends keyof FormData[K]>(name: F, value: FormData[K][F]) => void;
 }
 
-interface TabConfigItem {
+export interface BomTabData {
+  materials: Material[];
+  setMaterials: (materials: Material[]) => void;
+  product_id: string;
+}
+
+type TabConfigItem = StandardTabConfigItem | BomTabConfigItem
+
+interface StandardTabConfigItem {
   key: TabKey;
   label: string;
-  Comp: React.ComponentType<any>;
+  Comp: React.ComponentType<StandardTabData<TabKey>>;
   endpoint: string;
   saved: boolean;
   disabled: boolean;
   errorBannerText: string;
 }
 
-export enum ViewingMode {
-  ADD = "add",
-  EDIT = "edit",
-  VIEW = "view",
+interface BomTabConfigItem {
+  key: TabKey;
+  label: string;
+  Comp: React.ComponentType<BomTabData>;
+  endpoint: string;
+  saved: boolean;
+  disabled: boolean;
+  errorBannerText: string;
 }
+
+export const ViewingMode = {
+  ADD: "add",
+  EDIT: "edit",
+  VIEW: "view",
+} as const;
 
 const URL = "https://carboninsight.win.tue.nl";
 
