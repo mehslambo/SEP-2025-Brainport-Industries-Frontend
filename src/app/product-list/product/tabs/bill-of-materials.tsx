@@ -128,7 +128,7 @@ export default function BillOfMaterials({ materials, setMaterials }: BillOfMater
     ) {
       fetchCompanies(searchCompany);
     }
-  }, [isModalOpen, searchCompany]);
+  }, [isModalOpen, searchCompany, currentStep, fetchCompanies]);
 
   useEffect(() => {
     // Here is length at least 2 since there are 2 character products (e.g. "TV")
@@ -139,7 +139,7 @@ export default function BillOfMaterials({ materials, setMaterials }: BillOfMater
     ) {
       fetchProducts(selectedCompany.id, searchProduct);
     }
-  }, [selectedCompany, searchProduct, currentStep]);
+  }, [selectedCompany, searchProduct, currentStep, fetchProducts]);
 
   const handleDelete = (id: string) => {
     const updatedMaterials = materials.filter(material => material.id !== id);

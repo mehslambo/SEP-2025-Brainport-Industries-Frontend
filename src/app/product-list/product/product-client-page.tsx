@@ -137,7 +137,6 @@ const URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
 console.log("API URL:", URL);
 
 export default function ProductClientPage({
-  viewingMode,
   product_id,
 }: {
   viewingMode: ViewingMode;
@@ -315,7 +314,7 @@ export default function ProductClientPage({
       },
     }));
 
-    setTabConfig(cfg => cfg.map((t, i) => (t.key === tabKey ? { ...t, saved: false } : t)));
+    setTabConfig(cfg => cfg.map(t => (t.key === tabKey ? { ...t, saved: false } : t)));
   };
 
   // POST to server, handle 200 vs 400 responses
@@ -333,7 +332,7 @@ export default function ProductClientPage({
       });
       if (res.ok) {
         // Update the saved state for this tab
-        setTabConfig(cfg => cfg.map((t, i) => (t.key === tabKey ? { ...t, saved: true } : t)));
+        setTabConfig(cfg => cfg.map(t => (t.key === tabKey ? { ...t, saved: true } : t)));
         // Reset the errors for this tab
         setFormErrors(e => ({
           ...e,
@@ -371,7 +370,7 @@ export default function ProductClientPage({
 
     // If it is not Product Info tab, we dont need to save it
     if (tabKey != "productInfo") {
-      setTabConfig(cfg => cfg.map((t, i) => (t.key === tabKey ? { ...t, saved: true } : t)));
+      setTabConfig(cfg => cfg.map(t => (t.key === tabKey ? { ...t, saved: true } : t)));
 
       setActiveTab(i => Math.min(i + 1, tabConfig.length - 1));
       return;
@@ -418,7 +417,7 @@ export default function ProductClientPage({
       <Card>
         <TabGroup selectedIndex={activeTab} onChange={setActiveTab}>
           <TabList className="flex border-b mb-6">
-            {tabConfig.map((t, i) => (
+            {tabConfig.map(t => (
               <Tab
                 key={t.key}
                 disabled={t.disabled}

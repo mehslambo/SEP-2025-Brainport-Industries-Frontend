@@ -1,5 +1,4 @@
 import React from "react";
-import { CircleHelp } from "lucide-react";
 
 export interface RadioOption {
   label: string;

@@ -102,7 +102,7 @@ export default function ProductListPage() {
   // Trigger fetch on companyId init
   useEffect(() => {
     if (companyId) fetchProducts();
-  }, [companyId]);
+  }, [fetchProducts, companyId]);
 
   // Trigger fetch on search
   useEffect(() => {
@@ -118,7 +118,7 @@ export default function ProductListPage() {
     }, 300);
 
     return () => clearTimeout(delayDebounce);
-  }, [searchQuery]);
+  }, [companyId, fetchProducts, searchQuery]);
 
   const paginatedProducts = products.slice(
     (currentPage - 1) * rowsPerPage,

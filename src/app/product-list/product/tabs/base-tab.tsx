@@ -4,10 +4,10 @@ import TextField from "./components/TextField";
 import RadioField from "./components/RadioField";
 
 // keep the tooltip styling here
-const tooltipBaseClass =
-  "absolute left-full ml-2 top-1/2 transform -translate-y-1/2 " +
-  "w-max max-w-xs px-3 py-1.5 text-xs text-white bg-gray-800 rounded-md " +
-  "shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10";
+// const tooltipBaseClass =
+//   "absolute left-full ml-2 top-1/2 transform -translate-y-1/2 " +
+//   "w-max max-w-xs px-3 py-1.5 text-xs text-white bg-gray-800 rounded-md " +
+//   "shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10";
 
 export default function BaseTab<K extends TabKey>({
   data,
