@@ -5,10 +5,11 @@ import Button from "../components/ui/Button";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, Info } from "lucide-react";
+import Link from "next/link";
 
 type Product = {
-  company_name: string;
-  product_name: string;
+  manufacturer: string;
+  name: string;
   sku: string;
   status: "Imported" | "Estimated" | "Pending" | string;
   pcf_calculation_method: string;
@@ -81,8 +82,8 @@ export default function ProductListPage() {
       const data = await res.json();
 
       const transformed: Product[] = data.map((p: Product) => ({
-        company_name: p.company_name ?? "Unknown",
-        product_name: p.product_name,
+        manufacturer: p.manufacturer ?? "Unknown",
+        name: p.name,
         sku: p.sku,
         status: p.status,
         pcf_calculation_method: p.pcf_calculation_method,
@@ -137,7 +138,9 @@ export default function ProductListPage() {
     <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div className="flex justify-between items-center mb-4">
         <h1 className="text-3xl font-bold">Products</h1>
-        <Button className="bg-black text-white rounded-full px-4 py-2 text-xl">+</Button>
+        <Link href="http://localhost:3000/product-list/add-product">
+          <Button className="bg-black text-white rounded-full px-4 py-2 text-xl">+</Button>
+        </Link>
       </div>
 
       {/* Search Bar */}
@@ -174,8 +177,8 @@ export default function ProductListPage() {
             <tbody>
               {paginatedProducts.map((product, idx) => (
                 <tr key={idx} className="border-b hover:bg-gray-50">
-                  <td className="p-2">{product.company_name}</td>
-                  <td className="p-2">{product.product_name}</td>
+                  <td className="p-2">{product.manufacturer}</td>
+                  <td className="p-2">{product.name}</td>
                   <td className="p-2">{product.sku}</td>
                   <td className="p-2">
                     <span
