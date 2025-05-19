@@ -114,15 +114,7 @@ export const EmissionsTable: FC<EmissionsTableProps> = ({ emissions }) => {
         data-expanded={openRows > 0}
         className="min-w-full divide-y divide-gray-200 dark:divide-gray-700"
       >
-        <style jsx>{`
-          .hidden-when-closed {
-            visibility: hidden;
-          }
-          /* Reveal Quantity and Factor when at least one row is open */
-          table[data-expanded="true"] .hidden-when-closed {
-            visibility: visible;
-          }
-        `}</style>
+
         <thead className="bg-gray-50 dark:bg-gray-800">
           <tr>
             <th
@@ -139,15 +131,19 @@ export const EmissionsTable: FC<EmissionsTableProps> = ({ emissions }) => {
             </th>
             <th
               scope="col"
-              className="px-2 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400 hidden-when-closed min-w-[70px]"
+              className="px-2 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400"
             >
-              Quantity
+              <span className={`${openRows > 0 ? "visible" : "invisible"}`}>
+                Quantity
+              </span>
             </th>
             <th
               scope="col"
-              className="px-2 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400 hidden-when-closed min-w-[70px]"
+              className="px-2 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400"
             >
-              Factor
+              <span className={`${openRows > 0 ? "visible" : "invisible"}`}>
+                Factor
+              </span>
             </th>
             <th
               scope="col"
