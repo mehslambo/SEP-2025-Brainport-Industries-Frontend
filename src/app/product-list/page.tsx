@@ -68,8 +68,8 @@ export default function ProductListPage() {
       }
 
       const searchParam = query.length >= 4 ? `?search=${encodeURIComponent(query)}` : "";
-      const url = `https://carboninsight.win.tue.nl/api/companies/${companyId}/products${searchParam}`;
-
+      const url = `${process.env.NEXT_PUBLIC_API_URL}/companies/${companyId}/products${searchParam}`;
+      
       const res = await fetch(url, {
         headers: {
           Authorization: `Bearer ${token}`,
