@@ -6,6 +6,9 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, Info } from "lucide-react";
 import Link from "next/link";
+import { ViewingMode } from "./product/product-client-page";
+
+
 
 type Product = {
   manufacturer: string;
@@ -138,8 +141,13 @@ export default function ProductListPage() {
     <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div className="flex justify-between items-center mb-4">
         <h1 className="text-3xl font-bold">Products</h1>
-        <Link href="http://localhost:3000/product-list/add-product">
-          <Button className="bg-black text-white rounded-full px-4 py-2 text-xl">+</Button>
+        <Link href={`/product-list/product?mode=${ViewingMode.ADD}`}>
+        <Button
+          className="bg-black text-white rounded-full px-4 py-2 text-xl"
+          //onClick={() => router.push(`/product-list/product/${ViewingMode.ADD}/new`)}
+        >
+          +
+        </Button>
         </Link>
       </div>
 

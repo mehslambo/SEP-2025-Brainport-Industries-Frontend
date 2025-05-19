@@ -2,8 +2,8 @@
 
 import { useState, useEffect } from "react";
 import { Info, Trash, Edit, Plus, X, Search, ChevronRight } from "lucide-react";
-import Button from "../../../components/ui/Button";
-import Card from "../../../components/ui/Card";
+import Card from '@/app/components/ui/Card';
+import Button from '@/app/components/ui/Button';
 import { useRouter } from "next/navigation";
 
 export type Material = {
@@ -31,12 +31,12 @@ type Product = {
 };
 
 interface BillOfMaterialsProps {
-  validate: (isValid: boolean) => void;
   materials: Material[];
   setMaterials: (materials: Material[]) => void;
+  product_id: string;
 }
 
-export default function BillOfMaterials({ validate, materials, setMaterials }: BillOfMaterialsProps) {
+export default function BillOfMaterials({materials, setMaterials }: BillOfMaterialsProps) {
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [currentStep, setCurrentStep] = useState(1);
@@ -50,15 +50,6 @@ export default function BillOfMaterials({ validate, materials, setMaterials }: B
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
 
-  // Send materials whenever it changes
-  useEffect(() => {
-    validate(materials.length > 0);
-  }, [materials, validate]);
-
-  useEffect(() => {
-    // Start with empty materials and validate as false
-    validate(materials.length > 0);
-  }, []);
 
   // Fetch companies
   const fetchCompanies = async (search = "") => {
@@ -145,7 +136,6 @@ export default function BillOfMaterials({ validate, materials, setMaterials }: B
   const handleDelete = (id: string) => {
     const updatedMaterials = materials.filter(material => material.id !== id);
     setMaterials(updatedMaterials);
-    validate(updatedMaterials.length > 0);
   };
 
   const handleEdit = (id: string) => {
@@ -209,7 +199,6 @@ export default function BillOfMaterials({ validate, materials, setMaterials }: B
 
         const updatedMaterials = [...materials, newMaterial];
         setMaterials(updatedMaterials);
-        validate(true);
         setIsModalOpen(false);
       } catch (error) {
         console.error("Error adding material:", error);

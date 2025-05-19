@@ -1,10 +1,8 @@
-export default function ProductionEnergy({ validate }: { validate: (isValid: boolean) => void }) {
-  return (
-    <div>
-      <h2 className="text-xl font-semibold mb-4">Production Energy</h2>
-      <p>Provide details about the energy consumption during the production process.</p>
-    </div>
-  );
-}
+import React from 'react'
+import BaseTab from './base-tab'
+import { TabData } from '../page'
 
+export default function ProductionEnergy(props: TabData<'productInfo'>) {
+  return <BaseTab {...props} />
+}
 

@@ -1,9 +1,8 @@
-export default function UserEnergy({ validate }: { validate: (isValid: boolean) => void }) {
-  return (
-    <div>
-      <h2 className="text-xl font-semibold mb-4">Transportation</h2>
-      <p>Describe the transportation details when distributing the product.</p>
-    </div>
-  );
+import React from 'react'
+import BaseTab from './base-tab'
+import { TabData } from '../page'
+
+export default function Transportation(props: TabData<'productInfo'>) {
+  return <BaseTab {...props} />
 }
 
