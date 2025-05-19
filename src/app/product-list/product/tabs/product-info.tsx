@@ -1,7 +1,7 @@
 import React from "react";
 import BaseTab from "./base-tab";
-import { TabData } from "../page";
+import { StandardTabData } from "../product-client-page";
 
-export default function ProductInfo(props: TabData<"productInfo">) {
+export default function ProductInfo(props: StandardTabData<"productInfo">) {
   return <BaseTab {...props} />;
 }

@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { useSearchParams } from "next/navigation";
+
 import { TabGroup, TabList, Tab, TabPanels, TabPanel } from "@headlessui/react";
 
 import { CircleAlert } from "lucide-react";
@@ -86,41 +86,63 @@ export interface BomTabData {
   product_id: string;
 }
 
-type TabConfigItem = StandardTabConfigItem | BomTabConfigItem
-
-interface StandardTabConfigItem {
-  key: TabKey;
+// 1) common fields
+interface BaseTabConfig {
   label: string;
-  Comp: React.ComponentType<StandardTabData<TabKey>>;
   endpoint: string;
   saved: boolean;
   disabled: boolean;
   errorBannerText: string;
 }
 
-interface BomTabConfigItem {
-  key: TabKey;
-  label: string;
+// 2) billOfMaterials tab
+interface BillOfMaterialsTabConfig extends BaseTabConfig {
+  key: "billOfMaterials";
   Comp: React.ComponentType<BomTabData>;
-  endpoint: string;
-  saved: boolean;
-  disabled: boolean;
-  errorBannerText: string;
 }
 
-export const ViewingMode = {
-  ADD: "add",
-  EDIT: "edit",
-  VIEW: "view",
-} as const;
+// 3) every other tab
+type OtherKey = Exclude<TabKey, "billOfMaterials">;
+interface StandardTabConfig<K extends OtherKey> extends BaseTabConfig {
+  key: K;
+  Comp: React.ComponentType<StandardTabData<K>>;
+}
 
-const URL = "https://carboninsight.win.tue.nl";
+// 4) union them all
+export type TabConfigItem =
+  | BillOfMaterialsTabConfig
+  | StandardTabConfig<"productInfo">
+  | StandardTabConfig<"productionEnergy">
+  | StandardTabConfig<"userEnergy">
+  | StandardTabConfig<"transportation">;
 
-export default function ProductClientPage() {
-  const searchParams = useSearchParams();
-  let viewingMode = searchParams.get("mode") as ViewingMode;
-  let product_id = searchParams.get("product_id") as string;
+// interface TabConfigItem {
+//   key: TabKey;
+//   label: string;
+//   Comp: React.ComponentType<any>;
+//   endpoint: string;
+//   saved: boolean;
+//   disabled: boolean;
+//   errorBannerText: string;
+// }
 
+export enum ViewingMode {
+  ADD = "add",
+  EDIT = "edit",
+  VIEW = "view",
+}
+
+// API URL from environment variables with fallback
+const URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
+console.log("API URL:", URL);
+
+export default function ProductClientPage({
+  viewingMode,
+  product_id,
+}: {
+  viewingMode: ViewingMode;
+  product_id: string;
+}) {
   const company_pk = localStorage.getItem("selected_company_id");
   const access_token = localStorage.getItem("access_token");
 
@@ -225,7 +247,7 @@ export default function ProductClientPage() {
       key: "productInfo",
       label: "Product Information",
       Comp: ProductInfo,
-      endpoint: `/api/companies/${company_pk}/products/`,
+      endpoint: `/companies/${company_pk}/products/`,
       saved: false,
       disabled: false, // first tab always enabled
       errorBannerText: "",
@@ -234,7 +256,7 @@ export default function ProductClientPage() {
       key: "billOfMaterials",
       label: "Bill of Materials",
       Comp: BillOfMaterials,
-      endpoint: `/api/companies/${company_pk}/products/${product_id}/bom/`,
+      endpoint: `/companies/${company_pk}/products/${product_id}/bom/`,
       saved: false,
       disabled: true, // disabled until productInfo is saved
       errorBannerText: "",
@@ -243,7 +265,7 @@ export default function ProductClientPage() {
       key: "productionEnergy",
       label: "Production Energy",
       Comp: ProductionEnergy,
-      endpoint: `/api/companies/${company_pk}/products/${product_id}/production_energy/`,
+      endpoint: `/companies/${company_pk}/products/${product_id}/production_energy/`,
       saved: false,
       disabled: true, // disabled until productInfo is saved
       errorBannerText: "",
@@ -252,7 +274,7 @@ export default function ProductClientPage() {
       key: "userEnergy",
       label: "User Energy",
       Comp: UserEnergy,
-      endpoint: `/api/companies/${company_pk}/products/${product_id}/user_energy/`,
+      endpoint: `/companies/${company_pk}/products/${product_id}/user_energy/`,
       saved: false,
       disabled: true, // disabled until productInfo is saved
       errorBannerText: "",
@@ -261,7 +283,7 @@ export default function ProductClientPage() {
       key: "transportation",
       label: "Transportation",
       Comp: Transportation,
-      endpoint: `/api/companies/${company_pk}/products/${product_id}/transportation/`,
+      endpoint: `/companies/${company_pk}/products/${product_id}/transportation/`,
       saved: false,
       disabled: true, // disabled until productInfo is saved
       errorBannerText: "",
@@ -271,7 +293,7 @@ export default function ProductClientPage() {
   // 2) Build a lookup record from that array:
   const tabLookup: Record<TabKey, (typeof tabConfig)[number]> = Object.fromEntries(
     tabConfig.map(tc => [tc.key, tc])
-  ) as any;
+  ) as Record<TabKey, (typeof tabConfig)[number]>;
 
   // Generic onChange
   const handleFieldChange = <K extends TabKey, F extends keyof FormData[K]>(
@@ -416,34 +438,85 @@ export default function ProductClientPage() {
             ))}
           </TabList>
           <TabPanels>
-            {tabConfig.map((t, i) => {
-              const Comp = t.Comp;
-              return (
-                <TabPanel key={t.key}>
-                  {Comp === BillOfMaterials ? (
-                    <BillOfMaterials
-                      materials={bom}
-                      setMaterials={setBom}
-                      product_id={product_id}
-                    />
-                  ) : (
-                    <Comp
-                      data={formData[t.key]}
-                      placeholderTexts={placeholderTexts[t.key]}
-                      tooltipTexts={tooltipTexts[t.key]}
-                      fieldTypes={fieldTypes[t.key]}
-                      fieldTitles={fieldTitles[t.key]}
-                      requiredFields={requiredFields[t.key]}
-                      errors={formErrors[t.key]}
-                      viewingMode={viewingMode}
-                      onFieldChange={<F extends keyof FormData[typeof t.key]>(
-                        name: F,
-                        val: FormData[typeof t.key][F]
-                      ) => handleFieldChange(t.key, name, val)}
-                    />
-                  )}
-                </TabPanel>
-              );
+            {tabConfig.map(t => {
+              switch (t.key) {
+                case "billOfMaterials":
+                  return (
+                    <TabPanel key={t.key}>
+                      <t.Comp materials={bom} setMaterials={setBom} product_id={product_id} />
+                    </TabPanel>
+                  );
+                case "productInfo":
+                  return (
+                    <TabPanel key={t.key}>
+                      <t.Comp
+                        data={formData.productInfo}
+                        placeholderTexts={placeholderTexts.productInfo}
+                        tooltipTexts={tooltipTexts.productInfo}
+                        fieldTypes={fieldTypes.productInfo}
+                        fieldTitles={fieldTitles.productInfo}
+                        requiredFields={requiredFields.productInfo}
+                        errors={formErrors.productInfo}
+                        disabled={tabConfig[activeTab].disabled}
+                        onFieldChange={(name, val) => handleFieldChange("productInfo", name, val)}
+                      />
+                    </TabPanel>
+                  );
+                case "productionEnergy":
+                  return (
+                    <TabPanel key={t.key}>
+                      <t.Comp
+                        data={formData.productionEnergy}
+                        placeholderTexts={placeholderTexts.productionEnergy}
+                        tooltipTexts={tooltipTexts.productionEnergy}
+                        fieldTypes={fieldTypes.productionEnergy}
+                        fieldTitles={fieldTitles.productionEnergy}
+                        requiredFields={requiredFields.productionEnergy}
+                        errors={formErrors.productionEnergy}
+                        disabled={tabConfig[activeTab].disabled}
+                        onFieldChange={(name, val) =>
+                          handleFieldChange("productionEnergy", name, val)
+                        }
+                      />
+                    </TabPanel>
+                  );
+                case "userEnergy":
+                  return (
+                    <TabPanel key={t.key}>
+                      <t.Comp
+                        data={formData.userEnergy}
+                        placeholderTexts={placeholderTexts.userEnergy}
+                        tooltipTexts={tooltipTexts.userEnergy}
+                        fieldTypes={fieldTypes.userEnergy}
+                        fieldTitles={fieldTitles.userEnergy}
+                        requiredFields={requiredFields.userEnergy}
+                        errors={formErrors.userEnergy}
+                        disabled={tabConfig[activeTab].disabled}
+                        onFieldChange={(name, val) => handleFieldChange("userEnergy", name, val)}
+                      />
+                    </TabPanel>
+                  );
+                case "transportation":
+                  return (
+                    <TabPanel key={t.key}>
+                      <t.Comp
+                        data={formData.transportation}
+                        placeholderTexts={placeholderTexts.transportation}
+                        tooltipTexts={tooltipTexts.transportation}
+                        fieldTypes={fieldTypes.transportation}
+                        fieldTitles={fieldTitles.transportation}
+                        requiredFields={requiredFields.transportation}
+                        errors={formErrors.transportation}
+                        disabled={tabConfig[activeTab].disabled}
+                        onFieldChange={(name, val) =>
+                          handleFieldChange("transportation", name, val)
+                        }
+                      />
+                    </TabPanel>
+                  );
+                default:
+                  return null;
+              }
             })}
           </TabPanels>
         </TabGroup>

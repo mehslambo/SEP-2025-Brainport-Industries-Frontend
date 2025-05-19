@@ -1,12 +1,29 @@
-// NO 'use client' (or it could be a client component directly if no server logic is needed at all for the shell)
+"use client";
 
-// Assuming your client logic is in 'product-client-page.tsx' in the same directory
-import ProductPageClient from "./product-client-page";
+import { Suspense } from "react";
+import ProductPageClient, { ViewingMode } from "./product-client-page";
+import { useSearchParams } from "next/navigation";
 
-// No generateStaticParams needed here because the path /product-list/product is static.
+// Create a separate component that uses the hook
+function ProductPageWrapper() {
+  const searchParams = useSearchParams();
+  const viewingMode = searchParams.get("mode") as ViewingMode;
+  const product_id = searchParams.get("product_id") as string;
+
+  return <ProductPageClient viewingMode={viewingMode} product_id={product_id} />;
+}
 
 export default function ProductPage() {
-  // This page component itself doesn't directly use mode or id from path params anymore.
-  // All dynamic data (mode, id) will be read from query params by ProductPageClient.
-  return <ProductPageClient />;
+  return (
+    <Suspense
+      fallback={
+        <div className="flex items-center justify-center min-h-screen">
+          <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-gray-600"></div>
+          <span className="ml-4 text-gray-600">Loading product...</span>
+        </div>
+      }
+    >
+      <ProductPageWrapper />
+    </Suspense>
+  );
 }
