@@ -47,11 +47,12 @@ export const EmissionTreeItem: FC<EmissionTreeItemProps> = ({
   return (
     <>
       <tr data-open={isOpen} className="hover:bg-gray-50 dark:hover:bg-gray-800">
-        <td 
+        <td
           className="px-2 py-2 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white"
-          style={{ paddingLeft: `${depth * 25}px` }}>
+          style={{ paddingLeft: `${depth * 25}px` }}
+        >
           <div className="px-2 flex items-center">
-            {(emission.children?.length + emission.mentions?.length) > 0 && (
+            {emission.children?.length + emission.mentions?.length > 0 && (
               <button onClick={handleClick} className="mr-2">
                 {isOpen ? <SquareMinus size={16} /> : <SquarePlus size={16} />}
               </button>
@@ -83,18 +84,17 @@ export const EmissionTreeItem: FC<EmissionTreeItemProps> = ({
             toggleRow={toggleRow}
           />
         ))}
-        {isOpen && emission.mentions?.map((mention, index) => (
-          <tr
-            key={`mention-${index}`}
-            className="hover:bg-gray-50 dark:hover:bg-gray-800"
-          >
+      {isOpen &&
+        emission.mentions?.map((mention, index) => (
+          <tr key={`mention-${index}`} className="hover:bg-gray-50 dark:hover:bg-gray-800">
             <td
               colSpan={5}
               className="py-2 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white"
               style={{ paddingLeft: `${(depth + 1) * 25}px` }}
             >
               <div className="flex items-center">
-                <span className="px-2 font-bold">{mention.mention_class}:</span>{"\u00A0"}
+                <span className="px-2 font-bold">{mention.mention_class}:</span>
+                {"\u00A0"}
                 {mention.message}
               </div>
             </td>
