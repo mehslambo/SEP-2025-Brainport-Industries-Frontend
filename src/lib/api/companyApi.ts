@@ -59,7 +59,7 @@ export const companyApi = {
     }),
 
   removeUser: (companyId: string, userId: number) =>
-    apiRequest(`/companies/${companyId}/users/${userId}`, {
+    apiRequest(`/companies/${companyId}/users/${userId}/`, {
       method: "DELETE",
     }),
 };
