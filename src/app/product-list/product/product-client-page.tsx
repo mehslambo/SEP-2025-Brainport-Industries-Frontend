@@ -260,7 +260,7 @@ export default function ProductClientPage({
       Comp: BillOfMaterials,
       endpoint: `/companies/${company_pk}/products/${productId}/bom/`,
       saved: false,
-      disabled: true, // disabled until productInfo is saved
+      disabled: false, // disabled until productInfo is saved
       errorBannerText: "",
     },
     {

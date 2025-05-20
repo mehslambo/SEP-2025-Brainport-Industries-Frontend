@@ -52,6 +52,9 @@ export default function BillOfMaterials({
   const [searchProduct, setSearchProduct] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
+  const [editingMaterial, setEditingMaterial] = useState<Material | null>(null);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [newQuantity, setNewQuantity] = useState(1);
 
   // Fetch companies
   const fetchCompanies = async (search = "") => {
@@ -71,7 +74,7 @@ export default function BillOfMaterials({
 
       const response = await fetch(url.toString(), {
         headers: {
-          Authorization: "Bearer " + token, // Assuming you store JWT in localStorage
+          Authorization: "Bearer " + token,
         },
       });
 
@@ -149,7 +152,7 @@ export default function BillOfMaterials({
     try {
       const token = localStorage.getItem("access_token");
       const company_pk = localStorage.getItem("selected_company_id");
-      const product_pk = productId;
+      const product_pk = 39; //productId;
 
       if (!token || !company_pk) {
         router.push("/login");
@@ -177,8 +180,65 @@ export default function BillOfMaterials({
   };
 
   const handleEdit = (id: string) => {
-    console.log(`Edit material with id: ${id}`);
+    const foundMaterial = materials.find((m: Material) => m.id === id);
+    if (foundMaterial) {
+      setEditingMaterial(foundMaterial);
+      setNewQuantity(foundMaterial.quantity);
+      setIsEditModalOpen(true);
+    }
   };
+
+  const handleUpdateQuantity = async () => {
+    if (!editingMaterial) {
+      return;
+    }
+
+    try {
+      const token = localStorage.getItem("access_token");
+      const company_pk = localStorage.getItem("selected_company_id");
+      const product_pk = productId;
+
+      if (!token || !company_pk) {
+        router.push("/login");
+        return;
+      }
+
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/companies/${company_pk}/products/${product_pk}/bom/${editingMaterial.id}/`,
+        {
+          method: "PATCH",
+          headers: {
+            Authorization: "Bearer " + token,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            quantity: newQuantity,
+          }),
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error("Failed to update material");
+      }
+
+      const updatedMaterials = materials.map(material => {
+        if (material.id === editingMaterial.id) {
+          return {
+            ...material,
+            quantity: newQuantity,
+            emission_total: material.emission_total / material.quantity * newQuantity,
+          };
+        }
+        return material;
+      })
+
+      setMaterials(updatedMaterials);
+      setIsEditModalOpen(false);
+      setEditingMaterial(null);
+    } catch (error) {
+      console.error("Error updating material:", error);
+    }
+  }
 
   const handleAddMaterial = () => {
     setIsModalOpen(true);
@@ -202,7 +262,7 @@ export default function BillOfMaterials({
       try {
         const token = localStorage.getItem("access_token");
         const company_pk = localStorage.getItem("selected_company_id");
-        const product_pk = productId;
+        const product_pk = 39; //productId;
 
         if (!token || !company_pk) {
           router.push("/login");
@@ -218,8 +278,6 @@ export default function BillOfMaterials({
               "Content-Type": "application/json",
             },
             body: JSON.stringify({
-              company_pk: company_pk,
-              product_pk: product_pk,
               quantity: quantity,
               line_item_product_id: parseInt(selectedProduct.id),
             }),
@@ -470,6 +528,58 @@ export default function BillOfMaterials({
                     Cancel
                   </Button>
                 )}
+              </div>
+            </div>
+          </Card>
+        </div>
+      )}
+      {/* Edit Material Modal */}
+      {isEditModalOpen && editingMaterial && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-20">
+          <Card className="w-11/12 max-w-md">
+            <div>
+              {/* Header with title and close button */}
+              <div className="flex justify-between items-center mb-4">
+                <h3 className="text-lg font-semibold">Edit Material Quantity</h3>
+                <button
+                  onClick={() => setIsEditModalOpen(false)}
+                  className="p-1 rounded-full hover:bg-gray-100"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              {/* Material Information */}
+              <div className="mb-4">
+                <p className="text-sm text-gray-500">Product:</p>
+                <p className="font-medium">{editingMaterial.productName}</p>
+
+                <p className="text-sm text-gray-500 mt-2">Supplier:</p>
+                <p className="font-medium">{editingMaterial.supplierName}</p>
+              </div>
+
+              {/* Quantity Input */}
+              <div className="mb-4">
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Quantity
+                </label>
+                <input
+                  type="number"
+                  min="1"
+                  value={newQuantity}
+                  onChange={e => setNewQuantity(Math.max(1, parseInt(e.target.value) || 1))}
+                  className="w-full p-2 border rounded-lg"
+                />
+              </div>
+
+              {/* Footer with buttons */}
+              <div className="flex justify-between mt-6 pt-4 border-t">
+                <Button onClick={() => setIsEditModalOpen(false)} variant="outline">
+                  Cancel
+                </Button>
+                <Button onClick={handleUpdateQuantity} variant="primary">
+                  Update Quantity
+                </Button>
               </div>
             </div>
           </Card>
