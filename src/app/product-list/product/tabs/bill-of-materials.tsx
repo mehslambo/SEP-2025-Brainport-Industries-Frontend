@@ -232,11 +232,11 @@ export default function BillOfMaterials({
           return {
             ...material,
             quantity: parsedQuantity,
-            emission_total: material.emission_total / material.quantity * parsedQuantity,
+            emission_total: (material.emission_total / material.quantity) * parsedQuantity,
           };
         }
         return material;
-      })
+      });
 
       setMaterials(updatedMaterials);
       setIsEditModalOpen(false);
@@ -244,7 +244,7 @@ export default function BillOfMaterials({
     } catch (error) {
       console.error("Error updating material:", error);
     }
-  }
+  };
 
   const handleAddMaterial = () => {
     setIsModalOpen(true);
@@ -528,7 +528,7 @@ export default function BillOfMaterials({
                     <Button
                       onClick={handleAddProduct}
                       variant="primary"
-                      disabled={!selectedProduct || parseInt(quantity) <= 0 || quantity === ''}
+                      disabled={!selectedProduct || parseInt(quantity) <= 0 || quantity === ""}
                     >
                       Add Material
                     </Button>
@@ -574,9 +574,7 @@ export default function BillOfMaterials({
 
               {/* Quantity Input */}
               <div className="mb-4">
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Quantity
-                </label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Quantity</label>
                 <input
                   type="number"
                   min="1"
@@ -594,7 +592,7 @@ export default function BillOfMaterials({
                 <Button
                   onClick={handleUpdateQuantity}
                   variant="primary"
-                  disabled={parseInt(newQuantity) <= 0 || newQuantity === ''}
+                  disabled={parseInt(newQuantity) <= 0 || newQuantity === ""}
                 >
                   Update Quantity
                 </Button>
