@@ -1,11 +1,13 @@
 "use client";
 
-import { FC, useState } from "react";
-import { SquarePlus, SquareMinus } from "lucide-react";
+import { FC, useState, useCallback } from "react";
+import { SquarePlus, SquareMinus, Building2, Truck, Box, Users, BarChart, Edit } from "lucide-react";
 
 export interface EmissionTrace {
   total: number;
   label: string;
+  reference_impact_unit: "g"| "kg"| "t" | "ml" | "l" | "m3" | "m2" | "pc" | "kWh" | "Other";
+  source: "Product" | "Transport" | "Material" | "UserEnergy" | "ProductionEnergy" | "Other";
   methodology: string;
   emissions_subtotal: { [key: string]: number };
   children: {
@@ -19,12 +21,39 @@ export interface EmissionsTableProps {
   emissions: EmissionTrace;
 }
 
-export interface EmissionTreeItemProps {
+interface EmissionTreeItemProps {
   emission: EmissionTrace;
-  depth?: number;
-  quantity?: number;
-  isChild?: boolean;
-  toggleRow: (isOpening: boolean) => void;
+  depth: number;
+  quantity: number;
+  isChild: boolean;
+  path: string;
+  openMap: OpenMap;
+  toggleRow: (key: string, open: boolean) => void;
+  closeDescendants: (path: string) => void;
+}
+
+function getSourceIcon(source: string) {
+  switch (source) {
+    case "Product":
+      return <Building2 size={16} />;
+    case "Transport":
+      return <Truck size={16} />;
+    case "Material":
+      return <Box size={16} />;
+    case "UserEnergy":
+      return <Users size={16} />;
+    case "ProductionEnergy":
+      return <BarChart size={16} />;
+    default:
+      return <Edit size={16} />;
+  }
+}
+
+type OpenMap = Record<string, boolean>;
+
+function getNodeKey(label: string, path: string) {
+  // Hopefully this is unique enough
+  return `${path}/${label}`;
 }
 
 export const EmissionTreeItem: FC<EmissionTreeItemProps> = ({
@@ -32,17 +61,24 @@ export const EmissionTreeItem: FC<EmissionTreeItemProps> = ({
   depth = 0,
   quantity = 1,
   isChild = false,
+  path,
+  openMap,
   toggleRow,
+  closeDescendants
 }) => {
-  const [isOpen, setIsOpen] = useState(false);
-  const emissionFactor = Object.values(emission.emissions_subtotal)[0];
-  const lifeCycleStage = Object.keys(emission.emissions_subtotal)[0];
+  const key = getNodeKey(emission.label, path);
+  const isOpen = !!openMap[key];
+  const emissionFactor = Object.values(emission.emissions_subtotal)[0] ?? 0;
+  const lifeCycleStage = Object.keys(emission.emissions_subtotal)[0] ?? "";
   const emissionValue = emissionFactor * quantity;
 
   const handleClick = () => {
-    const nextOpen = !isOpen;
-    setIsOpen(nextOpen);
-    toggleRow(nextOpen);
+    if (isOpen) {
+      closeDescendants(key);
+      toggleRow(key, false);
+    } else {
+      toggleRow(key, true);
+    }
   };
 
   return (
@@ -58,10 +94,12 @@ export const EmissionTreeItem: FC<EmissionTreeItemProps> = ({
                 {isOpen ? <SquareMinus size={16} /> : <SquarePlus size={16} />}
               </button>
             )}
+            {getSourceIcon(emission.source)}
+            {"\u00A0"}
             {emission.label}
           </div>
         </td>
-        <td className="px-2 py-2 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+        <td className="px-2 py-2 text-sm text-gray-500 dark:text-gray-400">
           {emission.methodology}
         </td>
         <td className="px-2 py-2 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400 hidden-when-closed">
@@ -71,26 +109,29 @@ export const EmissionTreeItem: FC<EmissionTreeItemProps> = ({
           {isChild ? `${lifeCycleStage}: ${emissionFactor}` : ""}
         </td>
         <td className="px-2 py-2 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-          {emissionValue}
+          {Number.isFinite(emissionValue) ? emissionValue.toFixed(2) : ""}
         </td>
       </tr>
       {isOpen &&
-        emission.children?.map((child, index) => (
+        emission.children?.map((child, idx) => (
           <EmissionTreeItem
-            key={`${child.emission_trace.label}-${index}`}
+            key={getNodeKey(child.emission_trace.label, key)}
             emission={child.emission_trace}
             depth={depth + 1}
             quantity={child.quantity}
             isChild={true}
+            path={key}
+            openMap={openMap}
             toggleRow={toggleRow}
+            closeDescendants={closeDescendants}
           />
         ))}
       {isOpen &&
-        emission.mentions?.map((mention, index) => (
-          <tr key={`mention-${index}`} className="hover:bg-gray-50 dark:hover:bg-gray-800">
+        emission.mentions?.map((mention, idx) => (
+          <tr key={`mention-${key}-${idx}`} className="hover:bg-gray-50 dark:hover:bg-gray-800">
             <td
               colSpan={5}
-              className="py-2 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white"
+              className="py-2 text-sm font-medium text-gray-900 dark:text-white"
               style={{ paddingLeft: `${(depth + 1) * 25}px` }}
             >
               <div className="flex items-center">
@@ -106,13 +147,31 @@ export const EmissionTreeItem: FC<EmissionTreeItemProps> = ({
 };
 
 export const EmissionsTable: FC<EmissionsTableProps> = ({ emissions }) => {
-  const [openRows, setOpenRows] = useState(0);
-  const toggleRow = (isOpening: boolean) => setOpenRows(count => count + (isOpening ? 1 : -1));
+  const [openMap, setOpenMap] = useState<OpenMap>({});
+
+  // Toggle a row open/closed
+  const toggleRow = useCallback((key: string, open: boolean) => {
+    setOpenMap(prev => ({ ...prev, [key]: open }));
+  }, []);
+
+  // Recursively close all descendants of a node
+  const closeDescendants = useCallback((parentKey: string) => {
+    setOpenMap(prev => {
+      const newMap: OpenMap = { ...prev };
+      Object.keys(newMap).forEach(k => {
+        if (k.startsWith(parentKey + "/")) {
+          newMap[k] = false;
+        }
+      });
+      return newMap;
+    });
+  }, []);
+
+  const anyRowOpen = Object.values(openMap).some(Boolean);
 
   return (
     <div className="overflow-x-auto">
       <table
-        data-expanded={openRows > 0}
         className="min-w-full divide-y divide-gray-200 dark:divide-gray-700"
       >
 
@@ -130,22 +189,16 @@ export const EmissionsTable: FC<EmissionsTableProps> = ({ emissions }) => {
             >
               Methodology
             </th>
-            <th
-              scope="col"
-              className="px-2 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400"
-            >
-              <span className={`${openRows > 0 ? "visible" : "invisible"}`}>
-                Quantity
-              </span>
-            </th>
-            <th
-              scope="col"
-              className="px-2 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400"
-            >
-              <span className={`${openRows > 0 ? "visible" : "invisible"}`}>
-                Factor
-              </span>
-            </th>
+            {anyRowOpen && (
+              <>
+                <th className="px-2 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">
+                  Quantity
+                </th>
+                <th className="px-2 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">
+                  Factor
+                </th>
+              </>
+            )}
             <th
               scope="col"
               className="px-2 py-2 text-left text-xs font-medium text-gray-500 tracking-wider dark:text-gray-400"
@@ -161,7 +214,11 @@ export const EmissionsTable: FC<EmissionsTableProps> = ({ emissions }) => {
               emission={child.emission_trace}
               depth={0}
               quantity={child.quantity}
+              isChild={false}
+              path=""
+              openMap={openMap}
               toggleRow={toggleRow}
+              closeDescendants={closeDescendants}
             />
           ))}
         </tbody>
