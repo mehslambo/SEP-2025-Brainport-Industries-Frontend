@@ -1,12 +1,21 @@
 "use client";
 
 import { FC, useState, useCallback } from "react";
-import { SquarePlus, SquareMinus, Building2, Truck, Box, Users, BarChart, Edit } from "lucide-react";
+import {
+  SquarePlus,
+  SquareMinus,
+  Building2,
+  Truck,
+  Box,
+  Users,
+  BarChart,
+  Edit,
+} from "lucide-react";
 
 export interface EmissionTrace {
   total: number;
   label: string;
-  reference_impact_unit: "g"| "kg"| "t" | "ml" | "l" | "m3" | "m2" | "pc" | "kWh" | "Other";
+  reference_impact_unit: "g" | "kg" | "t" | "ml" | "l" | "m3" | "m2" | "pc" | "kWh" | "Other";
   source: "Product" | "Transport" | "Material" | "UserEnergy" | "ProductionEnergy" | "Other";
   methodology: string;
   emissions_subtotal: { [key: string]: number };
@@ -28,6 +37,7 @@ interface EmissionTreeItemProps {
   isChild: boolean;
   path: string;
   openMap: OpenMap;
+  anyRowOpen: boolean;
   toggleRow: (key: string, open: boolean) => void;
   closeDescendants: (path: string) => void;
 }
@@ -63,14 +73,15 @@ export const EmissionTreeItem: FC<EmissionTreeItemProps> = ({
   isChild = false,
   path,
   openMap,
+  anyRowOpen,
   toggleRow,
-  closeDescendants
+  closeDescendants,
 }) => {
   const key = getNodeKey(emission.label, path);
   const isOpen = !!openMap[key];
-  const emissionFactor = Object.values(emission.emissions_subtotal)[0] ?? 0;
+  const emissionFactor = Object.values(emission.emissions_subtotal)[0];
   const lifeCycleStage = Object.keys(emission.emissions_subtotal)[0] ?? "";
-  const emissionValue = emissionFactor * quantity;
+  const emissionValue = emissionFactor !== undefined ? emissionFactor * quantity : undefined;
 
   const handleClick = () => {
     if (isOpen) {
@@ -102,26 +113,33 @@ export const EmissionTreeItem: FC<EmissionTreeItemProps> = ({
         <td className="px-2 py-2 text-sm text-gray-500 dark:text-gray-400">
           {emission.methodology}
         </td>
-        <td className="px-2 py-2 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400 hidden-when-closed">
-          {isChild ? quantity : ""}
-        </td>
-        <td className="px-2 py-2 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400 hidden-when-closed">
-          {isChild ? `${lifeCycleStage}: ${emissionFactor}` : ""}
-        </td>
+        {anyRowOpen && (
+          <>
+            <td className="px-2 py-2 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400 hidden-when-closed">
+              {isChild ? quantity : ""}
+            </td>
+            <td className="px-2 py-2 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400 hidden-when-closed">
+              {isChild ? `${lifeCycleStage}: ${emissionFactor}` : ""}
+            </td>
+          </>
+        )}
         <td className="px-2 py-2 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-          {Number.isFinite(emissionValue) ? emissionValue.toFixed(2) : ""}
+          {emissionValue !== undefined && Number.isFinite(emissionValue)
+            ? emissionValue.toFixed(2)
+            : ""}
         </td>
       </tr>
       {isOpen &&
         emission.children?.map((child, idx) => (
           <EmissionTreeItem
-            key={getNodeKey(child.emission_trace.label, key)}
+            key={getNodeKey(child.emission_trace.label, `${key}/${idx}`)}
             emission={child.emission_trace}
             depth={depth + 1}
             quantity={child.quantity}
             isChild={true}
-            path={key}
+            path={`${key}/${idx}`}
             openMap={openMap}
+            anyRowOpen={anyRowOpen}
             toggleRow={toggleRow}
             closeDescendants={closeDescendants}
           />
@@ -171,10 +189,7 @@ export const EmissionsTable: FC<EmissionsTableProps> = ({ emissions }) => {
 
   return (
     <div className="overflow-x-auto">
-      <table
-        className="min-w-full divide-y divide-gray-200 dark:divide-gray-700"
-      >
-
+      <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
         <thead className="bg-gray-50 dark:bg-gray-800">
           <tr>
             <th
@@ -210,13 +225,14 @@ export const EmissionsTable: FC<EmissionsTableProps> = ({ emissions }) => {
         <tbody className="bg-white divide-y divide-gray-200 dark:bg-gray-900 dark:divide-gray-700">
           {emissions.children.map((child, index) => (
             <EmissionTreeItem
-              key={`${child.emission_trace.label}-${index}`}
+              key={getNodeKey(child.emission_trace.label, `${index}`)}
               emission={child.emission_trace}
               depth={0}
               quantity={child.quantity}
               isChild={false}
-              path=""
+              path={`${index}`}
               openMap={openMap}
+              anyRowOpen={anyRowOpen}
               toggleRow={toggleRow}
               closeDescendants={closeDescendants}
             />
