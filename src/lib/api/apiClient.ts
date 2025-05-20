@@ -66,14 +66,14 @@ export async function apiRequest<R, T = Record<string, unknown>>(
 
   try {
     const url = `${API_URL}${endpoint}`;
-    
+
     // Make the request
     const response = await fetch(url, requestOptions);
 
     // Parse response
     let data: unknown;
     const contentType = response.headers.get("content-type");
-    
+
     if (contentType && contentType.includes("application/json")) {
       data = await response.json();
     } else {
@@ -104,14 +104,17 @@ export async function apiRequest<R, T = Record<string, unknown>>(
 // Function to check if a token is expired
 export function isTokenExpired(token: string): boolean {
   try {
-    const base64Url = token.split('.')[1];
-    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+    const base64Url = token.split(".")[1];
+    const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
     const jsonPayload = decodeURIComponent(
-      atob(base64).split('').map(c => {
-        return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
-      }).join('')
+      atob(base64)
+        .split("")
+        .map(c => {
+          return "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2);
+        })
+        .join("")
     );
-    
+
     const { exp } = JSON.parse(jsonPayload);
     // Check if expiration timestamp is past current time
     return exp < Date.now() / 1000;
