@@ -65,15 +65,12 @@ export async function apiRequest<R, T = Record<string, unknown>>(
   }
 
   try {
-    const url = `${API_URL}${endpoint}`;
-
     // Make the request
-    const response = await fetch(url, requestOptions);
+    const response = await fetch(`${API_URL}${endpoint}`, requestOptions);
 
     // Parse response
     let data: unknown;
     const contentType = response.headers.get("content-type");
-
     if (contentType && contentType.includes("application/json")) {
       data = await response.json();
     } else {
@@ -87,6 +84,7 @@ export async function apiRequest<R, T = Record<string, unknown>>(
           ? String(data.detail)
           : `API Error: ${response.status}`;
 
+      console.error(`API Error (${response.status}):`, errorMessage, data);
       throw new ApiError(response.status, errorMessage, data);
     }
 
@@ -94,8 +92,8 @@ export async function apiRequest<R, T = Record<string, unknown>>(
   } catch (error) {
     // Catch network errors or JSON parsing errors
     if (!(error instanceof ApiError)) {
-      const errorMessage = error instanceof Error ? error.message : "Network error";
-      throw new ApiError(0, errorMessage, null);
+      console.error("Request failed:", error);
+      throw new ApiError(0, error instanceof Error ? error.message : "Network error", null);
     }
     throw error;
   }
@@ -118,7 +116,8 @@ export function isTokenExpired(token: string): boolean {
     const { exp } = JSON.parse(jsonPayload);
     // Check if expiration timestamp is past current time
     return exp < Date.now() / 1000;
-  } catch {
+  } catch (error) {
+    console.error("Error checking token expiration:", error);
     // If we can't decode the token, assume it's expired to be safe
     return true;
   }

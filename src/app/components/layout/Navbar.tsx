@@ -59,6 +59,7 @@ export default function Navbar() {
         const data = await companyApi.getCompany(companyId);
         setCompanyData(data);
       } catch (err) {
+        console.error("Error fetching company data:", err);
         setCompanyError(err instanceof Error ? err.message : "Failed to load company data");
       } finally {
         setCompanyDataLoading(false);
