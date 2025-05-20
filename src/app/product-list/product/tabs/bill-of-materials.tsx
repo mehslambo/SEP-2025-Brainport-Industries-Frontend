@@ -152,7 +152,7 @@ export default function BillOfMaterials({
     try {
       const token = localStorage.getItem("access_token");
       const company_pk = localStorage.getItem("selected_company_id");
-      const product_pk = 39; //productId;
+      const product_pk = productId;
 
       if (!token || !company_pk) {
         router.push("/login");
@@ -202,7 +202,7 @@ export default function BillOfMaterials({
     try {
       const token = localStorage.getItem("access_token");
       const company_pk = localStorage.getItem("selected_company_id");
-      const product_pk = 39; //productId;
+      const product_pk = productId;
 
       if (!token || !company_pk) {
         router.push("/login");
@@ -274,7 +274,7 @@ export default function BillOfMaterials({
       try {
         const token = localStorage.getItem("access_token");
         const company_pk = localStorage.getItem("selected_company_id");
-        const product_pk = 39; //productId;
+        const product_pk = productId;
 
         if (!token || !company_pk) {
           router.push("/login");
