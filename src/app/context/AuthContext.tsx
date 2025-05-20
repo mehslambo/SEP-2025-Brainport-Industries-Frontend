@@ -60,7 +60,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           }
         }
       } catch (error) {
-        console.error("Auth check failed:", error);
         setUser(null);
       } finally {
         setIsLoading(false);
@@ -76,10 +75,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const refreshInterval = setInterval(
       () => {
         if (user) {
-          refreshToken().catch(console.error);
+          refreshToken().catch(() => {});
         }
       },
-      45 * 60 * 1000
+      45 * 60 * 1000 // 45 minutes
     );
 
     return () => clearInterval(refreshInterval);
@@ -96,7 +95,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const userData = await userApi.getProfile();
       setUser(userData);
     } catch (error) {
-      console.error("Login failed:", error);
       throw error instanceof ApiError
         ? new Error(error.message)
         : new Error("Login failed. Please try again.");
@@ -113,7 +111,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       localStorage.setItem("refresh_token", response.refresh);
       setUser(response.user);
     } catch (error) {
-      console.error("Registration failed:", error);
       if (error instanceof ApiError) {
         // Extract field-specific errors if available
         if (typeof error.data === "object" && error.data !== null) {
@@ -148,7 +145,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       localStorage.setItem("access_token", access);
       return true;
     } catch (error) {
-      console.error("Token refresh failed:", error);
       return false;
     }
   };
