@@ -54,42 +54,64 @@ export interface UpdateMaterialEmission {
 
 export const materialEmissionApi = {
   getAllMaterialEmissions: (company_id: number, product_id: number) =>
-    apiRequest<MaterialEmission[]>(`/companies/${company_id}/products/${product_id}/emissions/material/`, {
-      method: "GET",
-    }),
+    apiRequest<MaterialEmission[]>(
+      `/companies/${company_id}/products/${product_id}/emissions/material/`,
+      {
+        method: "GET",
+      }
+    ),
 
   createMaterialEmission: (company_id: number, product_id: number, data: CreateMaterialEmission) =>
-    apiRequest<MaterialEmission>(`/companies/${company_id}/products/${product_id}/emissions/material/`, {
-      method: "POST",
-      body: data as unknown as Record<string, unknown>,
-    }),
+    apiRequest<MaterialEmission>(
+      `/companies/${company_id}/products/${product_id}/emissions/material/`,
+      {
+        method: "POST",
+        body: data as unknown as Record<string, unknown>,
+      }
+    ),
 
   getMaterialEmission: (company_id: number, product_id: number, emission_id: number) =>
-    apiRequest<MaterialEmission>(`/companies/${company_id}/products/${product_id}/emissions/material/${emission_id}/`, {
-      method: "GET",
-    }),
+    apiRequest<MaterialEmission>(
+      `/companies/${company_id}/products/${product_id}/emissions/material/${emission_id}/`,
+      {
+        method: "GET",
+      }
+    ),
 
   updateMaterialEmission: (
-      company_id: number,
-      product_id: number,
-      emission_id: number,
-      data: UpdateMaterialEmission
-    ) => {
-      if (data.weight !== undefined && data.reference !== undefined && data.override_factors !== undefined) {
-        return apiRequest(`/companies/${company_id}/products/${product_id}/emissions/material/${emission_id}/`, {
+    company_id: number,
+    product_id: number,
+    emission_id: number,
+    data: UpdateMaterialEmission
+  ) => {
+    if (
+      data.weight !== undefined &&
+      data.reference !== undefined &&
+      data.override_factors !== undefined
+    ) {
+      return apiRequest(
+        `/companies/${company_id}/products/${product_id}/emissions/material/${emission_id}/`,
+        {
           method: "PUT",
           body: data as unknown as Record<string, unknown>,
-        });
-      } else {
-        return apiRequest(`/companies/${company_id}/products/${product_id}/emissions/material/${emission_id}/`, {
+        }
+      );
+    } else {
+      return apiRequest(
+        `/companies/${company_id}/products/${product_id}/emissions/material/${emission_id}/`,
+        {
           method: "PATCH",
           body: data as unknown as Record<string, unknown>,
-        });
-      }
-    },
+        }
+      );
+    }
+  },
 
   deleteMaterialEmission: (company_id: number, product_id: number, emission_id: number) =>
-    apiRequest(`/companies/${company_id}/products/${product_id}/emissions/material/${emission_id}/`, {
-      method: "DELETE",
-    }),
+    apiRequest(
+      `/companies/${company_id}/products/${product_id}/emissions/material/${emission_id}/`,
+      {
+        method: "DELETE",
+      }
+    ),
 };

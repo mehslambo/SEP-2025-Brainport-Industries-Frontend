@@ -24,42 +24,68 @@ export interface UpdateProductionEnergyEmission {
 
 export const productionEnergyEmissionApi = {
   getAllProductionEnergyEmissions: (company_id: number, product_id: number) =>
-    apiRequest<ProductionEnergyEmission[]>(`/companies/${company_id}/products/${product_id}/emissions/production_energy/`, {
-      method: "GET",
-    }),
+    apiRequest<ProductionEnergyEmission[]>(
+      `/companies/${company_id}/products/${product_id}/emissions/production_energy/`,
+      {
+        method: "GET",
+      }
+    ),
 
-  createProductionEnergyEmission: (company_id: number, product_id: number, data: CreateProductionEnergyEmission) =>
-    apiRequest<ProductionEnergyEmission>(`/companies/${company_id}/products/${product_id}/emissions/production_energy/`, {
-      method: "POST",
-      body: data as unknown as Record<string, unknown>,
-    }),
+  createProductionEnergyEmission: (
+    company_id: number,
+    product_id: number,
+    data: CreateProductionEnergyEmission
+  ) =>
+    apiRequest<ProductionEnergyEmission>(
+      `/companies/${company_id}/products/${product_id}/emissions/production_energy/`,
+      {
+        method: "POST",
+        body: data as unknown as Record<string, unknown>,
+      }
+    ),
 
   getProductionEnergyEmission: (company_id: number, product_id: number, emission_id: number) =>
-    apiRequest<ProductionEnergyEmission>(`/companies/${company_id}/products/${product_id}/emissions/production_energy/${emission_id}/`, {
-      method: "GET",
-    }),
+    apiRequest<ProductionEnergyEmission>(
+      `/companies/${company_id}/products/${product_id}/emissions/production_energy/${emission_id}/`,
+      {
+        method: "GET",
+      }
+    ),
 
   updateProductionEnergyEmission: (
-      company_id: number,
-      product_id: number,
-      emission_id: number,
-      data: UpdateProductionEnergyEmission
-    ) => {
-      if (data.energy_consumption !== undefined && data.reference !== undefined && data.override_factors !== undefined) {
-        return apiRequest(`/companies/${company_id}/products/${product_id}/emissions/production_energy/${emission_id}/`, {
+    company_id: number,
+    product_id: number,
+    emission_id: number,
+    data: UpdateProductionEnergyEmission
+  ) => {
+    if (
+      data.energy_consumption !== undefined &&
+      data.reference !== undefined &&
+      data.override_factors !== undefined
+    ) {
+      return apiRequest(
+        `/companies/${company_id}/products/${product_id}/emissions/production_energy/${emission_id}/`,
+        {
           method: "PUT",
           body: data as unknown as Record<string, unknown>,
-        });
-      } else {
-        return apiRequest(`/companies/${company_id}/products/${product_id}/emissions/production_energy/${emission_id}/`, {
+        }
+      );
+    } else {
+      return apiRequest(
+        `/companies/${company_id}/products/${product_id}/emissions/production_energy/${emission_id}/`,
+        {
           method: "PATCH",
           body: data as unknown as Record<string, unknown>,
-        });
-      }
-    },
+        }
+      );
+    }
+  },
 
   deleteProductionEnergyEmission: (company_id: number, product_id: number, emission_id: number) =>
-    apiRequest(`/companies/${company_id}/products/${product_id}/emissions/production_energy/${emission_id}/`, {
-      method: "DELETE",
-    }),
+    apiRequest(
+      `/companies/${company_id}/products/${product_id}/emissions/production_energy/${emission_id}/`,
+      {
+        method: "DELETE",
+      }
+    ),
 };
