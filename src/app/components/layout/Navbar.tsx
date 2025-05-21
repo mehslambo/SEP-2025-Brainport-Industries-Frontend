@@ -109,26 +109,25 @@ export default function Navbar() {
     <nav className="sticky top-0 z-50 h-16 bg-white shadow-sm dark:bg-gray-900">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between h-16">
-          <div className="flex">
-            <div className="flex-shrink-0 flex items-center">
-              <Link href="/" className="flex items-center space-x-2">
-                <Image
-                  src="/brainport-logo-white.webp"
-                  alt="Carbon Footprint Calculator"
-                  width={32}
-                  height={32}
-                  className="hidden dark:block"
-                />
-                <Image
-                  src="/brainport-logo.webp"
-                  alt="Carbon Footprint Calculator"
-                  width={32}
-                  height={32}
-                  className="block dark:hidden"
-                />
-                <span className="text-2xl font-bold ml-1">Carbon Insight</span>
-              </Link>
-            </div>
+          {/* Logo and brand */}
+          <div className="flex-shrink-0 flex items-center">
+            <Link href="/" className="flex items-center space-x-2">
+              <Image
+                src="/brainport-logo-white.webp"
+                alt="Carbon Footprint Calculator"
+                width={32}
+                height={32}
+                className="hidden dark:block"
+              />
+              <Image
+                src="/brainport-logo.webp"
+                alt="Carbon Footprint Calculator"
+                width={32}
+                height={32}
+                className="block dark:hidden"
+              />
+              <span className="text-xl font-bold ml-1 mr-4">Carbon Insight</span>
+            </Link>
           </div>
 
           {/* Mobile menu button */}
@@ -170,150 +169,148 @@ export default function Navbar() {
             </button>
           </div>
 
-          {/* Desktop menu */}
-          <div className="hidden sm:ml-6 sm:flex sm:items-center">
-            <div className="flex space-x-4">
-              {isAuthenticated ? (
-                <>
-                  <Link
-                    href="/dashboard"
-                    className={`flex items-center px-3 py-2 rounded-md text-sm font-medium 
-                      ${
-                        isActive("/dashboard")
-                          ? "bg-red text-white"
-                          : "text-gray-700 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-300 dark:hover:text-white dark:hover:bg-gray-700"
-                      }`}
-                  >
-                    <LayoutDashboardIcon size={16} className="mr-1" />
-                    Dashboard
-                  </Link>
+          {/* Desktop menu - Fixed spacing issues */}
+          <div className="hidden sm:flex sm:items-center sm:space-x-1 lg:space-x-4">
+            {isAuthenticated ? (
+              <>
+                <Link
+                  href="/dashboard"
+                  className={`flex items-center px-2 lg:px-3 py-2 rounded-md text-sm font-medium 
+                    ${
+                      isActive("/dashboard")
+                        ? "bg-red text-white"
+                        : "text-gray-700 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-300 dark:hover:text-white dark:hover:bg-gray-700"
+                    }`}
+                >
+                  <LayoutDashboardIcon size={16} className="mr-1" />
+                  Dashboard
+                </Link>
 
-                  <Link
-                    href="/list-companies"
-                    className={`flex items-center px-3 py-2 rounded-md text-sm font-medium 
-                      ${
-                        isActive("/list-companies") ||
-                        isActive("/company-details") ||
-                        isActive("/manage-user")
-                          ? "bg-red text-white"
-                          : "text-gray-700 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-300 dark:hover:text-white dark:hover:bg-gray-700"
-                      }`}
-                  >
-                    <BuildingIcon size={16} className="mr-1" />
-                    Companies
-                  </Link>
+                <Link
+                  href="/list-companies"
+                  className={`flex items-center px-2 lg:px-3 py-2 rounded-md text-sm font-medium 
+                    ${
+                      isActive("/list-companies") ||
+                      isActive("/company-details") ||
+                      isActive("/manage-user")
+                        ? "bg-red text-white"
+                        : "text-gray-700 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-300 dark:hover:text-white dark:hover:bg-gray-700"
+                    }`}
+                >
+                  <BuildingIcon size={16} className="mr-1" />
+                  Companies
+                </Link>
 
-                  <Link
-                    href="/product-list"
-                    className={`flex items-center px-3 py-2 rounded-md text-sm font-medium 
-                      ${
-                        isActive("/product-list")
-                          ? "bg-red text-white"
-                          : "text-gray-700 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-300 dark:hover:text-white dark:hover:bg-gray-700"
-                      }`}
-                  >
-                    <Boxes size={16} className="mr-1" />
-                    Products
-                  </Link>
+                <Link
+                  href="/product-list"
+                  className={`flex items-center px-2 lg:px-3 py-2 rounded-md text-sm font-medium 
+                    ${
+                      isActive("/product-list")
+                        ? "bg-red text-white"
+                        : "text-gray-700 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-300 dark:hover:text-white dark:hover:bg-gray-700"
+                    }`}
+                >
+                  <Boxes size={16} className="mr-1" />
+                  Products
+                </Link>
 
-                  <Link
-                    href="/get-started"
-                    className={`flex items-center px-3 py-2 rounded-md text-sm font-medium 
-                      ${
-                        isActive("/get-started") ||
-                        isActive("/self-assessment") ||
-                        isActive("/manufacturing-data") ||
-                        isActive("/supply-chain-data") ||
-                        isActive("/results")
-                          ? "bg-red text-white"
-                          : "text-gray-700 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-300 dark:hover:text-white dark:hover:bg-gray-700"
-                      }`}
-                  >
-                    <BarChart size={16} className="mr-1" />
-                    Calculate PCF
-                  </Link>
+                <Link
+                  href="/get-started"
+                  className={`flex items-center px-2 lg:px-3 py-2 rounded-md text-sm font-medium 
+                    ${
+                      isActive("/get-started") ||
+                      isActive("/self-assessment") ||
+                      isActive("/manufacturing-data") ||
+                      isActive("/supply-chain-data") ||
+                      isActive("/results")
+                        ? "bg-red text-white"
+                        : "text-gray-700 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-300 dark:hover:text-white dark:hover:bg-gray-700"
+                    }`}
+                >
+                  <BarChart size={16} className="mr-1" />
+                  Calculate PCF
+                </Link>
 
-                  <div className="relative ml-3" ref={profileMenuRef}>
-                    <div>
-                      <button
-                        ref={profileButtonRef}
-                        onClick={toggleProfileMenu}
-                        className="flex items-center text-sm rounded-full focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
-                        id="user-menu"
-                        aria-expanded="false"
-                        aria-haspopup="true"
-                      >
-                        <span className="sr-only">Open user menu</span>
-                        <div className="h-8 w-8 rounded-full bg-gray-200 flex items-center justify-center text-gray-700">
-                          {user?.username?.charAt(0)?.toUpperCase() || "U"}
-                        </div>
-                        <ChevronDown size={16} className="ml-1" />
-                      </button>
-                    </div>
-                    {isProfileMenuOpen && (
-                      <div className="origin-top-right absolute right-0 mt-2 w-48 rounded-md shadow-lg py-1 bg-white ring-1 ring-black ring-opacity-5 focus:outline-none dark:bg-gray-800 dark:ring-gray-700">
-                        <div className="px-4 py-2 text-sm text-gray-700 dark:text-gray-300 border-b border-gray-200 dark:border-gray-700">
-                          {companyDataLoading ? (
-                            <p className="text-gray-500 dark:text-gray-400">Loading company...</p>
-                          ) : companyError ? (
-                            <p className="text-red-500 truncate">Error loading company</p>
-                          ) : companyData.name ? (
-                            <p className="text-gray-500 dark:text-gray-400 truncate">
-                              {companyData.name}
-                            </p>
-                          ) : null}
-                          <p className="font-medium">{user?.username}</p>
-                          <p className="text-gray-500 dark:text-gray-400 truncate">{user?.email}</p>
-                        </div>
-                        <div className="border-b border-gray-200 dark:border-gray-700">
-                          <Link
-                            href="/account"
-                            className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
-                            onClick={() => setIsProfileMenuOpen(false)}
-                          >
-                            Account Settings
-                          </Link>
-                          {companyId && (
-                            <Link
-                              href="/company-details"
-                              className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
-                              onClick={() => setIsProfileMenuOpen(false)}
-                            >
-                              Company Details
-                            </Link>
-                          )}
-                        </div>
+                <div className="relative ml-3" ref={profileMenuRef}>
+                  <div>
+                    <button
+                      ref={profileButtonRef}
+                      onClick={toggleProfileMenu}
+                      className="flex items-center text-sm rounded-full focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
+                      id="user-menu"
+                      aria-expanded="false"
+                      aria-haspopup="true"
+                    >
+                      <span className="sr-only">Open user menu</span>
+                      <div className="h-8 w-8 rounded-full bg-gray-200 flex items-center justify-center text-gray-700">
+                        {user?.username?.charAt(0)?.toUpperCase() || "U"}
+                      </div>
+                      <ChevronDown size={16} className="ml-1" />
+                    </button>
+                  </div>
+                  {isProfileMenuOpen && (
+                    <div className="origin-top-right absolute right-0 mt-2 w-48 rounded-md shadow-lg py-1 bg-white ring-1 ring-black ring-opacity-5 focus:outline-none dark:bg-gray-800 dark:ring-gray-700">
+                      <div className="px-4 py-2 text-sm text-gray-700 dark:text-gray-300 border-b border-gray-200 dark:border-gray-700">
+                        {companyDataLoading ? (
+                          <p className="text-gray-500 dark:text-gray-400">Loading company...</p>
+                        ) : companyError ? (
+                          <p className="text-red-500 truncate">Error loading company</p>
+                        ) : companyData.name ? (
+                          <p className="text-gray-500 dark:text-gray-400 truncate">
+                            {companyData.name}
+                          </p>
+                        ) : null}
+                        <p className="font-medium">{user?.username}</p>
+                        <p className="text-gray-500 dark:text-gray-400 truncate">{user?.email}</p>
+                      </div>
+                      <div className="border-b border-gray-200 dark:border-gray-700">
                         <Link
-                          href="/list-companies"
+                          href="/account"
                           className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
                           onClick={() => setIsProfileMenuOpen(false)}
                         >
-                          Switch company
+                          Account Settings
                         </Link>
-                        <button
-                          onClick={() => {
-                            setIsProfileMenuOpen(false);
-                            handleLogout();
-                          }}
-                          className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
-                        >
-                          Sign out
-                        </button>
+                        {companyId && (
+                          <Link
+                            href="/company-details"
+                            className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
+                            onClick={() => setIsProfileMenuOpen(false)}
+                          >
+                            Company Details
+                          </Link>
+                        )}
                       </div>
-                    )}
-                  </div>
-                </>
-              ) : (
-                <>
-                  <Link href="/register" className="py-2 rounded-md text-sm font-bold">
-                    <Button size="md">Register</Button>
-                  </Link>
-                  <Link href="/login" className="py-2 rounded-md text-sm font-bold">
-                    <Button size="md">Login</Button>
-                  </Link>
-                </>
-              )}
-            </div>
+                      <Link
+                        href="/list-companies"
+                        className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
+                        onClick={() => setIsProfileMenuOpen(false)}
+                      >
+                        Switch company
+                      </Link>
+                      <button
+                        onClick={() => {
+                          setIsProfileMenuOpen(false);
+                          handleLogout();
+                        }}
+                        className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
+                      >
+                        Sign out
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </>
+            ) : (
+              <>
+                <Link href="/register" className="py-2 rounded-md text-sm font-bold">
+                  <Button size="md">Register</Button>
+                </Link>
+                <Link href="/login" className="py-2 rounded-md text-sm font-bold">
+                  <Button size="md">Login</Button>
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </div>
