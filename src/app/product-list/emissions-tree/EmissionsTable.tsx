@@ -19,7 +19,19 @@ export interface EmissionTrace {
   total: number;
   label: string;
   reference_impact_unit: "g" | "kg" | "t" | "ml" | "l" | "m3" | "m2" | "pc" | "kWh" | "Other";
-  source: "Product" | "ProductReference" | "TransportEmission" | "TransportEmissionReference" | "Material" | "MaterialReference" | "UserEnergy" | "UserEnergyReference" | "ProductionEnergy" | "ProductionEnergyReference" | "Other" | "OtherReference";
+  source:
+    | "Product"
+    | "ProductReference"
+    | "TransportEmission"
+    | "TransportEmissionReference"
+    | "Material"
+    | "MaterialReference"
+    | "UserEnergy"
+    | "UserEnergyReference"
+    | "ProductionEnergy"
+    | "ProductionEnergyReference"
+    | "Other"
+    | "OtherReference";
   methodology: string;
   emissions_subtotal: { [key: string]: number };
   children: {
@@ -73,7 +85,7 @@ export const Tooltip: FC<TooltipProps> = ({ content, children }) => {
       </span>
 
       {open && (
-        <FloatingPortal /** renders next to <body> **/ >
+        <FloatingPortal /** renders next to <body> **/>
           <div
             ref={refs.setFloating}
             style={floatingStyles}
@@ -173,14 +185,17 @@ export const EmissionTreeItem: FC<EmissionTreeItemProps> = ({
             </td>
           </>
         )}
-        <td className="px-2 py-2 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">a
+        <td className="px-2 py-2 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+          a
           {emissionValue !== undefined && Number.isFinite(emissionValue)
             ? emissionValue.toFixed(2)
             : ""}
           {"\u00A0"}
           <Tooltip
             content={lifeCycleStages.map(stage => (
-              <p key={stage} className="mb-0.5">{stage}</p>
+              <p key={stage} className="mb-0.5">
+                {stage}
+              </p>
             ))}
           >
             <Info className="w-4 h-4 text-gray-400" />
