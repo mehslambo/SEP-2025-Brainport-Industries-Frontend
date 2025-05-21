@@ -60,7 +60,7 @@ interface Product {
   emission_trace?: EmissionTrace;
 }
 
-export function EmissionsTreePageContent() {
+function EmissionsTreePageContent() {
   const { isLoading, requireAuth } = useAuth();
 
   // Require authentication for this page
@@ -136,7 +136,7 @@ export function EmissionsTreePageContent() {
       }
     };
     if (!isLoading) {
-    fetchPageData();
+      fetchPageData();
     }
   }, [API_URL, router, isLoading]);
 
@@ -157,35 +157,35 @@ export function EmissionsTreePageContent() {
         <p className="mt-2 text-lg text-gray-500 dark:text-gray-400">Product overview</p>
       </div>
       {product && (
-      <Card className="mb-6">
-        <div className="flex justify-between items-center mb-4">
-          <h2 className="text-xl font-semibold">Product details</h2>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-y-2 gap-x-8">
-          <div>
-            <span className="font-semibold">Product Name:</span> {product.name}
+        <Card className="mb-6">
+          <div className="flex justify-between items-center mb-4">
+            <h2 className="text-xl font-semibold">Product details</h2>
           </div>
-          <div>
-            <span className="font-semibold">SKU:</span> {product.sku}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-y-2 gap-x-8">
+            <div>
+              <span className="font-semibold">Product Name:</span> {product.name}
+            </div>
+            <div>
+              <span className="font-semibold">SKU:</span> {product.sku}
+            </div>
+            <div>
+              <span className="font-semibold">Manufacturer:</span> {product.manufacturer}
+            </div>
+            <div>
+              <span className="font-semibold">Supplier:</span> {product.supplier}
+            </div>
+            <div>
+              <span className="font-semibold">Emissions:</span> {product.emission_total} kg CO2e
+            </div>
+            <div>
+              <span className="font-semibold">Public:</span> {product.is_public ? "Yes" : "No"}
+            </div>
+            <div className="md:col-span-2">
+              <span className="font-semibold">Description:</span> {product.description}
+            </div>
           </div>
-          <div>
-            <span className="font-semibold">Manufacturer:</span> {product.manufacturer}
-          </div>
-          <div>
-            <span className="font-semibold">Supplier:</span> {product.supplier}
-          </div>
-          <div>
-            <span className="font-semibold">Emissions:</span> {product.emission_total} kg CO2e
-          </div>
-          <div>
-            <span className="font-semibold">Public:</span> {product.is_public ? "Yes" : "No"}
-          </div>
-          <div className="md:col-span-2">
-            <span className="font-semibold">Description:</span> {product.description}
-          </div>
-        </div>
-      </Card>
-    )}
+        </Card>
+      )}
       <Card>
         <div className="flex justify-between items-center mb-4">
           <h2 className="text-xl font-semibold">Emissions Breakdown</h2>
@@ -205,11 +205,13 @@ export function EmissionsTreePageContent() {
 
 export default function EmissionsTreePage() {
   return (
-    <Suspense fallback={
-      <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <LoadingSkeleton count={3} />
-      </div>
-    }>
+    <Suspense
+      fallback={
+        <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <LoadingSkeleton count={3} />
+        </div>
+      }
+    >
       <EmissionsTreePageContent />
     </Suspense>
   );

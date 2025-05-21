@@ -65,9 +65,7 @@ export const Tooltip: FC<TooltipProps> = ({ content, children }) => (
   <RadixTooltip.Provider>
     <RadixTooltip.Root delayDuration={100}>
       <RadixTooltip.Trigger asChild>
-        <span className="inline-flex items-center cursor-pointer">
-          {children}
-        </span>
+        <span className="inline-flex items-center cursor-pointer">{children}</span>
       </RadixTooltip.Trigger>
       <RadixTooltip.Portal>
         <RadixTooltip.Content
