@@ -126,9 +126,7 @@ export const EmissionTreeItem: FC<EmissionTreeItemProps> = ({
 }) => {
   const key = getNodeKey(emission.label, path);
   const isOpen = !!openMap[key];
-  const emissionFactor = Object.values(emission.emissions_subtotal)[0];
-  const lifeCycleStages = Object.keys(emission.emissions_subtotal) ?? "";
-  const emissionValue = emissionFactor !== undefined ? emissionFactor * quantity : undefined;
+  const emissionValue = emission.total;
 
   const handleClick = () => {
     if (isOpen) {
@@ -165,9 +163,6 @@ export const EmissionTreeItem: FC<EmissionTreeItemProps> = ({
             <td className="px-2 py-2 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400 hidden-when-closed">
               {isChild ? quantity : ""}
             </td>
-            <td className="px-2 py-2 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400 hidden-when-closed">
-              {isChild ? `${emissionFactor}` : ""}
-            </td>
           </>
         )}
         <td className="px-2 py-2 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
@@ -176,11 +171,15 @@ export const EmissionTreeItem: FC<EmissionTreeItemProps> = ({
             : ""}
           {"\u00A0"}
           <Tooltip
-            content={lifeCycleStages.map(stage => (
-              <p key={stage} className="mb-0.5">
-                {stage}
-              </p>
-            ))}
+            content={
+              <div>
+                {Object.entries(emission.emissions_subtotal).map(([stage, factor]) => (
+                  <p key={stage} className="mb-0.5">
+                    {stage}: {factor}
+                  </p>
+                ))}
+              </div>
+            }
           >
             <Info className="w-4 h-4 text-gray-400" />
           </Tooltip>
@@ -265,9 +264,6 @@ export const EmissionsTable: FC<EmissionsTableProps> = ({ emissions }) => {
               <>
                 <th className="px-2 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">
                   Quantity
-                </th>
-                <th className="px-2 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">
-                  Factor
                 </th>
               </>
             )}

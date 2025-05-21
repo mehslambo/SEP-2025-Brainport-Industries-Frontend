@@ -144,9 +144,9 @@ export default function EmissionsTreePage() {
     <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div className="mb-8">
         <h1 className="text-3xl font-extrabold tracking-tight text-gray-900 dark:text-white">
-          Emissions overview
+          {product?.name}
         </h1>
-        <p className="mt-2 text-lg text-gray-500 dark:text-gray-400">{product?.name}</p>
+        <p className="mt-2 text-lg text-gray-500 dark:text-gray-400">Product overview</p>
       </div>
       <Card>
         <div className="flex justify-between items-center mb-4">
