@@ -1,17 +1,13 @@
 import { apiRequest } from "./apiClient";
 
-type EmissionType =
-  | "TransportEmission"
-  | "MaterialEmission"
-  | "UserEnergyEmission"
-  | "ProductionEnergyEmission";
+type EmissionType = "TransportEmission" | "MaterialEmission" | "UserEnergyEmission" | "ProductionEnergyEmission";
 type Status = "Pending" | "Accepted" | "Rejected";
 
 interface Emission {
   id: number;
   quantity: number;
   type: EmissionType;
-  url: string | null;
+  url: string | null ;
 }
 
 interface Product {
