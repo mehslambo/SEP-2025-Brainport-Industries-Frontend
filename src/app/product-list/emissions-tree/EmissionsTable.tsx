@@ -1,6 +1,8 @@
 "use client";
 
-import { FC, useState, useCallback } from "react";
+import { FC, ReactNode, useState, useCallback } from "react";
+import { createPortal } from "react-dom";
+import { useFloating, offset, shift, FloatingPortal } from "@floating-ui/react";
 import {
   SquarePlus,
   SquareMinus,
@@ -10,13 +12,14 @@ import {
   Users,
   BarChart,
   Edit,
+  Info,
 } from "lucide-react";
 
 export interface EmissionTrace {
   total: number;
   label: string;
   reference_impact_unit: "g" | "kg" | "t" | "ml" | "l" | "m3" | "m2" | "pc" | "kWh" | "Other";
-  source: "Product" | "Transport" | "Material" | "UserEnergy" | "ProductionEnergy" | "Other";
+  source: "Product" | "ProductReference" | "TransportEmission" | "TransportEmissionReference" | "Material" | "MaterialReference" | "UserEnergy" | "UserEnergyReference" | "ProductionEnergy" | "ProductionEnergyReference" | "Other" | "OtherReference";
   methodology: string;
   emissions_subtotal: { [key: string]: number };
   children: {
@@ -42,17 +45,64 @@ interface EmissionTreeItemProps {
   closeDescendants: (path: string) => void;
 }
 
+interface TooltipProps {
+  content: ReactNode;
+  children: ReactNode;
+}
+
+export const Tooltip: FC<TooltipProps> = ({ content, children }) => {
+  const [open, setOpen] = useState(false);
+
+  // Let floating-ui position the tooltip
+  const { refs, floatingStyles } = useFloating({
+    open,
+    onOpenChange: setOpen,
+    placement: "bottom",
+    middleware: [offset(6), shift({ padding: 8 })], // 6 px gap, keep on-screen
+  });
+
+  return (
+    <>
+      <span
+        ref={refs.setReference}
+        onMouseEnter={() => setOpen(true)}
+        onMouseLeave={() => setOpen(false)}
+        className="inline-flex items-center"
+      >
+        {children}
+      </span>
+
+      {open && (
+        <FloatingPortal /** renders next to <body> **/ >
+          <div
+            ref={refs.setFloating}
+            style={floatingStyles}
+            className="z-50 rounded bg-gray-800 text-white text-xs px-3 py-1 pointer-events-none shadow-lg"
+          >
+            {content}
+          </div>
+        </FloatingPortal>
+      )}
+    </>
+  );
+};
+
 function getSourceIcon(source: string) {
   switch (source) {
     case "Product":
+    case "ProductReference":
       return <Building2 size={16} />;
-    case "Transport":
+    case "TransportEmission":
+    case "TransportEmissionReference":
       return <Truck size={16} />;
     case "Material":
+    case "MaterialReference":
       return <Box size={16} />;
     case "UserEnergy":
+    case "UserEnergyReference":
       return <Users size={16} />;
     case "ProductionEnergy":
+    case "ProductionEnergyReference":
       return <BarChart size={16} />;
     default:
       return <Edit size={16} />;
@@ -80,7 +130,7 @@ export const EmissionTreeItem: FC<EmissionTreeItemProps> = ({
   const key = getNodeKey(emission.label, path);
   const isOpen = !!openMap[key];
   const emissionFactor = Object.values(emission.emissions_subtotal)[0];
-  const lifeCycleStage = Object.keys(emission.emissions_subtotal)[0] ?? "";
+  const lifeCycleStages = Object.keys(emission.emissions_subtotal) ?? "";
   const emissionValue = emissionFactor !== undefined ? emissionFactor * quantity : undefined;
 
   const handleClick = () => {
@@ -119,14 +169,22 @@ export const EmissionTreeItem: FC<EmissionTreeItemProps> = ({
               {isChild ? quantity : ""}
             </td>
             <td className="px-2 py-2 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400 hidden-when-closed">
-              {isChild ? `${lifeCycleStage}: ${emissionFactor}` : ""}
+              {isChild ? `$${emissionFactor}` : ""}
             </td>
           </>
         )}
-        <td className="px-2 py-2 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+        <td className="px-2 py-2 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">a
           {emissionValue !== undefined && Number.isFinite(emissionValue)
             ? emissionValue.toFixed(2)
             : ""}
+          {"\u00A0"}
+          <Tooltip
+            content={lifeCycleStages.map(stage => (
+              <p key={stage} className="mb-0.5">{stage}</p>
+            ))}
+          >
+            <Info className="w-4 h-4 text-gray-400" />
+          </Tooltip>
         </td>
       </tr>
       {isOpen &&
@@ -189,7 +247,7 @@ export const EmissionsTable: FC<EmissionsTableProps> = ({ emissions }) => {
 
   return (
     <div className="overflow-x-auto">
-      <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+      <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700 overflow-visible">
         <thead className="bg-gray-50 dark:bg-gray-800">
           <tr>
             <th
