@@ -1,8 +1,7 @@
 "use client";
 
 import { FC, ReactNode, useState, useCallback } from "react";
-import { createPortal } from "react-dom";
-import { useFloating, offset, shift, FloatingPortal } from "@floating-ui/react";
+import * as RadixTooltip from "@radix-ui/react-tooltip";
 import {
   SquarePlus,
   SquareMinus,
@@ -62,42 +61,28 @@ interface TooltipProps {
   children: ReactNode;
 }
 
-export const Tooltip: FC<TooltipProps> = ({ content, children }) => {
-  const [open, setOpen] = useState(false);
-
-  // Let floating-ui position the tooltip
-  const { refs, floatingStyles } = useFloating({
-    open,
-    onOpenChange: setOpen,
-    placement: "bottom",
-    middleware: [offset(6), shift({ padding: 8 })], // 6 px gap, keep on-screen
-  });
-
-  return (
-    <>
-      <span
-        ref={refs.setReference}
-        onMouseEnter={() => setOpen(true)}
-        onMouseLeave={() => setOpen(false)}
-        className="inline-flex items-center"
-      >
-        {children}
-      </span>
-
-      {open && (
-        <FloatingPortal /** renders next to <body> **/>
-          <div
-            ref={refs.setFloating}
-            style={floatingStyles}
-            className="z-50 rounded bg-gray-800 text-white text-xs px-3 py-1 pointer-events-none shadow-lg"
-          >
-            {content}
-          </div>
-        </FloatingPortal>
-      )}
-    </>
-  );
-};
+export const Tooltip: FC<TooltipProps> = ({ content, children }) => (
+  <RadixTooltip.Provider>
+    <RadixTooltip.Root delayDuration={100}>
+      <RadixTooltip.Trigger asChild>
+        <span className="inline-flex items-center cursor-pointer">
+          {children}
+        </span>
+      </RadixTooltip.Trigger>
+      <RadixTooltip.Portal>
+        <RadixTooltip.Content
+          side="bottom"
+          align="center"
+          className="z-50 rounded bg-gray-800 text-white text-xs px-3 py-1 shadow-lg"
+          sideOffset={6}
+        >
+          {content}
+          <RadixTooltip.Arrow className="fill-gray-800" />
+        </RadixTooltip.Content>
+      </RadixTooltip.Portal>
+    </RadixTooltip.Root>
+  </RadixTooltip.Provider>
+);
 
 function getSourceIcon(source: string) {
   switch (source) {
@@ -181,12 +166,11 @@ export const EmissionTreeItem: FC<EmissionTreeItemProps> = ({
               {isChild ? quantity : ""}
             </td>
             <td className="px-2 py-2 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400 hidden-when-closed">
-              {isChild ? `$${emissionFactor}` : ""}
+              {isChild ? `${emissionFactor}` : ""}
             </td>
           </>
         )}
         <td className="px-2 py-2 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-          a
           {emissionValue !== undefined && Number.isFinite(emissionValue)
             ? emissionValue.toFixed(2)
             : ""}
