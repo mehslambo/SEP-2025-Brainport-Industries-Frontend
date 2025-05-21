@@ -9,6 +9,13 @@ import { useAuth } from "../../context/AuthContext";
 import { Building2, BoxesIcon, BarChartIcon, FileTextIcon } from "lucide-react";
 import { EmissionsTable } from "./EmissionsTable";
 
+interface CompanyData {
+  id: string;
+  name: string;
+  vat_number: string;
+  business_registration_number: string;
+}
+
 interface Mention {
     mention_class: MentionClass;
     message: string;
@@ -27,7 +34,7 @@ export interface EmissionTrace {
     emission_trace: EmissionTrace;
     quantity: number;
   }[];
-  mentions: { mention_class: "Information" | "Warning" | "Error"; message: string }[];
+  mentions: Mention[];
 }
 
 interface Product {
@@ -55,11 +62,6 @@ export default function EmissionsTreePage() {
     const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
 
     useEffect(() => {
-        if (!isAuthenticated) {
-            router.push("/login");
-            return;
-        }
-
         // Function to fetch emissions data
         const fetchEmissionsData = async () => {
             try {
@@ -71,7 +73,7 @@ export default function EmissionsTreePage() {
                 const companyId = localStorage.getItem("selected_company_id");
 
                 const emissionTraceResponse = await fetch(
-                    `${API_URL}/companies/${companyId}/products/${productId}/emission_traces/`,
+                    `${API_URL}/companies/1/products/${productId}/emission_traces/`,
                     {
                         method: "GET",
                         headers: {
