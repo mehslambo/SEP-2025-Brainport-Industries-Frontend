@@ -2,12 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import Link from "next/link";
 import Card from "../../components/ui/Card";
-import Button from "../../components/ui/Button";
 import { useAuth } from "../../context/AuthContext";
-import { Building2, BoxesIcon, BarChartIcon, FileTextIcon } from "lucide-react";
 import { EmissionsTable } from "./EmissionsTable";
+import LoadingSkeleton from "../../components/ui/LoadingSkeleton";
+import { Suspense } from "react";
 
 interface CompanyData {
   id: string;
@@ -61,10 +60,14 @@ interface Product {
   emission_trace?: EmissionTrace;
 }
 
-export default function EmissionsTreePage() {
+export function EmissionsTreePageContent() {
+  const { isLoading, requireAuth } = useAuth();
+
+  // Require authentication for this page
+  requireAuth();
+
   const router = useRouter();
-  const { user, isAuthenticated } = useAuth();
-  const [loading, setLoading] = useState(true);
+  const [dataLoading, setDataLoading] = useState(true);
   const [error, setError] = useState("");
   const [selectedCompany, setSelectedCompany] = useState<CompanyData | null>(null);
   const [emissions, setEmissions] = useState<EmissionTrace | null>(null);
@@ -80,11 +83,15 @@ export default function EmissionsTreePage() {
     // Function to fetch emissions data
     const fetchPageData = async () => {
       try {
+        setDataLoading(true);
         const token = localStorage.getItem("access_token");
+
         if (!token) {
-          router.push("/login");
+          setError("No authentication token found");
+          setDataLoading(false);
           return;
         }
+
         const companyId = localStorage.getItem("selected_company_id");
 
         const emissionTraceResponse = await fetch(
@@ -125,17 +132,18 @@ export default function EmissionsTreePage() {
           setError("Something went wrong");
         }
       } finally {
-        setLoading(false);
+        setDataLoading(false);
       }
     };
-
+    if (!isLoading) {
     fetchPageData();
-  }, [API_URL, isAuthenticated, router]);
+    }
+  }, [API_URL, router, isLoading]);
 
-  if (loading) {
+  if (isLoading || dataLoading) {
     return (
-      <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-center">
-        <p className="text-gray-500 dark:text-gray-400">Loading emissions tree...</p>
+      <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <LoadingSkeleton count={3} />
       </div>
     );
   }
@@ -148,6 +156,36 @@ export default function EmissionsTreePage() {
         </h1>
         <p className="mt-2 text-lg text-gray-500 dark:text-gray-400">Product overview</p>
       </div>
+      {product && (
+      <Card className="mb-6">
+        <div className="flex justify-between items-center mb-4">
+          <h2 className="text-xl font-semibold">Product details</h2>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-y-2 gap-x-8">
+          <div>
+            <span className="font-semibold">Product Name:</span> {product.name}
+          </div>
+          <div>
+            <span className="font-semibold">SKU:</span> {product.sku}
+          </div>
+          <div>
+            <span className="font-semibold">Manufacturer:</span> {product.manufacturer}
+          </div>
+          <div>
+            <span className="font-semibold">Supplier:</span> {product.supplier}
+          </div>
+          <div>
+            <span className="font-semibold">Emissions:</span> {product.emission_total} kg CO2e
+          </div>
+          <div>
+            <span className="font-semibold">Public:</span> {product.is_public ? "Yes" : "No"}
+          </div>
+          <div className="md:col-span-2">
+            <span className="font-semibold">Description:</span> {product.description}
+          </div>
+        </div>
+      </Card>
+    )}
       <Card>
         <div className="flex justify-between items-center mb-4">
           <h2 className="text-xl font-semibold">Emissions Breakdown</h2>
@@ -162,5 +200,17 @@ export default function EmissionsTreePage() {
         )}
       </Card>
     </div>
+  );
+}
+
+export default function EmissionsTreePage() {
+  return (
+    <Suspense fallback={
+      <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <LoadingSkeleton count={3} />
+      </div>
+    }>
+      <EmissionsTreePageContent />
+    </Suspense>
   );
 }
