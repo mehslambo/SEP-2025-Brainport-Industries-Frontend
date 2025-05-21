@@ -19,7 +19,7 @@ import { companyApi } from "@/lib/api/companyApi";
 export default function Navbar() {
   const router = useRouter();
   const pathname = usePathname();
-  const { user, isAuthenticated, logout } = useAuth();
+  const { user, isAuthenticated, logout, isLoading } = useAuth();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const profileMenuRef = useRef<HTMLDivElement>(null);
@@ -30,6 +30,8 @@ export default function Navbar() {
     vat_number: "",
     business_registration_number: "",
   });
+  const [companyDataLoading, setCompanyDataLoading] = useState(false);
+  const [companyError, setCompanyError] = useState<string | null>(null);
 
   const toggleMenu = () => {
     setIsMenuOpen(!isMenuOpen);
@@ -44,21 +46,34 @@ export default function Navbar() {
     router.push("/");
   };
 
+  // Only fetch company data when authentication is confirmed and companyId is available
   useEffect(() => {
-    if (!companyId) return;
+    if (!isAuthenticated || !companyId || isLoading) {
+      return;
+    }
 
     const fetchCompany = async () => {
+      setCompanyDataLoading(true);
+      setCompanyError(null);
       try {
-        // Using companyApi.getCompany instead of direct fetch
         const data = await companyApi.getCompany(companyId);
         setCompanyData(data);
       } catch (err) {
-        console.error(err);
+        console.error("Error fetching company data:", err);
+        setCompanyError(err instanceof Error ? err.message : "Failed to load company data");
+      } finally {
+        setCompanyDataLoading(false);
       }
     };
 
     fetchCompany();
-  }, [companyId]);
+  }, [companyId, isAuthenticated, isLoading]);
+
+  // Get companyId from localStorage after component mounts
+  useEffect(() => {
+    const id = localStorage.getItem("selected_company_id");
+    setCompanyId(id);
+  }, []);
 
   // Close profile dropdown when clicking outside
   useEffect(() => {
@@ -84,11 +99,6 @@ export default function Navbar() {
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, [isProfileMenuOpen]);
-
-  useEffect(() => {
-    const id = localStorage.getItem("selected_company_id");
-    setCompanyId(id);
-  }, [router]);
 
   // Helper function to determine if a navigation item is active
   const isActive = (path: string) => {
@@ -241,11 +251,15 @@ export default function Navbar() {
                   {isProfileMenuOpen && (
                     <div className="origin-top-right absolute right-0 mt-2 w-48 rounded-md shadow-lg py-1 bg-white ring-1 ring-black ring-opacity-5 focus:outline-none dark:bg-gray-800 dark:ring-gray-700">
                       <div className="px-4 py-2 text-sm text-gray-700 dark:text-gray-300 border-b border-gray-200 dark:border-gray-700">
-                        {companyData.name && (
+                        {companyDataLoading ? (
+                          <p className="text-gray-500 dark:text-gray-400">Loading company...</p>
+                        ) : companyError ? (
+                          <p className="text-red-500 truncate">Error loading company</p>
+                        ) : companyData.name ? (
                           <p className="text-gray-500 dark:text-gray-400 truncate">
                             {companyData.name}
                           </p>
-                        )}
+                        ) : null}
                         <p className="font-medium">{user?.username}</p>
                         <p className="text-gray-500 dark:text-gray-400 truncate">{user?.email}</p>
                       </div>
@@ -257,13 +271,15 @@ export default function Navbar() {
                         >
                           Account Settings
                         </Link>
-                        <Link
-                          href="/company-details"
-                          className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
-                          onClick={() => setIsProfileMenuOpen(false)}
-                        >
-                          Company Details
-                        </Link>
+                        {companyId && (
+                          <Link
+                            href="/company-details"
+                            className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
+                            onClick={() => setIsProfileMenuOpen(false)}
+                          >
+                            Company Details
+                          </Link>
+                        )}
                       </div>
                       <Link
                         href="/list-companies"
@@ -371,12 +387,14 @@ export default function Navbar() {
                 <SettingsIcon size={16} className="mr-2" />
                 Account Settings
               </Link>
-              <Link
-                href="/company-details"
-                className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-50 dark:text-gray-300 dark:hover:text-white dark:hover:bg-gray-700"
-              >
-                Company details
-              </Link>
+              {companyId && (
+                <Link
+                  href="/company-details"
+                  className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-50 dark:text-gray-300 dark:hover:text-white dark:hover:bg-gray-700"
+                >
+                  Company details
+                </Link>
+              )}
               <Link
                 href="/list-companies"
                 className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-50 dark:text-gray-300 dark:hover:text-white dark:hover:bg-gray-700"
