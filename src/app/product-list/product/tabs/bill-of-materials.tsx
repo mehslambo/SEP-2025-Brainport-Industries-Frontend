@@ -30,31 +30,40 @@ type Product = {
   emission_total: number;
 };
 
-interface BillOfMaterialsProps {
-  materials: Material[];
-  setMaterials: (materials: Material[]) => void;
-  productId: string;
+interface LineItemProduct {
+  id: number;
+  name: string;
+  manufacturer_name?: string;
+  emission_total: number;
+  // Other fields that might be present
+  description?: string;
+  sku?: string;
+  manufacturer?: string;
 }
 
-export default function BillOfMaterials({
-  materials,
-  setMaterials,
-  productId,
-}: BillOfMaterialsProps) {
+interface BomLineItem {
+  id: number;
+  quantity: number;
+  line_item_product: LineItemProduct;
+  parent_product: number;
+}
+
+export default function BillOfMaterials(productId: string) {
+  const [materials, setMaterials] = useState<Material[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [currentStep, setCurrentStep] = useState(1);
   const [companies, setCompanies] = useState<Company[]>([]);
   const [selectedCompany, setSelectedCompany] = useState<Company | null>(null);
   const [products, setProducts] = useState<Product[]>([]);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
-  const [quantity, setQuantity] = useState(1);
+  const [quantity, setQuantity] = useState<string>("1");
   const [searchCompany, setSearchCompany] = useState("");
   const [searchProduct, setSearchProduct] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
   const [editingMaterial, setEditingMaterial] = useState<Material | null>(null);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-  const [newQuantity, setNewQuantity] = useState(1);
+  const [newQuantity, setNewQuantity] = useState<string>("1");
 
   // Fetch companies
   const fetchCompanies = async (search = "") => {
@@ -78,7 +87,9 @@ export default function BillOfMaterials({
         },
       });
 
-      if (!response.ok) throw new Error("Failed to fetch companies");
+      if (!response.ok) {
+        console.error("Failed to fetch companies");
+      }
 
       const data = await response.json();
       setCompanies(data);
@@ -115,7 +126,9 @@ export default function BillOfMaterials({
         },
       });
 
-      if (!response.ok) throw new Error("Failed to fetch products");
+      if (!response.ok) {
+        console.error("Failed to fetch products");
+      }
 
       const data = await response.json();
       setProducts(data);
@@ -152,7 +165,7 @@ export default function BillOfMaterials({
     try {
       const token = localStorage.getItem("access_token");
       const company_pk = localStorage.getItem("selected_company_id");
-      const product_pk = 39; //productId;
+      const product_pk = productId;
 
       if (!token || !company_pk) {
         router.push("/login");
@@ -170,7 +183,7 @@ export default function BillOfMaterials({
       );
 
       if (!response.ok) {
-        throw new Error("Failed to delete material");
+        console.error("Failed to delete material");
       }
       const updatedMaterials = materials.filter(material => material.id !== id);
       setMaterials(updatedMaterials);
@@ -183,12 +196,18 @@ export default function BillOfMaterials({
     const foundMaterial = materials.find((m: Material) => m.id === id);
     if (foundMaterial) {
       setEditingMaterial(foundMaterial);
-      setNewQuantity(foundMaterial.quantity);
+      setNewQuantity(foundMaterial.quantity.toString());
       setIsEditModalOpen(true);
     }
   };
 
   const handleUpdateQuantity = async () => {
+    const parsedQuantity = parseInt(newQuantity);
+    if (isNaN(parsedQuantity) || parsedQuantity <= 0) {
+      alert("Please enter a valid quantity greater than 0");
+      return;
+    }
+
     if (!editingMaterial) {
       return;
     }
@@ -204,7 +223,7 @@ export default function BillOfMaterials({
       }
 
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/companies/${company_pk}/products/${product_pk}/bom/${editingMaterial.id}/`,
+        `${process.env.NEXT_PUBLIC_API_URL}/companies/${company_pk}/products/${product_pk}/bom/${parseInt(editingMaterial.id)}/`,
         {
           method: "PATCH",
           headers: {
@@ -212,25 +231,27 @@ export default function BillOfMaterials({
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            quantity: newQuantity,
+            quantity: parsedQuantity,
           }),
         }
       );
 
       if (!response.ok) {
-        throw new Error("Failed to update material");
+        console.error("Failed to update material");
       }
 
       const updatedMaterials = materials.map(material => {
         if (material.id === editingMaterial.id) {
           return {
             ...material,
-            quantity: newQuantity,
-            emission_total: material.emission_total / material.quantity * newQuantity,
+            quantity: parsedQuantity,
+            emission_total: parseFloat(
+              ((material.emission_total / material.quantity) * parsedQuantity).toFixed(2)
+            ),
           };
         }
         return material;
-      })
+      });
 
       setMaterials(updatedMaterials);
       setIsEditModalOpen(false);
@@ -238,14 +259,14 @@ export default function BillOfMaterials({
     } catch (error) {
       console.error("Error updating material:", error);
     }
-  }
+  };
 
   const handleAddMaterial = () => {
     setIsModalOpen(true);
     setCurrentStep(1);
     setSelectedCompany(null);
     setSelectedProduct(null);
-    setQuantity(1);
+    setQuantity("1");
     setSearchCompany("");
     setSearchProduct("");
   };
@@ -258,11 +279,17 @@ export default function BillOfMaterials({
   };
 
   const handleAddProduct = async () => {
+    const parsedQuantity = parseInt(quantity);
+    if (isNaN(parsedQuantity) || parsedQuantity <= 0) {
+      alert("Please enter a valid quantity greater than 0");
+      return;
+    }
+
     if (selectedProduct && selectedCompany) {
       try {
         const token = localStorage.getItem("access_token");
         const company_pk = localStorage.getItem("selected_company_id");
-        const product_pk = 39; //productId;
+        const product_pk = productId;
 
         if (!token || !company_pk) {
           router.push("/login");
@@ -278,22 +305,24 @@ export default function BillOfMaterials({
               "Content-Type": "application/json",
             },
             body: JSON.stringify({
-              quantity: quantity,
+              quantity: parsedQuantity,
               line_item_product_id: parseInt(selectedProduct.id),
             }),
           }
         );
 
         if (!response.ok) {
-          throw new Error("Failed to add material to BOM");
+          console.error("Failed to add material to BOM");
         }
 
+        const responseData = await response.json();
+
         const newMaterial = {
-          id: selectedProduct.id,
+          id: responseData.id,
           productName: selectedProduct.name,
           supplierName: selectedCompany.name,
-          quantity,
-          emission_total: selectedProduct.emission_total * quantity,
+          quantity: parsedQuantity,
+          emission_total: parseFloat((selectedProduct.emission_total * parsedQuantity).toFixed(2)),
         };
 
         const updatedMaterials = [...materials, newMaterial];
@@ -302,6 +331,53 @@ export default function BillOfMaterials({
       } catch (error) {
         console.error("Error adding material:", error);
       }
+    }
+  };
+
+  // Fetch all BoM data
+  useEffect(() => {
+    // Only fetch when we have a valid product ID and we're viewing the BoM tab
+    if (productId) {
+      fetchBOMItems();
+    }
+  }, [productId]);
+
+  const fetchBOMItems = async () => {
+    if (!productId) return;
+
+    const token = localStorage.getItem("access_token");
+    const company_pk = localStorage.getItem("selected_company_id");
+
+    try {
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/companies/${company_pk}/products/${productId}/bom/`,
+        {
+          headers: {
+            Authorization: "Bearer " + token,
+          },
+        }
+      );
+
+      if (!response.ok) {
+        console.error(`Failed to fetch BoM items: ${response.status}`);
+      }
+
+      const data = (await response.json()) as BomLineItem[];
+      console.log("BOM items fetched:", data);
+
+      const transformedMaterials: Material[] = data.map((item: BomLineItem) => ({
+        id: item.id.toString(),
+        productName: item.line_item_product.name,
+        supplierName: item.line_item_product.manufacturer_name || "Unknown",
+        quantity: item.quantity,
+        emission_total: parseFloat(
+          (item.line_item_product.emission_total * item.quantity).toFixed(2)
+        ),
+      }));
+
+      setMaterials(transformedMaterials);
+    } catch (error) {
+      console.error("Error fetching BoM items:", error);
     }
   };
 
@@ -397,7 +473,7 @@ export default function BillOfMaterials({
                   </div>
                   <div className="mx-2 w-16 h-0.5 bg-gray-300"></div>
                   <div
-                    className={`w-8 h-8 rounded-full flex items-center justify-center ${currentStep === 2 ? "bg-blue-500 text-white" : "bg-gray-100 dark:bg-gray-600"}`}
+                    className={`w-8 h-8 rounded-full flex items-center justify-center ${currentStep === 2 ? "bg-red text-white" : "bg-gray-100 dark:bg-gray-600"}`}
                   >
                     2
                   </div>
@@ -496,7 +572,7 @@ export default function BillOfMaterials({
                         type="number"
                         min="1"
                         value={quantity}
-                        onChange={e => setQuantity(Math.max(1, parseInt(e.target.value) || 1))}
+                        onChange={e => setQuantity(e.target.value)}
                         className="w-full p-2 border rounded-lg"
                       />
                     </div>
@@ -514,7 +590,7 @@ export default function BillOfMaterials({
                     <Button
                       onClick={handleAddProduct}
                       variant="primary"
-                      disabled={!selectedProduct}
+                      disabled={!selectedProduct || parseInt(quantity) <= 0 || quantity === ""}
                     >
                       Add Material
                     </Button>
@@ -560,14 +636,12 @@ export default function BillOfMaterials({
 
               {/* Quantity Input */}
               <div className="mb-4">
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Quantity
-                </label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Quantity</label>
                 <input
                   type="number"
                   min="1"
                   value={newQuantity}
-                  onChange={e => setNewQuantity(Math.max(1, parseInt(e.target.value) || 1))}
+                  onChange={e => setNewQuantity(e.target.value)}
                   className="w-full p-2 border rounded-lg"
                 />
               </div>
@@ -577,7 +651,11 @@ export default function BillOfMaterials({
                 <Button onClick={() => setIsEditModalOpen(false)} variant="outline">
                   Cancel
                 </Button>
-                <Button onClick={handleUpdateQuantity} variant="primary">
+                <Button
+                  onClick={handleUpdateQuantity}
+                  variant="primary"
+                  disabled={parseInt(newQuantity) <= 0 || newQuantity === ""}
+                >
                   Update Quantity
                 </Button>
               </div>
