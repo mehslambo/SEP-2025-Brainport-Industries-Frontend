@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 
 import { TabGroup, TabList, Tab, TabPanels, TabPanel } from "@headlessui/react";
 
@@ -413,48 +413,6 @@ export default function ProductClientPage({
             : t
         )
       );
-    }
-  };
-
-  // Fetch all BoM data
-  useEffect(() => {
-    // Only fetch when we have a valid product ID and we're viewing the BoM tab
-    if (productId && tabConfig[1].key === "billOfMaterials" && !tabConfig[1].disabled) {
-      fetchBOMItems();
-    }
-  }, [productId, tabConfig[1].disabled]);
-
-  const fetchBOMItems = async () => {
-    if (!productId) return;
-
-    try {
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/companies/${company_pk}/products/${productId}/bom/`,
-        {
-          headers: {
-            Authorization: `Bearer ${access_token}`,
-          },
-        }
-      );
-
-      if (!response.ok) {
-        throw new Error(`Failed to fetch BoM items: ${response.status}`);
-      }
-
-      const data = await response.json();
-      console.log("BOM items fetched:", data);
-
-      const transformedMaterials: Material[] = data.map((item: any) => ({
-        id: item.id.toString(),
-        productName: item.line_item_product.name,
-        supplierName: item.line_item_product.manufacturer_name || "Unknown",
-        quantity: item.quantity,
-        emission_total: item.line_item_product.emission_total * item.quantity,
-      }));
-
-      setBom(transformedMaterials);
-    } catch (error) {
-      console.error("Error fetching BoM items:", error);
     }
   };
 

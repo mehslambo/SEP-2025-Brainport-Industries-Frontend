@@ -30,17 +30,26 @@ type Product = {
   emission_total: number;
 };
 
-interface BillOfMaterialsProps {
-  materials: Material[];
-  setMaterials: (materials: Material[]) => void;
-  productId: string;
+interface LineItemProduct {
+  id: number;
+  name: string;
+  manufacturer_name?: string;
+  emission_total: number;
+  // Other fields that might be present
+  description?: string;
+  sku?: string;
+  manufacturer?: string;
 }
 
-export default function BillOfMaterials({
-  materials,
-  setMaterials,
-  productId,
-}: BillOfMaterialsProps) {
+interface BomLineItem {
+  id: number;
+  quantity: number;
+  line_item_product: LineItemProduct;
+  parent_product: number;
+}
+
+export default function BillOfMaterials(productId: string) {
+  const [materials, setMaterials] = useState<Material[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [currentStep, setCurrentStep] = useState(1);
   const [companies, setCompanies] = useState<Company[]>([]);
@@ -78,7 +87,9 @@ export default function BillOfMaterials({
         },
       });
 
-      if (!response.ok) throw new Error("Failed to fetch companies");
+      if (!response.ok) {
+        console.error("Failed to fetch companies");
+      }
 
       const data = await response.json();
       setCompanies(data);
@@ -115,7 +126,9 @@ export default function BillOfMaterials({
         },
       });
 
-      if (!response.ok) throw new Error("Failed to fetch products");
+      if (!response.ok) {
+        console.error("Failed to fetch products");
+      }
 
       const data = await response.json();
       setProducts(data);
@@ -170,7 +183,7 @@ export default function BillOfMaterials({
       );
 
       if (!response.ok) {
-        throw new Error("Failed to delete material");
+        console.error("Failed to delete material");
       }
       const updatedMaterials = materials.filter(material => material.id !== id);
       setMaterials(updatedMaterials);
@@ -224,7 +237,7 @@ export default function BillOfMaterials({
       );
 
       if (!response.ok) {
-        throw new Error("Failed to update material");
+        console.error("Failed to update material");
       }
 
       const updatedMaterials = materials.map(material => {
@@ -232,7 +245,9 @@ export default function BillOfMaterials({
           return {
             ...material,
             quantity: parsedQuantity,
-            emission_total: (material.emission_total / material.quantity) * parsedQuantity,
+            emission_total: parseFloat(
+              ((material.emission_total / material.quantity) * parsedQuantity).toFixed(2)
+            ),
           };
         }
         return material;
@@ -297,7 +312,7 @@ export default function BillOfMaterials({
         );
 
         if (!response.ok) {
-          throw new Error("Failed to add material to BOM");
+          console.error("Failed to add material to BOM");
         }
 
         const responseData = await response.json();
@@ -307,7 +322,7 @@ export default function BillOfMaterials({
           productName: selectedProduct.name,
           supplierName: selectedCompany.name,
           quantity: parsedQuantity,
-          emission_total: selectedProduct.emission_total * parsedQuantity,
+          emission_total: parseFloat((selectedProduct.emission_total * parsedQuantity).toFixed(2)),
         };
 
         const updatedMaterials = [...materials, newMaterial];
@@ -316,6 +331,53 @@ export default function BillOfMaterials({
       } catch (error) {
         console.error("Error adding material:", error);
       }
+    }
+  };
+
+  // Fetch all BoM data
+  useEffect(() => {
+    // Only fetch when we have a valid product ID and we're viewing the BoM tab
+    if (productId) {
+      fetchBOMItems();
+    }
+  }, [productId]);
+
+  const fetchBOMItems = async () => {
+    if (!productId) return;
+
+    const token = localStorage.getItem("access_token");
+    const company_pk = localStorage.getItem("selected_company_id");
+
+    try {
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/companies/${company_pk}/products/${productId}/bom/`,
+        {
+          headers: {
+            Authorization: "Bearer " + token,
+          },
+        }
+      );
+
+      if (!response.ok) {
+        console.error(`Failed to fetch BoM items: ${response.status}`);
+      }
+
+      const data = (await response.json()) as BomLineItem[];
+      console.log("BOM items fetched:", data);
+
+      const transformedMaterials: Material[] = data.map((item: BomLineItem) => ({
+        id: item.id.toString(),
+        productName: item.line_item_product.name,
+        supplierName: item.line_item_product.manufacturer_name || "Unknown",
+        quantity: item.quantity,
+        emission_total: parseFloat(
+          (item.line_item_product.emission_total * item.quantity).toFixed(2)
+        ),
+      }));
+
+      setMaterials(transformedMaterials);
+    } catch (error) {
+      console.error("Error fetching BoM items:", error);
     }
   };
 
