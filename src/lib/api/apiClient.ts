@@ -27,6 +27,14 @@ export interface RequestOptions<T = Record<string, unknown>> {
   requiresAuth?: boolean;
 }
 
+// Function to safely get token from localStorage (browser-safe)
+function getAuthToken(): string | null {
+  if (typeof window === "undefined") {
+    return null;
+  }
+  return localStorage.getItem("access_token");
+}
+
 // Core API client function
 export async function apiRequest<R, T = Record<string, unknown>>(
   endpoint: string,
@@ -35,7 +43,7 @@ export async function apiRequest<R, T = Record<string, unknown>>(
   const { method = "GET", body, headers = {}, requiresAuth = true } = options;
 
   // Get authentication token if required
-  const token = requiresAuth ? localStorage.getItem("access_token") : null;
+  const token = requiresAuth ? getAuthToken() : null;
 
   // If auth is required but no token is present, throw an error
   if (requiresAuth && !token) {
