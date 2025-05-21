@@ -10,7 +10,6 @@ export interface RadioFieldProps {
   value: boolean;
   options: RadioOption[];
   error?: string;
-  disabled?: boolean;
   onChange: (val: boolean) => void;
 }
 
@@ -20,7 +19,6 @@ export default function RadioField({
   value,
   options,
   error,
-  disabled,
   onChange,
 }: RadioFieldProps) {
   return (
@@ -34,7 +32,6 @@ export default function RadioField({
               name={name}
               value={String(o.value)}
               checked={value === o.value}
-              disabled={disabled}
               onChange={() => onChange(o.value)}
               className="form-radio h-4 w-4 text-green-600"
             />

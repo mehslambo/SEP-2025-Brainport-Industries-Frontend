@@ -9,7 +9,6 @@ export interface TextFieldProps {
   tooltip: string;
   required: boolean;
   error?: string;
-  disabled?: boolean;
   onChange: (val: string) => void;
 }
 
@@ -20,7 +19,6 @@ export default function TextField({
   placeholder,
   tooltip,
   error,
-  disabled,
   required,
   onChange,
 }: TextFieldProps) {
@@ -49,7 +47,6 @@ export default function TextField({
         type="text"
         value={value}
         placeholder={placeholder}
-        disabled={disabled}
         onChange={e => onChange(e.target.value)}
         className={`mt-1 block w-full rounded-md border ${
           error ? "border-red-500" : "border-gray-300"

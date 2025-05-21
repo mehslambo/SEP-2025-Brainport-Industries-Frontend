@@ -1,18 +1,16 @@
 "use client";
 
 import { Suspense, useState } from "react";
-import ProductPageClient, { ViewingMode } from "./product-client-page";
+import ProductPageClient from "./product-client-page";
 import { useSearchParams } from "next/navigation";
 
 // Create a separate component that uses the hook
 function ProductPageWrapper() {
   const searchParams = useSearchParams();
-  const viewingMode = searchParams.get("mode") as ViewingMode;
   const [productId, setProductId] = useState(searchParams.get("product_id") as string);
 
   return (
     <ProductPageClient
-      viewingMode={viewingMode}
       productId={productId}
       setProductId={setProductId}
     />
