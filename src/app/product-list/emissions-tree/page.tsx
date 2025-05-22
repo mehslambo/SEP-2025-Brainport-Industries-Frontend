@@ -50,15 +50,22 @@ export interface EmissionTrace {
 }
 
 interface Product {
-  id: string;
-  supplier: string;
+  id: number;
+  supplier: number;
   emission_total: number;
   name: string;
   description: string;
-  manufacturer: string;
+  manufacturer_name: string;
+  manufacturer_country: string;
+  manufacturer_city: string;
+  manufacturer_street: string;
+  manufacturer_zip_code: string;
+  year_of_construction: number;
+  family: string;
   sku: string;
-  is_public: true;
-  emission_trace?: EmissionTrace;
+  reference_impact_unit: string;
+  pcf_calculation_method: string;
+  is_public: boolean;
 }
 
 function EmissionsTreePageContent() {
@@ -72,7 +79,7 @@ function EmissionsTreePageContent() {
   const [error, setError] = useState("");
   const [emissions, setEmissions] = useState<EmissionTrace | null>(null);
   const [product, setProduct] = useState<Product | null>(null);
-  const [manufacturer, setManufacturer] = useState<CompanyData | null>(null);
+  const [manufacturer, setManufacturer] = useState("");
   const [supplier, setSupplier] = useState<CompanyData | null>(null);
   const searchParams = useSearchParams();
 
@@ -132,12 +139,11 @@ function EmissionsTreePageContent() {
         if (productData.supplier) {
           supplierData = await companyApi.getCompany(productData.supplier);
         }
-        if (productData.manufacturer) {
-          manufacturerData = await companyApi.getCompany(productData.manufacturer);
+        if (productData.manufacturer_name) {
+          setManufacturer(productData.manufacturer_name);
         }
 
         setSupplier(supplierData);
-        setManufacturer(manufacturerData);
         setProduct(productData);
       } catch (err: unknown) {
         if (err instanceof Error) {
@@ -191,7 +197,7 @@ function EmissionsTreePageContent() {
               <span className="font-semibold">SKU:</span> {product.sku}
             </div>
             <div>
-              <span className="font-semibold">Manufacturer:</span> {manufacturer?.name}
+              <span className="font-semibold">Manufacturer:</span> {manufacturer}
             </div>
             <div>
               <span className="font-semibold">Supplier:</span> {supplier?.name}
