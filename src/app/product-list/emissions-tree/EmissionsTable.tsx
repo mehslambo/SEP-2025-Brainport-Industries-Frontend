@@ -104,6 +104,28 @@ function getSourceIcon(source: string) {
   }
 }
 
+function getSourceColor(source: string) {
+  switch (source) {
+    case "Product":
+    case "ProductReference":
+      return "#2563eb"; // blue-600
+    case "TransportEmission":
+    case "TransportEmissionReference":
+      return "#f59e42"; // orange-400
+    case "Material":
+    case "MaterialReference":
+      return "#10b981"; // green-500
+    case "UserEnergy":
+    case "UserEnergyReference":
+      return "#a21caf"; // purple-700
+    case "ProductionEnergy":
+    case "ProductionEnergyReference":
+      return "#eab308"; // yellow-400
+    default:
+      return "#6b7280"; // gray-500
+  }
+}
+
 type OpenMap = Record<string, boolean>;
 
 function getNodeKey(label: string, path: string) {
@@ -148,7 +170,9 @@ export const EmissionTreeItem: FC<EmissionTreeItemProps> = ({
                 {isOpen ? <SquareMinus size={16} /> : <SquarePlus size={16} />}
               </button>
             )}
-            {getSourceIcon(emission.source)}
+            <span style={{ color: getSourceColor(emission.source) }}>
+              {getSourceIcon(emission.source)}
+            </span>
             {"\u00A0"}
             {emission.label}
           </div>
