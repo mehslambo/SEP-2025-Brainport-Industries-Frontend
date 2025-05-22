@@ -4,17 +4,38 @@ import Card from "../components/ui/Card";
 import Button from "../components/ui/Button";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronLeft, ChevronRight, Info } from "lucide-react";
+import { ChevronLeft, ChevronRight, Edit, Info, Trash } from "lucide-react";
 import Link from "next/link";
 
 // Product type
 type Product = {
-  manufacturer: string;
+  id: string; 
+  supplier: string;
+  emission_total: string; //pcf_value
   name: string;
+  description: string;
+  manufacturer_name: string;
   sku: string;
-  status: "Imported" | "Estimated" | "Pending" | string;
-  pcf_calculation_method: string;
-  pcf_value: string;
+  is_public: true; 
+  status: "Imported" | "Estimated" | "Pending" | string; //not yet implemented
+  pcf_calculation_method: string; //not yet implemented
+
+
+//   "id": 0,
+// "supplier": 0,
+// "emission_total": 0.1,
+// "name": "string",
+// "description": "string",
+// "manufacturer_name": "string",
+// "manufacturer_country": "AF",
+// "manufacturer_city": "string",
+// "manufacturer_street": "string",
+// "manufacturer_zip_code": "string",
+// "year_of_construction": 1900,
+// "family": "string",
+// "sku": "string",
+// "reference_impact_unit": "A1",
+// "is_public": true
 };
 
 export default function ProductListPage() {
@@ -74,15 +95,7 @@ export default function ProductListPage() {
       });
       if (!res.ok) throw new Error("Failed to fetch products");
       const data = await res.json();
-      const transformed: Product[] = data.map((p: Product) => ({
-        manufacturer: p.manufacturer ?? "Unknown",
-        name: p.name,
-        sku: p.sku,
-        status: p.status,
-        pcf_calculation_method: p.pcf_calculation_method,
-        pcf_value: p.pcf_value,
-      }));
-      setProducts(transformed);
+      setProducts(data);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Something went wrong");
     } finally {
@@ -93,6 +106,45 @@ export default function ProductListPage() {
   useEffect(() => {
     if (companyId) fetchProducts();
   }, [companyId]);
+
+  const handleDelete = async (id: string) => {
+    try {
+      const token = localStorage.getItem("access_token");
+      const company_pk = localStorage.getItem("selected_company_id"); 
+
+      if (!token || !company_pk) {
+        router.push("/login");
+        return;
+      }
+
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/companies/${company_pk}/products/${id}/`,
+        {
+          method: "DELETE",
+          headers: {
+            Authorization: "Bearer " + token,
+          },
+        }
+      );
+
+      if (!response.ok) {
+        console.error("Failed to delete product");
+      }
+      const updatedProducts = products.filter(product => product.id !== id);
+      setProducts(updatedProducts);
+    } catch (error) {
+      console.error("Error deleting product:", error);
+    }
+  };
+
+  const handleEdit = (id: string) => {
+    const foundProduct = products.find((p: Product) => p.id === id);
+    if (foundProduct) {
+      // setEditingMaterial(foundMaterial);
+      // setNewQuantity(foundMaterial.quantity.toString());
+      // setIsEditModalOpen(true);
+    }
+  };
 
   useEffect(() => {
     const delayDebounce = setTimeout(() => {
@@ -129,21 +181,27 @@ export default function ProductListPage() {
 
   return (
     <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div className="flex justify-between items-center mb-4">
-        <h1 className="text-3xl font-bold">Products</h1>
-        <div className="flex gap-2">
-          <Button
-            onClick={() => setEditMode(prev => !prev)}
-            className={`rounded-full px-4 py-2 text-sm font-medium ${editMode ? "bg-gray-500 text-white" : "bg-gray-200 text-black"}`}
-          >
-            {editMode ? "Cancel" : "Edit"}
-          </Button>
-          <Button
-            onClick={() => router.push("/product-list/product?product_id=new")}
-            className="bg-black text-white rounded-full px-4 py-2 text-xl"
-          >
-            +
-          </Button>
+      <div className="mb-4">
+        <h1 className="text-3xl font-bold mb-2">Products</h1>
+
+        {loading && (
+          <div className="flex items-center text-sm text-gray-500 mb-2">
+            <div className="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-gray-500 mr-2"></div>
+            Loading product data...
+          </div>
+        )}
+
+        <div className="flex justify-between items-center">
+          <div></div>
+          <div className="flex gap-2">
+            <Button
+              onClick={() => setEditMode((prev) => !prev)}
+              className={`rounded-full px-4 py-2 text-sm font-medium ${editMode ? "bg-gray-500 text-white" : "bg-gray-200 text-black"}`}
+            >
+              {editMode ? "Cancel" : "Edit"}
+            </Button>
+              <Button onClick={() => router.push("/product-list/product?product_id=new")} className="bg-black text-white rounded-full px-4 py-2 text-xl">+</Button>
+          </div>
         </div>
       </div>
 
@@ -169,12 +227,13 @@ export default function ProductListPage() {
           <table className="min-w-full text-sm">
             <thead>
               <tr className="text-left border-b">
-                <th className="p-2">Company</th>
+                <th className="p-2">Manufacturer</th>
                 <th className="p-2">Product name</th>
                 <th className="p-2">SKU</th>
                 <th className="p-2">Status</th>
                 <th className="p-2">PCF calculation method</th>
                 <th className="p-2">PCF</th>
+                <th className="p-2">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -184,7 +243,7 @@ export default function ProductListPage() {
                   className={`border-b hover:bg-gray-50 cursor-${editMode ? "pointer" : "default"} ${editMode ? "opacity-50 hover:opacity-100" : ""}`}
                   onClick={() => handleProductClick(product.sku)}
                 >
-                  <td className="p-2">{product.manufacturer}</td>
+                  <td className="p-2">{product.manufacturer_name}</td>
                   <td className="p-2">{product.name}</td>
                   <td className="p-2">{product.sku}</td>
                   <td className="p-2">
@@ -196,9 +255,25 @@ export default function ProductListPage() {
                   </td>
                   <td className="p-2">{product.pcf_calculation_method}</td>
                   <td className="p-2 flex items-center gap-1">
-                    {product.pcf_value}
+                    {product.emission_total}
                     <Info className="w-4 h-4 text-gray-400" />
                   </td>
+                  <td className="p-2">
+                  <div className="flex space-x-2">
+                    <button
+                      onClick={() => handleEdit(product.id)}
+                      className="p-1 hover:bg-gray-100 rounded-full"
+                    >
+                      <Edit className="w-4 h-4 text-blue-500" />
+                    </button>
+                    <button
+                      onClick={() => {console.log("product", product); handleDelete(product.id)}}
+                      className="p-1 hover:bg-gray-100 rounded-full"
+                    >
+                      <Trash className="w-4 h-4 text-red-500" />
+                    </button>
+                  </div>
+                </td>
                 </tr>
               ))}
               {paginatedProducts.length === 0 && !loading && (
