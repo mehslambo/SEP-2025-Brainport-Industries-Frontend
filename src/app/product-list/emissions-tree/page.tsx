@@ -7,6 +7,7 @@ import { useAuth } from "../../context/AuthContext";
 import { EmissionsTable } from "./EmissionsTable";
 import LoadingSkeleton from "../../components/ui/LoadingSkeleton";
 import { Suspense } from "react";
+import { companyApi } from "@/lib/api/companyApi";
 
 interface CompanyData {
   id: string;
@@ -69,9 +70,10 @@ function EmissionsTreePageContent() {
   const router = useRouter();
   const [dataLoading, setDataLoading] = useState(true);
   const [error, setError] = useState("");
-  const [selectedCompany, setSelectedCompany] = useState<CompanyData | null>(null);
   const [emissions, setEmissions] = useState<EmissionTrace | null>(null);
   const [product, setProduct] = useState<Product | null>(null);
+  const [manufacturer, setManufacturer] = useState<CompanyData | null>(null);
+  const [supplier, setSupplier] = useState<CompanyData | null>(null);
   const searchParams = useSearchParams();
 
   const productId = searchParams.get("id");
@@ -80,7 +82,6 @@ function EmissionsTreePageContent() {
   const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
 
   useEffect(() => {
-    // Function to fetch emissions data
     const fetchPageData = async () => {
       try {
         setDataLoading(true);
@@ -124,6 +125,19 @@ function EmissionsTreePageContent() {
         if (!productResponse.ok) throw new Error("Failed to fetch product");
 
         const productData = await productResponse.json();
+
+        let supplierData = null;
+        let manufacturerData = null;
+
+        if (productData.supplier) {
+          supplierData = await companyApi.getCompany(productData.supplier);
+        }
+        if (productData.manufacturer) {
+          manufacturerData = await companyApi.getCompany(productData.manufacturer);
+        }
+
+        setSupplier(supplierData);
+        setManufacturer(manufacturerData);
         setProduct(productData);
       } catch (err: unknown) {
         if (err instanceof Error) {
@@ -169,10 +183,10 @@ function EmissionsTreePageContent() {
               <span className="font-semibold">SKU:</span> {product.sku}
             </div>
             <div>
-              <span className="font-semibold">Manufacturer:</span> {product.manufacturer}
+              <span className="font-semibold">Manufacturer:</span> {manufacturer?.name}
             </div>
             <div>
-              <span className="font-semibold">Supplier:</span> {product.supplier}
+              <span className="font-semibold">Supplier:</span> {supplier?.name}
             </div>
             <div>
               <span className="font-semibold">Emissions:</span> {product.emission_total} kg CO2e
