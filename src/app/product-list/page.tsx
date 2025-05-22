@@ -201,7 +201,7 @@ export default function ProductListPage() {
       <div className="mb-4">
         <h1 className="text-3xl font-bold mb-2">Products</h1>
 
-        {loading && (
+        {dataLoading && (
           <div className="flex items-center text-sm text-gray-500 mb-2">
             <div className="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-gray-500 mr-2"></div>
             Loading product data...
