@@ -1,33 +1,249 @@
 "use client";
 
-import { Suspense, useState } from "react";
-import ProductPageClient from "./product-client-page";
-import { useSearchParams } from "next/navigation";
+import {
+  useRef,
+  useState,
+  ForwardRefExoticComponent,
+  RefAttributes,
+  Suspense,
+  useEffect,
+} from "react";
 
-// Create a separate component that uses the hook
-function ProductPageWrapper() {
-  const searchParams = useSearchParams();
-  const [productId, setProductId] = useState(searchParams.get("product_id") as string);
+import { TabGroup, TabList, Tab, TabPanels, TabPanel } from "@headlessui/react";
+import { CircleAlert } from "lucide-react";
 
-  return (
-    <ProductPageClient
-      productId={productId}
-      setProductId={setProductId}
-    />
-  );
+import dynamic from "next/dynamic";
+
+const ProductInfo = dynamic(() => import("./tabs/product-info"), { ssr: false });
+const BillOfMaterials = dynamic(() => import("./tabs/bill-of-materials"), { ssr: false });
+const ProductionEnergy = dynamic(() => import("./tabs/production-energy"), { ssr: false });
+const UserEnergy = dynamic(() => import("./tabs/user-energy"), { ssr: false });
+const Transportation = dynamic(() => import("./tabs/transportation"), { ssr: false });
+
+import Card from "@/app/components/ui/Card";
+import Button from "@/app/components/ui/Button";
+
+// API URL from environment variables with fallback
+const URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
+console.log("API URL:", URL);
+
+export interface TabHandle {
+  /** called by parent when Save & Next is clicked */
+  saveTab(): Promise<boolean>;
 }
 
-export default function ProductPage() {
+export type DataPassedToTabs = {
+  productId: string;
+  setProductId: (id: string) => void;
+  onFieldChange: () => void;
+  onTabSaved: () => void;
+  onTabSaveError: (errorBannerText: string) => void;
+};
+
+export default function ProductClientPage() {
+  // ---- grab product_id from URL once on mount ----
+  const [productId, setProductId] = useState<string>("");
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    setProductId(params.get("product_id") ?? "");
+  }, []);
+
+  // create one ref per tab
+  const productInfoRef = useRef<TabHandle | null>(null);
+  const billOfMaterialsRef = useRef<TabHandle | null>(null);
+  const productionEnergyRef = useRef<TabHandle | null>(null);
+  const userEnergyRef = useRef<TabHandle | null>(null);
+  const transportationRef = useRef<TabHandle | null>(null);
+
+  type TabConfigItem = {
+    key: string;
+    ref: React.RefObject<TabHandle | null>;
+    Comp: React.ComponentType<DataPassedToTabs & RefAttributes<TabHandle>>;
+    label: string;
+    saved: boolean;
+    disabled: boolean;
+    errorBannerText: string;
+  };
+
+  // 1) The ordered array for rendering:
+  const [tabConfig, setTabConfig] = useState<TabConfigItem[]>([
+    {
+      key: "productInfo",
+      ref: productInfoRef,
+      label: "Product Information",
+      Comp: ProductInfo,
+      saved: false,
+      disabled: false, // first tab always enabled
+      errorBannerText: "",
+    },
+    {
+      key: "billOfMaterials",
+      ref: billOfMaterialsRef,
+      label: "Bill of Materials",
+      Comp: BillOfMaterials,
+      saved: false,
+      disabled: true, // disabled until productInfo is saved
+      errorBannerText: "",
+    },
+    {
+      key: "productionEnergy",
+      ref: productionEnergyRef,
+      label: "Production Energy",
+      Comp: ProductionEnergy,
+      saved: false,
+      disabled: true, // disabled until productInfo is saved
+      errorBannerText: "",
+    },
+    {
+      key: "userEnergy",
+      ref: userEnergyRef,
+      label: "User Energy",
+      Comp: UserEnergy,
+      saved: false,
+      disabled: true, // disabled until productInfo is saved
+      errorBannerText: "",
+    },
+    {
+      key: "transportation",
+      ref: transportationRef,
+      label: "Transportation",
+      Comp: Transportation,
+      saved: false,
+      disabled: true, // disabled until productInfo is saved
+      errorBannerText: "",
+    },
+  ]);
+
+  const [activeTab, setActiveTab] = useState(0);
+
+  const handleAddProduct = () => {
+    if (tabConfig.every(tab => tab.saved)) {
+      console.log("All sections saved — final submit");
+      // e.g. fetch('/api/products/finalize', …)
+    } else {
+      setTabConfig(cfg =>
+        cfg.map((t, i) =>
+          i == activeTab
+            ? { ...t, errorBannerText: "Please save all sections before adding a new product." }
+            : t
+        )
+      );
+    }
+  };
+
+  const onTabSaved = async () => {
+    // Clear the error banner for the current tab
+    setTabConfig(cfg => cfg.map((t, i) => (i == activeTab ? { ...t, errorBannerText: "" } : t)));
+
+    // If it is the first tab, enable all tabs
+    if (activeTab === 0) {
+      setTabConfig(config => config.map(tab => ({ ...tab, disabled: false })));
+    }
+
+    // set the tab to saved
+    setTabConfig(cfg => cfg.map((t, i) => (i == activeTab ? { ...t, saved: true } : t)));
+
+    // change the active tab to the next one
+    setActiveTab(i => Math.min(i + 1, tabConfig.length - 1));
+    return;
+  };
+
+  const onTabSaveError = async (errorBannerText: string) => {
+    setTabConfig(cfg =>
+      cfg.map((t, i) => (i == activeTab ? { ...t, errorBannerText: errorBannerText } : t))
+    );
+  };
+
+  const onNext = async () => {
+    // deligate to the tab component
+    switch (tabConfig[activeTab].key) {
+      case "productInfo":
+        await productInfoRef.current?.saveTab();
+        break;
+      case "billOfMaterials":
+        await billOfMaterialsRef.current?.saveTab();
+        break;
+      case "productionEnergy":
+        await productionEnergyRef.current?.saveTab();
+        break;
+      case "userEnergy":
+        await userEnergyRef.current?.saveTab();
+        break;
+      case "transportation":
+        await transportationRef.current?.saveTab();
+        break;
+    }
+  };
+
   return (
-    <Suspense
-      fallback={
-        <div className="flex items-center justify-center min-h-screen">
-          <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-gray-600"></div>
-          <span className="ml-4 text-gray-600">Loading product...</span>
-        </div>
-      }
-    >
-      <ProductPageWrapper />
+    <Suspense fallback={<div>Loading…</div>}>
+      <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <Card>
+          <TabGroup selectedIndex={activeTab} onChange={setActiveTab}>
+            <TabList className="flex border-b mb-6">
+              {tabConfig.map(t => (
+                <Tab
+                  key={t.key}
+                  disabled={t.disabled}
+                  className={({ selected }) =>
+                    selected
+                      ? "border-b-2 border-green-500 text-green-600 px-4 py-2 flex items-center"
+                      : "text-gray-500 hover:text-gray-700 px-4 py-2 flex items-center"
+                  }
+                >
+                  <span className="flex items-center">
+                    {t.label}
+                    {!t.saved && (
+                      <CircleAlert className="ml-2 text-red-500" size={18} aria-label="Unsaved" />
+                    )}
+                  </span>
+                </Tab>
+              ))}
+            </TabList>
+            <TabPanels>
+              {tabConfig.map(t => {
+                return (
+                  <TabPanel key={t.key} unmount={false}>
+                    <t.Comp
+                      ref={t.ref}
+                      productId={productId}
+                      setProductId={setProductId}
+                      onFieldChange={() => {
+                        setTabConfig(cfg =>
+                          cfg.map((t, i) => (i === activeTab ? { ...t, saved: false } : t))
+                        );
+                      }}
+                      onTabSaved={onTabSaved}
+                      onTabSaveError={onTabSaveError}
+                    />
+                  </TabPanel>
+                );
+              })}
+            </TabPanels>
+          </TabGroup>
+
+          {tabConfig[activeTab].errorBannerText != "" && (
+            <div className="mt-4 text-red-500">{tabConfig[activeTab].errorBannerText}</div>
+          )}
+
+          <div className="flex justify-end space-x-4 mt-6">
+            <Button
+              onClick={onNext}
+              disabled={tabConfig[activeTab].saved}
+              variant={tabConfig[activeTab].saved ? "outline" : "primary"}
+            >
+              Save & Next
+            </Button>
+            <Button
+              onClick={handleAddProduct}
+              disabled={!tabConfig.every(tab => tab.saved)}
+              variant={!tabConfig.every(tab => tab.saved) ? "outline" : "primary"}
+            >
+              Add Product
+            </Button>
+          </div>
+        </Card>
+      </div>
     </Suspense>
   );
 }

@@ -133,14 +133,17 @@ export default function ProductListPage() {
         <h1 className="text-3xl font-bold">Products</h1>
         <div className="flex gap-2">
           <Button
-            onClick={() => setEditMode((prev) => !prev)}
+            onClick={() => setEditMode(prev => !prev)}
             className={`rounded-full px-4 py-2 text-sm font-medium ${editMode ? "bg-gray-500 text-white" : "bg-gray-200 text-black"}`}
           >
             {editMode ? "Cancel" : "Edit"}
           </Button>
-          <Link href="/product-list/add-product">
-            <Button className="bg-black text-white rounded-full px-4 py-2 text-xl">+</Button>
-          </Link>
+          <Button
+            onClick={() => router.push("/product-list/product?product_id=new")}
+            className="bg-black text-white rounded-full px-4 py-2 text-xl"
+          >
+            +
+          </Button>
         </div>
       </div>
 
@@ -149,7 +152,7 @@ export default function ProductListPage() {
           type="text"
           placeholder="Search by product, SKU or manufacturer name..."
           value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
+          onChange={e => setSearchQuery(e.target.value)}
           className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
       </div>
@@ -216,7 +219,7 @@ export default function ProductListPage() {
             <div className="flex items-center gap-2">
               <Button
                 className="px-2 py-1 rounded hover:bg-gray-100 transition-colors"
-                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
                 disabled={currentPage === 1}
               >
                 <ChevronLeft className="w-4 h-4" />
@@ -226,7 +229,7 @@ export default function ProductListPage() {
               </span>
               <Button
                 className="px-2 py-1 rounded hover:bg-gray-100 transition-colors"
-                onClick={() => setCurrentPage((p) => p + 1)}
+                onClick={() => setCurrentPage(p => p + 1)}
                 disabled={currentPage * rowsPerPage >= products.length}
               >
                 <ChevronRight className="w-4 h-4" />
@@ -237,7 +240,7 @@ export default function ProductListPage() {
               <select
                 className="border rounded px-2 py-1 text-sm ml-2"
                 value={rowsPerPage}
-                onChange={(e) => {
+                onChange={e => {
                   setRowsPerPage(Number(e.target.value));
                   setCurrentPage(1);
                 }}
