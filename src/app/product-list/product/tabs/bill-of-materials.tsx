@@ -50,7 +50,7 @@ interface BomLineItem {
 }
 
 const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
-  ({ productId, setProductId, onTabSaved, onTabSaveError }, ref) => {
+  ({ productId, setProductId, onFieldChange, onTabSaved, onTabSaveError }, ref) => {
     const [materials, setMaterials] = useState<Material[]>([]);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [currentStep, setCurrentStep] = useState(1);

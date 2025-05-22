@@ -22,6 +22,7 @@ const Transportation = dynamic(() => import("./tabs/transportation"), { ssr: fal
 
 import Card from "@/app/components/ui/Card";
 import Button from "@/app/components/ui/Button";
+import { useRouter } from "next/navigation";
 
 // API URL from environment variables with fallback
 const URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
@@ -47,6 +48,8 @@ export default function ProductClientPage() {
     const params = new URLSearchParams(window.location.search);
     setProductId(params.get("product_id") ?? "");
   }, []);
+
+  const router = useRouter();
 
   // create one ref per tab
   const productInfoRef = useRef<TabHandle | null>(null);
@@ -129,6 +132,7 @@ export default function ProductClientPage() {
         )
       );
     }
+    router.push("/product-list");
   };
 
   const onTabSaved = async () => {
@@ -232,7 +236,7 @@ export default function ProductClientPage() {
               disabled={tabConfig[activeTab].saved}
               variant={tabConfig[activeTab].saved ? "outline" : "primary"}
             >
-              Save & Next
+              {activeTab === tabConfig.length - 1 ? "Save" : "Save & Next"}
             </Button>
             <Button
               onClick={handleAddProduct}

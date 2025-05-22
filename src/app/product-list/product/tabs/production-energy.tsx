@@ -4,7 +4,7 @@ import React, { forwardRef, useImperativeHandle, useState } from "react";
 import { DataPassedToTabs, TabHandle } from "../page";
 
 const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
-  ({ productId, setProductId, onTabSaved, onTabSaveError }, ref) => {
+  ({ productId, setProductId, onFieldChange, onTabSaved, onTabSaveError }, ref) => {
     const company_pk = localStorage.getItem("selected_company_id");
     const access_token = localStorage.getItem("access_token");
 
