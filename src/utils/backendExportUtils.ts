@@ -1,6 +1,6 @@
 import { apiRequest } from "@/lib/api/apiClient";
 
-// Export formats that actually exist in the backend
+// Export formats
 export type ExportFormat =
   | "pdf" // Digital Product Passport report (frontend generated)
   | "aasx" // AAS package (primary DPP format)
