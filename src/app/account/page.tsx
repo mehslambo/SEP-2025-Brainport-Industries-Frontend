@@ -136,21 +136,20 @@ export default function AccountPage() {
     try {
       // Delete the account via API
       await userApi.deleteAccount();
-      
+
       // Show success message briefly before logout
       setSuccess("Account successfully deleted. Redirecting to login...");
-      
+
       // Clear all user-related localStorage data
       if (typeof window !== "undefined") {
         localStorage.removeItem("selected_company_id");
         localStorage.removeItem("currentAssessmentId"); // For future PCF calculation data
       }
-      
+
       // Brief delay to show success message
       setTimeout(() => {
         logout(); // This handles token cleanup and redirect to /login
       }, 1500);
-      
     } catch (error) {
       console.error("Error deleting account:", error);
       setError(error instanceof Error ? error.message : "An unknown error occurred");
@@ -359,7 +358,8 @@ export default function AccountPage() {
           <div className="bg-red-50 border border-red-200 rounded-md p-4 dark:bg-red-900/20 dark:border-red-900">
             <h3 className="text-lg font-medium text-red-800 dark:text-red-300">Delete Account</h3>
             <p className="mt-1 text-sm text-red-700 dark:text-red-200">
-              Once you delete your account, there is no going back. This action cannot be undone and all your data will be permanently removed.
+              Once you delete your account, there is no going back. This action cannot be undone and
+              all your data will be permanently removed.
             </p>
             <div className="mt-4">
               <Button
@@ -392,8 +392,8 @@ export default function AccountPage() {
               </p>
             </div>
             <div className="mt-6 flex justify-end space-x-2">
-              <Button 
-                variant="outline" 
+              <Button
+                variant="outline"
                 onClick={() => setShowDeleteConfirm(false)}
                 disabled={isDeleting}
               >

@@ -58,7 +58,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setUser(userData);
         } catch (error) {
           console.error("Failed to get user profile:", error);
-          
+
           // Check if this is a blocked account error during profile fetch
           if (error instanceof ApiError) {
             if (error.status === 403 || error.status === 423) {
@@ -70,7 +70,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               return;
             }
           }
-          
+
           // Token might be invalid - try to refresh it
           const refreshed = await refreshToken();
           if (!refreshed) {
@@ -110,11 +110,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // Clear authentication tokens
     localStorage.removeItem("access_token");
     localStorage.removeItem("refresh_token");
-    
+
     // Clear all user-related application data
     localStorage.removeItem("selected_company_id");
     localStorage.removeItem("currentAssessmentId"); // For future PCF calculation data
-    
+
     // Clear any other user-specific data that might be cached
     // Add more items here as needed when you implement additional features
   };
@@ -126,7 +126,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (error.status === 403 || error.status === 423 || error.status === 401) {
         const errorData = error.data;
         const errorMessage = error.message.toLowerCase();
-        
+
         // Check for common blocked account error messages
         const blockedKeywords = [
           "account blocked",
@@ -137,27 +137,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           "access denied",
           "account restricted",
           "user is inactive",
-          "user is blocked"
+          "user is blocked",
         ];
-        
-        return blockedKeywords.some(keyword => 
-          errorMessage.includes(keyword) || 
-          (typeof errorData === 'string' && errorData.toLowerCase().includes(keyword))
+
+        return blockedKeywords.some(
+          keyword =>
+            errorMessage.includes(keyword) ||
+            (typeof errorData === "string" && errorData.toLowerCase().includes(keyword))
         );
       }
     }
-    
+
     if (error instanceof Error) {
       const errorMessage = error.message.toLowerCase();
       return [
         "account blocked",
-        "account suspended", 
+        "account suspended",
         "account disabled",
         "account locked",
-        "account deactivated"
+        "account deactivated",
       ].some(keyword => errorMessage.includes(keyword));
     }
-    
+
     return false;
   };
 
@@ -194,12 +195,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       console.error("Login failed:", error);
       clearTokens();
-      
+
       // Check if this is a blocked account error and re-throw with appropriate message
       if (isBlockedAccountError(error)) {
         throw new Error("Account blocked or suspended. Please contact support for assistance.");
       }
-      
+
       // Handle other API errors
       if (error instanceof ApiError) {
         if (error.status === 401) {
@@ -211,7 +212,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
         throw new Error(error.message);
       }
-      
+
       throw new Error("Login failed. Please try again.");
     } finally {
       setIsLoading(false);
@@ -263,12 +264,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return true;
     } catch (error) {
       console.error("Token refresh failed:", error);
-      
+
       // If refresh token is also expired or invalid, clear everything
       if (error instanceof ApiError && (error.status === 401 || error.status === 403)) {
         clearTokens();
       }
-      
+
       return false;
     }
   };
@@ -276,10 +277,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = () => {
     // Clear all tokens and user data
     clearTokens();
-    
+
     // Clear user state
     setUser(null);
-    
+
     // Redirect to login page
     router.push("/login");
   };

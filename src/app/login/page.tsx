@@ -42,11 +42,11 @@ export default function LoginPage() {
       router.push("/dashboard");
     } catch (err) {
       console.error("Login error:", err);
-      
+
       // Check if this is a blocked account error
       if (err instanceof Error) {
         const errorMessage = err.message.toLowerCase();
-        
+
         // Check for various blocked account indicators
         if (
           errorMessage.includes("account blocked") ||
@@ -115,9 +115,7 @@ export default function LoginPage() {
                   support@carboninsight.win.tue.nl
                 </a>
               </p>
-              <p className="text-xs text-red-600 dark:text-red-400">
-                Response time: 24-48 hours
-              </p>
+              <p className="text-xs text-red-600 dark:text-red-400">Response time: 24-48 hours</p>
             </div>
           </div>
         )}

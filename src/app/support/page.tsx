@@ -35,28 +35,22 @@ export default function SupportPage() {
       <Card className="mb-8">
         <div className="text-center">
           <h2 className="text-2xl font-semibold mb-6">Contact Support</h2>
-          
+
           <div className="mb-6">
             <p className="text-lg text-gray-600 dark:text-gray-400 mb-4">
               Email us for account recovery, technical issues, or general questions
             </p>
-            
+
             <div className="flex items-center justify-center space-x-3 mb-2">
               <span className="text-lg font-mono text-gray-900 dark:text-white bg-gray-100 dark:bg-gray-800 px-4 py-2 rounded">
                 {supportEmail}
               </span>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={copyEmailToClipboard}
-              >
+              <Button variant="outline" size="sm" onClick={copyEmailToClipboard}>
                 {copiedEmail ? "Copied!" : "Copy"}
               </Button>
             </div>
-            
-            <p className="text-sm text-gray-500 dark:text-gray-400">
-              Response time: 24-48 hours
-            </p>
+
+            <p className="text-sm text-gray-500 dark:text-gray-400">Response time: 24-48 hours</p>
           </div>
 
           <div className="border-t border-gray-200 dark:border-gray-700 pt-6">
@@ -87,10 +81,18 @@ export default function SupportPage() {
           <div>
             <h3 className="font-medium text-gray-900 dark:text-white mb-3">Common Issues:</h3>
             <ul className="space-y-2 text-gray-600 dark:text-gray-400">
-              <li>• <strong>Can't log in:</strong> Check email/password</li>
-              <li>• <strong>Account blocked:</strong> Contact support</li>
-              <li>• <strong>Missing verification:</strong> Check spam folder</li>
-              <li>• <strong>Company access:</strong> Ask your admin</li>
+              <li>
+                • <strong>Can't log in:</strong> Check email/password
+              </li>
+              <li>
+                • <strong>Account blocked:</strong> Contact support
+              </li>
+              <li>
+                • <strong>Missing verification:</strong> Check spam folder
+              </li>
+              <li>
+                • <strong>Company access:</strong> Ask your admin
+              </li>
             </ul>
           </div>
         </div>
