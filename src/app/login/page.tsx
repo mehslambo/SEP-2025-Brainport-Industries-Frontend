@@ -7,7 +7,6 @@ import Card from "../components/ui/Card";
 import Button from "../components/ui/Button";
 import { useAuth } from "../context/AuthContext";
 import { LoginCredentials } from "@/lib/api/authApi";
-import { ApiError } from "@/lib/api/apiClient";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -35,40 +34,17 @@ export default function LoginPage() {
     setIsAccountBlocked(false);
 
     try {
-      // Use the login method from AuthContext with the credentials object
       await login(formData);
-
-      // Redirect to dashboard on success
       router.push("/dashboard");
     } catch (err) {
       console.error("Login error:", err);
 
-      // Check if this is a blocked account error
       if (err instanceof Error) {
-        const errorMessage = err.message.toLowerCase();
+        // Check if this is our custom AuthError with blocking info
+        const isBlocked = (err as any).isAccountBlocked === true;
 
-        // Check for various blocked account indicators
-        if (
-          errorMessage.includes("account blocked") ||
-          errorMessage.includes("account suspended") ||
-          errorMessage.includes("account disabled") ||
-          errorMessage.includes("account locked") ||
-          errorMessage.includes("account deactivated") ||
-          errorMessage.includes("access denied") ||
-          errorMessage.includes("account restricted")
-        ) {
-          setIsAccountBlocked(true);
-          setError("Your account has been blocked or suspended.");
-        } else if (
-          errorMessage.includes("invalid credentials") ||
-          errorMessage.includes("incorrect") ||
-          errorMessage.includes("wrong password") ||
-          errorMessage.includes("user not found")
-        ) {
-          setError("Invalid email or password. Please check your credentials and try again.");
-        } else {
-          setError("Login failed. Please try again.");
-        }
+        setIsAccountBlocked(isBlocked);
+        setError(err.message);
       } else {
         setError("Login failed. Please try again.");
       }
@@ -96,26 +72,36 @@ export default function LoginPage() {
           </div>
         )}
 
-        {/* Blocked Account Message */}
+        {/* Blocked Account Message - Enhanced styling and information */}
         {isAccountBlocked && (
           <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-md dark:bg-red-900/20 dark:border-red-900">
             <h3 className="text-lg font-medium text-red-800 dark:text-red-300 mb-2">
-              Account Access Restricted
+              Account Temporarily Blocked
             </h3>
-            <p className="text-sm text-red-700 dark:text-red-200 mb-4">
-              Your account has been temporarily blocked. Please contact support for assistance.
-            </p>
+            <p className="text-sm text-red-700 dark:text-red-200 mb-4">{error}</p>
             <div className="space-y-2">
               <p className="text-sm text-red-700 dark:text-red-200">
-                <strong>Email:</strong>{" "}
-                <a
-                  href="mailto:support@carboninsight.win.tue.nl?subject=Account Recovery Request"
-                  className="underline hover:no-underline"
-                >
-                  support@carboninsight.win.tue.nl
-                </a>
+                <strong>What you can do:</strong>
               </p>
-              <p className="text-xs text-red-600 dark:text-red-400">Response time: 24-48 hours</p>
+              <ul className="text-sm text-red-700 dark:text-red-200 list-disc list-inside space-y-1">
+                <li>Wait a few minutes and try again</li>
+                <li>Ensure you're using the correct email and password</li>
+                <li>Contact support if the issue persists</li>
+              </ul>
+              <div className="mt-3 pt-3 border-t border-red-200 dark:border-red-800">
+                <p className="text-sm text-red-700 dark:text-red-200">
+                  <strong>Support:</strong>{" "}
+                  <a
+                    href="mailto:support@carboninsight.win.tue.nl?subject=Account Unlock Request"
+                    className="underline hover:no-underline"
+                  >
+                    support@carboninsight.win.tue.nl
+                  </a>
+                </p>
+                <p className="text-xs text-red-600 dark:text-red-400 mt-1">
+                  Response time: 24-48 hours
+                </p>
+              </div>
             </div>
           </div>
         )}
@@ -173,10 +159,10 @@ export default function LoginPage() {
             </div>
             <div className="text-sm">
               <Link
-                href="/forgot-password"
+                href="/support"
                 className="font-medium text-red hover:text-red-700 dark:text-red-400"
               >
-                Forgot password?
+                Need help?
               </Link>
             </div>
           </div>

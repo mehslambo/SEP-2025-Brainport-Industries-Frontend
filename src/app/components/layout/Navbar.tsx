@@ -13,6 +13,7 @@ import {
   LayoutDashboardIcon,
   Boxes,
   BarChart,
+  HelpCircle,
 } from "lucide-react";
 import { companyApi } from "@/lib/api/companyApi";
 
@@ -310,6 +311,13 @@ export default function Navbar() {
                             Company Details
                           </Link>
                         )}
+                        <Link
+                          href="/support"
+                          className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
+                          onClick={() => setIsProfileMenuOpen(false)}
+                        >
+                          Support & Help
+                        </Link>
                       </div>
                       <Link
                         href="/list-companies"
@@ -425,6 +433,13 @@ export default function Navbar() {
                   Company details
                 </Link>
               )}
+              <Link
+                href="/support"
+                className="flex items-center px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-50 dark:text-gray-300 dark:hover:text-white dark:hover:bg-gray-700"
+              >
+                <HelpCircle size={16} className="mr-2" />
+                Support & Help
+              </Link>
               <Link
                 href="/list-companies"
                 className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-50 dark:text-gray-300 dark:hover:text-white dark:hover:bg-gray-700"

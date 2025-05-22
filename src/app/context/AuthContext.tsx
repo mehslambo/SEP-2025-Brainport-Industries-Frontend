@@ -59,22 +59,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         } catch (error) {
           console.error("Failed to get user profile:", error);
 
-          // Check if this is a blocked account error during profile fetch
-          if (error instanceof ApiError) {
-            if (error.status === 403 || error.status === 423) {
-              // Account is blocked/locked, clear tokens and don't auto-retry
-              console.warn("Account appears to be blocked during profile fetch");
-              clearTokens();
-              setUser(null);
-              setIsLoading(false);
-              return;
-            }
-          }
-
-          // Token might be invalid - try to refresh it
           const refreshed = await refreshToken();
           if (!refreshed) {
-            // If refresh fails, clear tokens and log out
             console.error("Token refresh failed, logging out");
             clearTokens();
             setUser(null);
@@ -84,7 +70,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               const userData = await userApi.getProfile();
               setUser(userData);
             } catch (retryError) {
-              // If it still fails, clear tokens
               console.error("Still failed to get profile after token refresh:", retryError);
               clearTokens();
               setUser(null);
@@ -113,52 +98,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     // Clear all user-related application data
     localStorage.removeItem("selected_company_id");
-    localStorage.removeItem("currentAssessmentId"); // For future PCF calculation data
-
-    // Clear any other user-specific data that might be cached
-    // Add more items here when implementing additional features
+    localStorage.removeItem("currentAssessmentId");
   };
 
-  // Helper function to detect blocked account errors
-  const isBlockedAccountError = (error: unknown): boolean => {
+  // Helper function to detect blocked account errors based on backend response
+  const isAccountBlocked = (error: unknown): boolean => {
     if (error instanceof ApiError) {
-      // Check HTTP status codes that typically indicate blocked accounts
-      if (error.status === 403 || error.status === 423 || error.status === 401) {
-        const errorData = error.data;
-        const errorMessage = error.message.toLowerCase();
+      // For now, treat any 403 as potentially a blocked account
+      // In the future, the backend can add error codes or specific fields
+      if (error.status === 403) {
+        return true;
+      }
 
-        // Check for common blocked account error messages
-        const blockedKeywords = [
-          "account blocked",
-          "account suspended",
-          "account disabled",
-          "account locked",
-          "account deactivated",
-          "access denied",
-          "account restricted",
-          "user is inactive",
-          "user is blocked",
-        ];
-
-        return blockedKeywords.some(
-          keyword =>
-            errorMessage.includes(keyword) ||
-            (typeof errorData === "string" && errorData.toLowerCase().includes(keyword))
-        );
+      // Could also check for 423 (Locked) if backend starts using it
+      if (error.status === 423) {
+        return true;
       }
     }
-
-    if (error instanceof Error) {
-      const errorMessage = error.message.toLowerCase();
-      return [
-        "account blocked",
-        "account suspended",
-        "account disabled",
-        "account locked",
-        "account deactivated",
-      ].some(keyword => errorMessage.includes(keyword));
-    }
-
     return false;
   };
 
@@ -196,9 +152,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       console.error("Login failed:", error);
       clearTokens();
 
-      // Check if this is a blocked account error and re-throw with appropriate message
-      if (isBlockedAccountError(error)) {
-        throw new Error("Account blocked or suspended. Please contact support for assistance.");
+      // Check if this is a blocked account error
+      if (isAccountBlocked(error)) {
+        throw new Error(
+          "Your account access is restricted. Please contact support for assistance."
+        );
       }
 
       // Handle other API errors
