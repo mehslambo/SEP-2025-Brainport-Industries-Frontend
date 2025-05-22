@@ -116,7 +116,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     localStorage.removeItem("currentAssessmentId"); // For future PCF calculation data
 
     // Clear any other user-specific data that might be cached
-    // Add more items here as needed when you implement additional features
+    // Add more items here when implementing additional features
   };
 
   // Helper function to detect blocked account errors
@@ -275,13 +275,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const logout = () => {
-    // Clear all tokens and user data
     clearTokens();
-
-    // Clear user state
     setUser(null);
-
-    // Redirect to login page
     router.push("/login");
   };
 
