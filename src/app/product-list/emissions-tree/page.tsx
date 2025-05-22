@@ -162,6 +162,14 @@ function EmissionsTreePageContent() {
     );
   }
 
+  if (error) {
+    return (
+      <div className="text-center py-6">
+        <p className="text-gray-500 dark:text-gray-400 mb-4">Failed to fetch product.</p>
+      </div>
+    );
+  }
+
   return (
     <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div className="mb-8">
