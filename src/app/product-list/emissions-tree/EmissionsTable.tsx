@@ -159,7 +159,7 @@ export const EmissionTreeItem: FC<EmissionTreeItemProps> = ({
 
   return (
     <>
-      <tr data-open={isOpen} className="hover:bg-gray-50 dark:hover:bg-gray-800">
+      <tr data-open={isOpen} className="hover:bg-gray-50 dark:hover:bg-gray-700">
         <td
           className="px-2 py-2 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white"
           style={{ paddingLeft: `${depth * 25}px` }}
@@ -180,13 +180,9 @@ export const EmissionTreeItem: FC<EmissionTreeItemProps> = ({
         <td className="px-2 py-2 text-sm text-gray-500 dark:text-gray-400">
           {emission.methodology}
         </td>
-        {anyRowOpen && (
-          <>
-            <td className="px-2 py-2 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400 hidden-when-closed">
-              {isChild ? quantity : ""}
-            </td>
-          </>
-        )}
+        <td className="px-2 py-2 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400 hidden-when-closed">
+          {quantity}
+        </td>
         <td className="px-2 py-2 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
           {emissionValue !== undefined && Number.isFinite(emissionValue)
             ? emissionValue.toFixed(2)
@@ -282,13 +278,9 @@ export const EmissionsTable: FC<EmissionsTableProps> = ({ emissions }) => {
             >
               Methodology
             </th>
-            {anyRowOpen && (
-              <>
-                <th className="px-2 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">
-                  Quantity
-                </th>
-              </>
-            )}
+            <th className="px-2 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">
+              Quantity
+            </th>
             <th
               scope="col"
               className="px-2 py-2 text-left text-xs font-medium text-gray-500 tracking-wider dark:text-gray-400"
