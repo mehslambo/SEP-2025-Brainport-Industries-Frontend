@@ -22,22 +22,21 @@ type Product = {
   status: "Imported" | "Estimated" | "Pending" | string; //not yet implemented
   pcf_calculation_method: string; //not yet implemented
 
-
-//   "id": 0,
-// "supplier": 0,
-// "emission_total": 0.1,
-// "name": "string",
-// "description": "string",
-// "manufacturer_name": "string",
-// "manufacturer_country": "AF",
-// "manufacturer_city": "string",
-// "manufacturer_street": "string",
-// "manufacturer_zip_code": "string",
-// "year_of_construction": 1900,
-// "family": "string",
-// "sku": "string",
-// "reference_impact_unit": "A1",
-// "is_public": true
+  //   "id": 0,
+  // "supplier": 0,
+  // "emission_total": 0.1,
+  // "name": "string",
+  // "description": "string",
+  // "manufacturer_name": "string",
+  // "manufacturer_country": "AF",
+  // "manufacturer_city": "string",
+  // "manufacturer_street": "string",
+  // "manufacturer_zip_code": "string",
+  // "year_of_construction": 1900,
+  // "family": "string",
+  // "sku": "string",
+  // "reference_impact_unit": "A1",
+  // "is_public": true
 };
 
 export default function ProductListPage() {
