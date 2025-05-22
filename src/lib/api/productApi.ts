@@ -1,13 +1,14 @@
 import { apiRequest } from "./apiClient";
+import { Company } from "@/lib/api/companyApi";
 
 export interface Product {
   id: string;
   company_name: string;
-  product_name: string;
+  name: string;
   sku: string;
   status: string;
   pcf_calculation_method: string;
-  pcf_value: string;
+  emission_total: number;
 }
 
 export interface ProductCreateData {
@@ -31,6 +32,14 @@ export interface ProductSharingRequest {
 export const productApi = {
   // List products for a company
   listProducts: (companyId: string) => apiRequest<Product[]>(`/companies/${companyId}/products/`),
+
+  // Search products by name for a company
+  searchProducts: (companyId: string, searchTerm: string) =>
+    apiRequest<Product[]>(
+      searchTerm
+        ? `/companies/${companyId}/products${searchTerm}`
+        : `/companies/${companyId}/products/`
+    ),
 
   // Get a specific product
   getProduct: (productId: string) => apiRequest<Product>(`/products/${productId}/`),

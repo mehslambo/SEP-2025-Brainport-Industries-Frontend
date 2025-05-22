@@ -6,51 +6,23 @@ import Card from "@/app/components/ui/Card";
 import Button from "@/app/components/ui/Button";
 import { useRouter } from "next/navigation";
 import { DataPassedToTabs, TabHandle } from "../page";
+import { bomApi, LineItem } from "@/lib/api/bomApi";
+import { companyApi, Company } from "@/lib/api/companyApi";
+import { productApi, Product } from "@/lib/api/productApi";
 
 export type Material = {
-  id: string;
+  id: number;
   productName: string;
   supplierName: string;
   quantity: number;
   emission_total: number;
 };
 
-type Company = {
-  id: string;
-  name: string;
-  business_registration_number?: string;
-  vat_number?: string;
-};
-
-type Product = {
-  id: string;
-  name: string;
-  description?: string;
-  sku?: string;
-  manufacturer?: string;
-  emission_total: number;
-};
-
-interface LineItemProduct {
-  id: number;
-  name: string;
-  manufacturer_name?: string;
-  emission_total: number;
-  // Other fields that might be present
-  description?: string;
-  sku?: string;
-  manufacturer?: string;
-}
-
-interface BomLineItem {
-  id: number;
-  quantity: number;
-  line_item_product: LineItemProduct;
-  parent_product: number;
-}
-
 const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
-  ({ productId, setProductId, onFieldChange, onTabSaved, onTabSaveError }, ref) => {
+  (
+    { productId: productId_string, setProductId, onFieldChange, onTabSaved, onTabSaveError },
+    ref
+  ) => {
     const [materials, setMaterials] = useState<Material[]>([]);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [currentStep, setCurrentStep] = useState(1);
@@ -67,6 +39,25 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const [newQuantity, setNewQuantity] = useState<string>("1");
 
+    let company_pk_string = localStorage.getItem("selected_company_id");
+
+    if (!company_pk_string) {
+      console.error("company_pk is null");
+      return;
+    }
+
+    const company_pk = parseInt(company_pk_string, 10);
+
+    const productId = () => {
+      const id = parseInt(productId_string, 10);
+
+      if (isNaN(id)) {
+        throw new Error("productId is not a number");
+      }
+
+      return id;
+    };
+
     useImperativeHandle(ref, () => ({ saveTab }));
 
     const saveTab = async (): Promise<boolean> => {
@@ -78,29 +69,9 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
     const fetchCompanies = async (search = "") => {
       setIsLoading(true);
       try {
-        const token = localStorage.getItem("access_token");
-        if (!token) {
-          router.push("/login");
-          return;
-        }
-
         const searchParam = search.length >= 4 ? `?search=${encodeURIComponent(search)}` : "";
-        const url = new URL(`${process.env.NEXT_PUBLIC_API_URL}/companies${searchParam}/`);
-        if (search) {
-          url.searchParams.append("search", search);
-        }
 
-        const response = await fetch(url.toString(), {
-          headers: {
-            Authorization: "Bearer " + token,
-          },
-        });
-
-        if (!response.ok) {
-          console.error("Failed to fetch companies");
-        }
-
-        const data = await response.json();
+        const data = await companyApi.searchAllCompanies(searchParam);
         setCompanies(data);
       } catch (error) {
         console.error("Error fetching companies:", error);
@@ -115,32 +86,9 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
       if (!companyId) return;
       setIsLoading(true);
       try {
-        const token = localStorage.getItem("access_token");
-        if (!token) {
-          router.push("/login");
-          return;
-        }
-
         const searchParam = search.length >= 4 ? `?search=${encodeURIComponent(search)}` : "";
 
-        const url = new URL(
-          `${process.env.NEXT_PUBLIC_API_URL}/companies/${companyId}/products${searchParam}/`
-        );
-        if (search) {
-          url.searchParams.append("search", search);
-        }
-
-        const response = await fetch(url.toString(), {
-          headers: {
-            Authorization: "Bearer " + token,
-          },
-        });
-
-        if (!response.ok) {
-          console.error("Failed to fetch products");
-        }
-
-        const data = await response.json();
+        const data = await productApi.searchProducts(companyId, searchParam);
         setProducts(data);
       } catch (error) {
         console.error("Error fetching products:", error);
@@ -171,30 +119,10 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
       }
     }, [selectedCompany, searchProduct, currentStep]);
 
-    const handleDelete = async (id: string) => {
+    const handleDelete = async (id: number) => {
       try {
-        const token = localStorage.getItem("access_token");
-        const company_pk = localStorage.getItem("selected_company_id");
-        const product_pk = productId;
+        await bomApi.deleteLineItem(company_pk, productId(), id);
 
-        if (!token || !company_pk) {
-          router.push("/login");
-          return;
-        }
-
-        const response = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/companies/${company_pk}/products/${product_pk}/bom/${id}/`,
-          {
-            method: "DELETE",
-            headers: {
-              Authorization: "Bearer " + token,
-            },
-          }
-        );
-
-        if (!response.ok) {
-          console.error("Failed to delete material");
-        }
         const updatedMaterials = materials.filter(material => material.id !== id);
         setMaterials(updatedMaterials);
       } catch (error) {
@@ -202,7 +130,7 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
       }
     };
 
-    const handleEdit = (id: string) => {
+    const handleEdit = (id: number) => {
       const foundMaterial = materials.find((m: Material) => m.id === id);
       if (foundMaterial) {
         setEditingMaterial(foundMaterial);
@@ -224,31 +152,15 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
 
       try {
         const token = localStorage.getItem("access_token");
-        const company_pk = localStorage.getItem("selected_company_id");
-        const product_pk = productId;
-
         if (!token || !company_pk) {
           router.push("/login");
           return;
         }
 
-        const response = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/companies/${company_pk}/products/${product_pk}/bom/${parseInt(editingMaterial.id)}/`,
-          {
-            method: "PATCH",
-            headers: {
-              Authorization: "Bearer " + token,
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              quantity: parsedQuantity,
-            }),
-          }
-        );
-
-        if (!response.ok) {
-          console.error("Failed to update material");
-        }
+        await bomApi.updateLineItem(company_pk, productId(), editingMaterial.id, {
+          quantity: parsedQuantity,
+          line_item_product_id: undefined,
+        });
 
         const updatedMaterials = materials.map(material => {
           if (material.id === editingMaterial.id) {
@@ -297,35 +209,10 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
 
       if (selectedProduct && selectedCompany) {
         try {
-          const token = localStorage.getItem("access_token");
-          const company_pk = localStorage.getItem("selected_company_id");
-          const product_pk = productId;
-
-          if (!token || !company_pk) {
-            router.push("/login");
-            return;
-          }
-
-          const response = await fetch(
-            `${process.env.NEXT_PUBLIC_API_URL}/companies/${company_pk}/products/${product_pk}/bom/`,
-            {
-              method: "POST",
-              headers: {
-                Authorization: "Bearer " + token,
-                "Content-Type": "application/json",
-              },
-              body: JSON.stringify({
-                quantity: parsedQuantity,
-                line_item_product_id: parseInt(selectedProduct.id),
-              }),
-            }
-          );
-
-          if (!response.ok) {
-            console.error("Failed to add material to BOM");
-          }
-
-          const responseData = await response.json();
+          const responseData = await bomApi.createNewLineItem(company_pk, productId(), {
+            quantity: parsedQuantity,
+            line_item_product_id: parseInt(selectedProduct.id),
+          });
 
           const newMaterial = {
             id: responseData.id,
@@ -348,44 +235,24 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
 
     // Fetch all BoM data
     useEffect(() => {
-      // Only fetch when we have a valid product ID and we're viewing the BoM tab
-      if (productId) {
+      // Only fetch when we have a valid product ID, and we're viewing the BoM tab
+      if (productId_string) {
         fetchBOMItems();
       }
-    }, [productId]);
+    }, [productId_string]);
 
     const fetchBOMItems = async () => {
-      if (!productId) {
-        console.log("productId", productId);
-      }
-
-      const token = localStorage.getItem("access_token");
-      const company_pk = localStorage.getItem("selected_company_id");
-
       try {
-        const response = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/companies/${company_pk}/products/${productId}/bom/`,
-          {
-            headers: {
-              Authorization: "Bearer " + token,
-            },
-          }
-        );
+        const data = await bomApi.getAllLineItems(company_pk, productId());
 
-        if (!response.ok) {
-          console.error(`Failed to fetch BoM items: ${response.status}`);
-        }
-
-        const data = (await response.json()) as BomLineItem[];
-        console.log("BOM items fetched:", data);
-
-        const transformedMaterials: Material[] = data.map((item: BomLineItem) => ({
-          id: item.id.toString(),
+        const transformedMaterials: Material[] = data.map((item: LineItem) => ({
+          id: item.id,
           productName: item.line_item_product.name,
-          supplierName: item.line_item_product.manufacturer_name || "Unknown",
+          supplierName: item.line_item_product.manufacturer || "Unknown",
           quantity: item.quantity,
-          emission_total: parseFloat(
-            (item.line_item_product.emission_total * item.quantity).toFixed(2)
+          emission_total: (item.calculate_emissions ?? []).reduce(
+            (total, e) => total + e.quantity,
+            0
           ),
         }));
 
