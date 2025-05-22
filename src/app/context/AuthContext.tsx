@@ -90,12 +90,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     checkAuth();
   }, []);
 
-  // Helper function to clear tokens
+  // Helper function to clear tokens and all user-related data
   const clearTokens = () => {
     if (typeof window === "undefined") return;
 
+    // Clear authentication tokens
     localStorage.removeItem("access_token");
     localStorage.removeItem("refresh_token");
+    
+    // Clear all user-related application data
+    localStorage.removeItem("selected_company_id");
+    localStorage.removeItem("currentAssessmentId"); // For future PCF calculation data
+    
+    // Clear any other user-specific data that might be cached
+    // Add more items here as needed when you implement additional features
   };
 
   // Set up token refresh interval
