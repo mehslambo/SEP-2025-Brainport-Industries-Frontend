@@ -220,7 +220,7 @@ export const EmissionTreeItem: FC<EmissionTreeItemProps> = ({
         ))}
       {isOpen &&
         emission.mentions?.map((mention, idx) => (
-          <tr key={`mention-${key}-${idx}`} className="hover:bg-gray-50 dark:hover:bg-gray-800">
+          <tr key={`mention-${key}-${idx}`} className="hover:bg-gray-50 dark:hover:bg-gray-700">
             <td
               colSpan={5}
               className="py-2 text-sm font-medium text-gray-900 dark:text-white"
