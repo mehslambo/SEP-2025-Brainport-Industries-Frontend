@@ -5,47 +5,48 @@ import Button from "../components/ui/Button";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Trash } from "lucide-react";
-
-enum Status {
-  Pending = "Pending",
-  Accepted = "Accepted",
-  Rejected = "Rejected",
-}
-
-interface DataSharingRequestAPI {
-  id: number;
-  product_name: string;
-  status: Status;
-  created_at: string; // Date-time format.
-  product: number;
-  requester: number; // Id of requesting company.
-}
+import { productApi, ProductSharingRequest } from "@/lib/api/productApi";
+import { companyApi } from "@/lib/api/companyApi";
+import { useAuth } from "../context/AuthContext";
+import LoadingSkeleton from "../components/ui/LoadingSkeleton";
 
 interface DataSharingRequestDisplay {
   id: number;
   product_name: string;
   requesting_company_name: string;
-  status: Status;
+  status: "Pending" | "Accepted" | "Rejected";
   formatted_date: string;
 }
 
 export default function ProductDataSharing() {
   const router = useRouter();
-  const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
+  const { isLoading, requireAuth } = useAuth();
 
-  const [token, setToken] = useState<string | null>(null);
+  // Require authentication for this page
+  requireAuth();
+
   const [companyId, setCompanyId] = useState<string | null>(null);
 
-  // Retrieve token.
-  useEffect(() => {
-    const storedToken = localStorage.getItem("access_token");
-    if (storedToken) {
-      setToken(storedToken);
-    } else {
-      router.push("/login");
-    }
-  }, [router]);
+  // Requests state
+  const [requests, setRequests] = useState<DataSharingRequestDisplay[]>([]);
+  const [dataLoading, setDataLoading] = useState(true);
+  const [loadingError, setLoadingError] = useState<string | null>(null);
+  const [refreshKey, setRefreshKey] = useState(0);
 
+  // Modal and form state
+  const [activeApprovingModal, setApprovingModal] = useState(false);
+  const [requestToApprove, setRequestToApprove] = useState<string>("");
+  const [isApprovingRequest, setIsApprovingRequest] = useState(false);
+  const [approveMessage, setApproveMessage] = useState<string | null>(null);
+  const [approveError, setApproveError] = useState<string | null>(null);
+
+  const [activeDenyModal, setDenyModal] = useState(false);
+  const [requestToDeny, setRequestToDeny] = useState<string>("");
+  const [isDenyingRequest, setIsDenyingRequest] = useState(false);
+  const [denyMessage, setDenyMessage] = useState<string | null>(null);
+  const [denyError, setDenyError] = useState<string | null>(null);
+
+  // Get company ID
   useEffect(() => {
     const id = localStorage.getItem("selected_company_id");
     if (!id) {
@@ -55,146 +56,84 @@ export default function ProductDataSharing() {
     setCompanyId(id);
   }, [router]);
 
-  const [requests, setRequests] = useState<DataSharingRequestDisplay[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [loadingError, setLoadingError] = useState<string | null>(null);
-  const [refreshKey, setRefreshKey] = useState(0);
-
+  // Fetch sharing requests and company names when company ID changes or refresh is needed
   useEffect(() => {
-    if (!token) {
-      return;
-    }
+    if (!companyId) return;
 
-    const getCompanyName = async (requesting_company_id: number): Promise<string> => {
+    const fetchRequests = async () => {
       try {
-        const response = await fetch(`${API_URL}/companies/${requesting_company_id}/`, {
-          method: "GET",
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        });
+        setDataLoading(true);
+        // Using productApi instead of direct fetch
+        if (companyId) {
+          // Explicit null check for TypeScript
+          const sharingRequests = await productApi.getProductSharingRequests(companyId);
 
-        if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`);
+          // Process the requests to include company names
+          const requestsWithCompanyNames: DataSharingRequestDisplay[] = await Promise.all(
+            sharingRequests.map(async (request: ProductSharingRequest) => {
+              let companyName = "Unknown Company";
+
+              try {
+                // Get the requesting company details
+                const companyData = await companyApi.getCompany(request.requester.toString());
+                companyName = companyData.name;
+              } catch (err) {
+                console.error("Error fetching company name:", err);
+              }
+
+              return {
+                id: request.id,
+                product_name: request.product_name,
+                requesting_company_name: companyName,
+                status: request.status,
+                formatted_date: new Date(request.created_at).toLocaleString(),
+              };
+            })
+          );
+
+          setRequests(requestsWithCompanyNames);
+          setLoadingError(null);
         }
-
-        const companyData = await response.json();
-        const companyName: string = companyData.name;
-
-        return companyName as string;
-      } catch (err: unknown) {
-        if (err instanceof Error) {
-          setLoadingError(err.message);
-        } else {
-          setLoadingError("Something went wrong");
-        }
-        return "";
+      } catch (err) {
+        console.error("Error fetching sharing requests:", err);
+        setLoadingError(err instanceof Error ? err.message : "Failed to load sharing requests");
+      } finally {
+        setDataLoading(false);
       }
     };
 
-    const getRequests = async (): Promise<DataSharingRequestDisplay[]> => {
-      try {
-        const response = await fetch(
-          `${API_URL}/companies/${companyId}/product_sharing_requests/`,
-          {
-            method: "GET",
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
+    fetchRequests();
+  }, [companyId, refreshKey]);
 
-        if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`);
-        }
+  const handleApproveRequest = async () => {
+    if (!requestToApprove || !companyId || isApprovingRequest) return;
 
-        const APIdata = await response.json();
-
-        const displayData: DataSharingRequestDisplay[] = APIdata.map(
-          (request: DataSharingRequestAPI) => ({
-            id: request.id,
-            product_name: request.product_name,
-            requesting_company_name: getCompanyName(request.requester),
-            status: request.status,
-            formatted_date: new Date(request.created_at).toLocaleString(),
-          })
-        );
-
-        return displayData as DataSharingRequestDisplay[];
-      } catch (err: unknown) {
-        if (err instanceof Error) {
-          setLoadingError(err.message);
-        } else {
-          setLoadingError("Something went wrong");
-        }
-        return [];
-      }
-    };
-
-    if (token) {
-      getRequests()
-        .then(data => setRequests(data))
-        .catch(err => setLoadingError(err.message))
-        .finally(() => setIsLoading(false));
-    }
-  }, [API_URL, companyId, token, refreshKey]); // Rerun when either token or refreshkey updates.
-
-  const [activeApprovingModal, setApprovingModal] = useState(false);
-  const [requestToApprove, setRequestToApprove] = useState<string>("");
-  const [isApprovingUser, setIsApprovingUser] = useState(false);
-  const [approveMessage, setApproveMessage] = useState<string | null>(null);
-  const [approveError, setApproveError] = useState<string | null>(null);
-  const [activeDenyModal, setDenyModal] = useState(false);
-  const [requestToDeny, setRequestToDeny] = useState<string>("");
-  const [isDenyingRequest, setIsDenyingRequest] = useState(false);
-  const [denyMessage, setDenyMessage] = useState<string | null>(null);
-  const [denyError, setDenyError] = useState<string | null>(null);
-
-  const handleApproveUser = async () => {
-    if (!requestToApprove) return;
-    if (isApprovingUser) return;
-
-    setIsApprovingUser(true);
+    setIsApprovingRequest(true);
     setApproveError(null);
     setApproveMessage(null);
     setDenyError(null);
     setDenyMessage(null);
 
     try {
-      const response = await fetch(
-        `${API_URL}/companies/${companyId}/product_sharing_requests/bulk_approve/`,
-        {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ ids: [requestToApprove] }),
-        }
-      );
+      if (companyId) {
+        // Explicit null check for TypeScript
+        // Using productApi instead of direct fetch
+        await productApi.approveProductSharingRequests(companyId, [requestToApprove]);
 
-      if (!response.ok) {
-        throw new Error(`Error: ${response.status}`);
+        setApproveMessage(`Successfully approved request: ${requestToApprove}!`);
+        setRefreshKey(prev => prev + 1); // Trigger a refresh of the requests list
+        setRequestToApprove("");
       }
-
-      await response.json(); // Should get a response if the api call was successfull.
-      setApproveMessage(`Successfully approved request: ${requestToApprove}!`);
-      setRefreshKey(prev => prev + 1);
-      setRequestToApprove("");
-    } catch (err: unknown) {
-      if (err instanceof Error) {
-        setApproveError(err.message);
-      } else {
-        setApproveError("Something went wrong");
-      }
+    } catch (err) {
+      console.error("Error approving request:", err);
+      setApproveError(err instanceof Error ? err.message : "Failed to approve sharing request");
     } finally {
-      setIsApprovingUser(false);
+      setIsApprovingRequest(false);
     }
   };
 
   const handleDenyRequest = async () => {
-    if (!requestToDeny) return;
-    if (isDenyingRequest) return;
+    if (!requestToDeny || !companyId || isDenyingRequest) return;
 
     setIsDenyingRequest(true);
     setApproveError(null);
@@ -203,35 +142,30 @@ export default function ProductDataSharing() {
     setDenyMessage(null);
 
     try {
-      const response = await fetch(
-        `${API_URL}/companies/${companyId}/product_sharing_requests/bulk_deny/`,
-        {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ ids: [requestToDeny] }),
-        }
-      );
+      if (companyId) {
+        // Explicit null check for TypeScript
+        // Using productApi instead of direct fetch
+        await productApi.denyProductSharingRequests(companyId, [requestToDeny]);
 
-      if (!response.ok) {
-        throw new Error(`Error: ${response.status}`);
+        setDenyMessage(`Successfully denied request: ${requestToDeny}!`);
+        setRefreshKey(prev => prev + 1); // Trigger a refresh of the requests list
+        setRequestToDeny("");
       }
-
-      setDenyMessage(`Successfully denied request: ${requestToDeny}!`);
-      setRefreshKey(prev => prev + 1);
-      setRequestToDeny("");
-    } catch (err: unknown) {
-      if (err instanceof Error) {
-        setDenyError(err.message);
-      } else {
-        setDenyError("Something went wrong");
-      }
+    } catch (err) {
+      console.error("Error denying request:", err);
+      setDenyError(err instanceof Error ? err.message : "Failed to deny sharing request");
     } finally {
       setIsDenyingRequest(false);
     }
   };
+
+  if (isLoading) {
+    return (
+      <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <LoadingSkeleton count={3} />
+      </div>
+    );
+  }
 
   return (
     <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -243,28 +177,24 @@ export default function ProductDataSharing() {
               <div className="flex w-full">
                 <Button className="invisible flex-none"> X </Button>
                 <div className="grow flex justify-center items-center px-4 text-2xl font-bold">
-                  {" "}
-                  Add User{" "}
+                  Approve Request
                 </div>
                 <Button className="flex-none" onClick={() => setApprovingModal(false)}>
-                  {" "}
-                  X{" "}
+                  X
                 </Button>
               </div>
               <div className="w-100 max-w-full text-center">
-                {" "}
-                Are you sure you want to approve request: {requestToApprove}?{" "}
+                Are you sure you want to approve request: {requestToApprove}?
               </div>
 
               <Button
                 className="w-full"
                 onClick={() => {
-                  handleApproveUser();
+                  handleApproveRequest();
                   setApprovingModal(false);
                 }}
               >
-                {" "}
-                Accept Request{" "}
+                Accept Request
               </Button>
             </div>
           </Card>
@@ -279,17 +209,14 @@ export default function ProductDataSharing() {
               <div className="flex w-full">
                 <Button className="invisible flex-none"> X </Button>
                 <div className="grow flex justify-center items-center px-4 text-2xl font-bold">
-                  {" "}
-                  Remove User{" "}
+                  Deny Request
                 </div>
                 <Button className="flex-none" onClick={() => setDenyModal(false)}>
-                  {" "}
-                  X{" "}
+                  X
                 </Button>
               </div>
               <div className="w-100 max-w-full text-center">
-                {" "}
-                Are you sure you want to deny request: {requestToDeny}?{" "}
+                Are you sure you want to deny request: {requestToDeny}?
               </div>
               <Button
                 className="w-full"
@@ -298,8 +225,7 @@ export default function ProductDataSharing() {
                   setDenyModal(false);
                 }}
               >
-                {" "}
-                Deny Request{" "}
+                Deny Request
               </Button>
             </div>
           </Card>
@@ -307,18 +233,12 @@ export default function ProductDataSharing() {
       )}
 
       <div className="flex flex-col justify-self-center items-center gap-8">
-        <div className="font-bold text-4xl text-center w-auto"> Manage Data Requests </div>
+        <div className="font-bold text-4xl text-center w-auto">Manage Data Requests</div>
 
-        {/* Display Adding Message */}
+        {/* Status messages */}
         {approveMessage && <div className="text-green-500 rounded-md">{approveMessage}</div>}
-
-        {/* Display Adding Error */}
         {approveError && <div className="text-red-500 rounded-md">{approveError}</div>}
-
-        {/* Display Removal Message */}
         {denyMessage && <div className="text-green-500 rounded-md">{denyMessage}</div>}
-
-        {/* Display Removing Error */}
         {denyError && <div className="text-red-500 rounded-md">{denyError}</div>}
 
         {/* Table */}
@@ -335,18 +255,28 @@ export default function ProductDataSharing() {
                 </tr>
               </thead>
               <tbody className="text-lg">
-                {/* Map all requests to an actual div */}
-                {isLoading && (
+                {dataLoading && (
                   <tr>
-                    <td>Loading users...</td>
+                    <td colSpan={5} className="py-3 px-6 text-center">
+                      Loading requests...
+                    </td>
                   </tr>
                 )}
                 {loadingError && (
                   <tr>
-                    <td className="text-red-500">Error: {loadingError} </td>
+                    <td colSpan={5} className="py-3 px-6 text-center text-red-500">
+                      Error: {loadingError}
+                    </td>
                   </tr>
                 )}
-                {!isLoading &&
+                {!dataLoading && !loadingError && requests.length === 0 && (
+                  <tr>
+                    <td colSpan={5} className="py-5 text-center">
+                      This company currently has no data sharing requests.
+                    </td>
+                  </tr>
+                )}
+                {!dataLoading &&
                   !loadingError &&
                   requests.map(request => (
                     <tr key={request.id} className="border-b hover:bg-gray-500 transition">
@@ -354,11 +284,11 @@ export default function ProductDataSharing() {
                       <td className="py-3 px-6 text-left">{request.requesting_company_name}</td>
                       <td
                         className={`py-3 px-6 text-left ${
-                          request.status == "Accepted"
+                          request.status === "Accepted"
                             ? "text-green-500"
-                            : request.status == "Pending"
+                            : request.status === "Pending"
                               ? "text-yellow-500"
-                              : request.status == "Rejected"
+                              : request.status === "Rejected"
                                 ? "text-red-500"
                                 : "text-gray-500"
                         }`}
@@ -394,11 +324,6 @@ export default function ProductDataSharing() {
                   ))}
               </tbody>
             </table>
-            {!isLoading && !loadingError && requests.length == 0 ? (
-              <div className="p-5"> This company currently has no data sharing requests. </div>
-            ) : (
-              <div></div>
-            )}
           </div>
         </Card>
       </div>

@@ -6,6 +6,8 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, Edit, Info, Trash } from "lucide-react";
 import Link from "next/link";
+import { useAuth } from "../context/AuthContext";
+import LoadingSkeleton from "../components/ui/LoadingSkeleton";
 
 // Product type
 type Product = {
@@ -20,35 +22,42 @@ type Product = {
   status: "Imported" | "Estimated" | "Pending" | string; //not yet implemented
   pcf_calculation_method: string; //not yet implemented
 
-  //   "id": 0,
-  // "supplier": 0,
-  // "emission_total": 0.1,
-  // "name": "string",
-  // "description": "string",
-  // "manufacturer_name": "string",
-  // "manufacturer_country": "AF",
-  // "manufacturer_city": "string",
-  // "manufacturer_street": "string",
-  // "manufacturer_zip_code": "string",
-  // "year_of_construction": 1900,
-  // "family": "string",
-  // "sku": "string",
-  // "reference_impact_unit": "A1",
-  // "is_public": true
+
+//   "id": 0,
+// "supplier": 0,
+// "emission_total": 0.1,
+// "name": "string",
+// "description": "string",
+// "manufacturer_name": "string",
+// "manufacturer_country": "AF",
+// "manufacturer_city": "string",
+// "manufacturer_street": "string",
+// "manufacturer_zip_code": "string",
+// "year_of_construction": 1900,
+// "family": "string",
+// "sku": "string",
+// "reference_impact_unit": "A1",
+// "is_public": true
 };
 
 export default function ProductListPage() {
+  const router = useRouter();
+  const { isLoading, requireAuth } = useAuth();
+
+  // Require authentication for this page
+  requireAuth();
+
   const [companyId, setCompanyId] = useState<string | null>(null);
   const [products, setProducts] = useState<Product[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
-  const [loading, setLoading] = useState(false);
+  const [dataLoading, setDataLoading] = useState(false);
   const [initializing, setInitializing] = useState(true);
   const [error, setError] = useState("");
   const [rowsPerPage, setRowsPerPage] = useState(15);
   const [editMode, setEditMode] = useState(false);
-  const router = useRouter();
 
+  // Get status color for display
   const getStatusColor = (status: string) => {
     switch (status) {
       case "Imported":
@@ -62,6 +71,7 @@ export default function ProductListPage() {
     }
   };
 
+  // Check authentication and get company ID
   useEffect(() => {
     if (typeof window !== "undefined") {
       const id = localStorage.getItem("selected_company_id");
@@ -77,7 +87,7 @@ export default function ProductListPage() {
   const fetchProducts = async (query = "") => {
     if (!companyId) return;
     try {
-      setLoading(true);
+      setDataLoading(true);
       setError("");
       const token = localStorage.getItem("access_token");
       if (!token) {
@@ -98,7 +108,7 @@ export default function ProductListPage() {
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Something went wrong");
     } finally {
-      setLoading(false);
+      setDataLoading(false);
     }
   };
 
@@ -163,6 +173,14 @@ export default function ProductListPage() {
     currentPage * rowsPerPage
   );
 
+  if (isLoading) {
+    return (
+      <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <LoadingSkeleton count={3} />
+      </div>
+    );
+  }
+
   if (initializing) {
     return (
       <div className="flex items-center justify-center min-h-screen">
@@ -219,8 +237,10 @@ export default function ProductListPage() {
         />
       </div>
 
+      {error && <div className="mb-4 p-3 bg-red-100 text-red-800 rounded-md">{error}</div>}
+
       <Card className="p-4">
-        {loading ? (
+        {dataLoading ? (
           <div className="flex justify-center items-center py-8">
             <div className="animate-spin rounded-full h-6 w-6 border-t-2 border-b-2 border-gray-400"></div>
             <span className="ml-3 text-gray-500">Loading products...</span>
@@ -228,7 +248,7 @@ export default function ProductListPage() {
         ) : error ? (
           <p className="text-red-500">{error}</p>
         ) : (
-          <table className="min-w-full text-sm">
+          <table className="min-w-full table-auto text-xl">
             <thead>
               <tr className="text-left border-b">
                 <th className="p-2">Manufacturer</th>
@@ -240,7 +260,7 @@ export default function ProductListPage() {
                 <th className="p-2">Actions</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="text-xl">
               {paginatedProducts.map((product, idx) => (
                 <tr
                   key={idx}
@@ -283,7 +303,7 @@ export default function ProductListPage() {
                   </td>
                 </tr>
               ))}
-              {paginatedProducts.length === 0 && !loading && (
+              {paginatedProducts.length === 0 && !dataLoading && (
                 <tr>
                   <td colSpan={6} className="text-center text-gray-500 py-4">
                     {searchQuery.length < 4 && searchQuery.length > 0
@@ -296,7 +316,7 @@ export default function ProductListPage() {
           </table>
         )}
 
-        {!loading && products.length > 0 && (
+        {!dataLoading && products.length > 0 && (
           <div className="flex justify-between items-center mt-4">
             <div className="flex items-center gap-2">
               <Button
@@ -304,7 +324,7 @@ export default function ProductListPage() {
                 onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
                 disabled={currentPage === 1}
               >
-                <ChevronLeft className="w-4 h-4" />
+                Previous
               </Button>
               <span className="text-sm">
                 {currentPage} / {Math.ceil(products.length / rowsPerPage)}
@@ -314,7 +334,7 @@ export default function ProductListPage() {
                 onClick={() => setCurrentPage(p => p + 1)}
                 disabled={currentPage * rowsPerPage >= products.length}
               >
-                <ChevronRight className="w-4 h-4" />
+                Next
               </Button>
             </div>
             <div>

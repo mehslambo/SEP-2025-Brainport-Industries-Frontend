@@ -5,32 +5,40 @@ import Button from "../components/ui/Button";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Trash } from "lucide-react";
-
-interface AuthenticatedUser {
-  company_id: number;
-  username: string;
-  email: string;
-  first_name: string;
-  last_name: string;
-}
+import { companyApi, AuthenticatedUser } from "@/lib/api/companyApi";
+import { useAuth } from "../context/AuthContext";
+import LoadingSkeleton from "../components/ui/LoadingSkeleton";
 
 export default function ManageUserPage() {
   const router = useRouter();
-  const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
+  const { isLoading, requireAuth } = useAuth();
 
-  const [token, setToken] = useState<string | null>(null);
+  // Require authentication for this page
+  requireAuth();
+
   const [companyId, setCompanyId] = useState<string | null>(null);
 
-  // Retrieve token.
-  useEffect(() => {
-    const storedToken = localStorage.getItem("access_token");
-    if (storedToken) {
-      setToken(storedToken);
-    } else {
-      router.push("/login");
-    }
-  }, [router]);
+  // User management state
+  const [users, setUsers] = useState<AuthenticatedUser[]>([]);
+  const [loadingError, setLoadingError] = useState<string | null>(null);
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [dataLoading, setDataLoading] = useState(true);
 
+  // Modal and form state
+  const [activeAddingModal, setAddingModal] = useState(false);
+  const [userToAdd, setUserToAdd] = useState<string>("");
+  const [isAddingUser, setIsAddingUser] = useState(false);
+  const [addingMessage, setAddingMessage] = useState<string | null>(null);
+  const [addingError, setAddingError] = useState<string | null>(null);
+
+  const [activeRemovingModal, setRemovingModal] = useState(false);
+  const [userToRemove, setUserToRemove] = useState<string>("");
+  const [userIdToRemove, setUserIdToRemove] = useState<number | null>(null);
+  const [isRemovingUser, setIsRemovingUser] = useState(false);
+  const [removalMessage, setRemovalMessage] = useState<string | null>(null);
+  const [removingError, setRemovingError] = useState<string | null>(null);
+
+  // Check authentication and get company ID
   useEffect(() => {
     const id = localStorage.getItem("selected_company_id");
     if (!id) {
@@ -40,63 +48,32 @@ export default function ManageUserPage() {
     setCompanyId(id);
   }, [router]);
 
-  const [users, setUsers] = useState<AuthenticatedUser[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [loadingError, setLoadingError] = useState<string | null>(null);
-  const [refreshKey, setRefreshKey] = useState(0);
-
+  // Fetch users when company ID changes or refresh is needed
   useEffect(() => {
-    // Returns an array of authenticated users.
-    const getAuthenticatedUsers = async (): Promise<AuthenticatedUser[]> => {
-      if (!token) {
-        return [];
-      }
+    if (!companyId) return;
 
+    const fetchUsers = async () => {
       try {
-        const response = await fetch(`${API_URL}/companies/${companyId}/list_users/`, {
-          method: "GET",
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        });
-
-        if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`);
+        setDataLoading(true);
+        if (companyId) {
+          // Explicit null check for TypeScript
+          const userData = await companyApi.listUsers(companyId);
+          setUsers(userData);
+          setLoadingError(null);
         }
-        const data = await response.json();
-        return data as AuthenticatedUser[];
-      } catch (err: unknown) {
-        if (err instanceof Error) {
-          setLoadingError(err.message);
-        } else {
-          setLoadingError("Something went wrong");
-        }
-        return [];
+      } catch (err) {
+        console.error("Error fetching users:", err);
+        setLoadingError(err instanceof Error ? err.message : "Failed to load authorized users");
+      } finally {
+        setDataLoading(false);
       }
     };
 
-    if (token) {
-      getAuthenticatedUsers()
-        .then(data => setUsers(data))
-        .catch(err => setLoadingError(err.message))
-        .finally(() => setIsLoading(false));
-    }
-  }, [API_URL, companyId, token, refreshKey]); // Rerun when either token or refreshkey updates.
-
-  const [activeAddingModal, setAddingModal] = useState(false);
-  const [userToAdd, setUserToAdd] = useState<string>("");
-  const [isAddingUser, setIsAddingUser] = useState(false);
-  const [addingMessage, setAddingMessage] = useState<string | null>(null);
-  const [addingError, setAddingError] = useState<string | null>(null);
-  const [activeRemovingModal, setRemovingModal] = useState(false);
-  const [userToRemove, setUserToRemove] = useState<string>("");
-  const [isRemovingUser, setIsRemovingUser] = useState(false);
-  const [removalMessage, setRemovalMessage] = useState<string | null>(null);
-  const [removingError, setRemovingError] = useState<string | null>(null);
+    fetchUsers();
+  }, [companyId, refreshKey]);
 
   const handleAddingUser = async () => {
-    if (!userToAdd) return;
-    if (isAddingUser) return;
+    if (!userToAdd || !companyId || isAddingUser) return;
 
     setIsAddingUser(true);
     setRemovalMessage(null);
@@ -104,37 +81,20 @@ export default function ManageUserPage() {
     setAddingError(null);
 
     try {
-      const response = await fetch(`${API_URL}/companies/${companyId}/add_user/`, {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ username: userToAdd }),
-      });
-
-      if (!response.ok) {
-        throw new Error(`Error: ${response.status}`);
-      }
-
-      await response.json(); // Should get a response if the api call was successfull.
-      setAddingMessage(`Successfully added  ${userToAdd} to the company!`);
-      setRefreshKey(prev => prev + 1);
+      await companyApi.addUser(companyId, userToAdd);
+      setAddingMessage(`Successfully added ${userToAdd} to the company!`);
+      setRefreshKey(prev => prev + 1); // Trigger a refresh of the users list
       setUserToAdd("");
-    } catch (err: unknown) {
-      if (err instanceof Error) {
-        setAddingError(err.message);
-      } else {
-        setAddingError("Something went wrong");
-      }
+    } catch (err) {
+      console.error("Error adding user:", err);
+      setAddingError(err instanceof Error ? err.message : "Failed to add user to company");
     } finally {
       setIsAddingUser(false);
     }
   };
 
   const handleRemovingUser = async () => {
-    if (!userToRemove) return;
-    if (isRemovingUser) return;
+    if (!userToRemove || !companyId || !userIdToRemove || isRemovingUser) return;
 
     setIsRemovingUser(true);
     setAddingError(null);
@@ -142,32 +102,26 @@ export default function ManageUserPage() {
     setRemovingError(null);
 
     try {
-      const response = await fetch(`${API_URL}/companies/${companyId}/remove_user/`, {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ username: userToRemove }),
-      });
-
-      if (!response.ok) {
-        throw new Error(`Error: ${response.status}`);
-      }
-
+      await companyApi.removeUser(companyId, userIdToRemove);
       setRemovalMessage(`Successfully removed ${userToRemove} from the company!`);
-      setRefreshKey(prev => prev + 1);
+      setRefreshKey(prev => prev + 1); // Trigger a refresh of the users list
       setUserToRemove("");
-    } catch (err: unknown) {
-      if (err instanceof Error) {
-        setRemovingError(err.message);
-      } else {
-        setRemovingError("Something went wrong");
-      }
+      setUserIdToRemove(null);
+    } catch (err) {
+      console.error("Error removing user:", err);
+      setRemovingError(err instanceof Error ? err.message : "Failed to remove user from company");
     } finally {
       setIsRemovingUser(false);
     }
   };
+
+  if (isLoading) {
+    return (
+      <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <LoadingSkeleton count={3} />
+      </div>
+    );
+  }
 
   return (
     <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -288,19 +242,19 @@ export default function ManageUserPage() {
               </thead>
               <tbody className="text-lg">
                 {/* Map all users to an actual div */}
-                {isLoading && (
+                {dataLoading && (
                   <tr>
                     {" "}
-                    <td>Loading users...</td>{" "}
+                    <td className="py-3 px-6">Loading users...</td>{" "}
                   </tr>
                 )}
                 {loadingError && (
                   <tr>
                     {" "}
-                    <td className="text-red-500">Error: {loadingError} </td>{" "}
+                    <td className="py-3 px-6 text-red-500">Error: {loadingError} </td>{" "}
                   </tr>
                 )}
-                {!isLoading &&
+                {!dataLoading &&
                   !loadingError &&
                   users.map(user => (
                     <tr
@@ -315,6 +269,7 @@ export default function ManageUserPage() {
                         <button
                           className="flex justify-center items-center w-full py-2 text-red-500 hover:text-red-700"
                           onClick={() => {
+                            setUserIdToRemove(user.id);
                             setUserToRemove(user.username);
                             setRemovingModal(true);
                           }}
