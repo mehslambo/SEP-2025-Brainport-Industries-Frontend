@@ -9,33 +9,32 @@ import Link from "next/link";
 
 // Product type
 type Product = {
-  id: string; 
+  id: string;
   supplier: string;
   emission_total: string; //pcf_value
   name: string;
   description: string;
   manufacturer_name: string;
   sku: string;
-  is_public: true; 
+  is_public: true;
   status: "Imported" | "Estimated" | "Pending" | string; //not yet implemented
   pcf_calculation_method: string; //not yet implemented
 
-
-//   "id": 0,
-// "supplier": 0,
-// "emission_total": 0.1,
-// "name": "string",
-// "description": "string",
-// "manufacturer_name": "string",
-// "manufacturer_country": "AF",
-// "manufacturer_city": "string",
-// "manufacturer_street": "string",
-// "manufacturer_zip_code": "string",
-// "year_of_construction": 1900,
-// "family": "string",
-// "sku": "string",
-// "reference_impact_unit": "A1",
-// "is_public": true
+  //   "id": 0,
+  // "supplier": 0,
+  // "emission_total": 0.1,
+  // "name": "string",
+  // "description": "string",
+  // "manufacturer_name": "string",
+  // "manufacturer_country": "AF",
+  // "manufacturer_city": "string",
+  // "manufacturer_street": "string",
+  // "manufacturer_zip_code": "string",
+  // "year_of_construction": 1900,
+  // "family": "string",
+  // "sku": "string",
+  // "reference_impact_unit": "A1",
+  // "is_public": true
 };
 
 export default function ProductListPage() {
@@ -110,7 +109,7 @@ export default function ProductListPage() {
   const handleDelete = async (id: string) => {
     try {
       const token = localStorage.getItem("access_token");
-      const company_pk = localStorage.getItem("selected_company_id"); 
+      const company_pk = localStorage.getItem("selected_company_id");
 
       if (!token || !company_pk) {
         router.push("/login");
@@ -195,12 +194,17 @@ export default function ProductListPage() {
           <div></div>
           <div className="flex gap-2">
             <Button
-              onClick={() => setEditMode((prev) => !prev)}
+              onClick={() => setEditMode(prev => !prev)}
               className={`rounded-full px-4 py-2 text-sm font-medium ${editMode ? "bg-gray-500 text-white" : "bg-gray-200 text-black"}`}
             >
               {editMode ? "Cancel" : "Edit"}
             </Button>
-              <Button onClick={() => router.push("/product-list/product?product_id=new")} className="bg-black text-white rounded-full px-4 py-2 text-xl">+</Button>
+            <Button
+              onClick={() => router.push("/product-list/product")}
+              className="bg-black text-white rounded-full px-4 py-2 text-xl"
+            >
+              +
+            </Button>
           </div>
         </div>
       </div>
@@ -259,21 +263,24 @@ export default function ProductListPage() {
                     <Info className="w-4 h-4 text-gray-400" />
                   </td>
                   <td className="p-2">
-                  <div className="flex space-x-2">
-                    <button
-                      onClick={() => handleEdit(product.id)}
-                      className="p-1 hover:bg-gray-100 rounded-full"
-                    >
-                      <Edit className="w-4 h-4 text-blue-500" />
-                    </button>
-                    <button
-                      onClick={() => {console.log("product", product); handleDelete(product.id)}}
-                      className="p-1 hover:bg-gray-100 rounded-full"
-                    >
-                      <Trash className="w-4 h-4 text-red-500" />
-                    </button>
-                  </div>
-                </td>
+                    <div className="flex space-x-2">
+                      <button
+                        onClick={() => handleEdit(product.id)}
+                        className="p-1 hover:bg-gray-100 rounded-full"
+                      >
+                        <Edit className="w-4 h-4 text-blue-500" />
+                      </button>
+                      <button
+                        onClick={() => {
+                          console.log("product", product);
+                          handleDelete(product.id);
+                        }}
+                        className="p-1 hover:bg-gray-100 rounded-full"
+                      >
+                        <Trash className="w-4 h-4 text-red-500" />
+                      </button>
+                    </div>
+                  </td>
                 </tr>
               ))}
               {paginatedProducts.length === 0 && !loading && (
