@@ -20,8 +20,8 @@ export interface LineItem {
   quantity: number;
   line_item_product: Product;
   parent_product: number;
-  calculate_emissions: Emission[];
   product_sharing_request_status: Status;
+  emissions: Emission[];
 }
 
 export interface CreateLineItemData {
