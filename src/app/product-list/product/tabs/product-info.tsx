@@ -4,12 +4,14 @@ import React, { forwardRef, useImperativeHandle, useState } from "react";
 import { DataPassedToTabs, TabHandle } from "../page";
 import RadioField from "./components/RadioField";
 import TextField from "./components/TextField";
+import { Fieldset, Legend } from "@headlessui/react";
+import DropdownField from "./components/DropdownField";
 
 const ProductInfo = forwardRef<TabHandle, DataPassedToTabs>(
   ({ productId, setProductId, onFieldChange, onTabSaved, onTabSaveError }, ref) => {
     useImperativeHandle(ref, () => ({ saveTab }));
 
-    const company_pk = localStorage.getItem("selected_company_id");
+    const company_pk = localStorage.getItem("selected_company_id") ?? "" as string;
     const access_token = localStorage.getItem("access_token");
     const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
 
@@ -76,15 +78,15 @@ const ProductInfo = forwardRef<TabHandle, DataPassedToTabs>(
       name: "iPhone 5s",
       description: "A mobile phone.",
       manufacturer_name: "Apple Inc.",
-      manufacturer_country: "AF",
+      manufacturer_country: "Select country",
       manufacturer_city: "Kabul",
       manufacturer_street: "Main Street 1",
       manufacturer_zip_code: "1001",
       year_of_construction: "1900",
       family: "Electronics",
       sku: "1337",
-      reference_impact_unit: "g",
-      pcf_calculation_method: "EN 15804",
+      reference_impact_unit: "Select unit",
+      pcf_calculation_method: "Select method",
     };
 
     // These don't need to be in the state, but are used for rendering
@@ -92,7 +94,7 @@ const ProductInfo = forwardRef<TabHandle, DataPassedToTabs>(
       name: "Full product name (required).",
       description: "Product description.",
       manufacturer_name: "Manufacturer name (required).",
-      manufacturer_country: "Country code, e.g. AF.",
+      manufacturer_country: "Select country of manufacturer (required).",
       manufacturer_city: "City of manufacturer.",
       manufacturer_street: "Street address of manufacturer.",
       manufacturer_zip_code: "ZIP code of manufacturer.",
@@ -109,15 +111,15 @@ const ProductInfo = forwardRef<TabHandle, DataPassedToTabs>(
       name: "text",
       description: "text",
       manufacturer_name: "text",
-      manufacturer_country: "text",
+      manufacturer_country: "dropdown",
       manufacturer_city: "text",
       manufacturer_street: "text",
       manufacturer_zip_code: "text",
       year_of_construction: "text",
       family: "text",
       sku: "text",
-      reference_impact_unit: "text",
-      pcf_calculation_method: "text",
+      reference_impact_unit: "dropdown",
+      pcf_calculation_method: "dropdown",
       is_public: "radio",
     };
 
@@ -224,47 +226,102 @@ const ProductInfo = forwardRef<TabHandle, DataPassedToTabs>(
 
     const fieldKeys = Object.keys(fieldValues) as Array<keyof FieldValues>;
 
-    return (
-      <div className="space-y-6">
-        {fieldKeys.map(fieldKey => {
-          const common = {
-            name: String(fieldKey),
-            label: fieldTitles[fieldKey],
-            error: fieldErrors[fieldKey],
-          };
-          switch (fieldTypes[fieldKey]) {
-            case "radio":
-              return (
-                <RadioField
-                  key={fieldKey}
-                  {...common}
-                  value={fieldValues[fieldKey] as boolean}
-                  options={[
-                    { label: "Yes", value: true },
-                    { label: "No", value: false },
-                  ]}
-                  onChange={(val: boolean) =>
-                    handleFieldChange(fieldKey, val as FieldValues[typeof fieldKey])
-                  }
-                />
-              );
+    // Helper function to render a specific field
+    function renderField(fieldKey: FieldKey) {
+      const common = {
+        name: String(fieldKey),
+        tooltip: tooltipTexts[fieldKey],
+        required: requiredFields[fieldKey],
+        label: fieldTitles[fieldKey],
+        error: fieldErrors[fieldKey],
+      };
+      
+      switch (fieldTypes[fieldKey]) {
+        case "radio":
+          return (
+            <RadioField
+              key={fieldKey}
+              {...common}
+              value={fieldValues[fieldKey] as boolean}
+              options={[
+                { label: "Yes", value: true },
+                { label: "No", value: false },
+              ]}
+              onChange={(val: boolean) =>
+                handleFieldChange(fieldKey, val as FieldValues[typeof fieldKey])
+              }
+            />
+          );
+        case "dropdown":
+          return (
+            <DropdownField
+              key={fieldKey}
+              {...common}
+              value={fieldValues[fieldKey] as string}
+              placeholder={placeholderTexts[fieldKey] ?? ""}
+              apiUrl={API_URL}
+              companyId={company_pk}
+              onChange={(val: string) =>
+                handleFieldChange(fieldKey, val as FieldValues[typeof fieldKey])
+              }
+            />
+          );
 
-            default:
-              return (
-                <TextField
-                  key={fieldKey}
-                  {...common}
-                  required={requiredFields[fieldKey]}
-                  value={fieldValues[fieldKey] as string}
-                  placeholder={placeholderTexts[fieldKey] ?? ""}
-                  tooltip={tooltipTexts[fieldKey] ?? ""}
-                  onChange={(val: string) =>
-                    handleFieldChange(fieldKey, val as FieldValues[typeof fieldKey])
-                  }
-                />
-              );
-          }
-        })}
+        default:
+          return (
+            <TextField
+              key={fieldKey}
+              {...common}
+              required={requiredFields[fieldKey]}
+              value={fieldValues[fieldKey] as string}
+              placeholder={placeholderTexts[fieldKey] ?? ""}
+              tooltip={tooltipTexts[fieldKey] ?? ""}
+              onChange={(val: string) =>
+                handleFieldChange(fieldKey, val as FieldValues[typeof fieldKey])
+              }
+            />
+          );
+      }
+    }
+
+    return (
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8">
+        {/* Left Column */}
+        <div className="space-y-8 md:border-r md:border-gray-200 md:pr-8 md:mr-0">
+          <Fieldset className="space-y-6">
+            <Legend className="text-lg font-medium text-gray-700 border-b border-gray-200 pb-2 w-full mb-4">
+              Product Details
+            </Legend>
+            {renderField("name")}
+            {renderField("description")}
+            {renderField("family")}
+            {renderField("sku")}
+            {renderField("is_public")}
+          </Fieldset>
+          
+          <Fieldset className="space-y-6">
+            <Legend className="text-lg font-medium text-gray-700 border-b border-gray-200 pb-2 w-full mb-4">
+              Technical Specifications
+            </Legend>
+            {renderField("reference_impact_unit")}
+            {renderField("pcf_calculation_method")}
+          </Fieldset>
+        </div>
+
+        {/* Right Column */}
+        <div>
+          <Fieldset className="space-y-6">
+            <Legend className="text-lg font-medium text-gray-700 border-b border-gray-200 pb-2 w-full mb-4">
+              Manufacturer Information
+            </Legend>
+            {renderField("manufacturer_name")}
+            {renderField("manufacturer_country")}
+            {renderField("manufacturer_city")}
+            {renderField("manufacturer_street")}
+            {renderField("manufacturer_zip_code")}
+            {renderField("year_of_construction")}
+          </Fieldset>
+        </div>
       </div>
     );
   }
