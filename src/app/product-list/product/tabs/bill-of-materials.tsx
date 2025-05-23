@@ -268,7 +268,51 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
           <h2 className="text-xl font-semibold mb-4">Bill of Materials</h2>
           <p className="mb-4">Add product parts to the bill of materials.</p>
         </div>
-        <div>
+
+        {/* Mobile view (card layout) */}
+        <div className="md:hidden">
+          {materials.length === 0 ? (
+            <div className="text-center text-gray-500 py-4">No materials added yet.</div>
+          ) : (
+            materials.map((material, idx) => (
+              <div key={idx} className="border rounded-lg p-4 mb-4 shadow-sm">
+                <div className="flex justify-between items-center mb-2">
+                  <h3 className="font-medium">{material.productName}</h3>
+                  <div className="flex space-x-2">
+                    <button
+                      onClick={() => handleEdit(material.id)}
+                      className="p-1 hover:bg-gray-100 rounded-full"
+                    >
+                      <Edit className="w-4 h-4 text-blue-500" />
+                    </button>
+                    <button
+                      onClick={() => handleDelete(material.id)}
+                      className="p-1 hover:bg-gray-100 rounded-full"
+                    >
+                      <Trash className="w-4 h-4 text-red-500" />
+                    </button>
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-2 text-sm">
+                  <div className="text-gray-500">ID:</div>
+                  <div>{material.id}</div>
+                  <div className="text-gray-500">Supplier:</div>
+                  <div>{material.supplierName}</div>
+                  <div className="text-gray-500">Quantity:</div>
+                  <div>{material.quantity}</div>
+                  <div className="text-gray-500">Emission:</div>
+                  <div className="flex items-center gap-1">
+                    {material.emission_total}
+                    <Info className="w-4 h-4 text-gray-400" />
+                  </div>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        {/* Desktop view (table layout) */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="min-w-full text-sm">
             <thead>
               <tr className="text-left border-b">
@@ -318,16 +362,13 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
               )}
             </tbody>
           </table>
+        </div>
 
-          <div className="mt-6">
-            <Button
-              onClick={handleAddMaterial}
-              className="flex items-center gap-2"
-              variant="primary"
-            >
-              <Plus className="w-4 h-4" /> Add a material
-            </Button>
-          </div>
+        {/* Add Material button */}
+        <div className="mt-6">
+          <Button onClick={handleAddMaterial} className="flex items-center gap-2" variant="primary">
+            <Plus className="w-4 h-4" /> Add a material
+          </Button>
         </div>
 
         {/* Add Material Modal */}
