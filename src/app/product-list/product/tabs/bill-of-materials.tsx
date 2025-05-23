@@ -16,6 +16,8 @@ export type Material = {
   supplierName: string;
   quantity: number;
   emission_total: number;
+  supplierId: number;
+  productId: number;
 };
 
 const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
@@ -222,6 +224,8 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
             emission_total: parseFloat(
               (selectedProduct.emission_total * parsedQuantity).toFixed(2)
             ),
+            supplierId: parseInt(selectedCompany.id),
+            productId: parseInt(selectedProduct.id),
           };
 
           const updatedMaterials = [...materials, newMaterial];
@@ -254,11 +258,23 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
             (total, e) => total + e.quantity,
             0
           ),
+          supplierId: item.line_item_product.supplier,
+          productId: item.line_item_product.id,
         }));
 
         setMaterials(transformedMaterials);
       } catch (error) {
         console.error("Error fetching BoM items:", error);
+      }
+    };
+
+    const handleInfoClick = (materialId: number) => {
+      const material = materials.find(m => m.id === materialId);
+      if (material) {
+        window.open(
+          `/product-list/emissions-tree?cid=${material.supplierId}&id=${material.productId}`,
+          "_blank"
+        );
       }
     };
 
@@ -303,7 +319,15 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
                   <div className="text-gray-500">Emission:</div>
                   <div className="flex items-center gap-1">
                     {material.emission_total}
-                    <Info className="w-4 h-4 text-gray-400" />
+                    <button
+                      onClick={e => {
+                        e.stopPropagation();
+                        handleInfoClick(material.id);
+                      }}
+                      className="hover:bg-gray-100 rounded-full p-0.5"
+                    >
+                      <Info className="w-4 h-4 text-gray-400" />
+                    </button>
                   </div>
                 </div>
               </div>
@@ -333,7 +357,15 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
                   <td className="p-2">{material.quantity}</td>
                   <td className="p-2 flex items-center gap-1">
                     {material.emission_total}
-                    <Info className="w-4 h-4 text-gray-400" />
+                    <button
+                      onClick={e => {
+                        e.stopPropagation();
+                        handleInfoClick(material.id);
+                      }}
+                      className="hover:bg-gray-100 rounded-full p-0.5"
+                    >
+                      <Info className="w-4 h-4 text-gray-400" />
+                    </button>
                   </td>
                   <td className="p-2">
                     <div className="flex space-x-2">
