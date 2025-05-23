@@ -38,6 +38,7 @@ export default function DropdownField({
     const [isLoading, setIsLoading] = useState(false);
     const [hasError, setHasError] = useState(false);
     const [query, setQuery] = useState("");
+    // value stands for the selected value
     
     useEffect(() => {
         const fetchOptions = async () => {
@@ -81,8 +82,6 @@ export default function DropdownField({
                 option.display_name.toLowerCase().includes(query.toLowerCase())
             );
     
-    const displayValue = options.find(option => option.value === value)?.display_name || "";
-    
     const tooltipBaseClass =
         "absolute left-full ml-2 top-1/2 transform -translate-y-1/2 " +
         "w-max max-w-xs px-3 py-1.5 text-xs text-white bg-gray-800 rounded-md " +
@@ -111,7 +110,14 @@ export default function DropdownField({
             ) : (
                 <Combobox 
                     value={value} 
-                    onChange={onChange}
+                    onChange = {(selectedItem: string) => {
+                        // selectedItem will be the full DropdownOption object or null
+                        // Call your component's onChange prop with the string value
+                        onChange(selectedItem ? selectedItem : "")
+                        console.log("Selected item:", value);
+                    }}
+                    virtual={{ options: filteredOptions.map(option => option.display_name) }}
+                    onClose={() => setQuery('')}
                 >
                     <div className="relative mt-1">
                         <div className={`relative w-full cursor-default overflow-hidden rounded-md bg-white border ${
@@ -120,7 +126,7 @@ export default function DropdownField({
                             <ComboboxInput
                                 id={name}
                                 className="w-full border-none py-2 pl-3 pr-10 text-sm leading-5 text-gray-900 focus:ring-0"
-                                displayValue={() => displayValue}
+                                displayValue={(option_value:string) => option_value}
                                 onChange={(event) => setQuery(event.target.value)}
                                 placeholder={placeholder}
                             />
@@ -130,22 +136,11 @@ export default function DropdownField({
                         </div>
                         
                         <ComboboxOptions className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
-                            {hasError ? (
-                                <div className="py-2 px-4 text-red-500">Error loading options</div>
-                            ) : filteredOptions.length === 0 ? (
-                                <div className="relative cursor-default select-none py-2 px-4 text-gray-700">
-                                    No options found
-                                </div>
-                            ) : (
-                                filteredOptions.map(option => (
-                                    <ComboboxOption
-                                        key={option.value}
-                                        value={option.value}
-                                        className="relative cursor-default select-none py-2 pl-3 pr-9 data-focus:bg-green-100 data-hover:bg-gray-100"
-                                    >
-                                        {option.display_name}
-                                    </ComboboxOption>
-                                ))
+
+                            {({ option: option_value }) => (
+                            <ComboboxOption value={option_value} className="data-focus:bg-blue-100 w-full">
+                                {option_value}
+                            </ComboboxOption>
                             )}
                         </ComboboxOptions>
                     </div>
