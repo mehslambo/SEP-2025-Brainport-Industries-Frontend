@@ -5,7 +5,7 @@ type EmissionType =
   | "MaterialEmission"
   | "UserEnergyEmission"
   | "ProductionEnergyEmission";
-type Status = "Pending" | "Accepted" | "Rejected";
+type Status = "Pending" | "Accepted" | "Rejected" | "Not requested";
 
 interface Emission {
   id: number;

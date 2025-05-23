@@ -86,9 +86,16 @@ export const productApi = {
       }
     ),
 
-  requestProductSharing: (companyId: string, productId: string) =>
-    apiRequest<{ id: string }>(`/companies/${companyId}/request_product_sharing/`, {
-      method: "POST",
-      body: { product_id: productId } as unknown as Record<string, unknown>,
-    }),
+  requestProductSharing: (
+    providerCompanyId: number,
+    requesterCompanyId: number,
+    productId: number
+  ) =>
+    apiRequest<{ id: string }>(
+      `/companies/${providerCompanyId}/products/${productId}/request_access/`,
+      {
+        method: "POST",
+        body: { requester: requesterCompanyId } as unknown as Record<string, unknown>,
+      }
+    ),
 };

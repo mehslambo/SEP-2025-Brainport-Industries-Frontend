@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, forwardRef, useImperativeHandle } from "react";
-import { Info, Trash, Edit, Plus, X, Search, ChevronRight } from "lucide-react";
+import { Info, Trash, Edit, Plus, X, Search, ChevronRight, Clock, EyeOff } from "lucide-react";
 import Card from "@/app/components/ui/Card";
 import Button from "@/app/components/ui/Button";
 import { useRouter } from "next/navigation";
@@ -18,6 +18,7 @@ export type Material = {
   emission_total: number;
   supplierId: number;
   productId: number;
+  product_sharing_request_status: "Pending" | "Accepted" | "Rejected" | "Not requested";
 };
 
 const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
@@ -226,6 +227,7 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
             ),
             supplierId: parseInt(selectedCompany.id),
             productId: parseInt(selectedProduct.id),
+            product_sharing_request_status: responseData.product_sharing_request_status,
           };
 
           const updatedMaterials = [...materials, newMaterial];
@@ -260,6 +262,7 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
           ),
           supplierId: item.line_item_product.supplier,
           productId: item.line_item_product.id,
+          product_sharing_request_status: item.product_sharing_request_status,
         }));
 
         setMaterials(transformedMaterials);
@@ -275,6 +278,31 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
           `/product-list/emissions-tree?cid=${material.supplierId}&id=${material.productId}`,
           "_blank"
         );
+      }
+    };
+
+    const handleRequestAccess = async (materialId: number) => {
+      const material = materials.find(m => m.id === materialId);
+      if (material) {
+        try {
+          await productApi.requestProductSharing(
+            material.supplierId,
+            company_pk,
+            material.productId
+          );
+          const updatedMaterials = materials.map(m => {
+            if (m.id === materialId) {
+              return {
+                ...m,
+                product_sharing_request_status: "Pending" as const,
+              };
+            }
+            return m;
+          });
+          setMaterials(updatedMaterials);
+        } catch (error) {
+          console.error("Error adding material:", error);
+        }
       }
     };
 
@@ -318,16 +346,43 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
                   <div>{material.quantity}</div>
                   <div className="text-gray-500">Emission:</div>
                   <div className="flex items-center gap-1">
-                    {material.emission_total}
-                    <button
-                      onClick={e => {
-                        e.stopPropagation();
-                        handleInfoClick(material.id);
-                      }}
-                      className="hover:bg-gray-100 rounded-full p-0.5"
-                    >
-                      <Info className="w-4 h-4 text-gray-400" />
-                    </button>
+                    {material.product_sharing_request_status === "Accepted" && (
+                      <>
+                        {material.emission_total} kg
+                        <button
+                          onClick={e => {
+                            e.stopPropagation();
+                            handleInfoClick(material.id);
+                          }}
+                          className="hover:bg-gray-100 rounded-full p-0.5"
+                        >
+                          <Info className="w-4 h-4 text-gray-400" />
+                        </button>
+                      </>
+                    )}
+                    {material.product_sharing_request_status === "Pending" && (
+                      <>
+                        <Clock className="w-4 h-4 text-yellow-500" />
+                        <span className="text-xs">Pending</span>
+                      </>
+                    )}
+                    {material.product_sharing_request_status === "Rejected" && (
+                      <>
+                        <EyeOff className="w-4 h-4 text-red-500"></EyeOff>
+                        <span className="text-xs">Access denied</span>
+                      </>
+                    )}
+                    {material.product_sharing_request_status === "Not requested" && (
+                      <button
+                        onClick={e => {
+                          e.stopPropagation();
+                          handleRequestAccess(material.id);
+                        }}
+                        className="text-xs bg-red hover:bg-red-800 text-white px-2 py-1 rounded"
+                      >
+                        Request access
+                      </button>
+                    )}
                   </div>
                 </div>
               </div>
@@ -344,7 +399,7 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
                 <th className="p-2">Product Name</th>
                 <th className="p-2">Supplier</th>
                 <th className="p-2">Quantity</th>
-                <th className="p-2">Total Emission (kg)</th>
+                <th className="p-2">Total Emission</th>
                 <th className="p-2">Actions</th>
               </tr>
             </thead>
@@ -356,16 +411,43 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
                   <td className="p-2">{material.supplierName}</td>
                   <td className="p-2">{material.quantity}</td>
                   <td className="p-2 flex items-center gap-1">
-                    {material.emission_total}
-                    <button
-                      onClick={e => {
-                        e.stopPropagation();
-                        handleInfoClick(material.id);
-                      }}
-                      className="hover:bg-gray-100 rounded-full p-0.5"
-                    >
-                      <Info className="w-4 h-4 text-gray-400" />
-                    </button>
+                    {material.product_sharing_request_status === "Accepted" && (
+                      <>
+                        {material.emission_total} kg
+                        <button
+                          onClick={e => {
+                            e.stopPropagation();
+                            handleInfoClick(material.id);
+                          }}
+                          className="hover:bg-gray-100 rounded-full p-0.5"
+                        >
+                          <Info className="w-4 h-4 text-gray-400" />
+                        </button>
+                      </>
+                    )}
+                    {material.product_sharing_request_status === "Pending" && (
+                      <>
+                        <Clock className="w-4 h-4 text-yellow-500" />
+                        <span>Pending</span>
+                      </>
+                    )}
+                    {material.product_sharing_request_status === "Rejected" && (
+                      <>
+                        <EyeOff className="w-4 h-4 text-red-500" />
+                        <span>Access denied</span>
+                      </>
+                    )}
+                    {material.product_sharing_request_status === "Not requested" && (
+                      <button
+                        onClick={e => {
+                          e.stopPropagation();
+                          handleRequestAccess(material.id);
+                        }}
+                        className="text-xs bg-red hover:bg-red-800 text-white px-2 py-1 rounded"
+                      >
+                        Request access
+                      </button>
+                    )}
                   </td>
                   <td className="p-2">
                     <div className="flex space-x-2">
