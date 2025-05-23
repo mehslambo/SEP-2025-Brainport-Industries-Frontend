@@ -182,7 +182,7 @@ export default function ProductClientPage() {
   return (
     <Suspense fallback={<div>Loading…</div>}>
       <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <Card>
+        <Card className="overflow-visible">
           <TabGroup selectedIndex={activeTab} onChange={setActiveTab}>
             <TabList className="flex border-b mb-6">
               {tabConfig.map(t => (

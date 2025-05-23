@@ -1,43 +1,44 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Combobox, ComboboxButton, ComboboxInput, ComboboxOption, ComboboxOptions } from "@headlessui/react";
+import { Combobox, ComboboxButton, ComboboxInput, ComboboxOption, ComboboxOptions } from '@headlessui/react'
 import { CircleHelp, ChevronDown, Loader2 } from "lucide-react";
 
 export interface DropdownOption {
-    value: string;
-    display_name: string;
+  value: string;
+  display_name: string;
 }
 
 export interface DropdownFieldProps {
-    name: string;
-    label: string;
-    value: string;
-    tooltip?: string;
-    required: boolean;
-    error?: string;
-    placeholder?: string;
-    apiUrl: string;
-    companyId: string;
-    onChange: (val: string) => void;
+  name: string;
+  label: string;
+  value: string; // This is a string
+  tooltip?: string;
+  required: boolean;
+  error?: string;
+  placeholder?: string;
+  apiUrl: string;
+  companyId: string;
+  onChange: (val: string) => void; // This expects a string
 }
 
 export default function DropdownField({
-    name,
-    label,
-    value,
-    tooltip,
-    required,
-    error,
-    placeholder = "Select an option",
-    apiUrl,
-    companyId,
-    onChange,
+  name,
+  label,
+  value,
+  tooltip,
+  required,
+  error,
+  placeholder = "Select an option",
+  apiUrl,
+  companyId,
+  onChange,
 }: DropdownFieldProps) {
-    const [options, setOptions] = useState<Record<string, string>[]>([]);
+    const [options, setOptions] = useState<DropdownOption[]>([]);
     const [isLoading, setIsLoading] = useState(false);
     const [hasError, setHasError] = useState(false);
     const [query, setQuery] = useState("");
+    const [selectedOptionDisplayName, setSelectedOptionDisplayName] = useState(options.find(o => o.value === value)?.value || "");
     // value stands for the selected value
     
     useEffect(() => {
@@ -87,6 +88,9 @@ export default function DropdownField({
         "w-max max-w-xs px-3 py-1.5 text-xs text-white bg-gray-800 rounded-md " +
         "shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10";
 
+    // 1) Derive the selected object from your string `value` prop:
+
+
     return (
         <div className="space-y-1">
             <div className="flex items-center mb-1">
@@ -109,17 +113,18 @@ export default function DropdownField({
                 </div>
             ) : (
                 <Combobox 
-                    value={value} 
-                    onChange = {(selectedItem: string) => {
+                    value={selectedOptionDisplayName} 
+                    onChange = {(selectedItem) => {
                         // selectedItem will be the full DropdownOption object or null
                         // Call your component's onChange prop with the string value
-                        onChange(selectedItem ? selectedItem : "")
-                        console.log("Selected item:", value);
+                        onChange(options.find(o => o.display_name === selectedItem)?.value || "");
+                        console.log("Selected item:", selectedItem);
+                        setSelectedOptionDisplayName(selectedItem != null ? selectedItem : "");
                     }}
                     virtual={{ options: filteredOptions.map(option => option.display_name) }}
                     onClose={() => setQuery('')}
                 >
-                    <div className="relative mt-1">
+                    <div className="relative mt-1 overflow-visible">
                         <div className={`relative w-full cursor-default overflow-hidden rounded-md bg-white border ${
                             error ? "border-red-500" : "border-gray-300"
                         } text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:border-green-500`}>
@@ -135,10 +140,10 @@ export default function DropdownField({
                             </ComboboxButton>
                         </div>
                         
-                        <ComboboxOptions className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
+                        <ComboboxOptions className="absolute z-50 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
 
                             {({ option: option_value }) => (
-                            <ComboboxOption value={option_value} className="data-focus:bg-blue-100 w-full">
+                            <ComboboxOption value={option_value} className="relative cursor-default select-none w-full py-2 pl-3 pr-9 data-focus:bg-green-100 data-hover:bg-gray-100">
                                 {option_value}
                             </ComboboxOption>
                             )}
