@@ -4,7 +4,7 @@ import Card from "../components/ui/Card";
 import Button from "../components/ui/Button";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronLeft, ChevronRight, Info } from "lucide-react";
+import {ChevronLeft, ChevronRight, Edit, Info, Trash} from "lucide-react";
 import Link from "next/link";
 import { useAuth } from "../context/AuthContext";
 import LoadingSkeleton from "../components/ui/LoadingSkeleton";
