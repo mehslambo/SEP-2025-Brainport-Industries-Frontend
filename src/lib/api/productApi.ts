@@ -33,7 +33,7 @@ export const productApi = {
   listProducts: (companyId: string) => apiRequest<Product[]>(`/companies/${companyId}/products/`),
 
   // Get a specific product
-  getProduct: (productId: string) => apiRequest<Product>(`/products/${productId}/`),
+  getProduct: (companyId: string, productId: string) => apiRequest<Product>(`/companies/${companyId}/products/${productId}/`),
 
   // Create a new product
   createProduct: (data: ProductCreateData) =>
