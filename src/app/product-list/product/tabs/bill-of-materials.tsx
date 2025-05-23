@@ -405,7 +405,7 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
             </thead>
             <tbody>
               {materials.map((material, idx) => (
-                <tr key={idx} className="border-b hover:bg-gray-50">
+                <tr key={idx} className="border-b hover:bg-gray-50 dark:hover:bg-gray-700">
                   <td className="p-2">{material.id}</td>
                   <td className="p-2">{material.productName}</td>
                   <td className="p-2">{material.supplierName}</td>
@@ -419,7 +419,7 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
                             e.stopPropagation();
                             handleInfoClick(material.id);
                           }}
-                          className="hover:bg-gray-100 rounded-full p-0.5"
+                          className="hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full p-0.5"
                         >
                           <Info className="w-4 h-4 text-gray-400" />
                         </button>
@@ -453,13 +453,13 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
                     <div className="flex space-x-2">
                       <button
                         onClick={() => handleEdit(material.id)}
-                        className="p-1 hover:bg-gray-100 rounded-full"
+                        className="p-1 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full"
                       >
                         <Edit className="w-4 h-4 text-blue-500" />
                       </button>
                       <button
                         onClick={() => handleDelete(material.id)}
-                        className="p-1 hover:bg-gray-100 rounded-full"
+                        className="p-1 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full"
                       >
                         <Trash className="w-4 h-4 text-red-500" />
                       </button>
@@ -497,7 +497,7 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
                   </h3>
                   <button
                     onClick={() => setIsModalOpen(false)}
-                    className="p-1 rounded-full hover:bg-gray-100"
+                    className="p-1 rounded-full hover:bg-gray-100 dark:hover:bg-gray-900"
                   >
                     <X className="w-5 h-5" />
                   </button>
@@ -542,7 +542,7 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
                           <div
                             key={company.id}
                             onClick={() => handleSelectCompany(company)}
-                            className="p-3 border-b hover:bg-gray-50 cursor-pointer flex justify-between items-center"
+                            className="p-3 border-b hover:bg-gray-50 dark:hover:bg-gray-900 cursor-pointer flex justify-between items-center"
                           >
                             <div>
                               <p className="font-medium">{company.name}</p>
@@ -589,7 +589,7 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
                           <div
                             key={product.id}
                             onClick={() => setSelectedProduct(product)}
-                            className={`p-3 border rounded-lg mb-2 cursor-pointer ${selectedProduct?.id === product.id ? "border-blue-500 bg-blue-50" : "hover:bg-gray-50"}`}
+                            className={`p-3 border rounded-lg mb-2 cursor-pointer ${selectedProduct?.id === product.id ? "border-blue-500 bg-blue-50" : "hover:bg-gray-50 dark:hover:bg-gray-900"}`}
                           >
                             <p className="font-medium">{product.name}</p>
                             <div className="flex justify-between text-sm text-gray-500 mt-1">
