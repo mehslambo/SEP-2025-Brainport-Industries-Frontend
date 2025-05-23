@@ -4,7 +4,7 @@ import Card from "../components/ui/Card";
 import Button from "../components/ui/Button";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronLeft, ChevronRight, Edit, Info, Trash } from "lucide-react";
+import { ChevronLeft, ChevronRight, Info } from "lucide-react";
 import Link from "next/link";
 import { useAuth } from "../context/AuthContext";
 import LoadingSkeleton from "../components/ui/LoadingSkeleton";
@@ -22,21 +22,22 @@ type Product = {
   status: "Imported" | "Estimated" | "Pending" | string; //not yet implemented
   pcf_calculation_method: string; //not yet implemented
 
-  //   "id": 0,
-  // "supplier": 0,
-  // "emission_total": 0.1,
-  // "name": "string",
-  // "description": "string",
-  // "manufacturer_name": "string",
-  // "manufacturer_country": "AF",
-  // "manufacturer_city": "string",
-  // "manufacturer_street": "string",
-  // "manufacturer_zip_code": "string",
-  // "year_of_construction": 1900,
-  // "family": "string",
-  // "sku": "string",
-  // "reference_impact_unit": "A1",
-  // "is_public": true
+
+//   "id": 0,
+// "supplier": 0,
+// "emission_total": 0.1,
+// "name": "string",
+// "description": "string",
+// "manufacturer_name": "string",
+// "manufacturer_country": "AF",
+// "manufacturer_city": "string",
+// "manufacturer_street": "string",
+// "manufacturer_zip_code": "string",
+// "year_of_construction": 1900,
+// "family": "string",
+// "sku": "string",
+// "reference_impact_unit": "A1",
+// "is_public": true
 };
 
 export default function ProductListPage() {
@@ -189,9 +190,9 @@ export default function ProductListPage() {
     );
   }
 
-  const handleProductClick = (sku: string) => {
+  const handleProductClick = (id: string) => {
     if (editMode) {
-      router.push(`/product-list/add-product?sku=${sku}`);
+      router.push(`/product-list/emissions-tree?id=${id}`);
     }
   };
 
@@ -264,7 +265,7 @@ export default function ProductListPage() {
                 <tr
                   key={idx}
                   className={`border-b hover:bg-gray-50 cursor-${editMode ? "pointer" : "default"} ${editMode ? "opacity-50 hover:opacity-100" : ""}`}
-                  onClick={() => handleProductClick(product.sku)}
+                  onClick={() => handleProductClick(product.id)}
                 >
                   <td className="p-2">{product.manufacturer_name}</td>
                   <td className="p-2">{product.name}</td>
