@@ -8,6 +8,7 @@ import { ChevronLeft, ChevronRight, Edit, Info, Trash } from "lucide-react";
 import Link from "next/link";
 import { useAuth } from "../context/AuthContext";
 import LoadingSkeleton from "../components/ui/LoadingSkeleton";
+import Modal from "../components/ui/PopupModal";
 
 // Product type
 type Product = {
@@ -55,6 +56,46 @@ export default function ProductListPage() {
   const [error, setError] = useState("");
   const [rowsPerPage, setRowsPerPage] = useState(15);
   const [editMode, setEditMode] = useState(false);
+  const [showAdviceModal, setShowAdviceModal] = useState(false);
+  // const [selectedProductName, setSelectedProductName] = useState("");
+  const [aiAdvice, setAiAdvice] = useState<string | null>(null);
+  const [pendingProductId, setPendingProductId] = useState<string | null>(null);
+  const [pendingProductName, setPendingProductName] = useState<string>("");
+
+  // Function to request AI-based carbon footprint reduction suggestions for a product
+  const handleRequestProductAdvice = async (id: string) => {
+    const API_URL = process.env.NEXT_PUBLIC_API_URL;
+    const token = localStorage.getItem("access_token");
+    const companyId = localStorage.getItem("selected_company_id");
+
+    if (!API_URL || !token || !companyId) {
+      console.error("Missing API URL, token, or companyId.");
+      return;
+    }
+
+    try {
+      const product = products.find((p) => p.id === id);
+      const res = await fetch(
+        `${API_URL}/companies/${companyId}/products/${id}/ai`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${product}`,
+            "Content-Type": "application/json",
+          },
+        }
+      );
+
+      const data = await res.json();
+      setAiAdvice(data.advice);
+
+      // setSelectedProductName(product?.name || "This product");
+      setShowAdviceModal(true);
+    } catch (error) {
+      console.error("Failed to request AI recommendation:", error);
+    }
+  };
+
 
   // Get status color for display
   const getStatusColor = (status: string) => {
@@ -148,9 +189,7 @@ export default function ProductListPage() {
   const handleEdit = (id: string) => {
     const foundProduct = products.find((p: Product) => p.id === id);
     if (foundProduct) {
-      // setEditingMaterial(foundMaterial);
-      // setNewQuantity(foundMaterial.quantity.toString());
-      // setIsEditModalOpen(true);
+      // need to implement this with Deins
     }
   };
 
@@ -189,9 +228,9 @@ export default function ProductListPage() {
     );
   }
 
-  const handleProductClick = (sku: string) => {
+  const handleProductClick = (id: string) => {
     if (editMode) {
-      router.push(`/product-list/add-product?sku=${sku}`);
+      setPendingProductId(id);
     }
   };
 
@@ -214,10 +253,10 @@ export default function ProductListPage() {
               onClick={() => setEditMode(prev => !prev)}
               className={`rounded-full px-4 py-2 text-sm font-medium ${editMode ? "bg-gray-500 text-white" : "bg-gray-200 text-black"}`}
             >
-              {editMode ? "Cancel" : "Edit"}
+              {editMode ? "Cancel" : "AI"}
             </Button>
             <Button
-              onClick={() => router.push("/product-list/product")}
+              onClick={() => router.push}
               className="bg-black text-white rounded-full px-4 py-2 text-xl"
             >
               +
@@ -264,7 +303,7 @@ export default function ProductListPage() {
                 <tr
                   key={idx}
                   className={`border-b hover:bg-gray-50 cursor-${editMode ? "pointer" : "default"} ${editMode ? "opacity-50 hover:opacity-100" : ""}`}
-                  onClick={() => handleProductClick(product.sku)}
+                  onClick={() => handleProductClick(product.id)}
                 >
                   <td className="p-2">{product.manufacturer_name}</td>
                   <td className="p-2">{product.name}</td>
@@ -354,6 +393,56 @@ export default function ProductListPage() {
           </div>
         )}
       </Card>
+      {/* Confirmation Modal (before AI request) */}
+      {pendingProductId !== null && (
+        <Modal
+          title="Send product data to AI?"
+          onClose={() => setPendingProductId(null)}
+        >
+          <p className="text-sm text-gray-800 dark:text-gray-100 whitespace-pre-line">
+            You're about to request AI-generated recommendations for:
+            <strong> {pendingProductName} </strong>.<br /><br />
+            The AI will analyze manufacturing and supply chain data related to this product
+            to suggest ways to reduce its carbon footprint.
+            No personal or sensitive information will be sent.
+          </p>
+
+          <div className="mt-4 flex justify-end gap-2">
+            <Button variant="outline" onClick={() => setPendingProductId(null)}>
+              Cancel
+            </Button>
+            <Button
+              onClick={() => {
+                if (pendingProductId !== null) {
+                  handleRequestProductAdvice(pendingProductId);
+                  setPendingProductId(null);
+                }
+              }}
+            >
+              Send to AI
+            </Button>
+          </div>
+        </Modal>
+      )}
+      {/* Advice Result Modal (after AI response) */}
+      {showAdviceModal && aiAdvice && (
+        <Modal
+          title={`AI Advice for product`} //add ${selectedProductName}
+          onClose={() => {
+            setShowAdviceModal(false);
+            setAiAdvice(null);
+          }}
+        >
+          <p className="text-sm whitespace-pre-line">{aiAdvice}</p>
+          <div className="mt-4 text-right">
+            <Button onClick={() => setShowAdviceModal(false)} variant="outline">
+              Close
+            </Button>
+          </div>
+        </Modal>
+      )}
+
+
     </div>
   );
 }
