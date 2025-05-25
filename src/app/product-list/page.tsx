@@ -17,9 +17,7 @@ import Modal from "../components/ui/PopupModal";
 import ExportModal from "../components/ui/ExportModal"; 
 import ReactMarkdown from "react-markdown";
 
-// ─────────────────────────────────────────────────────────────────────────
 // Types
-// ─────────────────────────────────────────────────────────────────────────
 type Product = {
   id: string;
   supplier: string;
@@ -33,9 +31,7 @@ type Product = {
   pcf_calculation_method: string;
 };
 
-// ─────────────────────────────────────────────────────────────────────────
-// Component
-// ─────────────────────────────────────────────────────────────────────────
+// - Component -
 export default function ProductListPage() {
   const router = useRouter();
   const { isLoading, requireAuth } = useAuth();
@@ -43,7 +39,7 @@ export default function ProductListPage() {
   // Require authentication
   requireAuth();
 
-  // ── State ────────────────────────────────────────────────────────────
+  // State
   const [companyId, setCompanyId] = useState<string | null>(null);
   const [products, setProducts] = useState<Product[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
@@ -66,7 +62,7 @@ export default function ProductListPage() {
   const [aiModalStep, setAiModalStep] = useState<"confirm" | "loading" | "result" | null>(null);
   const [aiAdvice, setAiAdvice] = useState<string | null>(null);
 
-  // ── Helpers ───────────────────────────────────────────────────────────
+  // Helpers
   const getStatusColor = (status: string) => {
     switch (status) {
       case "Imported":
@@ -80,7 +76,7 @@ export default function ProductListPage() {
     }
   };
 
-  // ── Init ──────────────────────────────────────────────────────────────
+  // Init 
   useEffect(() => {
     if (typeof window === "undefined") return;
 
@@ -93,7 +89,7 @@ export default function ProductListPage() {
     setInitializing(false);
   }, [router]);
 
-  // ── Data fetch ────────────────────────────────────────────────────────
+  // Data fetch
   const fetchProducts = async (query = "") => {
     if (!companyId) return;
 
@@ -149,7 +145,7 @@ export default function ProductListPage() {
     return () => clearTimeout(t);
   }, [searchQuery]);
 
-  // ── CRUD actions ──────────────────────────────────────────────────────
+  // CRUD actions
   const handleDelete = async (id: string) => {
     try {
       const token = localStorage.getItem("access_token");
@@ -178,7 +174,7 @@ export default function ProductListPage() {
     // TODO: implement
   };
 
-  // ── Export workflow ───────────────────────────────────────────────────
+  // Export workflow
   const handleExportClick = (product: Product, e: React.MouseEvent) => {
     e.stopPropagation();
     setSelectedProductForExport(product);
@@ -190,7 +186,7 @@ export default function ProductListPage() {
     setSelectedProductForExport(null);
   };
 
-  // ── AI advice workflow ────────────────────────────────────────────────
+  //AI advice workflow
   const handleRequestProductAdvice = async (productId: string) => {
     const API_URL = process.env.NEXT_PUBLIC_API_URL;
     const token = localStorage.getItem("access_token");
@@ -230,7 +226,7 @@ export default function ProductListPage() {
     }
   };
 
-  // ── Row click (AI selection mode) ─────────────────────────────────────
+  // Row click (AI selection mode)
   const handleProductClick = (id: string) => {
     if (!editMode) return;
 
@@ -240,13 +236,13 @@ export default function ProductListPage() {
     setAiModalStep("confirm");
   };
 
-  // ── Pagination & slicing ──────────────────────────────────────────────
+  // Pagination & slicing
   const paginatedProducts = products.slice(
     (currentPage - 1) * rowsPerPage,
     currentPage * rowsPerPage
   );
 
-  // ── Early UI states ───────────────────────────────────────────────────
+  // Early UI states 
   if (isLoading) {
     return (
       <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -264,12 +260,10 @@ export default function ProductListPage() {
     );
   }
 
-  // ──────────────────────────────────────────────────────────────────────
   // Render
-  // ──────────────────────────────────────────────────────────────────────
   return (
     <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      {/* Header -------- */}
+      {/* Header  */}
       <div className="mb-4">
         <h1 className="text-3xl font-bold mb-2">Products</h1>
 
@@ -464,7 +458,6 @@ export default function ProductListPage() {
         )}
       </Card>
 
-      {/* ──────────────────────────────────────────────────────────────── */}
       {/* Export modal */}
       {showExportModal && selectedProductForExport && companyId && (
         <ExportModal
