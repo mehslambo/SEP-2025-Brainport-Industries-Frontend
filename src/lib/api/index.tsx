@@ -5,4 +5,5 @@ export * from "./userApi";
 export * from "./companyApi";
 export * from "./productApi";
 export * from "./bomApi";
+export * from "./productionEmissionApi"
 // export * from './carbonFootprintApi';
