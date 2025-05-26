@@ -9,7 +9,7 @@ import Link from "next/link";
 import { useAuth } from "../context/AuthContext";
 import LoadingSkeleton from "../components/ui/LoadingSkeleton";
 import Modal from "../components/ui/PopupModal";
-// import ExportModal from "../components/ui/ExportModal";
+import ExportModal from "../components/ui/ExportModal";
 import ReactMarkdown from "react-markdown";
 
 // Types
@@ -528,14 +528,14 @@ export default function ProductListPage() {
       </Card>
 
       {/* Export modal */}
-      {/* {showExportModal && selectedProductForExport && companyId && (
+      {showExportModal && selectedProductForExport && companyId && (
         <ExportModal
           isOpen={showExportModal}
           onClose={handleExportModalClose}
           product={selectedProductForExport}
           companyId={companyId}
         />
-      )} */}
+      )}
 
       {/* AI modal (confirm → loading → result) */}
       {aiModalStep && (
