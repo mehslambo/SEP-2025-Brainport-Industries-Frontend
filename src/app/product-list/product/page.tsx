@@ -231,9 +231,7 @@ export default function ProductClientPage() {
                     setProductId={setProductId}
                     onFieldChange={() =>
                       setTabConfig(cfg =>
-                        cfg.map((tab, i) =>
-                          i === activeTab ? { ...tab, saved: false } : tab
-                        )
+                        cfg.map((tab, i) => (i === activeTab ? { ...tab, saved: false } : tab))
                       )
                     }
                     onTabSaved={onTabSaved}

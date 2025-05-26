@@ -8,6 +8,8 @@ import { Fieldset, Legend } from "@headlessui/react";
 import DropdownField from "./components/DropdownField";
 import TextareaField from "./components/TextareaField";
 
+let _fetchedProductInfo = false;
+
 const ProductInfo = forwardRef<TabHandle, DataPassedToTabs>(
   ({ productId, setProductId, onFieldChange, onTabSaved, onTabSaveError }, ref) => {
     useImperativeHandle(ref, () => ({ saveTab }));
@@ -159,12 +161,19 @@ const ProductInfo = forwardRef<TabHandle, DataPassedToTabs>(
     };
 
     useEffect(() => {
-      // Fetch existing product data if productId is provided
-      if (productId) {
-        fetchProductData(productId);
-      }
+      // only fetch once ever (module var survives StrictMode remount)
+      if (!productId || _fetchedProductInfo) return;
+      _fetchedProductInfo = true;
+
+      fetchProductData(productId).then(responseOk => {
+        if (responseOk) {
+          onTabSaved();
+          console.log("Product data fetched successfully", productId);
+        }
+      });
     }, [productId]);
-    const fetchProductData = async (productId: string) => {
+
+    const fetchProductData = async (productId: string): Promise<boolean> => {
       try {
         const res = await fetch(API_URL + `/companies/${company_pk}/products/${productId}/`, {
           method: "GET",
@@ -176,11 +185,14 @@ const ProductInfo = forwardRef<TabHandle, DataPassedToTabs>(
         if (res.ok) {
           const data = await res.json();
           setFieldValues(data);
+          return true;
         } else {
           console.error("Failed to fetch product data", res.status);
+          return false;
         }
       } catch (err) {
         console.error("Network error", err);
+        return false;
       }
     };
 
