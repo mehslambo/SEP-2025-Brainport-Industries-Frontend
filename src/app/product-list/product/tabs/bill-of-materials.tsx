@@ -1,56 +1,31 @@
 "use client";
 
 import { useState, useEffect, forwardRef, useImperativeHandle } from "react";
-import { Info, Trash, Edit, Plus, X, Search, ChevronRight } from "lucide-react";
+import { Info, Trash, Edit, Plus, X, Search, ChevronRight, Clock, EyeOff } from "lucide-react";
 import Card from "@/app/components/ui/Card";
 import Button from "@/app/components/ui/Button";
 import { useRouter } from "next/navigation";
 import { DataPassedToTabs, TabHandle } from "../page";
+import { bomApi, LineItem } from "@/lib/api/bomApi";
+import { companyApi, Company } from "@/lib/api/companyApi";
+import { productApi, Product } from "@/lib/api/productApi";
 
 export type Material = {
-  id: string;
+  id: number;
   productName: string;
   supplierName: string;
   quantity: number;
   emission_total: number;
+  supplierId: number;
+  productId: number;
+  product_sharing_request_status: "Pending" | "Accepted" | "Rejected" | "Not requested";
 };
-
-type Company = {
-  id: string;
-  name: string;
-  business_registration_number?: string;
-  vat_number?: string;
-};
-
-type Product = {
-  id: string;
-  name: string;
-  description?: string;
-  sku?: string;
-  manufacturer?: string;
-  emission_total: number;
-};
-
-interface LineItemProduct {
-  id: number;
-  name: string;
-  manufacturer_name?: string;
-  emission_total: number;
-  // Other fields that might be present
-  description?: string;
-  sku?: string;
-  manufacturer?: string;
-}
-
-interface BomLineItem {
-  id: number;
-  quantity: number;
-  line_item_product: LineItemProduct;
-  parent_product: number;
-}
 
 const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
-  ({ productId, setProductId, onFieldChange, onTabSaved, onTabSaveError }, ref) => {
+  (
+    { productId: productId_string, setProductId, onFieldChange, onTabSaved, onTabSaveError },
+    ref
+  ) => {
     const [materials, setMaterials] = useState<Material[]>([]);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [currentStep, setCurrentStep] = useState(1);
@@ -67,6 +42,25 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const [newQuantity, setNewQuantity] = useState<string>("1");
 
+    let company_pk_string = localStorage.getItem("selected_company_id");
+
+    if (!company_pk_string) {
+      console.error("company_pk is null");
+      return;
+    }
+
+    const company_pk = parseInt(company_pk_string, 10);
+
+    const productId = () => {
+      const id = parseInt(productId_string, 10);
+
+      if (isNaN(id)) {
+        throw new Error("productId is not a number");
+      }
+
+      return id;
+    };
+
     useImperativeHandle(ref, () => ({ saveTab }));
 
     const saveTab = async (): Promise<boolean> => {
@@ -78,29 +72,9 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
     const fetchCompanies = async (search = "") => {
       setIsLoading(true);
       try {
-        const token = localStorage.getItem("access_token");
-        if (!token) {
-          router.push("/login");
-          return;
-        }
-
         const searchParam = search.length >= 4 ? `?search=${encodeURIComponent(search)}` : "";
-        const url = new URL(`${process.env.NEXT_PUBLIC_API_URL}/companies${searchParam}/`);
-        if (search) {
-          url.searchParams.append("search", search);
-        }
 
-        const response = await fetch(url.toString(), {
-          headers: {
-            Authorization: "Bearer " + token,
-          },
-        });
-
-        if (!response.ok) {
-          console.error("Failed to fetch companies");
-        }
-
-        const data = await response.json();
+        const data = await companyApi.searchAllCompanies(searchParam);
         setCompanies(data);
       } catch (error) {
         console.error("Error fetching companies:", error);
@@ -115,32 +89,9 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
       if (!companyId) return;
       setIsLoading(true);
       try {
-        const token = localStorage.getItem("access_token");
-        if (!token) {
-          router.push("/login");
-          return;
-        }
-
         const searchParam = search.length >= 4 ? `?search=${encodeURIComponent(search)}` : "";
 
-        const url = new URL(
-          `${process.env.NEXT_PUBLIC_API_URL}/companies/${companyId}/products${searchParam}/`
-        );
-        if (search) {
-          url.searchParams.append("search", search);
-        }
-
-        const response = await fetch(url.toString(), {
-          headers: {
-            Authorization: "Bearer " + token,
-          },
-        });
-
-        if (!response.ok) {
-          console.error("Failed to fetch products");
-        }
-
-        const data = await response.json();
+        const data = await productApi.searchProducts(companyId, searchParam);
         setProducts(data);
       } catch (error) {
         console.error("Error fetching products:", error);
@@ -171,30 +122,10 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
       }
     }, [selectedCompany, searchProduct, currentStep]);
 
-    const handleDelete = async (id: string) => {
+    const handleDelete = async (id: number) => {
       try {
-        const token = localStorage.getItem("access_token");
-        const company_pk = localStorage.getItem("selected_company_id");
-        const product_pk = productId;
+        await bomApi.deleteLineItem(company_pk, productId(), id);
 
-        if (!token || !company_pk) {
-          router.push("/login");
-          return;
-        }
-
-        const response = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/companies/${company_pk}/products/${product_pk}/bom/${id}/`,
-          {
-            method: "DELETE",
-            headers: {
-              Authorization: "Bearer " + token,
-            },
-          }
-        );
-
-        if (!response.ok) {
-          console.error("Failed to delete material");
-        }
         const updatedMaterials = materials.filter(material => material.id !== id);
         setMaterials(updatedMaterials);
       } catch (error) {
@@ -202,7 +133,7 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
       }
     };
 
-    const handleEdit = (id: string) => {
+    const handleEdit = (id: number) => {
       const foundMaterial = materials.find((m: Material) => m.id === id);
       if (foundMaterial) {
         setEditingMaterial(foundMaterial);
@@ -224,31 +155,15 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
 
       try {
         const token = localStorage.getItem("access_token");
-        const company_pk = localStorage.getItem("selected_company_id");
-        const product_pk = productId;
-
         if (!token || !company_pk) {
           router.push("/login");
           return;
         }
 
-        const response = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/companies/${company_pk}/products/${product_pk}/bom/${parseInt(editingMaterial.id)}/`,
-          {
-            method: "PATCH",
-            headers: {
-              Authorization: "Bearer " + token,
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              quantity: parsedQuantity,
-            }),
-          }
-        );
-
-        if (!response.ok) {
-          console.error("Failed to update material");
-        }
+        await bomApi.updateLineItem(company_pk, productId(), editingMaterial.id, {
+          quantity: parsedQuantity,
+          line_item_product_id: undefined,
+        });
 
         const updatedMaterials = materials.map(material => {
           if (material.id === editingMaterial.id) {
@@ -297,35 +212,10 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
 
       if (selectedProduct && selectedCompany) {
         try {
-          const token = localStorage.getItem("access_token");
-          const company_pk = localStorage.getItem("selected_company_id");
-          const product_pk = productId;
-
-          if (!token || !company_pk) {
-            router.push("/login");
-            return;
-          }
-
-          const response = await fetch(
-            `${process.env.NEXT_PUBLIC_API_URL}/companies/${company_pk}/products/${product_pk}/bom/`,
-            {
-              method: "POST",
-              headers: {
-                Authorization: "Bearer " + token,
-                "Content-Type": "application/json",
-              },
-              body: JSON.stringify({
-                quantity: parsedQuantity,
-                line_item_product_id: parseInt(selectedProduct.id),
-              }),
-            }
-          );
-
-          if (!response.ok) {
-            console.error("Failed to add material to BOM");
-          }
-
-          const responseData = await response.json();
+          const responseData = await bomApi.createNewLineItem(company_pk, productId(), {
+            quantity: parsedQuantity,
+            line_item_product_id: parseInt(selectedProduct.id),
+          });
 
           const newMaterial = {
             id: responseData.id,
@@ -335,6 +225,9 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
             emission_total: parseFloat(
               (selectedProduct.emission_total * parsedQuantity).toFixed(2)
             ),
+            supplierId: parseInt(selectedCompany.id),
+            productId: parseInt(selectedProduct.id),
+            product_sharing_request_status: responseData.product_sharing_request_status,
           };
 
           const updatedMaterials = [...materials, newMaterial];
@@ -348,50 +241,68 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
 
     // Fetch all BoM data
     useEffect(() => {
-      // Only fetch when we have a valid product ID and we're viewing the BoM tab
-      if (productId) {
+      // Only fetch when we have a valid product ID, and we're viewing the BoM tab
+      if (productId_string) {
         fetchBOMItems();
       }
-    }, [productId]);
+    }, [productId_string]);
 
     const fetchBOMItems = async () => {
-      if (!productId) {
-        console.log("productId", productId);
-      }
-
-      const token = localStorage.getItem("access_token");
-      const company_pk = localStorage.getItem("selected_company_id");
-
       try {
-        const response = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/companies/${company_pk}/products/${productId}/bom/`,
-          {
-            headers: {
-              Authorization: "Bearer " + token,
-            },
-          }
-        );
+        const data = await bomApi.getAllLineItems(company_pk, productId());
 
-        if (!response.ok) {
-          console.error(`Failed to fetch BoM items: ${response.status}`);
-        }
-
-        const data = (await response.json()) as BomLineItem[];
-        console.log("BOM items fetched:", data);
-
-        const transformedMaterials: Material[] = data.map((item: BomLineItem) => ({
-          id: item.id.toString(),
+        const transformedMaterials: Material[] = data.map((item: LineItem) => ({
+          id: item.id,
           productName: item.line_item_product.name,
-          supplierName: item.line_item_product.manufacturer_name || "Unknown",
+          supplierName: item.line_item_product.manufacturer || "Unknown",
           quantity: item.quantity,
-          emission_total: parseFloat(
-            (item.line_item_product.emission_total * item.quantity).toFixed(2)
+          emission_total: (item.calculate_emissions ?? []).reduce(
+            (total, e) => total + e.quantity,
+            0
           ),
+          supplierId: item.line_item_product.supplier,
+          productId: item.line_item_product.id,
+          product_sharing_request_status: item.product_sharing_request_status,
         }));
 
         setMaterials(transformedMaterials);
       } catch (error) {
         console.error("Error fetching BoM items:", error);
+      }
+    };
+
+    const handleInfoClick = (materialId: number) => {
+      const material = materials.find(m => m.id === materialId);
+      if (material) {
+        window.open(
+          `/product-list/emissions-tree?cid=${material.supplierId}&id=${material.productId}`,
+          "_blank"
+        );
+      }
+    };
+
+    const handleRequestAccess = async (materialId: number) => {
+      const material = materials.find(m => m.id === materialId);
+      if (material) {
+        try {
+          await productApi.requestProductSharing(
+            material.supplierId,
+            company_pk,
+            material.productId
+          );
+          const updatedMaterials = materials.map(m => {
+            if (m.id === materialId) {
+              return {
+                ...m,
+                product_sharing_request_status: "Pending" as const,
+              };
+            }
+            return m;
+          });
+          setMaterials(updatedMaterials);
+        } catch (error) {
+          console.error("Error adding material:", error);
+        }
       }
     };
 
@@ -401,7 +312,86 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
           <h2 className="text-xl font-semibold mb-4">Bill of Materials</h2>
           <p className="mb-4">Add product parts to the bill of materials.</p>
         </div>
-        <div>
+
+        {/* Mobile view (card layout) */}
+        <div className="md:hidden">
+          {materials.length === 0 ? (
+            <div className="text-center text-gray-500 py-4">No materials added yet.</div>
+          ) : (
+            materials.map((material, idx) => (
+              <div key={idx} className="border rounded-lg p-4 mb-4 shadow-sm">
+                <div className="flex justify-between items-center mb-2">
+                  <h3 className="font-medium">{material.productName}</h3>
+                  <div className="flex space-x-2">
+                    <button
+                      onClick={() => handleEdit(material.id)}
+                      className="p-1 hover:bg-gray-100 rounded-full"
+                    >
+                      <Edit className="w-4 h-4 text-blue-500" />
+                    </button>
+                    <button
+                      onClick={() => handleDelete(material.id)}
+                      className="p-1 hover:bg-gray-100 rounded-full"
+                    >
+                      <Trash className="w-4 h-4 text-red-500" />
+                    </button>
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-2 text-sm">
+                  <div className="text-gray-500">ID:</div>
+                  <div>{material.id}</div>
+                  <div className="text-gray-500">Supplier:</div>
+                  <div>{material.supplierName}</div>
+                  <div className="text-gray-500">Quantity:</div>
+                  <div>{material.quantity}</div>
+                  <div className="text-gray-500">Emission:</div>
+                  <div className="flex items-center gap-1">
+                    {material.product_sharing_request_status === "Accepted" && (
+                      <>
+                        {material.emission_total} kg
+                        <button
+                          onClick={e => {
+                            e.stopPropagation();
+                            handleInfoClick(material.id);
+                          }}
+                          className="hover:bg-gray-100 rounded-full p-0.5"
+                        >
+                          <Info className="w-4 h-4 text-gray-400" />
+                        </button>
+                      </>
+                    )}
+                    {material.product_sharing_request_status === "Pending" && (
+                      <>
+                        <Clock className="w-4 h-4 text-yellow-500" />
+                        <span className="text-xs">Pending</span>
+                      </>
+                    )}
+                    {material.product_sharing_request_status === "Rejected" && (
+                      <>
+                        <EyeOff className="w-4 h-4 text-red-500"></EyeOff>
+                        <span className="text-xs">Access denied</span>
+                      </>
+                    )}
+                    {material.product_sharing_request_status === "Not requested" && (
+                      <button
+                        onClick={e => {
+                          e.stopPropagation();
+                          handleRequestAccess(material.id);
+                        }}
+                        className="text-xs bg-red hover:bg-red-800 text-white px-2 py-1 rounded"
+                      >
+                        Request access
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        {/* Desktop view (table layout) */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="min-w-full text-sm">
             <thead>
               <tr className="text-left border-b">
@@ -409,32 +399,67 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
                 <th className="p-2">Product Name</th>
                 <th className="p-2">Supplier</th>
                 <th className="p-2">Quantity</th>
-                <th className="p-2">Total Emission (kg)</th>
+                <th className="p-2">Total Emission</th>
                 <th className="p-2">Actions</th>
               </tr>
             </thead>
             <tbody>
               {materials.map((material, idx) => (
-                <tr key={idx} className="border-b hover:bg-gray-50">
+                <tr key={idx} className="border-b hover:bg-gray-50 dark:hover:bg-gray-700">
                   <td className="p-2">{material.id}</td>
                   <td className="p-2">{material.productName}</td>
                   <td className="p-2">{material.supplierName}</td>
                   <td className="p-2">{material.quantity}</td>
                   <td className="p-2 flex items-center gap-1">
-                    {material.emission_total}
-                    <Info className="w-4 h-4 text-gray-400" />
+                    {material.product_sharing_request_status === "Accepted" && (
+                      <>
+                        {material.emission_total} kg
+                        <button
+                          onClick={e => {
+                            e.stopPropagation();
+                            handleInfoClick(material.id);
+                          }}
+                          className="hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full p-0.5"
+                        >
+                          <Info className="w-4 h-4 text-gray-400" />
+                        </button>
+                      </>
+                    )}
+                    {material.product_sharing_request_status === "Pending" && (
+                      <>
+                        <Clock className="w-4 h-4 text-yellow-500" />
+                        <span>Pending</span>
+                      </>
+                    )}
+                    {material.product_sharing_request_status === "Rejected" && (
+                      <>
+                        <EyeOff className="w-4 h-4 text-red-500" />
+                        <span>Access denied</span>
+                      </>
+                    )}
+                    {material.product_sharing_request_status === "Not requested" && (
+                      <button
+                        onClick={e => {
+                          e.stopPropagation();
+                          handleRequestAccess(material.id);
+                        }}
+                        className="text-xs bg-red hover:bg-red-800 text-white px-2 py-1 rounded"
+                      >
+                        Request access
+                      </button>
+                    )}
                   </td>
                   <td className="p-2">
                     <div className="flex space-x-2">
                       <button
                         onClick={() => handleEdit(material.id)}
-                        className="p-1 hover:bg-gray-100 rounded-full"
+                        className="p-1 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full"
                       >
                         <Edit className="w-4 h-4 text-blue-500" />
                       </button>
                       <button
                         onClick={() => handleDelete(material.id)}
-                        className="p-1 hover:bg-gray-100 rounded-full"
+                        className="p-1 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full"
                       >
                         <Trash className="w-4 h-4 text-red-500" />
                       </button>
@@ -451,16 +476,13 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
               )}
             </tbody>
           </table>
+        </div>
 
-          <div className="mt-6">
-            <Button
-              onClick={handleAddMaterial}
-              className="flex items-center gap-2"
-              variant="primary"
-            >
-              <Plus className="w-4 h-4" /> Add a material
-            </Button>
-          </div>
+        {/* Add Material button */}
+        <div className="mt-6">
+          <Button onClick={handleAddMaterial} className="flex items-center gap-2" variant="primary">
+            <Plus className="w-4 h-4" /> Add a material
+          </Button>
         </div>
 
         {/* Add Material Modal */}
@@ -475,7 +497,7 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
                   </h3>
                   <button
                     onClick={() => setIsModalOpen(false)}
-                    className="p-1 rounded-full hover:bg-gray-100"
+                    className="p-1 rounded-full hover:bg-gray-100 dark:hover:bg-gray-900"
                   >
                     <X className="w-5 h-5" />
                   </button>
@@ -520,7 +542,7 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
                           <div
                             key={company.id}
                             onClick={() => handleSelectCompany(company)}
-                            className="p-3 border-b hover:bg-gray-50 cursor-pointer flex justify-between items-center"
+                            className="p-3 border-b hover:bg-gray-50 dark:hover:bg-gray-900 cursor-pointer flex justify-between items-center"
                           >
                             <div>
                               <p className="font-medium">{company.name}</p>
@@ -567,7 +589,7 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
                           <div
                             key={product.id}
                             onClick={() => setSelectedProduct(product)}
-                            className={`p-3 border rounded-lg mb-2 cursor-pointer ${selectedProduct?.id === product.id ? "border-blue-500 bg-blue-50" : "hover:bg-gray-50"}`}
+                            className={`p-3 border rounded-lg mb-2 cursor-pointer ${selectedProduct?.id === product.id ? "border-blue-500 bg-blue-50" : "hover:bg-gray-50 dark:hover:bg-gray-900"}`}
                           >
                             <p className="font-medium">{product.name}</p>
                             <div className="flex justify-between text-sm text-gray-500 mt-1">

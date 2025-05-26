@@ -122,11 +122,10 @@ export default function ProductClientPage() {
   const handleAddProduct = () => {
     if (tabConfig.every(tab => tab.saved)) {
       console.log("All sections saved — final submit");
-      // e.g. fetch('/api/products/finalize', …)
     } else {
       setTabConfig(cfg =>
         cfg.map((t, i) =>
-          i == activeTab
+          i === activeTab
             ? { ...t, errorBannerText: "Please save all sections before adding a new product." }
             : t
         )
@@ -184,49 +183,68 @@ export default function ProductClientPage() {
       <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <Card className="overflow-visible">
           <TabGroup selectedIndex={activeTab} onChange={setActiveTab}>
-            <TabList className="flex border-b mb-6">
-              {tabConfig.map(t => (
-                <Tab
-                  key={t.key}
-                  disabled={t.disabled}
-                  className={({ selected }) =>
-                    selected
-                      ? "border-b-2 border-green-500 text-green-600 px-4 py-2 flex items-center"
-                      : "text-gray-500 hover:text-gray-700 px-4 py-2 flex items-center"
-                  }
-                >
-                  <span className="flex items-center">
-                    {t.label}
-                    {!t.saved && (
-                      <CircleAlert className="ml-2 text-red-500" size={18} aria-label="Unsaved" />
+            <TabList className="flex relative justify-between mb-10 px-6">
+              {tabConfig.map((t, index) => (
+                <div key={t.key} className="relative flex-1 flex justify-center">
+                  <Tab
+                    disabled={t.disabled}
+                    className="flex flex-col items-center focus:outline-none group"
+                  >
+                    {({ selected }) => (
+                      <>
+                        <div
+                          className={`z-10 w-8 h-8 rounded-full flex items-center justify-center mb-1 text-white text-sm font-medium ${
+                            t.saved ? "bg-red-600" : "bg-gray-600"
+                          }`}
+                        >
+                          {index + 1}
+                        </div>
+                        <div
+                          className={`text-sm text-center ${
+                            selected
+                              ? "text-green-600 font-semibold"
+                              : "text-gray-500 group-hover:text-gray-700"
+                          }`}
+                        >
+                          {t.label}
+                        </div>
+                      </>
                     )}
-                  </span>
-                </Tab>
+                  </Tab>
+
+                  {/* Connecting line */}
+                  {index < tabConfig.length - 1 && (
+                    <div className="absolute top-4 left-1/2 w-full">
+                      <div className="h-0.5 bg-gray-400 w-full transform translate-x-4"></div>
+                    </div>
+                  )}
+                </div>
               ))}
             </TabList>
+
             <TabPanels>
-              {tabConfig.map(t => {
-                return (
-                  <TabPanel key={t.key} unmount={false}>
-                    <t.Comp
-                      ref={t.ref}
-                      productId={productId}
-                      setProductId={setProductId}
-                      onFieldChange={() => {
-                        setTabConfig(cfg =>
-                          cfg.map((t, i) => (i === activeTab ? { ...t, saved: false } : t))
-                        );
-                      }}
-                      onTabSaved={onTabSaved}
-                      onTabSaveError={onTabSaveError}
-                    />
-                  </TabPanel>
-                );
-              })}
+              {tabConfig.map(t => (
+                <TabPanel key={t.key} unmount={false}>
+                  <t.Comp
+                    ref={t.ref}
+                    productId={productId}
+                    setProductId={setProductId}
+                    onFieldChange={() =>
+                      setTabConfig(cfg =>
+                        cfg.map((tab, i) =>
+                          i === activeTab ? { ...tab, saved: false } : tab
+                        )
+                      )
+                    }
+                    onTabSaved={onTabSaved}
+                    onTabSaveError={onTabSaveError}
+                  />
+                </TabPanel>
+              ))}
             </TabPanels>
           </TabGroup>
 
-          {tabConfig[activeTab].errorBannerText != "" && (
+          {tabConfig[activeTab].errorBannerText && (
             <div className="mt-4 text-red-500">{tabConfig[activeTab].errorBannerText}</div>
           )}
 
