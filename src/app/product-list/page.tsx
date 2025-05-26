@@ -4,17 +4,12 @@ import Card from "../components/ui/Card";
 import Button from "../components/ui/Button";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  Edit,
-  Info,
-  Trash,
-  FileDown
-} from "lucide-react";
+import { Edit, Info, Trash, FileDown } from "lucide-react";
 import Link from "next/link";
 import { useAuth } from "../context/AuthContext";
 import LoadingSkeleton from "../components/ui/LoadingSkeleton";
 import Modal from "../components/ui/PopupModal";
-// import ExportModal from "../components/ui/ExportModal"; 
+// import ExportModal from "../components/ui/ExportModal";
 import ReactMarkdown from "react-markdown";
 
 // Types
@@ -50,7 +45,7 @@ export default function ProductListPage() {
   const [error, setError] = useState("");
 
   // UI modes
-  const [editMode, setEditMode] = useState(false);            // AI-selection toggle
+  const [editMode, setEditMode] = useState(false); // AI-selection toggle
 
   // Export
   const [showExportModal, setShowExportModal] = useState(false);
@@ -76,7 +71,7 @@ export default function ProductListPage() {
     }
   };
 
-  // Init 
+  // Init
   useEffect(() => {
     if (typeof window === "undefined") return;
 
@@ -103,15 +98,14 @@ export default function ProductListPage() {
         return;
       }
 
-      const searchParam =
-        query.length >= 4 ? `?search=${encodeURIComponent(query)}` : "";
+      const searchParam = query.length >= 4 ? `?search=${encodeURIComponent(query)}` : "";
       const url = `${process.env.NEXT_PUBLIC_API_URL}/companies/${companyId}/products${searchParam}`;
 
       const res = await fetch(url, {
         headers: {
           Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json"
-        }
+          "Content-Type": "application/json",
+        },
       });
 
       if (!res.ok) throw new Error("Failed to fetch products");
@@ -156,13 +150,10 @@ export default function ProductListPage() {
         return;
       }
 
-      await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/companies/${company_pk}/products/${id}/`,
-        {
-          method: "DELETE",
-          headers: { Authorization: `Bearer ${token}` }
-        }
-      );
+      await fetch(`${process.env.NEXT_PUBLIC_API_URL}/companies/${company_pk}/products/${id}/`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token}` },
+      });
 
       setProducts(prev => prev.filter(p => p.id !== id));
     } catch (e) {
@@ -172,6 +163,7 @@ export default function ProductListPage() {
 
   const handleEdit = (id: string) => {
     // TODO: implement
+    router.push(`/product-list/product?product_id=${id}`);
   };
 
   // Export workflow
@@ -197,21 +189,18 @@ export default function ProductListPage() {
     try {
       setAiModalStep("loading");
 
-      const res = await fetch(
-        `${API_URL}/companies/${company}/products/${productId}/ai/`,
-        {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            product_id: productId,
-            user_prompt:
-              "Please analyze this product and suggest solutions to reduce carbon footprint. (in 150 words)"
-          })
-        }
-      );
+      const res = await fetch(`${API_URL}/companies/${company}/products/${productId}/ai/`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          product_id: productId,
+          user_prompt:
+            "Please analyze this product and suggest solutions to reduce carbon footprint. (in 150 words)",
+        }),
+      });
 
       const data = await res.json();
       const product = products.find(p => p.id === productId);
@@ -242,7 +231,7 @@ export default function ProductListPage() {
     currentPage * rowsPerPage
   );
 
-  // Early UI states 
+  // Early UI states
   if (isLoading) {
     return (
       <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -289,9 +278,7 @@ export default function ProductListPage() {
 
             {/* Add-product shortcut */}
             <Link href="/product-list/product">
-              <Button className="bg-black text-white rounded-full px-4 py-2 text-xl">
-                +
-              </Button>
+              <Button className="bg-black text-white rounded-full px-4 py-2 text-xl">+</Button>
             </Link>
           </div>
         </div>
@@ -308,11 +295,7 @@ export default function ProductListPage() {
         />
       </div>
 
-      {error && (
-        <div className="mb-4 p-3 bg-red-100 text-red-800 rounded-md">
-          {error}
-        </div>
-      )}
+      {error && <div className="mb-4 p-3 bg-red-100 text-red-800 rounded-md">{error}</div>}
 
       {/* Table card */}
       <Card className="p-4">
@@ -326,94 +309,180 @@ export default function ProductListPage() {
           <p className="text-red-500">{error}</p>
         ) : (
           <>
-            <table className="min-w-full table-auto text-xl">
-              <thead>
-                <tr className="text-left border-b">
-                  <th className="p-2">Manufacturer</th>
-                  <th className="p-2">Product name</th>
-                  <th className="p-2">SKU</th>
-                  <th className="p-2">Status</th>
-                  <th className="p-2">PCF calculation method</th>
-                  <th className="p-2">PCF</th>
-                  <th className="p-2">Actions</th>
-                </tr>
-              </thead>
+            {/* Desktop and tablet table */}
+            <div className="hidden sm:block overflow-x-auto">
+              <table className="min-w-full table-auto text-base">
+                <thead>
+                  <tr className="text-left border-b">
+                    <th className="p-2">Manufacturer</th>
+                    <th className="p-2">Product name</th>
+                    <th className="p-2">SKU</th>
+                    <th className="p-2">Status</th>
+                    <th className="p-2">PCF calculation method</th>
+                    <th className="p-2">PCF</th>
+                    <th className="p-2">Actions</th>
+                  </tr>
+                </thead>
 
-              <tbody className="text-xl">
-                {paginatedProducts.map(product => (
-                  <tr
-                    key={product.id}
-                    className={`border-b hover:bg-gray-50 cursor-${
-                      editMode ? "pointer" : "default"
-                    } ${editMode ? "opacity-50 hover:opacity-100" : ""}`}
-                    onClick={() => handleProductClick(product.id)}
-                  >
-                    <td className="p-2">{product.manufacturer_name}</td>
-                    <td className="p-2">{product.name}</td>
-                    <td className="p-2">{product.sku}</td>
-                    <td className="p-2">
-                      <span
-                        className={`text-xs font-medium px-2 py-1 rounded ${getStatusColor(
-                          product.status
-                        )}`}
-                      >
-                        {product.status}
-                      </span>
-                    </td>
-                    <td className="p-2">{product.pcf_calculation_method}</td>
-                    <td className="p-2 flex items-center gap-1">
+                <tbody className="text-base">
+                  {paginatedProducts.map(product => (
+                    <tr
+                      key={product.id}
+                      className={`border-b hover:bg-gray-50 cursor-${
+                        editMode ? "pointer" : "default"
+                      } ${editMode ? "opacity-50 hover:opacity-100" : ""}`}
+                      onClick={() => handleProductClick(product.id)}
+                    >
+                      <td className="p-2">{product.manufacturer_name}</td>
+                      <td className="p-2">{product.name}</td>
+                      <td className="p-2">{product.sku}</td>
+                      <td className="p-2">
+                        <span
+                          className={`text-xs font-medium px-2 py-1 rounded ${getStatusColor(
+                            product.status
+                          )}`}
+                        >
+                          {product.status}
+                        </span>
+                      </td>
+                      <td className="p-2">{product.pcf_calculation_method}</td>
+                      <td className="p-2 flex items-center gap-1">
+                        {product.emission_total}
+                        <Info className="w-4 h-4 text-gray-400" />
+                      </td>
+                      <td className="p-2">
+                        <div className="flex items-center gap-2">
+                          {/* Export */}
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="flex items-center gap-1 text-xs"
+                            onClick={e => handleExportClick(product, e)}
+                          >
+                            <FileDown className="w-3 h-3" />
+                            Export
+                          </Button>
+
+                          {/* Edit / delete shortcuts (stop row click) */}
+                          <button
+                            onClick={e => {
+                              e.stopPropagation();
+                              handleEdit(product.id);
+                            }}
+                            className="p-1 hover:bg-gray-100 rounded-full"
+                          >
+                            <Edit className="w-4 h-4 text-blue-500" />
+                          </button>
+                          <button
+                            onClick={e => {
+                              e.stopPropagation();
+                              handleDelete(product.id);
+                            }}
+                            className="p-1 hover:bg-gray-100 rounded-full"
+                          >
+                            <Trash className="w-4 h-4 text-red-500" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+
+                  {/* Empty state */}
+                  {paginatedProducts.length === 0 && !dataLoading && (
+                    <tr>
+                      <td colSpan={7} className="text-center text-gray-500 py-4">
+                        {searchQuery.length > 0 && searchQuery.length < 4
+                          ? "Please enter at least 4 characters to search."
+                          : "No products found."}
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Phone only stacked list  */}
+            <div className="sm:hidden space-y-4">
+              {paginatedProducts.map(product => (
+                <div
+                  key={product.id}
+                  className="border rounded-md p-4 shadow-sm hover:bg-gray-50 cursor-pointer"
+                  onClick={() => handleProductClick(product.id)}
+                >
+                  <div className="flex justify-between text-sm mb-1">
+                    <span className="font-semibold">Manufacturer</span>
+                    <span>{product.manufacturer_name}</span>
+                  </div>
+                  <div className="flex justify-between text-sm mb-1">
+                    <span className="font-semibold">Product</span>
+                    <span>{product.name}</span>
+                  </div>
+                  <div className="flex justify-between text-sm mb-1">
+                    <span className="font-semibold">SKU</span>
+                    <span>{product.sku}</span>
+                  </div>
+                  <div className="flex justify-between text-sm mb-1">
+                    <span className="font-semibold">Status</span>
+                    <span
+                      className={`px-2 py-0.5 rounded text-xs ${getStatusColor(product.status)}`}
+                    >
+                      {product.status}
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-sm mb-1">
+                    <span className="font-semibold">PCF method</span>
+                    <span>{product.pcf_calculation_method}</span>
+                  </div>
+                  <div className="flex justify-between text-sm mb-3">
+                    <span className="font-semibold">PCF</span>
+                    <span className="flex items-center gap-1">
                       {product.emission_total}
                       <Info className="w-4 h-4 text-gray-400" />
-                    </td>
-                    <td className="p-2">
-                      <div className="flex items-center gap-2">
-                        {/* Export */}
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          className="flex items-center gap-1 text-xs"
-                          onClick={e => handleExportClick(product, e)}
-                        >
-                          <FileDown className="w-3 h-3" />
-                          Export
-                        </Button>
+                    </span>
+                  </div>
 
-                        {/* Edit / delete shortcuts (stop row click) */}
-                        <button
-                          onClick={e => {
-                            e.stopPropagation();
-                            handleEdit(product.id);
-                          }}
-                          className="p-1 hover:bg-gray-100 rounded-full"
-                        >
-                          <Edit className="w-4 h-4 text-blue-500" />
-                        </button>
-                        <button
-                          onClick={e => {
-                            e.stopPropagation();
-                            handleDelete(product.id);
-                          }}
-                          className="p-1 hover:bg-gray-100 rounded-full"
-                        >
-                          <Trash className="w-4 h-4 text-red-500" />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                  {/* Actions */}
+                  <div className="flex justify-end gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="flex items-center gap-1 text-xs"
+                      onClick={e => handleExportClick(product, e)}
+                    >
+                      <FileDown className="w-3 h-3" />
+                      Export
+                    </Button>
+                    <button
+                      onClick={e => {
+                        e.stopPropagation();
+                        handleEdit(product.id);
+                      }}
+                      className="p-1 hover:bg-gray-100 rounded-full"
+                    >
+                      <Edit className="w-4 h-4 text-blue-500" />
+                    </button>
+                    <button
+                      onClick={e => {
+                        e.stopPropagation();
+                        handleDelete(product.id);
+                      }}
+                      className="p-1 hover:bg-gray-100 rounded-full"
+                    >
+                      <Trash className="w-4 h-4 text-red-500" />
+                    </button>
+                  </div>
+                </div>
+              ))}
 
-                {/* Empty state */}
-                {paginatedProducts.length === 0 && !dataLoading && (
-                  <tr>
-                    <td colSpan={7} className="text-center text-gray-500 py-4">
-                      {searchQuery.length > 0 && searchQuery.length < 4
-                        ? "Please enter at least 4 characters to search."
-                        : "No products found."}
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
+              {/* Mobile empty-state */}
+              {paginatedProducts.length === 0 && !dataLoading && (
+                <p className="text-center text-gray-500">
+                  {searchQuery.length > 0 && searchQuery.length < 4
+                    ? "Please enter at least 4 characters to search."
+                    : "No products found."}
+                </p>
+              )}
+            </div>
 
             {/* Pagination */}
             {products.length > 0 && (
@@ -475,8 +544,8 @@ export default function ProductListPage() {
             aiModalStep === "confirm"
               ? "Send product data to AI?"
               : aiModalStep === "loading"
-              ? "Generating AI Advice..."
-              : `AI Advice for ${pendingProductName}`
+                ? "Generating AI Advice..."
+                : `AI Advice for ${pendingProductName}`
           }
           onClose={() => {
             setAiModalStep(null);
@@ -489,12 +558,10 @@ export default function ProductListPage() {
             <>
               <p className="text-sm text-gray-800 whitespace-pre-line">
                 You're about to request AI-generated recommendations for:
-                <strong> {pendingProductName} </strong>.
-                {"\n\n"}
-                By pressing <strong>Send to AI</strong>, you agree to share this
-                product's manufacturing and supply-chain information with our AI
-                system to generate advice. No personal or sensitive data will be
-                shared.
+                <strong> {pendingProductName} </strong>.{"\n\n"}
+                By pressing <strong>Send to AI</strong>, you agree to share this product's
+                manufacturing and supply-chain information with our AI system to generate advice. No
+                personal or sensitive data will be shared.
               </p>
               <div className="mt-4 flex justify-end gap-2">
                 <Button
@@ -514,9 +581,7 @@ export default function ProductListPage() {
           {aiModalStep === "loading" && (
             <div className="flex flex-col items-center justify-center py-8">
               <div className="animate-spin h-8 w-8 border-4 border-blue-500 border-t-transparent rounded-full mb-4" />
-              <p className="text-sm text-gray-600">
-                AI is thinking, please wait...
-              </p>
+              <p className="text-sm text-gray-600">AI is thinking, please wait...</p>
             </div>
           )}
 

@@ -5,7 +5,14 @@ import { DataPassedToTabs, TabHandle } from "../page";
 import { productionEnergyApi, ProductionEnergyEmission, EmissionOverrideFactor } from "@/lib/api/productionEmissionApi";
 import Card from "@/app/components/ui/Card";
 import Button from "@/app/components/ui/Button";
-import { Plus, Trash, Edit, X, AlertCircle } from "lucide-react";
+import { Plus, Trash, Edit, X, AlertCircle, ChevronDown } from "lucide-react";
+import {
+  Combobox,
+  ComboboxButton,
+  ComboboxInput,
+  ComboboxOption,
+  ComboboxOptions,
+} from "@headlessui/react";
 
 const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
   ({ productId: productIdString, setProductId, onFieldChange, onTabSaved, onTabSaveError }, ref) => {
@@ -49,7 +56,7 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
       return true;
     };
 
-    // Fetch emissions when component mounts
+    // Fetch emissions when the component mounts
     useEffect(() => {
       if (productIdString) {
         fetchEmissions();
@@ -122,7 +129,7 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
           await productionEnergyApi.createProductionEmission(company_pk, productId(), data);
         }
 
-        // Refresh the emissions list
+        // Refresh the list of emissions
         await fetchEmissions();
         setIsModalOpen(false);
         onFieldChange(); // Notify parent component of changes
@@ -186,6 +193,39 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
         override_factors: updatedFactors
       });
     };
+
+    const lifecycleOptions = [
+      "A1 - Raw material supply (and upstream production)",
+      "A2 - Cradle-to-gate transport to factory",
+      "A3 - A3 - Production",
+      "A4 - Transport to final destination",
+      "A5 - Installation",
+      "A1-A3 - Raw material supply and production",
+      "A4-A5 - Transport to final destination and installation",
+      "B1 - Usage phase",
+      "B2 - Maintenance",
+      "B3 - Repair",
+      "B4 - Replacement",
+      "B5 - Update/upgrade, refurbishing",
+      "B6 - Operational energy use",
+      "B7 - Operational water use",
+      "B1-B7 - Entire usage phase",
+      "C1 - Reassembly",
+      "C2 - Transport to recycler",
+      "C3 - Recycling, waste treatment",
+      "C4 - Landfill",
+      "C1-C4 - Decommissioning",
+      "C2-C4 - Transport to recycler and landfill",
+      "D - Reuse",
+      "Other"
+    ];
+
+    const getLifecycleEnumValue = (displayString: string | null): string => {
+      if (!displayString) return "";
+      return displayString.split(" - ")[0];
+    };
+
+    const [query, setQuery] = useState("");
 
     return (
       <>
@@ -302,7 +342,7 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
           </table>
         </div>
 
-        {/* Add Emission button */}
+        {/* Add the Emission button */}
         <div className="mt-6">
           <Button
             onClick={() => handleOpenModal()}
@@ -385,38 +425,43 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
 
                   {formData.override_factors.map((factor, index) => (
                     <div key={index} className="flex gap-2 mb-2">
-                      <select
-                        value={factor.lifecycle_stage}
-                        onChange={(e) =>
-                          handleOverrideFactorChange(index, "name", e.target.value)
-                        }
-                        className="flex-1 p-2 border rounded-lg"
-                      >
-                        <option value="" disabled>Select lifecycle stage</option>
-                        <option value="A1">A1 - Raw material supply (and upstream production)</option>
-                        <option value="A2">A2 - Cradle-to-gate transport to factory</option>
-                        <option value="A3">A3 - Production</option>
-                        <option value="A4">A4 - Transport to final destination</option>
-                        <option value="A5">A5 - Installation</option>
-                        <option value="A1-A3">A1-A3 - Raw material supply and production</option>
-                        <option value="A4-A5">A4-A5 - Transport to final destination and installation</option>
-                        <option value="B1">B1 - Usage phase</option>
-                        <option value="B2">B2 - Maintenance</option>
-                        <option value="B3">B3 - Repair</option>
-                        <option value="B4">B4 - Replacement</option>
-                        <option value="B5">B5 - Update/upgrade, refurbishing</option>
-                        <option value="B6">B6 - Operational energy use</option>
-                        <option value="B7">B7 - Operational water use</option>
-                        <option value="B1-B7">B1-B7 - Entire usage phase</option>
-                        <option value="C1">C1 - Reassembly</option>
-                        <option value="C2">C2 - Transport to recycler</option>
-                        <option value="C3">C3 - Recycling, waste treatment</option>
-                        <option value="C4">C4 - Landfill</option>
-                        <option value="C1-C4">C1-C4 - Decommissioning</option>
-                        <option value="C2-C4">C2-C4 - Transport to recycler and landfill</option>
-                        <option value="D">D - Reuse</option>
-                        <option value="Other">Other</option>
-                      </select>
+                      <div className="relative flex-1">
+                        <Combobox
+                          value={factor.lifecycle_stage ?
+                            lifecycleOptions.find(opt => opt.startsWith(factor.lifecycle_stage)) || "" :
+                            ""}
+                          onChange={(value) => {
+                            // Extract the enum value from the selected option and store it
+                            const enumValue = getLifecycleEnumValue(value);
+                            handleOverrideFactorChange(index, "name", enumValue);
+                          }}
+                        >
+                          <div className="relative w-full cursor-default overflow-hidden rounded-lg bg-white border border-gray-300 text-left">
+                            <ComboboxInput
+                              className="w-full border-none py-2 pl-3 pr-10 text-sm leading-5 text-gray-900 focus:ring-0"
+                              displayValue={(value: string | null) => value || ""}
+                              onChange={(event) => setQuery(event.target.value)}
+                              placeholder="Select lifecycle stage"
+                            />
+                            <ComboboxButton className="absolute inset-y-0 right-0 flex items-center pr-2">
+                              <ChevronDown className="h-5 w-5 text-gray-400" aria-hidden="true" />
+                            </ComboboxButton>
+                          </div>
+                          <ComboboxOptions className="absolute z-50 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
+                            {lifecycleOptions.filter(option =>
+                              query === '' || option.toLowerCase().includes(query.toLowerCase())
+                            ).map((option) => (
+                              <ComboboxOption
+                                key={option}
+                                value={option}
+                                className="relative cursor-default select-none w-full py-2 pl-3 pr-9 data-focus:bg-green-100 data-hover:bg-gray-100"
+                              >
+                                {option}
+                              </ComboboxOption>
+                            ))}
+                          </ComboboxOptions>
+                        </Combobox>
+                      </div>
                       <input
                         type="number"
                         placeholder="Value"
@@ -474,7 +519,11 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                 >
                   Cancel
                 </Button>
-                <Button onClick={handleDelete} variant="primary">
+                <Button
+                  onClick={handleDelete}
+                  variant="primary"
+                  className="bg-red-600 hover:bg-red-700 text-white"
+                >
                   Delete
                 </Button>
               </div>

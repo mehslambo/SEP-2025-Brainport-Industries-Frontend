@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { Input } from "@headlessui/react";
 import { CircleHelp } from "lucide-react";
 
 export interface TextFieldProps {
@@ -11,7 +12,7 @@ export interface TextFieldProps {
   tooltip: string;
   required: boolean;
   error?: string;
-  onChange: (val: string) => void;
+  onFieldChange: (val: string) => void;
 }
 
 export default function TextField({
@@ -22,7 +23,7 @@ export default function TextField({
   tooltip,
   error,
   required,
-  onChange,
+  onFieldChange,
 }: TextFieldProps) {
   // keep the tooltip styling here
   const tooltipBaseClass =
@@ -43,16 +44,16 @@ export default function TextField({
           </div>
         )}
       </div>
-      <input
+      <Input
         id={name}
         name={name}
         type="text"
         value={value}
         placeholder={placeholder}
-        onChange={e => onChange(e.target.value)}
+        onChange={e => onFieldChange(e.target.value)}
         className={`mt-1 block w-full rounded-md border ${
           error ? "border-red-500" : "border-gray-300"
-        } px-3 py-2 focus:ring-green-500 focus:border-green-500`}
+        } px-3 py-2 focus:ring-green-500 focus:border-green-500 data-[focus]:border-green-500 data-[focus]:ring-green-500`}
       />
       {error && <p className="text-xs text-red-500">{error}</p>}
     </div>

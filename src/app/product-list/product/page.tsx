@@ -24,10 +24,12 @@ import Card from "@/app/components/ui/Card";
 import Button from "@/app/components/ui/Button";
 import { useRouter } from "next/navigation";
 
+// API URL from environment variables with fallback
 const URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
 console.log("API URL:", URL);
 
 export interface TabHandle {
+  /** called by parent when Save & Next is clicked */
   saveTab(): Promise<boolean>;
 }
 
@@ -40,6 +42,7 @@ export type DataPassedToTabs = {
 };
 
 export default function ProductClientPage() {
+  // ---- grab product_id from URL once on mount ----
   const [productId, setProductId] = useState<string>("");
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -48,6 +51,7 @@ export default function ProductClientPage() {
 
   const router = useRouter();
 
+  // create one ref per tab
   const productInfoRef = useRef<TabHandle | null>(null);
   const billOfMaterialsRef = useRef<TabHandle | null>(null);
   const productionEnergyRef = useRef<TabHandle | null>(null);
@@ -64,6 +68,7 @@ export default function ProductClientPage() {
     errorBannerText: string;
   };
 
+  // 1) The ordered array for rendering:
   const [tabConfig, setTabConfig] = useState<TabConfigItem[]>([
     {
       key: "productInfo",
@@ -71,7 +76,7 @@ export default function ProductClientPage() {
       label: "Product Information",
       Comp: ProductInfo,
       saved: false,
-      disabled: false,
+      disabled: false, // first tab always enabled
       errorBannerText: "",
     },
     {
@@ -80,7 +85,7 @@ export default function ProductClientPage() {
       label: "Bill of Materials",
       Comp: BillOfMaterials,
       saved: false,
-      disabled: true,
+      disabled: true, // disabled until productInfo is saved
       errorBannerText: "",
     },
     {
@@ -89,7 +94,7 @@ export default function ProductClientPage() {
       label: "Production Energy",
       Comp: ProductionEnergy,
       saved: false,
-      disabled: true,
+      disabled: true, // disabled until productInfo is saved
       errorBannerText: "",
     },
     {
@@ -98,7 +103,7 @@ export default function ProductClientPage() {
       label: "User Energy",
       Comp: UserEnergy,
       saved: false,
-      disabled: true,
+      disabled: true, // disabled until productInfo is saved
       errorBannerText: "",
     },
     {
@@ -107,7 +112,7 @@ export default function ProductClientPage() {
       label: "Transportation",
       Comp: Transportation,
       saved: false,
-      disabled: true,
+      disabled: true, // disabled until productInfo is saved
       errorBannerText: "",
     },
   ]);
@@ -130,25 +135,30 @@ export default function ProductClientPage() {
   };
 
   const onTabSaved = async () => {
-    setTabConfig(cfg => cfg.map((t, i) => (i === activeTab ? { ...t, errorBannerText: "" } : t)));
+    // Clear the error banner for the current tab
+    setTabConfig(cfg => cfg.map((t, i) => (i == activeTab ? { ...t, errorBannerText: "" } : t)));
 
+    // If it is the first tab, enable all tabs
     if (activeTab === 0) {
       setTabConfig(config => config.map(tab => ({ ...tab, disabled: false })));
     }
 
-    setTabConfig(cfg => cfg.map((t, i) => (i === activeTab ? { ...t, saved: true } : t)));
+    // set the tab to saved
+    setTabConfig(cfg => cfg.map((t, i) => (i == activeTab ? { ...t, saved: true } : t)));
 
+    // change the active tab to the next one
     setActiveTab(i => Math.min(i + 1, tabConfig.length - 1));
     return;
   };
 
   const onTabSaveError = async (errorBannerText: string) => {
     setTabConfig(cfg =>
-      cfg.map((t, i) => (i === activeTab ? { ...t, errorBannerText: errorBannerText } : t))
+      cfg.map((t, i) => (i == activeTab ? { ...t, errorBannerText: errorBannerText } : t))
     );
   };
 
   const onNext = async () => {
+    // deligate to the tab component
     switch (tabConfig[activeTab].key) {
       case "productInfo":
         await productInfoRef.current?.saveTab();
@@ -171,7 +181,7 @@ export default function ProductClientPage() {
   return (
     <Suspense fallback={<div>Loading…</div>}>
       <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <Card>
+        <Card className="overflow-visible">
           <TabGroup selectedIndex={activeTab} onChange={setActiveTab}>
             <TabList className="flex relative justify-between mb-10 px-6">
               {tabConfig.map((t, index) => (
@@ -221,9 +231,7 @@ export default function ProductClientPage() {
                     setProductId={setProductId}
                     onFieldChange={() =>
                       setTabConfig(cfg =>
-                        cfg.map((tab, i) =>
-                          i === activeTab ? { ...tab, saved: false } : tab
-                        )
+                        cfg.map((tab, i) => (i === activeTab ? { ...tab, saved: false } : tab))
                       )
                     }
                     onTabSaved={onTabSaved}
