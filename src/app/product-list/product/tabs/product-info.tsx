@@ -8,11 +8,11 @@ import { Fieldset, Legend } from "@headlessui/react";
 import DropdownField from "./components/DropdownField";
 import TextareaField from "./components/TextareaField";
 
-let _fetchedProductInfo = false;
-
 const ProductInfo = forwardRef<TabHandle, DataPassedToTabs>(
-  ({ productId, setProductId, onFieldChange, onTabSaved, onTabSaveError }, ref) => {
+  ({ productId, tabKey, mode, setProductId, onFieldChange, onTabSaved, onTabSaveError }, ref) => {
     useImperativeHandle(ref, () => ({ saveTab }));
+
+    console.log("mode", mode);
 
     const company_pk = localStorage.getItem("selected_company_id") ?? ("" as string);
     const access_token = localStorage.getItem("access_token");
@@ -56,7 +56,7 @@ const ProductInfo = forwardRef<TabHandle, DataPassedToTabs>(
       sku: "",
       reference_impact_unit: "",
       pcf_calculation_method: "",
-      is_public: true,
+      is_public: false,
     });
 
     // Errors from server: fieldName → error message
@@ -161,13 +161,9 @@ const ProductInfo = forwardRef<TabHandle, DataPassedToTabs>(
     };
 
     useEffect(() => {
-      // only fetch once ever (module var survives StrictMode remount)
-      if (!productId || _fetchedProductInfo) return;
-      _fetchedProductInfo = true;
-
       fetchProductData(productId).then(responseOk => {
         if (responseOk) {
-          onTabSaved();
+          onTabSaved(tabKey);
           console.log("Product data fetched successfully", productId);
         }
       });
@@ -187,7 +183,7 @@ const ProductInfo = forwardRef<TabHandle, DataPassedToTabs>(
           setFieldValues(data);
           return true;
         } else {
-          console.error("Failed to fetch product data", res.status);
+          console.log("Failed to fetch product data", res.status);
           return false;
         }
       } catch (err) {
@@ -213,9 +209,9 @@ const ProductInfo = forwardRef<TabHandle, DataPassedToTabs>(
 
     const handleNext = async () => {
       if (await saveTab()) {
-        onTabSaved();
+        onTabSaved(tabKey);
       } else {
-        onTabSaveError("Failed to save the current tab. Please try again.");
+        onTabSaveError(tabKey, "Failed to save the current tab. Please try again.");
       }
     };
 
@@ -236,7 +232,7 @@ const ProductInfo = forwardRef<TabHandle, DataPassedToTabs>(
 
           setProductId(data.id.toString());
 
-          onTabSaved();
+          onTabSaved(tabKey);
 
           return true;
         }

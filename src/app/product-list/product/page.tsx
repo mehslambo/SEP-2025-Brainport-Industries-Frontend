@@ -24,6 +24,11 @@ import Card from "@/app/components/ui/Card";
 import Button from "@/app/components/ui/Button";
 import { useRouter } from "next/navigation";
 
+export enum Mode {
+  ADD = "add",
+  EDIT = "edit"
+}
+
 // API URL from environment variables with fallback
 const URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
 console.log("API URL:", URL);
@@ -35,10 +40,12 @@ export interface TabHandle {
 
 export type DataPassedToTabs = {
   productId: string;
+  tabKey: string;
+  mode: Mode;
   setProductId: (id: string) => void;
   onFieldChange: () => void;
-  onTabSaved: () => void;
-  onTabSaveError: (errorBannerText: string) => void;
+  onTabSaved: (tabKey: string) => void;
+  onTabSaveError: (tabKey: string, errorBannerText: string) => void;
 };
 
 export default function ProductClientPage() {
@@ -48,6 +55,12 @@ export default function ProductClientPage() {
     const params = new URLSearchParams(window.location.search);
     setProductId(params.get("product_id") ?? "");
   }, []);
+
+  const [mode, setMode] = useState<Mode>(Mode.ADD);
+
+  useEffect(() => {
+    setMode((productId ? Mode.EDIT : Mode.ADD));
+  }, [productId]);
 
   const router = useRouter();
 
@@ -134,20 +147,18 @@ export default function ProductClientPage() {
     router.push("/product-list");
   };
 
-  const onTabSaved = async () => {
+  const onTabSaved = async (tabKey: string) => {
     // Clear the error banner for the current tab
     setTabConfig(cfg => cfg.map((t, i) => (i == activeTab ? { ...t, errorBannerText: "" } : t)));
 
     // If it is the first tab, enable all tabs
-    if (activeTab === 0) {
+    if (tabKey === "productInfo") {
       setTabConfig(config => config.map(tab => ({ ...tab, disabled: false })));
     }
 
     // set the tab to saved
-    setTabConfig(cfg => cfg.map((t, i) => (i == activeTab ? { ...t, saved: true } : t)));
+    setTabConfig(cfg => cfg.map((t, i) => (t.key == tabKey ? { ...t, saved: true } : t)));
 
-    // change the active tab to the next one
-    setActiveTab(i => Math.min(i + 1, tabConfig.length - 1));
     return;
   };
 
@@ -162,6 +173,7 @@ export default function ProductClientPage() {
     switch (tabConfig[activeTab].key) {
       case "productInfo":
         await productInfoRef.current?.saveTab();
+        // If productInfo is saved, enable the next ta
         break;
       case "billOfMaterials":
         await billOfMaterialsRef.current?.saveTab();
@@ -176,6 +188,8 @@ export default function ProductClientPage() {
         await transportationRef.current?.saveTab();
         break;
     }
+    // Move to the next tab 
+    setActiveTab(i => Math.min(i + 1, tabConfig.length - 1));
   };
 
   return (
@@ -228,6 +242,8 @@ export default function ProductClientPage() {
                   <t.Comp
                     ref={t.ref}
                     productId={productId}
+                    tabKey={t.key}
+                    mode={mode}
                     setProductId={setProductId}
                     onFieldChange={() =>
                       setTabConfig(cfg =>
@@ -259,7 +275,7 @@ export default function ProductClientPage() {
               disabled={!tabConfig.every(tab => tab.saved)}
               variant={!tabConfig.every(tab => tab.saved) ? "outline" : "primary"}
             >
-              Add Product
+              {mode == Mode.ADD ? "Add Product" : "Update Product"}
             </Button>
           </div>
         </Card>

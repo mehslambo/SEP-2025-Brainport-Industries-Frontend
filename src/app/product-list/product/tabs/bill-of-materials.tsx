@@ -9,6 +9,7 @@ import { DataPassedToTabs, TabHandle } from "../page";
 import { bomApi, LineItem } from "@/lib/api/bomApi";
 import { companyApi, Company } from "@/lib/api/companyApi";
 import { productApi, Product } from "@/lib/api/productApi";
+import { Mode } from "../page";
 
 export type Material = {
   id: number;
@@ -21,9 +22,11 @@ export type Material = {
   product_sharing_request_status: "Pending" | "Accepted" | "Rejected" | "Not requested";
 };
 
+let _dataFetched = false;
+
 const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
   (
-    { productId: productId_string, setProductId, onFieldChange, onTabSaved, onTabSaveError },
+    { productId: productId_string, tabKey, mode, setProductId, onFieldChange, onTabSaved, onTabSaveError },
     ref
   ) => {
     const [materials, setMaterials] = useState<Material[]>([]);
@@ -64,7 +67,7 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
     useImperativeHandle(ref, () => ({ saveTab }));
 
     const saveTab = async (): Promise<boolean> => {
-      onTabSaved();
+      onTabSaved(tabKey);
       return true;
     };
 
@@ -241,11 +244,11 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
 
     // Fetch all BoM data
     useEffect(() => {
-      // Only fetch when we have a valid product ID, and we're viewing the BoM tab
-      if (productId_string) {
+       if (mode == Mode.EDIT) {
         fetchBOMItems();
+        onTabSaved(tabKey);
       }
-    }, [productId_string]);
+    }, [mode]);
 
     const fetchBOMItems = async () => {
       try {
