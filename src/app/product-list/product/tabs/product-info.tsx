@@ -1,17 +1,18 @@
 "use client";
 
-import React, { forwardRef, useImperativeHandle, useState } from "react";
+import React, { forwardRef, useEffect, useImperativeHandle, useState } from "react";
 import { DataPassedToTabs, TabHandle } from "../page";
 import RadioField from "./components/RadioField";
 import TextField from "./components/TextField";
 import { Fieldset, Legend } from "@headlessui/react";
 import DropdownField from "./components/DropdownField";
+import TextareaField from "./components/TextareaField";
 
 const ProductInfo = forwardRef<TabHandle, DataPassedToTabs>(
   ({ productId, setProductId, onFieldChange, onTabSaved, onTabSaveError }, ref) => {
     useImperativeHandle(ref, () => ({ saveTab }));
 
-    const company_pk = localStorage.getItem("selected_company_id") ?? "" as string;
+    const company_pk = localStorage.getItem("selected_company_id") ?? ("" as string);
     const access_token = localStorage.getItem("access_token");
     const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
 
@@ -34,7 +35,7 @@ const ProductInfo = forwardRef<TabHandle, DataPassedToTabs>(
     type FieldKey = keyof FieldValues;
     type FieldErrors = Record<FieldKey, string>;
     type FieldPlaceholders = Partial<Record<FieldKey, string>>;
-    type FieldTooltips = FieldPlaceholders;
+    type FieldTooltips = FieldErrors;
     type FieldTypes = FieldErrors;
     type FieldTitles = FieldErrors;
     type requiredFields = Record<FieldKey, boolean>;
@@ -58,18 +59,18 @@ const ProductInfo = forwardRef<TabHandle, DataPassedToTabs>(
 
     // Errors from server: fieldName → error message
     const [fieldErrors, setFieldErrors] = useState<FieldErrors>({
-      name: "Please enter the value",
-      description: "Please enter the value",
-      manufacturer_name: "Please enter the value",
-      manufacturer_country: "Please enter the value",
-      manufacturer_city: "Please enter the value",
-      manufacturer_street: "Please enter the value",
-      manufacturer_zip_code: "Please enter the value",
-      year_of_construction: "Please enter the value",
-      family: "Please enter the value",
-      sku: "Please enter the value",
-      reference_impact_unit: "Please enter the value",
-      pcf_calculation_method: "Please enter the value",
+      name: "",
+      description: "",
+      manufacturer_name: "",
+      manufacturer_country: "",
+      manufacturer_city: "",
+      manufacturer_street: "",
+      manufacturer_zip_code: "",
+      year_of_construction: "",
+      family: "",
+      sku: "",
+      reference_impact_unit: "",
+      pcf_calculation_method: "",
       is_public: "",
     });
 
@@ -109,7 +110,7 @@ const ProductInfo = forwardRef<TabHandle, DataPassedToTabs>(
     // These don't need to be in the state, but are used for rendering
     const fieldTypes: FieldTypes = {
       name: "text",
-      description: "text",
+      description: "textarea",
       manufacturer_name: "text",
       manufacturer_country: "dropdown",
       manufacturer_city: "text",
@@ -143,18 +144,44 @@ const ProductInfo = forwardRef<TabHandle, DataPassedToTabs>(
     // These don't need to be in the state, but are used for rendering
     const requiredFields: requiredFields = {
       name: true,
-      description: false,
+      description: true,
       manufacturer_name: true,
       manufacturer_country: true,
-      manufacturer_city: false,
-      manufacturer_street: false,
-      manufacturer_zip_code: false,
+      manufacturer_city: true,
+      manufacturer_street: true,
+      manufacturer_zip_code: true,
       year_of_construction: true,
-      family: false,
+      family: true,
       sku: true,
       reference_impact_unit: true,
       pcf_calculation_method: true,
       is_public: true,
+    };
+
+    useEffect(() => {
+      // Fetch existing product data if productId is provided
+      if (productId) {
+        fetchProductData(productId);
+      }
+    }, [productId]);
+    const fetchProductData = async (productId: string) => {
+      try {
+        const res = await fetch(API_URL + `/companies/${company_pk}/products/${productId}/`, {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${access_token}`,
+          },
+        });
+        if (res.ok) {
+          const data = await res.json();
+          setFieldValues(data);
+        } else {
+          console.error("Failed to fetch product data", res.status);
+        }
+      } catch (err) {
+        console.error("Network error", err);
+      }
     };
 
     // Generic onChange
@@ -235,7 +262,7 @@ const ProductInfo = forwardRef<TabHandle, DataPassedToTabs>(
         label: fieldTitles[fieldKey],
         error: fieldErrors[fieldKey],
       };
-      
+
       switch (fieldTypes[fieldKey]) {
         case "radio":
           return (
@@ -247,7 +274,7 @@ const ProductInfo = forwardRef<TabHandle, DataPassedToTabs>(
                 { label: "Yes", value: true },
                 { label: "No", value: false },
               ]}
-              onChange={(val: boolean) =>
+              onFieldChange={(val: boolean) =>
                 handleFieldChange(fieldKey, val as FieldValues[typeof fieldKey])
               }
             />
@@ -261,7 +288,19 @@ const ProductInfo = forwardRef<TabHandle, DataPassedToTabs>(
               placeholder={placeholderTexts[fieldKey] ?? ""}
               apiUrl={API_URL}
               companyId={company_pk}
-              onChange={(val: string) =>
+              onFieldChange={(val: string) =>
+                handleFieldChange(fieldKey, val as FieldValues[typeof fieldKey])
+              }
+            />
+          );
+        case "textarea":
+          return (
+            <TextareaField
+              key={fieldKey}
+              {...common}
+              value={fieldValues[fieldKey] as string}
+              placeholder={placeholderTexts[fieldKey] ?? ""}
+              onFieldChange={(val: string) =>
                 handleFieldChange(fieldKey, val as FieldValues[typeof fieldKey])
               }
             />
@@ -276,7 +315,7 @@ const ProductInfo = forwardRef<TabHandle, DataPassedToTabs>(
               value={fieldValues[fieldKey] as string}
               placeholder={placeholderTexts[fieldKey] ?? ""}
               tooltip={tooltipTexts[fieldKey] ?? ""}
-              onChange={(val: string) =>
+              onFieldChange={(val: string) =>
                 handleFieldChange(fieldKey, val as FieldValues[typeof fieldKey])
               }
             />
@@ -298,7 +337,7 @@ const ProductInfo = forwardRef<TabHandle, DataPassedToTabs>(
             {renderField("sku")}
             {renderField("is_public")}
           </Fieldset>
-          
+
           <Fieldset className="space-y-6">
             <Legend className="text-lg font-medium text-gray-700 border-b border-gray-200 pb-2 w-full mb-4">
               Technical Specifications

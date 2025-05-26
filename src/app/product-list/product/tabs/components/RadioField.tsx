@@ -17,7 +17,7 @@ export interface RadioFieldProps {
   required: boolean;
   options: RadioOption[];
   error?: string;
-  onChange: (val: boolean) => void;
+  onFieldChange: (val: boolean) => void;
 }
 
 export default function RadioField({
@@ -28,7 +28,7 @@ export default function RadioField({
   required,
   options,
   error,
-  onChange,
+  onFieldChange,
 }: RadioFieldProps) {
   // keep the tooltip styling here
   const tooltipBaseClass =
@@ -36,10 +36,9 @@ export default function RadioField({
     "w-max max-w-xs px-3 py-1.5 text-xs text-white bg-gray-800 rounded-md " +
     "shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10";
 
-
   return (
     <div className="space-y-1">
-      <RadioGroup value={value} onChange={onChange} aria-label={label}>
+      <RadioGroup value={value} onChange={onFieldChange} aria-label={label}>
         <div className="flex items-center mb-1">
           <Label className="block text-sm font-medium text-gray-700">
             {label} {required && <span className="text-red-500">*</span>}
@@ -52,7 +51,7 @@ export default function RadioField({
           )}
         </div>
         <div className="flex space-x-6 mt-1">
-          {options.map((option) => (
+          {options.map(option => (
             <Field key={String(option.value)} className="flex items-center gap-2">
               <Radio
                 value={option.value}
@@ -65,7 +64,7 @@ export default function RadioField({
           ))}
         </div>
       </RadioGroup>
-      
+
       {error && <p className="text-xs text-red-500">{error}</p>}
     </div>
   );
