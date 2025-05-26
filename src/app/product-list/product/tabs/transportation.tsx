@@ -7,6 +7,8 @@ import { Info, Trash, Edit, Plus, X, Search, ChevronRight } from "lucide-react";
 import { DataPassedToTabs, TabHandle } from "../page";
 import { useRouter } from "next/navigation";
 import { productApi, Product } from "@/lib/api/productApi";
+import { bomApi, LineItem } from "@/lib/api/bomApi";
+import { transportEmissionApi } from "@/lib/api/transportEmissionApi";
 
 export type Material = {
   id: string;
@@ -77,6 +79,12 @@ interface TransportEmissionSchema {
   };
 }
 
+interface ReferenceEmissionFactors {
+  id: number;
+  name: string;
+  emission_factors: []
+}
+
 const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
   ({ productId, setProductId, onFieldChange, onTabSaved, onTabSaveError }, ref) => {
     const company_pk = localStorage.getItem("selected_company_id");
@@ -88,6 +96,7 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [distance, setDistance] = useState<number>(0);
     const [weight, setWeight] = useState<number>(0);
+    const [referenceEmissionFactors, setReferenceEmissionFactors] = useState<ReferenceEmissionFactors[]>([]);
     const [reference, setReference] = useState<number>(0);
     const [overrideEmissons, setOverrideEmissons] = useState<TransportOverrideFactor[]>([]);
     const [lifecycleStageChoices, setLifecycleStageChoices] = useState<LifecycleStageChoice[]>([]);
@@ -106,6 +115,7 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
         fetchBOMItems();
         fetchTransportEmissions();
         fetchLifecycleStageChoices();
+        fetchReferences();
       }
     }, [productId]);
 
@@ -119,7 +129,10 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
 
     const handleAddTransportEmission = async () => {
       if (productId) {
+        setIsModalOpen(false);
+
         
+
       }
     };
 
@@ -253,6 +266,40 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
         setLifecycleStageChoices(choices);
       } catch (err) {
         console.error("Error fetching lifecycle stages:", err);
+      }
+    };
+
+    const fetchReferences = async () => {
+      if (!productId) {
+        console.log("productId", productId);
+      }
+
+      const token = localStorage.getItem("access_token");
+      const company_pk = localStorage.getItem("selected_company_id");
+
+      try {
+        const referenceResponse = await fetch(
+          `${process.env.NEXT_PUBLIC_API_URL}/reference/transport`,
+          {
+            headers: {
+              Authorization: "Bearer " + token,
+            },
+          }
+        );
+        console.log(
+          "",
+          `${process.env.NEXT_PUBLIC_API_URL}/companies/${company_pk}/products/${productId}/emissions/transport/`
+        );
+
+        if (!referenceResponse.ok) {
+          console.error(`Failed to fetch transport emissions: ${referenceResponse.status}`);
+        }
+
+        const referenceData = (await referenceResponse.json()) as ReferenceEmissionFactors[];
+        console.log("Transport emissions fetched:", referenceData);
+        setReferenceEmissionFactors(referenceData);
+      } catch (error) {
+        console.error("Error fetching emissions items:", error);
       }
     };
 
@@ -426,25 +473,27 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
                         className="w-full p-2 border rounded-lg"
                       />
                     </div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Emission factor (reference)</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Reference emission factor</label>
+                    <select
+                      className="w-full border px-3 py-2 rounded text-sm leading-tight appearance-none"
+                      value={reference}
+                      onChange={e => setReference(Number(e.target.value))}
+                    >
+                      <option value="">Select reference emission factor</option>
+                      {referenceEmissionFactors.map(ref => (
+                        <option key={ref.id} value={ref.id}>
+                          {ref.name}
+                        </option>
+                      ))}
+                    </select>
                     <div className="relative mb-4">
-                      <input
-                        type="number"
-                        placeholder="0.5"
-                        value={reference}
-                        onChange={e => setReference(parseFloat(e.target.value))}
-                        className="w-full p-2 border rounded-lg"
-                      />
-                    </div>
-                    <div className="relative mb-4">
-                    <label className="block font-medium mb-1">
-                      Lifecycle stages (override reference values)
+                    <label className="block text-sm font-medium text-gray-700 mb-1 mt-4">
+                      Lifecycle stage
                     </label>
-
                     {/* Render each override input row */}
                     <div className="space-y-2">
                       {overrideEmissons.map((override, index) => (
-                        <div key={index} className="flex gap-2 items-center">
+                        <div key={index} className="flex flex-col md:flex-row gap-2 items-stretch md:items-center">
                           {/* Lifecycle stage select */}
                           <select
                             className="flex-1 border px-3 py-2 rounded text-sm leading-tight appearance-none"
@@ -495,7 +544,8 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
                     <div className="mt-2">
                       <Button
                         type="button"
-                        variant="secondary"
+                        variant="primary"
+                        className="flex items-center gap-2"
                         onClick={() =>
                           setOverrideEmissons([
                             ...overrideEmissons,
@@ -503,7 +553,7 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
                           ])
                         }
                       >
-                        <Plus className="w-4 h-4 mr-1" /> Add override
+                        <Plus className="w-4 h-4" /> Add override
                       </Button>
                     </div>
                   </div>              
