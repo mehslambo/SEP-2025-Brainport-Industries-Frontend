@@ -4,17 +4,12 @@ import Card from "../components/ui/Card";
 import Button from "../components/ui/Button";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  Edit,
-  Info,
-  Trash,
-  FileDown
-} from "lucide-react";
+import { Edit, Info, Trash, FileDown } from "lucide-react";
 import Link from "next/link";
 import { useAuth } from "../context/AuthContext";
 import LoadingSkeleton from "../components/ui/LoadingSkeleton";
 import Modal from "../components/ui/PopupModal";
-// import ExportModal from "../components/ui/ExportModal"; 
+// import ExportModal from "../components/ui/ExportModal";
 import ReactMarkdown from "react-markdown";
 
 // Types
@@ -50,7 +45,7 @@ export default function ProductListPage() {
   const [error, setError] = useState("");
 
   // UI modes
-  const [editMode, setEditMode] = useState(false);            // AI-selection toggle
+  const [editMode, setEditMode] = useState(false); // AI-selection toggle
 
   // Export
   const [showExportModal, setShowExportModal] = useState(false);
@@ -76,7 +71,7 @@ export default function ProductListPage() {
     }
   };
 
-  // Init 
+  // Init
   useEffect(() => {
     if (typeof window === "undefined") return;
 
@@ -103,15 +98,14 @@ export default function ProductListPage() {
         return;
       }
 
-      const searchParam =
-        query.length >= 4 ? `?search=${encodeURIComponent(query)}` : "";
+      const searchParam = query.length >= 4 ? `?search=${encodeURIComponent(query)}` : "";
       const url = `${process.env.NEXT_PUBLIC_API_URL}/companies/${companyId}/products${searchParam}`;
 
       const res = await fetch(url, {
         headers: {
           Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json"
-        }
+          "Content-Type": "application/json",
+        },
       });
 
       if (!res.ok) throw new Error("Failed to fetch products");
@@ -156,13 +150,10 @@ export default function ProductListPage() {
         return;
       }
 
-      await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/companies/${company_pk}/products/${id}/`,
-        {
-          method: "DELETE",
-          headers: { Authorization: `Bearer ${token}` }
-        }
-      );
+      await fetch(`${process.env.NEXT_PUBLIC_API_URL}/companies/${company_pk}/products/${id}/`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token}` },
+      });
 
       setProducts(prev => prev.filter(p => p.id !== id));
     } catch (e) {
@@ -172,6 +163,7 @@ export default function ProductListPage() {
 
   const handleEdit = (id: string) => {
     // TODO: implement
+    router.push(`/product-list/product?product_id=${id}`);
   };
 
   // Export workflow
@@ -197,21 +189,18 @@ export default function ProductListPage() {
     try {
       setAiModalStep("loading");
 
-      const res = await fetch(
-        `${API_URL}/companies/${company}/products/${productId}/ai/`,
-        {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            product_id: productId,
-            user_prompt:
-              "Please analyze this product and suggest solutions to reduce carbon footprint. (in 150 words)"
-          })
-        }
-      );
+      const res = await fetch(`${API_URL}/companies/${company}/products/${productId}/ai/`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          product_id: productId,
+          user_prompt:
+            "Please analyze this product and suggest solutions to reduce carbon footprint. (in 150 words)",
+        }),
+      });
 
       const data = await res.json();
       const product = products.find(p => p.id === productId);
@@ -242,7 +231,7 @@ export default function ProductListPage() {
     currentPage * rowsPerPage
   );
 
-  // Early UI states 
+  // Early UI states
   if (isLoading) {
     return (
       <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -308,11 +297,7 @@ export default function ProductListPage() {
         />
       </div>
 
-      {error && (
-        <div className="mb-4 p-3 bg-red-100 text-red-800 rounded-md">
-          {error}
-        </div>
-      )}
+      {error && <div className="mb-4 p-3 bg-red-100 text-red-800 rounded-md">{error}</div>}
 
       {/* Table card */}
       <Card className="p-4">
@@ -563,8 +548,8 @@ export default function ProductListPage() {
             aiModalStep === "confirm"
               ? "Send product data to AI?"
               : aiModalStep === "loading"
-              ? "Generating AI Advice..."
-              : `AI Advice for ${pendingProductName}`
+                ? "Generating AI Advice..."
+                : `AI Advice for ${pendingProductName}`
           }
           onClose={() => {
             setAiModalStep(null);
@@ -577,12 +562,10 @@ export default function ProductListPage() {
             <>
               <p className="text-sm text-gray-800 whitespace-pre-line">
                 You're about to request AI-generated recommendations for:
-                <strong> {pendingProductName} </strong>.
-                {"\n\n"}
-                By pressing <strong>Send to AI</strong>, you agree to share this
-                product's manufacturing and supply-chain information with our AI
-                system to generate advice. No personal or sensitive data will be
-                shared.
+                <strong> {pendingProductName} </strong>.{"\n\n"}
+                By pressing <strong>Send to AI</strong>, you agree to share this product's
+                manufacturing and supply-chain information with our AI system to generate advice. No
+                personal or sensitive data will be shared.
               </p>
               <div className="mt-4 flex justify-end gap-2">
                 <Button
@@ -602,9 +585,7 @@ export default function ProductListPage() {
           {aiModalStep === "loading" && (
             <div className="flex flex-col items-center justify-center py-8">
               <div className="animate-spin h-8 w-8 border-4 border-blue-500 border-t-transparent rounded-full mb-4" />
-              <p className="text-sm text-gray-600">
-                AI is thinking, please wait...
-              </p>
+              <p className="text-sm text-gray-600">AI is thinking, please wait...</p>
             </div>
           )}
 
