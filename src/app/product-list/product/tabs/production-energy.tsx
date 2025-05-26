@@ -3,6 +3,7 @@
 import React, { forwardRef, useImperativeHandle, useState, useEffect } from "react";
 import { DataPassedToTabs, TabHandle } from "../page";
 import { productionEnergyApi, ProductionEnergyEmission, EmissionOverrideFactor } from "@/lib/api/productionEmissionApi";
+import { EmissionReference, emissionReferenceApi } from "@/lib/api/emissionReferenceApi";
 import Card from "@/app/components/ui/Card";
 import Button from "@/app/components/ui/Button";
 import { Plus, Trash, Edit, X, AlertCircle, ChevronDown } from "lucide-react";
@@ -32,6 +33,9 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
     });
     const [deletingEmissionId, setDeletingEmissionId] = useState<number | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [references, setReferences] = useState<EmissionReference[]>([]);
+    const [referenceQuery, setReferenceQuery] = useState("");
+    const [query, setQuery] = useState("");
 
     const company_pk_string = localStorage.getItem("selected_company_id");
     if (!company_pk_string) {
@@ -225,7 +229,19 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
       return displayString.split(" - ")[0];
     };
 
-    const [query, setQuery] = useState("");
+    useEffect(() => {
+      const fetchReferences = async () => {
+        try {
+          const data = await emissionReferenceApi.getAllProductionEnergyReferences();
+          setReferences(data);
+        } catch (error) {
+          console.error("Error fetching references:", error);
+        }
+      };
+
+      fetchReferences();
+    }, []);
+
 
     return (
       <>
@@ -266,13 +282,9 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                   {emission.reference && (
                     <>
                       <div className="text-gray-500">Reference:</div>
-                      <div>{emission.reference}</div>
-                    </>
-                  )}
-                  {emission.created_at && (
-                    <>
-                      <div className="text-gray-500">Created:</div>
-                      <div>{new Date(emission.created_at).toLocaleDateString()}</div>
+                      <div>
+                        {references.find(ref => ref.id === emission.reference)?.name || emission.reference}
+                      </div>
                     </>
                   )}
                 </div>
@@ -289,7 +301,6 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
               <th className="p-2">ID</th>
               <th className="p-2">Energy Consumption (kWh)</th>
               <th className="p-2">Reference</th>
-              <th className="p-2">Created</th>
               <th className="p-2">Actions</th>
             </tr>
             </thead>
@@ -311,11 +322,11 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                 <tr key={emission.id} className="border-b hover:bg-gray-50">
                   <td className="p-2">{emission.id}</td>
                   <td className="p-2">{emission.energy_consumption}</td>
-                  <td className="p-2">{emission.reference || "—"}</td>
                   <td className="p-2">
-                    {emission.created_at
-                      ? new Date(emission.created_at).toLocaleDateString()
-                      : "—"}
+                    {emission.reference
+                      ? references.find(ref => ref.id === emission.reference)?.name || emission.reference
+                      : "—"
+                    }
                   </td>
                   <td className="p-2">
                     <div className="flex space-x-2">
@@ -396,23 +407,53 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                     htmlFor="reference"
                     className="block text-sm font-medium text-gray-700 mb-1"
                   >
-                    Reference (optional)
+                    Reference
                   </label>
-                  <input
-                    type="number"
-                    id="reference"
-                    value={formData.reference}
-                    onChange={(e) =>
-                      setFormData({ ...formData, reference: e.target.value })
-                    }
-                    className="w-full p-2 border rounded-lg"
-                  />
+                  <Combobox
+                    value={formData.reference ? references.find(ref => ref.id.toString() === formData.reference)?.name || "" : ""}
+                    onChange={(value: string | null) => {
+                      if (!value) {
+                        setFormData({ ...formData, reference: "" });
+                        return;
+                      }
+                      const selected = references.find(ref => ref.name === value);
+                      setFormData({
+                        ...formData,
+                        reference: selected ? selected.id.toString() : ""
+                      });
+                    }}
+                  >
+                    <div className="relative w-full cursor-default overflow-hidden rounded-lg bg-white border border-gray-300 text-left">
+                      <ComboboxInput
+                        className="w-full border-none py-2 pl-3 pr-10 text-sm leading-5 text-gray-900 focus:ring-0"
+                        displayValue={(value: string) => value}
+                        onChange={(event) => setReferenceQuery(event.target.value)}
+                        placeholder="Select a reference"
+                      />
+                      <ComboboxButton className="absolute inset-y-0 right-0 flex items-center pr-2">
+                        <ChevronDown className="h-5 w-5 text-gray-400" aria-hidden="true" />
+                      </ComboboxButton>
+                    </div>
+                    <ComboboxOptions className="absolute z-50 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
+                      {references
+                        .filter(ref => referenceQuery === '' || ref.name.toLowerCase().includes(referenceQuery.toLowerCase()))
+                        .map((ref) => (
+                          <ComboboxOption
+                            key={ref.id}
+                            value={ref.name}
+                            className="relative cursor-default select-none w-full py-2 pl-3 pr-9 data-focus:bg-green-100 data-hover:bg-gray-100"
+                          >
+                            {ref.name}
+                          </ComboboxOption>
+                        ))}
+                    </ComboboxOptions>
+                  </Combobox>
                 </div>
 
                 <div>
                   <div className="flex justify-between items-center mb-2">
                     <label className="block text-sm font-medium text-gray-700">
-                      Override Factors (optional)
+                      Override Factors
                     </label>
                     <button
                       type="button"
