@@ -326,94 +326,182 @@ export default function ProductListPage() {
           <p className="text-red-500">{error}</p>
         ) : (
           <>
-            <table className="min-w-full table-auto text-xl">
-              <thead>
-                <tr className="text-left border-b">
-                  <th className="p-2">Manufacturer</th>
-                  <th className="p-2">Product name</th>
-                  <th className="p-2">SKU</th>
-                  <th className="p-2">Status</th>
-                  <th className="p-2">PCF calculation method</th>
-                  <th className="p-2">PCF</th>
-                  <th className="p-2">Actions</th>
-                </tr>
-              </thead>
+            {/* Desktop and tablet table */}
+            <div className="hidden sm:block overflow-x-auto">
+              <table className="min-w-full table-auto text-base">
+                <thead>
+                  <tr className="text-left border-b">
+                    <th className="p-2">Manufacturer</th>
+                    <th className="p-2">Product name</th>
+                    <th className="p-2">SKU</th>
+                    <th className="p-2">Status</th>
+                    <th className="p-2">PCF calculation method</th>
+                    <th className="p-2">PCF</th>
+                    <th className="p-2">Actions</th>
+                  </tr>
+                </thead>
 
-              <tbody className="text-xl">
-                {paginatedProducts.map(product => (
-                  <tr
-                    key={product.id}
-                    className={`border-b hover:bg-gray-50 cursor-${
-                      editMode ? "pointer" : "default"
-                    } ${editMode ? "opacity-50 hover:opacity-100" : ""}`}
-                    onClick={() => handleProductClick(product.id)}
-                  >
-                    <td className="p-2">{product.manufacturer_name}</td>
-                    <td className="p-2">{product.name}</td>
-                    <td className="p-2">{product.sku}</td>
-                    <td className="p-2">
-                      <span
-                        className={`text-xs font-medium px-2 py-1 rounded ${getStatusColor(
-                          product.status
-                        )}`}
-                      >
-                        {product.status}
-                      </span>
-                    </td>
-                    <td className="p-2">{product.pcf_calculation_method}</td>
-                    <td className="p-2 flex items-center gap-1">
+                <tbody className="text-base">
+                  {paginatedProducts.map(product => (
+                    <tr
+                      key={product.id}
+                      className={`border-b hover:bg-gray-50 cursor-${
+                        editMode ? "pointer" : "default"
+                      } ${editMode ? "opacity-50 hover:opacity-100" : ""}`}
+                      onClick={() => handleProductClick(product.id)}
+                    >
+                      <td className="p-2">{product.manufacturer_name}</td>
+                      <td className="p-2">{product.name}</td>
+                      <td className="p-2">{product.sku}</td>
+                      <td className="p-2">
+                        <span
+                          className={`text-xs font-medium px-2 py-1 rounded ${getStatusColor(
+                            product.status
+                          )}`}
+                        >
+                          {product.status}
+                        </span>
+                      </td>
+                      <td className="p-2">{product.pcf_calculation_method}</td>
+                      <td className="p-2 flex items-center gap-1">
+                        {product.emission_total}
+                        <Info className="w-4 h-4 text-gray-400" />
+                      </td>
+                      <td className="p-2">
+                        <div className="flex items-center gap-2">
+                          {/* Export */}
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="flex items-center gap-1 text-xs"
+                            onClick={e => handleExportClick(product, e)}
+                          >
+                            <FileDown className="w-3 h-3" />
+                            Export
+                          </Button>
+
+                          {/* Edit / delete shortcuts (stop row click) */}
+                          <button
+                            onClick={e => {
+                              e.stopPropagation();
+                              handleEdit(product.id);
+                            }}
+                            className="p-1 hover:bg-gray-100 rounded-full"
+                          >
+                            <Edit className="w-4 h-4 text-blue-500" />
+                          </button>
+                          <button
+                            onClick={e => {
+                              e.stopPropagation();
+                              handleDelete(product.id);
+                            }}
+                            className="p-1 hover:bg-gray-100 rounded-full"
+                          >
+                            <Trash className="w-4 h-4 text-red-500" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+
+                  {/* Empty state */}
+                  {paginatedProducts.length === 0 && !dataLoading && (
+                    <tr>
+                      <td colSpan={7} className="text-center text-gray-500 py-4">
+                        {searchQuery.length > 0 && searchQuery.length < 4
+                          ? "Please enter at least 4 characters to search."
+                          : "No products found."}
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Phone only stacked list  */}
+            <div className="sm:hidden space-y-4">
+              {paginatedProducts.map(product => (
+                <div
+                  key={product.id}
+                  className="border rounded-md p-4 shadow-sm hover:bg-gray-50 cursor-pointer"
+                  onClick={() => handleProductClick(product.id)}
+                >
+                  <div className="flex justify-between text-sm mb-1">
+                    <span className="font-semibold">Manufacturer</span>
+                    <span>{product.manufacturer_name}</span>
+                  </div>
+                  <div className="flex justify-between text-sm mb-1">
+                    <span className="font-semibold">Product</span>
+                    <span>{product.name}</span>
+                  </div>
+                  <div className="flex justify-between text-sm mb-1">
+                    <span className="font-semibold">SKU</span>
+                    <span>{product.sku}</span>
+                  </div>
+                  <div className="flex justify-between text-sm mb-1">
+                    <span className="font-semibold">Status</span>
+                    <span
+                      className={`px-2 py-0.5 rounded text-xs ${getStatusColor(
+                        product.status
+                      )}`}
+                    >
+                      {product.status}
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-sm mb-1">
+                    <span className="font-semibold">PCF method</span>
+                    <span>{product.pcf_calculation_method}</span>
+                  </div>
+                  <div className="flex justify-between text-sm mb-3">
+                    <span className="font-semibold">PCF</span>
+                    <span className="flex items-center gap-1">
                       {product.emission_total}
                       <Info className="w-4 h-4 text-gray-400" />
-                    </td>
-                    <td className="p-2">
-                      <div className="flex items-center gap-2">
-                        {/* Export */}
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          className="flex items-center gap-1 text-xs"
-                          onClick={e => handleExportClick(product, e)}
-                        >
-                          <FileDown className="w-3 h-3" />
-                          Export
-                        </Button>
+                    </span>
+                  </div>
 
-                        {/* Edit / delete shortcuts (stop row click) */}
-                        <button
-                          onClick={e => {
-                            e.stopPropagation();
-                            handleEdit(product.id);
-                          }}
-                          className="p-1 hover:bg-gray-100 rounded-full"
-                        >
-                          <Edit className="w-4 h-4 text-blue-500" />
-                        </button>
-                        <button
-                          onClick={e => {
-                            e.stopPropagation();
-                            handleDelete(product.id);
-                          }}
-                          className="p-1 hover:bg-gray-100 rounded-full"
-                        >
-                          <Trash className="w-4 h-4 text-red-500" />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                  {/* Actions */}
+                  <div className="flex justify-end gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="flex items-center gap-1 text-xs"
+                      onClick={e => handleExportClick(product, e)}
+                    >
+                      <FileDown className="w-3 h-3" />
+                      Export
+                    </Button>
+                    <button
+                      onClick={e => {
+                        e.stopPropagation();
+                        handleEdit(product.id);
+                      }}
+                      className="p-1 hover:bg-gray-100 rounded-full"
+                    >
+                      <Edit className="w-4 h-4 text-blue-500" />
+                    </button>
+                    <button
+                      onClick={e => {
+                        e.stopPropagation();
+                        handleDelete(product.id);
+                      }}
+                      className="p-1 hover:bg-gray-100 rounded-full"
+                    >
+                      <Trash className="w-4 h-4 text-red-500" />
+                    </button>
+                  </div>
+                </div>
+              ))}
 
-                {/* Empty state */}
-                {paginatedProducts.length === 0 && !dataLoading && (
-                  <tr>
-                    <td colSpan={7} className="text-center text-gray-500 py-4">
-                      {searchQuery.length > 0 && searchQuery.length < 4
-                        ? "Please enter at least 4 characters to search."
-                        : "No products found."}
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
+              {/* Mobile empty-state */}
+              {paginatedProducts.length === 0 && !dataLoading && (
+                <p className="text-center text-gray-500">
+                  {searchQuery.length > 0 && searchQuery.length < 4
+                    ? "Please enter at least 4 characters to search."
+                    : "No products found."}
+                </p>
+              )}
+            </div>
 
             {/* Pagination */}
             {products.length > 0 && (
