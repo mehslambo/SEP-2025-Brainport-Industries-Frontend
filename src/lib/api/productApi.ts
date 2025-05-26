@@ -42,7 +42,8 @@ export const productApi = {
     ),
 
   // Get a specific product
-  getProduct: (companyId: string, productId: string) => apiRequest<Product>(`/companies/${companyId}/products/${productId}/`),
+  getProduct: (companyId: string, productId: string) =>
+    apiRequest<Product>(`/companies/${companyId}/products/${productId}/`),
 
   // Create a new product
   createProduct: (companyId: string, data: ProductCreateData) =>
