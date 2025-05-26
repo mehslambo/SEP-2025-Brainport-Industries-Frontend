@@ -6,6 +6,8 @@ export interface ProductionEnergyEmission {
   reference?: number | null;
   override_factors?: EmissionOverrideFactor[];
   line_items?: number[];
+  created_at?: string;
+  updated_at?: string;
 }
 
 export interface EmissionOverrideFactor {
