@@ -105,8 +105,12 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
 
     const handleSubmit = async () => {
       const energyConsumption = parseFloat(formData.energy_consumption);
-      if (isNaN(energyConsumption) || energyConsumption < 0) {
-        alert("Please enter a valid energy consumption value (must be 0 or greater)");
+      if (isNaN(energyConsumption) || energyConsumption < 1) {
+        alert("Please enter a valid energy consumption value (must be 1 or greater)");
+        return;
+      }
+      if (formData.override_factors.some(factor => factor.lifecycle_stage === "" || isNaN(factor.co_2_emission_factor))) {
+        alert("Please fill in all override factor fields correctly.");
         return;
       }
 
@@ -169,7 +173,7 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
     const handleAddOverrideFactor = () => {
       setFormData({
         ...formData,
-        override_factors: [...formData.override_factors, { lifecycle_stage: "", co_2_emission_factor: 0 }]
+        override_factors: [...formData.override_factors, { lifecycle_stage: "", co_2_emission_factor: 1 }]
       });
     };
 
@@ -299,8 +303,8 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
             <thead>
             <tr className="text-left border-b">
               <th className="p-2">ID</th>
-              <th className="p-2">Energy Consumption (kWh)</th>
               <th className="p-2">Reference</th>
+              <th className="p-2">Energy Consumption (kWh)</th>
               <th className="p-2">Actions</th>
             </tr>
             </thead>
@@ -321,13 +325,13 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
               emissions.map((emission) => (
                 <tr key={emission.id} className="border-b hover:bg-gray-50">
                   <td className="p-2">{emission.id}</td>
-                  <td className="p-2">{emission.energy_consumption}</td>
                   <td className="p-2">
                     {emission.reference
                       ? references.find(ref => ref.id === emission.reference)?.name || emission.reference
                       : "—"
                     }
                   </td>
+                  <td className="p-2">{emission.energy_consumption}</td>
                   <td className="p-2">
                     <div className="flex space-x-2">
                       <button
@@ -510,6 +514,7 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                         onChange={(e) =>
                           handleOverrideFactorChange(index, "value", e.target.value)
                         }
+                        min={1}
                         className="w-24 p-2 border rounded-lg"
                       />
                       <button
