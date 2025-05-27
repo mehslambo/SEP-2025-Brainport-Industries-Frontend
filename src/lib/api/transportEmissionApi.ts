@@ -26,6 +26,27 @@ export interface UpdateTransportEmission {
   override_factors?: OverrideFactor[];
 }
 
+export interface TransportEmissionSchema {
+  actions: {
+    POST: {
+      override_factors?: {
+        child?: {
+          children?: {
+            lifecycle_stage?: {
+              choices: LifecycleStageChoice[];
+            };
+          };
+        };
+      };
+    };
+  };
+}
+
+interface LifecycleStageChoice {
+  value: string;
+  display_name: string;
+}
+
 export const transportEmissionApi = {
   getAllTransportEmissions: (company_id: number, product_id: number) =>
     apiRequest<TransportEmission[]>(
@@ -53,6 +74,14 @@ export const transportEmissionApi = {
       `/companies/${company_id}/products/${product_id}/emissions/transport/${emission_id}/`,
       {
         method: "GET",
+      }
+    ),
+  
+  getTransportEmissionOptions: (company_id: number, product_id: number) =>
+    apiRequest<TransportEmissionSchema>(
+      `/companies/${company_id}/products/${product_id}/emissions/transport/`,
+      {
+        method: "OPTIONS",
       }
     ),
 

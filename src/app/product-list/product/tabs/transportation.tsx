@@ -5,13 +5,15 @@ import Card from "@/app/components/ui/Card";
 import Button from "@/app/components/ui/Button";
 import DropdownFieldGeneric from "./components/DropDownFieldGeneric";
 import NumberField from "./components/NumberField";
-import { Info, Trash, Edit, Plus, X, Search, ChevronRight } from "lucide-react";
+import { Trash, Edit, Plus, X } from "lucide-react";
 import { DataPassedToTabs, TabHandle } from "../page";
 import { Mode } from "../enums";
 import { useRouter } from "next/navigation";
 import { productApi, Product } from "@/lib/api/productApi";
 import { bomApi, LineItem } from "@/lib/api/bomApi";
-import { transportEmissionApi, CreateTransportEmission, TransportEmission } from "@/lib/api/transportEmissionApi";
+import { 
+  transportEmissionApi, CreateTransportEmission, TransportEmission, TransportEmissionSchema 
+} from "@/lib/api/transportEmissionApi";
 import { OverrideFactor, LifecycleStage } from "@/lib/api/materialEmissionApi";
 import { emissionReferenceApi, EmissionReference } from "@/lib/api/emissionReferenceApi";
 
@@ -39,27 +41,6 @@ interface BomLineItem {
   quantity: number;
   line_item_product: LineItemProduct;
   parent_product: number;
-}
-
-interface LifecycleStageChoice {
-  value: string;
-  display_name: string;
-}
-
-interface TransportEmissionSchema {
-  actions: {
-    POST: {
-      override_factors?: {
-        child?: {
-          children?: {
-            lifecycle_stage?: {
-              choices: LifecycleStageChoice[];
-            };
-          };
-        };
-      };
-    };
-  };
 }
 
 const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
@@ -208,23 +189,11 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
           router.push("/login");
           return;
         }
-
-        const res = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/companies/${companyPk}/products/${productId}/emissions/transport/`,
-          {
-            method: "OPTIONS",
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          },
-        );
-
-        if (!res.ok) {
-          console.error("Failed to fetch lifecycle stages");
-          return;
-        }
-
-        const schema = (await res.json()) as TransportEmissionSchema;
+                
+        const schema = await transportEmissionApi.getTransportEmissionOptions(
+          Number(companyPk),
+          Number(productId)
+        ) as TransportEmissionSchema;
 
         let choices =
           schema?.actions?.POST?.override_factors?.child?.children?.lifecycle_stage
@@ -396,7 +365,7 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
                     onClick={() => setIsModalOpen(false)}
                     className="p-1 rounded-full hover:bg-gray-100"
                   >
-                    <X className="w-5 h-5" />
+                    <Trash className="w-5 h-5" />
                   </button>
                 </div>
 
