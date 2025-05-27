@@ -3,13 +3,17 @@
 import React, { forwardRef, useImperativeHandle, useState, useEffect } from "react";
 import Card from "@/app/components/ui/Card";
 import Button from "@/app/components/ui/Button";
+import DropdownFieldGeneric from "./components/DropDownFieldGeneric";
+import NumberField from "./components/NumberField";
 import { Info, Trash, Edit, Plus, X, Search, ChevronRight } from "lucide-react";
 import { DataPassedToTabs, TabHandle } from "../page";
+import { Mode } from "../enums";
 import { useRouter } from "next/navigation";
 import { productApi, Product } from "@/lib/api/productApi";
 import { bomApi, LineItem } from "@/lib/api/bomApi";
 import { transportEmissionApi, CreateTransportEmission, TransportEmission } from "@/lib/api/transportEmissionApi";
 import { OverrideFactor, LifecycleStage } from "@/lib/api/materialEmissionApi";
+import { emissionReferenceApi, EmissionReference } from "@/lib/api/emissionReferenceApi";
 
 export type Material = {
   id: string;
@@ -58,17 +62,8 @@ interface TransportEmissionSchema {
   };
 }
 
-interface ReferenceEmissionFactors {
-  id: number;
-  name: string;
-  emission_factors: []
-}
-
 const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
-  (
-    { productId, setProductId, onFieldChange, onTabSaved, onTabSaveError },
-    ref
-  ): React.ReactElement => {
+  ({ productId, tabKey, mode, setProductId, onFieldChange }, ref) => {
     const company_pk = localStorage.getItem("selected_company_id");
     const access_token = localStorage.getItem("access_token");
     const [isLoading, setIsLoading] = useState(false);
@@ -78,22 +73,26 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [distance, setDistance] = useState<number>(0);
     const [weight, setWeight] = useState<number>(0);
-    const [referenceEmissionFactors, setReferenceEmissionFactors] = useState<ReferenceEmissionFactors[]>([]);
+    const [referenceEmissionFactors, setReferenceEmissionFactors] = useState<EmissionReference[]>([]);
     const [reference, setReference] = useState<number>(0);
     const [overrideEmissons, setOverrideEmissons] = useState<OverrideFactor[]>([]);
     const [lifecycleStageChoices, setLifecycleStageChoices] = useState<LifecycleStageChoice[]>([]);
 
-    useImperativeHandle(ref, () => ({ saveTab }));
+    useImperativeHandle(ref, () => ({ saveTab, updateTab }));
 
-    const saveTab = async (): Promise<boolean> => {
-      onTabSaved();
-      return true;
+    const saveTab = async (): Promise<string> => {
+      return "";
     };
+
+    const updateTab = async (): Promise<string> => {
+      return "";
+    };
+
 
     // Fetch all BoM data
     useEffect(() => {
       // Only fetch when we have a valid product ID
-      if (productId) {
+      if (mode == Mode.EDIT) {
         fetchBOMItems();
         fetchTransportEmissions();
         fetchLifecycleStageChoices();
@@ -131,7 +130,6 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
         await fetchTransportEmissions();        // refresh list
       } catch (err) {
         console.error("Failed to add transport emission:", err);
-        onTabSaveError?.("Could not create transport emission");
       }
     };
 
@@ -142,15 +140,15 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
       }
 
       try {
-        const companyId  = Number(localStorage.getItem("selected_company_id"));
-        const lineItems  = await bomApi.getAllLineItems(companyId, Number(productId));
+        const companyId = Number(localStorage.getItem("selected_company_id"));
+        const lineItems = await bomApi.getAllLineItems(companyId, Number(productId));
         console.log("BOM items fetched:", lineItems);
 
         const transformed: Material[] = lineItems.map(item => ({
-          id            : item.id.toString(),
-          productName   : item.line_item_product.name,
-          supplierName  : item.line_item_product.manufacturer ?? "Unknown",
-          quantity      : item.quantity,
+          id: item.id.toString(),
+          productName: item.line_item_product.name,
+          supplierName: item.line_item_product.manufacturer ?? "Unknown",
+          quantity: item.quantity,
           emission_total: Number(
             (item.line_item_product.emmision_total * item.quantity).toFixed(2)
           ),
@@ -174,12 +172,12 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
           Number(productId)
         );
 
-        setTransportEmissions(data);  
+        setTransportEmissions(data);
       } catch (error) {
         console.error("Error fetching emissions items:", error);
       }
     };
-    
+
     interface LifecycleStageChoice {
       value: string;
       display_name: string;
@@ -203,7 +201,7 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
 
     const fetchLifecycleStageChoices = async (): Promise<void> => {
       try {
-        const token     = localStorage.getItem("access_token");
+        const token = localStorage.getItem("access_token");
         const companyPk = localStorage.getItem("selected_company_id");
 
         if (!token || !companyPk) {
@@ -214,7 +212,7 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
         const res = await fetch(
           `${process.env.NEXT_PUBLIC_API_URL}/companies/${companyPk}/products/${productId}/emissions/transport/`,
           {
-            method : "OPTIONS",
+            method: "OPTIONS",
             headers: {
               Authorization: `Bearer ${token}`,
             },
@@ -247,24 +245,7 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
       const company_pk = localStorage.getItem("selected_company_id");
 
       try {
-        const referenceResponse = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/reference/transport`,
-          {
-            headers: {
-              Authorization: "Bearer " + token,
-            },
-          }
-        );
-        console.log(
-          "",
-          `${process.env.NEXT_PUBLIC_API_URL}/companies/${company_pk}/products/${productId}/emissions/transport/`
-        );
-
-        if (!referenceResponse.ok) {
-          console.error(`Failed to fetch transport emissions: ${referenceResponse.status}`);
-        }
-
-        const referenceData = (await referenceResponse.json()) as ReferenceEmissionFactors[];
+        const referenceData = await emissionReferenceApi.getAllTransportReferences();
         console.log("Transport emissions fetched:", referenceData);
         setReferenceEmissionFactors(referenceData);
       } catch (error) {
@@ -405,7 +386,7 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
         </div>
         {/* Add Transport Emission Modal */}
         {isModalOpen && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-20">
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-1000">
             <Card className="w-11/12 max-w-2xl">
               <div>
                 {/* Header with title and close button */}
@@ -422,110 +403,120 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
                 {/* Content */}
                 {
                   <div className="mb-4">
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Distance</label>
+                    <NumberField
+                      name="distance"
+                      label="Distance"
+                      value={distance}
+                      placeholder="100"
+                      required={true}
+                      step={1}
+                      onFieldChange={setDistance}
+                    />
+                    <NumberField
+                      name="weight"
+                      label="Weight"
+                      value={weight}
+                      placeholder="1"
+                      required={true}
+                      onFieldChange={setWeight}
+                    />
+                    <DropdownFieldGeneric
+                      name="reference"
+                      label="Reference Emission Factor"
+                      value={reference?.toString() || ""}
+                      required={true}
+                      placeholder="Select reference emission factor"
+                      options={
+                        referenceEmissionFactors.map(ref => ({
+                          value: String(ref.id),
+                          display_name: ref.name,
+                        }))
+                      }
+                      onFieldChange={(val: string) => setReference(val ? Number(val) : 0)}
+                      dropdownMaxHeight="max-h-[160px]"
+                    />
                     <div className="relative mb-4">
-                      <input
-                        type="number"
-                        placeholder="100"
-                        value={distance}
-                        onChange={e => setDistance(parseFloat(e.target.value))}
-                        className="w-full p-2 border rounded-lg"
-                      />
-                    </div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Weight</label>
-                    <div className="relative mb-4">
-                      <input
-                        type="number"
-                        placeholder="1"
-                        value={weight}
-                        onChange={e => setWeight(parseFloat(e.target.value))}
-                        className="w-full p-2 border rounded-lg"
-                      />
-                    </div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Reference emission factor</label>
-                    <select
-                      className="w-full border px-3 py-2 rounded text-sm leading-tight appearance-none"
-                      value={reference}
-                      onChange={e => setReference(Number(e.target.value))}
-                    >
-                      <option value="">Select reference emission factor</option>
-                      {referenceEmissionFactors.map(ref => (
-                        <option key={ref.id} value={ref.id}>
-                          {ref.name}
-                        </option>
-                      ))}
-                    </select>
-                    <div className="relative mb-4">
-                    <label className="block text-sm font-medium text-gray-700 mb-1 mt-4">
-                      Lifecycle stage
-                    </label>
-                    {/* Render each override input row */}
-                    <div className="space-y-2">
-                      {overrideEmissons.map((override, index) => (
-                        <div key={index} className="flex flex-col md:flex-row gap-2 items-stretch md:items-center">
-                          {/* Lifecycle stage select */}
-                          <select
-                            className="flex-1 border px-3 py-2 rounded text-sm leading-tight appearance-none"
-                            value={override.lifecycle_stage}
-                            onChange={(e) => {
-                              const updated = [...overrideEmissons];
-                              updated[index].lifecycle_stage = e.target.value as LifecycleStage;
-                              setOverrideEmissons(updated);
-                            }}
+                      <label className="block text-sm font-medium text-gray-700 mb-1 mt-4">
+                        Override reference emissions
+                      </label>
+                      {/* Render each override input row */}
+                      <div className="space-y-2">
+                        {overrideEmissons.map((override, index) => (
+                          <div
+                            key={index}
+                            className="flex flex-col md:flex-row gap-2 items-end md:items-center"
                           >
-                            {lifecycleStageChoices.map(({ value, display_name }) => (
-                              <option key={value} value={value}>
-                                {display_name}
-                              </option>
-                            ))}
-                          </select>
+                            {/* Lifecycle stage dropdown */}
+                            <div className="flex-1">
+                              <DropdownFieldGeneric
+                                name={`lifecycle_stage_${index}`}
+                                label="Lifecycle Stage"
+                                value={override.lifecycle_stage}
+                                required={false}
+                                placeholder="Select lifecycle stage"
+                                options={lifecycleStageChoices.map(({ value, display_name }) => ({
+                                  value,
+                                  display_name,
+                                }))}
+                                onFieldChange={(val: string) => {
+                                  const updated = [...overrideEmissons];
+                                  updated[index].lifecycle_stage = val as LifecycleStage;
+                                  setOverrideEmissons(updated);
+                                }}
+                                dropdownMaxHeight="max-h-[150px]"
+                              />
+                            </div>
 
-                          {/* CO2 emission factor input */}
-                          <input
-                            type="number"
-                            step="0.1"
-                            placeholder="kg CO2e"
-                            className="flex-1 border px-3 py-2 rounded text-sm leading-tight appearance-none"
-                            value={override.co_2_emission_factor}
-                            onChange={(e) => {
-                              const updated = [...overrideEmissons];
-                              updated[index].co_2_emission_factor = parseFloat(e.target.value) || 0;
-                              setOverrideEmissons(updated);
-                            }}
-                          />
+                            {/* CO2 emission factor input */}
+                            <div className="flex-1">
+                              <NumberField
+                                name={`co2_emission_${index}`}
+                                label="CO₂ Emissions (kg CO₂e)"
+                                value={override.co_2_emission_factor}
+                                placeholder="kg CO₂e"
+                                required={true}
+                                onFieldChange={(val) => {
+                                  const updated = [...overrideEmissons];
+                                  updated[index].co_2_emission_factor = val;
+                                  setOverrideEmissons(updated);
+                                }}
+                              />
+                            </div>
 
-                          {/* Remove override row */}
-                          <button
-                            type="button"
-                            onClick={() => {
-                              const updated = overrideEmissons.filter((_, i) => i !== index);
-                              setOverrideEmissons(updated);
-                            }}
-                            className="text-red-500 hover:text-red-700"
-                          >
-                            <X className="w-5 h-5" />
-                          </button>
-                        </div>
-                      ))}
+                            {/* Remove override button */}
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const updated = overrideEmissons.filter((_, i) => i !== index);
+                                setOverrideEmissons(updated);
+                              }}
+                              className="text-red-500 hover:text-red-700"
+                            >
+                              <X className="w-5 h-5" />
+                            </button>
+                          </div>
+
+                        ))}
+                      </div>
+
+
+                      {/* Add new override */}
+                      <div className="mt-2">
+                        <Button
+                          type="button"
+                          variant="primary"
+                          className="flex items-center gap-2"
+                          onClick={() =>
+                            setOverrideEmissons([
+                              ...overrideEmissons,
+                              { id: 0, lifecycle_stage: "" as LifecycleStage, co_2_emission_factor: 0 },
+                            ])
+                          }
+                        >
+                          <Plus className="w-4 h-4" /> Add override
+                        </Button>
+                      </div>
                     </div>
-
-                    {/* Add new override */}
-                    <div className="mt-2">
-                      <Button
-                        type="button"
-                        variant="primary"
-                        className="flex items-center gap-2"
-                        onClick={() =>
-                          setOverrideEmissons([
-                            ...overrideEmissons,
-                            { id: 0, lifecycle_stage: lifecycleStageChoices[0]?.value as LifecycleStage, co_2_emission_factor: 0 },
-                          ])
-                        }
-                      >
-                        <Plus className="w-4 h-4" /> Add override
-                      </Button>
-                    </div>
-                  </div>              
                   </div>
                 }
 
