@@ -583,7 +583,7 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                               <ComboboxOption
                                 key={ref.id}
                                 value={ref.name}
-                                className="relative cursor-default select-none w-full py-2 pl-3 pr-9 text-gray-900 dark:text-white data-focus:bg-green-100 dark:data-focus:bg-green-800 data-hover:bg-gray-100 dark:data-hover:bg-gray-600"
+                                className="relative cursor-default select-none w-full py-2 pl-3 pr-9 text-gray-900 dark:text-white data-focus:bg-red-100 dark:data-focus:bg-red data-hover:bg-gray-100 dark:data-hover:bg-gray-600"
                               >
                                 {ref.name}
                               </ComboboxOption>
@@ -686,7 +686,7 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                                 <ComboboxOption
                                   key={item.id}
                                   value={item.id}
-                                  className="relative cursor-default select-none py-2 pl-3 pr-9 text-gray-900 dark:text-white data-focus:bg-green-100 dark:data-focus:bg-green-800 data-hover:bg-gray-100 dark:data-hover:bg-gray-600"
+                                  className="relative cursor-default select-none py-2 pl-3 pr-9 text-gray-900 dark:text-white data-focus:bg-red-100 dark:data-focus:bg-red data-hover:bg-gray-100 dark:data-hover:bg-gray-600"
                                 >
                                   {item.line_item_product.name}
                                 </ComboboxOption>
@@ -760,7 +760,7 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                                     <ComboboxOption
                                       key={i}
                                       value={option}
-                                      className="relative cursor-default select-none py-2 pl-3 pr-9 text-gray-900 dark:text-white data-focus:bg-green-100 dark:data-focus:bg-green-800 data-hover:bg-gray-100 dark:data-hover:bg-gray-600"
+                                      className="relative cursor-default select-none py-2 pl-3 pr-9 text-gray-900 dark:text-white data-focus:bg-red-100 dark:data-focus:bg-red data-hover:bg-gray-100 dark:data-hover:bg-gray-600"
                                     >
                                       {option}
                                     </ComboboxOption>
