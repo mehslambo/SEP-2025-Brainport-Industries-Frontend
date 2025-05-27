@@ -62,9 +62,9 @@ export default function NumberField({
           const parsed = parseFloat(e.target.value);
           onFieldChange(isNaN(parsed) ? 0 : parsed);
         }}
-        className={`mt-1 block w-full rounded-md border ${
+        className={`h-10 mt-1 block w-full rounded-md border ${
           error ? "border-red-500" : "border-gray-300"
-        } px-3 py-2 focus:ring-green-500 focus:border-green-500 data-[focus]:border-green-500 data-[focus]:ring-green-500`}
+        } px-3 focus:ring-green-500 focus:border-green-500 data-[focus]:border-green-500 data-[focus]:ring-green-500`}
       />
       {error && <p className="text-xs text-red-500">{error}</p>}
     </div>

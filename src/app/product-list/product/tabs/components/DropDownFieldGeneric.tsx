@@ -91,13 +91,12 @@ export default function DropdownFieldGeneric({
       >
         <div className="relative mt-1 overflow-visible">
           <div
-            className={`relative w-full cursor-default overflow-hidden rounded-md bg-white border ${error ? "border-red-500" : "border-gray-300"
+            className={`relative w-full h-10 flex items-center cursor-default overflow-hidden rounded-md bg-white border ${error ? "border-red-500" : "border-gray-300"
               } text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:border-green-500`}
           >
             <ComboboxInput
               id={name}
-              className={`w-full border-none py-2 pl-3 pr-10 text-sm leading-5 ${!selectedOptionDisplayName ? "text-gray-400" : "text-gray-900"
-                } focus:ring-0`}
+              className="h-10 w-full px-3 text-sm border-none leading-none text-gray-900 focus:ring-0"
               displayValue={(val: string) => val || placeholder}
               onChange={event => setQuery(event.target.value)}
               placeholder={placeholder}
@@ -113,7 +112,7 @@ export default function DropdownFieldGeneric({
               <ComboboxOption
                 key={option.value}
                 value={option.display_name}
-                className="relative cursor-default select-none w-full py-2 pl-3 pr-9 data-focus:bg-green-100 data-hover:bg-gray-100"
+                className="relative cursor-default select-none w-full pl-3 pr-9 data-focus:bg-green-100 data-hover:bg-gray-100"
               >
                 {option.display_name}
               </ComboboxOption>

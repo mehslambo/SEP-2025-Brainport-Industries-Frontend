@@ -297,8 +297,8 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
               <td className="p-2">Distance</td>
               <td className="p-2">Weight</td>
               <td className="p-2">Emission factor (reference)</td>
-              <td className="p-2">Reference</td>
-              <td className="p-2">Lifecycle stage</td>
+              <td className="p-2 hidden md:table-cell">Reference</td>
+              <td className="p-2 hidden md:table-cell">Lifecycle stage</td>
               <td className="p-2">Emissions (kg CO2e)</td>
               <td className="p-2">Actions</td>
             </tr>
@@ -314,8 +314,8 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
                     <td className="p-2">{emission.distance}</td>
                     <td className="p-2">{emission.weight}</td>
                     <td className="p-2">{emission.reference}</td>
-                    <td className="p-2"></td>
-                    <td className="p-2">{factor.lifecycle_stage}</td>
+                    <td className="p-2 hidden md:table-cell"></td>
+                    <td className="p-2 hidden md:table-cell">{factor.lifecycle_stage}</td>
                     <td className="p-2">
                       {factor.co_2_emission_factor}
                     </td>
@@ -341,8 +341,8 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
                 <tr key={emission.id} className="border-b hover:bg-gray-500">
                   <td className="p-2">{emission.distance}</td>
                   <td className="p-2">{emission.weight}</td>
-                  <td className="p-2">{emission.reference}</td>
-                  <td className="p-2">{refName(emission.reference)}</td>
+                  <td className="p-2 hidden md:table-cell">{emission.reference}</td>
+                  <td className="p-2 hidden md:table-cell">{refName(emission.reference)}</td>
                   <td className="p-2"></td>
                   <td className="p-2">
                     {emission.distance * emission.weight * emission.reference}
@@ -387,7 +387,7 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
         {/* Add Transport Emission Modal */}
         {isModalOpen && (
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-1000">
-            <Card className="w-11/12 max-w-2xl">
+            <Card className="w-full max-w-screen-sm px-4 sm:px-6">
               <div>
                 {/* Header with title and close button */}
                 <div className="flex justify-between items-center mb-4">
@@ -402,7 +402,7 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
 
                 {/* Content */}
                 {
-                  <div className="mb-4">
+                  <div className="mb-4 w-full">
                     <NumberField
                       name="distance"
                       label="Distance"
@@ -444,10 +444,10 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
                         {overrideEmissons.map((override, index) => (
                           <div
                             key={index}
-                            className="flex flex-col md:flex-row gap-2 items-end md:items-center"
+                            className="flex flex-col md:flex-row gap-4 w-full md:items-center"
                           >
                             {/* Lifecycle stage dropdown */}
-                            <div className="flex-1">
+                            <div className="w-full md:w-1/2">
                               <DropdownFieldGeneric
                                 name={`lifecycle_stage_${index}`}
                                 label="Lifecycle Stage"
@@ -468,7 +468,7 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
                             </div>
 
                             {/* CO2 emission factor input */}
-                            <div className="flex-1">
+                            <div className="w-full md:w-1/2">
                               <NumberField
                                 name={`co2_emission_${index}`}
                                 label="CO₂ Emissions (kg CO₂e)"
@@ -484,16 +484,18 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
                             </div>
 
                             {/* Remove override button */}
-                            <button
-                              type="button"
-                              onClick={() => {
-                                const updated = overrideEmissons.filter((_, i) => i !== index);
-                                setOverrideEmissons(updated);
-                              }}
-                              className="text-red-500 hover:text-red-700"
-                            >
-                              <X className="w-5 h-5" />
-                            </button>
+                            <div className="flex justify-end md:justify-center mt-2 md:mt-0">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const updated = overrideEmissons.filter((_, i) => i !== index);
+                                  setOverrideEmissons(updated);
+                                }}
+                                className="text-red-500 hover:text-red-700"
+                              >
+                                <X className="w-5 h-5" />
+                              </button>
+                            </div>
                           </div>
 
                         ))}
