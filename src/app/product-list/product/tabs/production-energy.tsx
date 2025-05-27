@@ -70,7 +70,7 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
       return id;
     };
 
-    useImperativeHandle(ref, () => ({ saveTab }));
+    useImperativeHandle(ref, () => ({ saveTab, updateTab }));
 
     // Save tab function which is called from the parent
     const saveTab = async (): Promise<boolean> => {
