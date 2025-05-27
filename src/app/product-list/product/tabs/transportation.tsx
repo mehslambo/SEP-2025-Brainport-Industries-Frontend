@@ -89,12 +89,14 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
           distance,
           weight,
           reference,
-          override_factors: overrideEmissons.map(({ id, lifecycle_stage, co_2_emission_factor }) => ({
-            id,
-            lifecycle_stage,
-            co_2_emission_factor,
-          })),
-          line_items: selectedBOMLineItems.map(id => parseInt(id)),
+          override_factors: overrideEmissons.map(
+            ({ id, lifecycle_stage, co_2_emission_factor }) => ({
+              id: typeof id === "number" ? id : 0,
+              lifecycle_stage,
+              co_2_emission_factor,
+            })
+          ),
+          line_items: selectedBOMLineItems.map(Number),
         };
 
         if (editingEmissionId) {
@@ -285,7 +287,7 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
               <td className="p-2">Distance</td>
               <td className="p-2">Weight</td>
               <td className="p-2">Emission factor (reference)</td>
-              <td className="p-2 hidden md:table-cell">Reference</td>
+              <td className="p-2 hidden md:table-cell">Category</td>
               <td className="p-2 hidden md:table-cell">Lifecycle stage</td>
               <td className="p-2">Emissions (kg CO2e)</td>
               <td className="p-2">Actions</td>
@@ -295,6 +297,7 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
             {transportEmissions.map((emission, idx) =>
               emission.override_factors && emission.override_factors.length > 0 ? (
                 emission.override_factors.map((factor, fIdx) => (
+                  // Render each override factor as a separate row
                   <tr
                     key={`${emission.id}-${factor.id}`}
                     className="border-b hover:bg-gray-50 border-l-4"
@@ -302,8 +305,10 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
                     <td className="p-2">{emission.distance}</td>
                     <td className="p-2">{emission.weight}</td>
                     <td className="p-2">{emission.reference}</td>
-                    <td className="p-2 hidden md:table-cell"></td>
-                    <td className="p-2 hidden md:table-cell">{factor.lifecycle_stage}</td>
+                    <td className="p-2 hidden md:table-cell">Overridden</td>
+                    <td className="p-2 hidden md:table-cell">
+                      {factor.lifecycle_stage}
+                    </td>
                     <td className="p-2">
                       {factor.co_2_emission_factor}
                     </td>
@@ -326,12 +331,13 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
                   </tr>
                 ))
               ) : (
+                // Render non-overridden emission rows
                 <tr key={emission.id} className="border-b hover:bg-gray-500">
                   <td className="p-2">{emission.distance}</td>
                   <td className="p-2">{emission.weight}</td>
-                  <td className="p-2 hidden md:table-cell">{emission.reference}</td>
+                  <td className="p-2">{emission.reference}</td>
                   <td className="p-2 hidden md:table-cell">{refName(emission.reference)}</td>
-                  <td className="p-2"></td>
+                  <td className="p-2 hidden md:table-cell"></td>
                   <td className="p-2">
                     {emission.distance * emission.weight * emission.reference}
                   </td>
