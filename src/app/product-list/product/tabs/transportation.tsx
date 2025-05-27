@@ -381,7 +381,10 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
                 <div className="flex justify-between items-center mb-4">
                   <h3 className="text-lg font-semibold">Enter transport emission details</h3>
                   <button
-                    onClick={() => setIsModalOpen(false)}
+                    onClick={() => {
+                      setIsModalOpen(false);
+                      setSelectedBOMLineItems([]);
+                    }}
                     className="p-1 rounded-full hover:bg-gray-100"
                   >
                     <X className="w-5 h-5" />
@@ -424,7 +427,7 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
                       dropdownMaxHeight="max-h-[160px]"
                     />
                     <MultiSelectDropdown
-                      label="Lifecycle Stages"
+                      label="Related BoM Items"
                       options={materials.map(material => ({
                         value: material.id,
                         display_name: material.productName,
@@ -449,7 +452,7 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
                                 name={`lifecycle_stage_${index}`}
                                 label="Lifecycle Stage"
                                 value={override.lifecycle_stage}
-                                required={false}
+                                required={true}
                                 placeholder="Select lifecycle stage"
                                 options={lifecycleStageChoices.map(({ value, display_name }) => ({
                                   value,
@@ -498,7 +501,6 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
                         ))}
                       </div>
 
-
                       {/* Add new override */}
                       <div className="mt-2">
                         <Button
@@ -523,12 +525,20 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
                 <div className="flex justify-between mt-6 pt-4 border-t">
                   {
                     <>
-                      <Button onClick={() => { setIsModalOpen(false); setEditingEmissionId(null); }} variant="outline">
+                      <Button onClick={() => {
+                        setIsModalOpen(false);
+                        setEditingEmissionId(null);
+                        setSelectedBOMLineItems([]);
+                      }} variant="outline">
                         Cancel
                       </Button>
                       <Button
                         onClick={handleAddOrUpdateTransportEmission}
-                        variant="primary"
+                        variant={!distance ||
+                          !weight ||
+                          !reference ||
+                          overrideEmissons.some(o => !o.lifecycle_stage)
+                          ? "outline" : "primary"}
                         disabled={!distance ||
                           !weight ||
                           !reference ||
