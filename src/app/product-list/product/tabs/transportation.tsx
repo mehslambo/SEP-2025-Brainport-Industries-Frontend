@@ -89,12 +89,10 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
           distance,
           weight,
           reference,
-          override_factors: overrideEmissons.map(
-            ({ id, lifecycle_stage, co_2_emission_factor }) => ({
-              id: typeof id === "number" ? id : 0,
-              lifecycle_stage,
-              co_2_emission_factor,
-            })
+          override_factors: overrideEmissons.map(({ id, lifecycle_stage, co_2_emission_factor }) =>
+            id
+              ? { id, lifecycle_stage, co_2_emission_factor }            // update existing
+              : { lifecycle_stage, co_2_emission_factor }           // create new
           ),
           line_items: selectedBOMLineItems.map(Number),
         };
@@ -127,12 +125,10 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
       }
     };
 
-
     const fetchBOMItems = async () => {
       if (!productId) {
         console.log("productId", productId);
       }
-
       try {
         const companyId = Number(localStorage.getItem("selected_company_id"));
         const lineItems = await bomApi.getAllLineItems(companyId, Number(productId));
@@ -299,7 +295,7 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
                 emission.override_factors.map((factor, fIdx) => (
                   // Render each override factor as a separate row
                   <tr
-                    key={`${emission.id}-${factor.id}`}
+                    key={`${emission.id}-${factor.id ?? fIdx}`}
                     className="border-b hover:bg-gray-50 border-l-4"
                   >
                     <td className="p-2">{emission.distance}</td>
@@ -490,7 +486,7 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
                             </div>
 
                             {/* Remove override button */}
-                            <div className="flex justify-end md:justify-center mt-2 md:mt-0">
+                            <div className="flex justify-end md:justify-center items-center mt-2 md:mt-0">
                               <button
                                 type="button"
                                 onClick={() => {
@@ -499,11 +495,10 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
                                 }}
                                 className="text-red-500 hover:text-red-700"
                               >
-                                <X className="w-5 h-5" />
+                                <Trash className="w-5 h-5" />
                               </button>
                             </div>
                           </div>
-
                         ))}
                       </div>
 
@@ -516,7 +511,7 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
                           onClick={() =>
                             setOverrideEmissons([
                               ...overrideEmissons,
-                              { id: 0, lifecycle_stage: "" as LifecycleStage, co_2_emission_factor: 0 },
+                              { lifecycle_stage: "" as LifecycleStage, co_2_emission_factor: 0 },
                             ])
                           }
                         >
@@ -526,7 +521,6 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
                     </div>
                   </div>
                 }
-
                 {/* Footer with buttons */}
                 <div className="flex justify-between mt-6 pt-4 border-t">
                   {
