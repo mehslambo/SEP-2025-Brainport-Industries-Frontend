@@ -141,9 +141,6 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
         console.log("productId", productId);
       }
 
-      const token = localStorage.getItem("access_token");
-      const company_pk = localStorage.getItem("selected_company_id");
-
       try {
         const companyId  = Number(localStorage.getItem("selected_company_id"));
         const lineItems  = await bomApi.getAllLineItems(companyId, Number(productId));
@@ -170,30 +167,14 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
         console.log("productId", productId);
       }
 
-      const token = localStorage.getItem("access_token");
-      const company_pk = localStorage.getItem("selected_company_id");
-
       try {
-        const emissionsResponse = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/companies/${company_pk}/products/${productId}/emissions/transport/`,
-          {
-            headers: {
-              Authorization: "Bearer " + token,
-            },
-          }
-        );
-        console.log(
-          "",
-          `${process.env.NEXT_PUBLIC_API_URL}/companies/${company_pk}/products/${productId}/emissions/transport/`
+        const companyId = Number(localStorage.getItem("selected_company_id"));
+        const data = await transportEmissionApi.getAllTransportEmissions(
+          companyId,
+          Number(productId)
         );
 
-        if (!emissionsResponse.ok) {
-          console.error(`Failed to fetch transport emissions: ${emissionsResponse.status}`);
-        }
-
-        const emissionsData = (await emissionsResponse.json()) as TransportEmission[];
-        console.log("Transport emissions fetched:", emissionsData);
-        setTransportEmissions(emissionsData);
+        setTransportEmissions(data);  
       } catch (error) {
         console.error("Error fetching emissions items:", error);
       }
