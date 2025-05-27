@@ -17,6 +17,7 @@ export interface CreateTransportEmission {
   weight: number;
   reference: number;
   override_factors: DraftOverrideFactor[];
+  line_items?: number[];
 }
 
 export interface UpdateTransportEmission {

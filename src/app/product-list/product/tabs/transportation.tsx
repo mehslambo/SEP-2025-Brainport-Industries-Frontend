@@ -4,6 +4,7 @@ import React, { forwardRef, useImperativeHandle, useState, useEffect } from "rea
 import Card from "@/app/components/ui/Card";
 import Button from "@/app/components/ui/Button";
 import DropdownFieldGeneric from "./components/DropDownFieldGeneric";
+import MultiSelectDropdown from "./components/MultiSelectDropdown";
 import NumberField from "./components/NumberField";
 import { Trash, Edit, Plus, X } from "lucide-react";
 import { DataPassedToTabs, TabHandle } from "../page";
@@ -25,24 +26,6 @@ export type Material = {
   emission_total: number;
 };
 
-interface LineItemProduct {
-  id: number;
-  name: string;
-  manufacturer_name?: string;
-  emission_total: number;
-  // Other fields that might be present
-  description?: string;
-  sku?: string;
-  manufacturer?: string;
-}
-
-interface BomLineItem {
-  id: number;
-  quantity: number;
-  line_item_product: LineItemProduct;
-  parent_product: number;
-}
-
 const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
   ({ productId, tabKey, mode, setProductId, onFieldChange }, ref) => {
     const company_pk = localStorage.getItem("selected_company_id");
@@ -58,6 +41,7 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
     const [reference, setReference] = useState<number>(0);
     const [overrideEmissons, setOverrideEmissons] = useState<OverrideFactor[]>([]);
     const [lifecycleStageChoices, setLifecycleStageChoices] = useState<LifecycleStageChoice[]>([]);
+    const [selectedBOMLineItems, setSelectedBOMLineItems] = useState<string[]>([]);
 
     useImperativeHandle(ref, () => ({ saveTab, updateTab }));
 
@@ -72,7 +56,7 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
 
     // Fetch all BoM data
     useEffect(() => {
-      // Only fetch when we have a valid product ID
+      // Only fetch when we have a valid product IDs
       if (mode == Mode.EDIT) {
         fetchBOMItems();
         fetchTransportEmissions();
@@ -99,6 +83,7 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
             lifecycle_stage,
             co_2_emission_factor,
           })),
+          line_items: selectedBOMLineItems.map(id => parseInt(id)),
         };
 
         await transportEmissionApi.createTransportEmission(
@@ -106,7 +91,8 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
           Number(productId),
           payload,
         );
-
+        
+        setSelectedBOMLineItems([])
         setIsModalOpen(false);
         await fetchTransportEmissions();        // refresh list
       } catch (err) {
@@ -403,6 +389,15 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
                       }
                       onFieldChange={(val: string) => setReference(val ? Number(val) : 0)}
                       dropdownMaxHeight="max-h-[160px]"
+                    />
+                    <MultiSelectDropdown
+                      label="Lifecycle Stages"
+                      options={materials.map(material => ({
+                        value: material.id,
+                        display_name: material.productName,
+                      }))}
+                      selectedValues={selectedBOMLineItems}
+                      onChange={setSelectedBOMLineItems}
                     />
                     <div className="relative mb-4">
                       <label className="block text-sm font-medium text-gray-700 mb-1 mt-4">
