@@ -40,6 +40,7 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
     const [overrideEmissons, setOverrideEmissons] = useState<OverrideFactor[]>([]);
     const [lifecycleStageChoices, setLifecycleStageChoices] = useState<LifecycleStageChoice[]>([]);
     const [selectedBOMLineItems, setSelectedBOMLineItems] = useState<string[]>([]);
+    const [editingEmissionId, setEditingEmissionId] = useState<number | null>(null);
 
     useImperativeHandle(ref, () => ({ saveTab, updateTab }));
 
@@ -70,10 +71,10 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
       setOverrideEmissons([]);
     };
 
-    const handleAddTransportEmission = async () => {
+    const handleAddOrUpdateTransportEmission = async () => {
       setIsLoading(true);
       try {
-        const payload: CreateTransportEmission = {
+        const createPayload: CreateTransportEmission = {
           distance,
           weight,
           reference,
@@ -84,17 +85,41 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
           line_items: selectedBOMLineItems.map(id => parseInt(id)),
         };
 
-        await transportEmissionApi.createTransportEmission(
-          Number(company_pk),
-          Number(productId),
-          payload,
-        );
-        
-        setSelectedBOMLineItems([])
+        const updatePayload = {
+          distance,
+          weight,
+          reference,
+          override_factors: overrideEmissons.map(({ id, lifecycle_stage, co_2_emission_factor }) => ({
+            id,
+            lifecycle_stage,
+            co_2_emission_factor,
+          })),
+          line_items: selectedBOMLineItems.map(id => parseInt(id)),
+        };
+
+        if (editingEmissionId) {
+          // Update existing emission
+          await transportEmissionApi.updateTransportEmission(
+            Number(company_pk),
+            Number(productId),
+            editingEmissionId,
+            updatePayload
+          );
+        } else {
+          // Add new emission
+          await transportEmissionApi.createTransportEmission(
+            Number(company_pk),
+            Number(productId),
+            createPayload
+          );
+        }
+
+        setEditingEmissionId(null);
+        setSelectedBOMLineItems([]);
         setIsModalOpen(false);
         await fetchTransportEmissions();        // refresh list
       } catch (err) {
-        console.error("Failed to add transport emission:", err);
+        console.error("Failed to add/update transport emission:", err);
       } finally {
         setIsLoading(false);
       }
@@ -232,7 +257,17 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
     };
 
     const handleEdit = (id: number) => {
-
+      const emission = transportEmissions.find(e => e.id === id);
+      if (!emission) return;
+      setEditingEmissionId(id);
+      setIsModalOpen(true);
+      setDistance(emission.distance);
+      setWeight(emission.weight);
+      setReference(emission.reference);
+      setOverrideEmissons(emission.override_factors || []);
+      setSelectedBOMLineItems(
+        emission.line_items ? emission.line_items.map(item => item.toString()) : []
+      );
     };
 
     const refName = (id: number) =>
@@ -349,7 +384,7 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
                     onClick={() => setIsModalOpen(false)}
                     className="p-1 rounded-full hover:bg-gray-100"
                   >
-                    <Trash className="w-5 h-5" />
+                    <X className="w-5 h-5" />
                   </button>
                 </div>
 
@@ -488,15 +523,18 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
                 <div className="flex justify-between mt-6 pt-4 border-t">
                   {
                     <>
-                      <Button onClick={() => setIsModalOpen(false)} variant="outline">
+                      <Button onClick={() => { setIsModalOpen(false); setEditingEmissionId(null); }} variant="outline">
                         Cancel
                       </Button>
                       <Button
-                        onClick={handleAddTransportEmission}
+                        onClick={handleAddOrUpdateTransportEmission}
                         variant="primary"
-                        disabled={!distance || !weight || !reference}
+                        disabled={!distance ||
+                          !weight ||
+                          !reference ||
+                          overrideEmissons.some(o => !o.lifecycle_stage)}
                       >
-                        Add Emission
+                        {editingEmissionId ? "Update Emission" : "Add Emission"}
                       </Button>
                     </>
                   }
