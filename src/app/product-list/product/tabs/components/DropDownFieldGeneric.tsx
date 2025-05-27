@@ -17,7 +17,7 @@ export interface DropdownOption {
 
 export interface DropdownFieldProps {
   name: string;
-  label: string;
+  label?: string; // Make label optional
   value: string;
   tooltip?: string;
   required: boolean;
@@ -31,9 +31,9 @@ export interface DropdownFieldProps {
 export default function DropdownFieldGeneric({
   name,
   label,
-  value,
   tooltip,
   required,
+  value,
   error,
   placeholder = "Select an option",
   dropdownMaxHeight,
@@ -67,17 +67,21 @@ export default function DropdownFieldGeneric({
 
   return (
     <div className="space-y-1 overflow-visible">
-      <div className="flex items-center mb-1">
-        <label htmlFor={name} className="block text-sm font-medium text-gray-700">
-          {label} {required && <span className="text-red-500">*</span>}
-        </label>
-        {tooltip && (
-          <div className="relative group ml-2">
-            <CircleHelp className="h-4 w-4 text-gray-400 cursor-pointer" />
-            <span className={tooltipBaseClass}>{tooltip}</span>
-          </div>
-        )}
-      </div>
+      {(label || tooltip) && (
+        <div className="flex items-center mb-1">
+          {label && (
+            <label htmlFor={name} className="block text-sm font-medium text-gray-700">
+              {label} {required && <span className="text-red-500">*</span>}
+            </label>
+          )}
+          {tooltip && (
+            <div className="relative group ml-2">
+              <CircleHelp className="h-4 w-4 text-gray-400 cursor-pointer" />
+              <span className={tooltipBaseClass}>{tooltip}</span>
+            </div>
+          )}
+        </div>
+      )}
 
       <Combobox
         value={selectedOptionDisplayName || null}
