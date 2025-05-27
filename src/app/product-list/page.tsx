@@ -528,14 +528,14 @@ export default function ProductListPage() {
       </Card>
 
       {/* Export modal */}
-      { {showExportModal && selectedProductForExport && companyId && (
+      {showExportModal && selectedProductForExport && companyId && (
         <ExportModal
           isOpen={showExportModal}
           onClose={handleExportModalClose}
           product={selectedProductForExport}
           companyId={companyId}
         />
-      }
+      )}
 
       {/* AI modal (confirm → loading → result) */}
       {aiModalStep && (
