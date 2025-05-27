@@ -1,5 +1,4 @@
 import { apiRequest } from "./apiClient";
-import { LineItem } from "./bomApi";
 import { OverrideFactor } from "./materialEmissionApi";
 
 export type DraftOverrideFactor = Omit<OverrideFactor, "id">;
@@ -10,7 +9,7 @@ export interface TransportEmission {
   weight: number;
   reference: number;
   override_factors: OverrideFactor[];
-  line_items: LineItem[];
+  line_items: number[];
 }
 
 export interface CreateTransportEmission {

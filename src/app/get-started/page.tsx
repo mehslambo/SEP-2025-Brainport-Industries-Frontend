@@ -17,13 +17,13 @@ export default function GetStartedPage() {
       const fileName = file.name;
       const fileExtension = fileName.split(".").pop()?.toLowerCase();
 
-      if (fileExtension == "json" || fileExtension == "csv" || fileExtension == "xlsx") {
+      if (fileExtension == "json" || fileExtension == "csv" || fileExtension == "xlsx" || fileExtension == "aasx") {
         setSelectedFile(file);
         setFileError(null);
       } else {
         setSelectedFile(null);
         setFileError(
-          `Invalid file format: .${fileExtension}. Please upload a .json, .csv, or .xlsx file.`
+          `Invalid file format: .${fileExtension}. Please upload a .json, .csv, .xlsx, or .aasx file.`
         );
       }
     }
