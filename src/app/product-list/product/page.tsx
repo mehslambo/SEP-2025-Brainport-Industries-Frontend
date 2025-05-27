@@ -23,11 +23,7 @@ const Transportation = dynamic(() => import("./tabs/transportation"), { ssr: fal
 import Card from "@/app/components/ui/Card";
 import Button from "@/app/components/ui/Button";
 import { useRouter } from "next/navigation";
-
-export enum Mode {
-  ADD = "add",
-  EDIT = "edit"
-}
+import { Mode } from "./enums";
 
 // API URL from environment variables with fallback
 const URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
@@ -35,7 +31,8 @@ console.log("API URL:", URL);
 
 export interface TabHandle {
   /** called by parent when Save & Next is clicked */
-  saveTab(): Promise<boolean>;
+  saveTab(): Promise<string>;
+  updateTab(): Promise<string>;
 }
 
 export type DataPassedToTabs = {
@@ -44,8 +41,6 @@ export type DataPassedToTabs = {
   mode: Mode;
   setProductId: (id: string) => void;
   onFieldChange: () => void;
-  onTabSaved: (tabKey: string) => void;
-  onTabSaveError: (tabKey: string, errorBannerText: string) => void;
 };
 
 export default function ProductClientPage() {
@@ -53,14 +48,22 @@ export default function ProductClientPage() {
   const [productId, setProductId] = useState<string>("");
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    setProductId(params.get("product_id") ?? "");
+    const id = params.get("product_id") ?? "";
+    setProductId(id);
+    console.log("Product ID from URL:", id);
+    setMode(id ? Mode.EDIT : Mode.ADD);
   }, []);
 
   const [mode, setMode] = useState<Mode>(Mode.ADD);
 
   useEffect(() => {
-    setMode((productId ? Mode.EDIT : Mode.ADD));
-  }, [productId]);
+    if (mode === Mode.EDIT) {
+      // set all tabs to saved
+      setTabConfig(cfg =>
+        cfg.map(tab => ({ ...tab, saved: true, disabled: false, errorBannerText: "" }))
+      );
+    }
+  }, [mode]);
 
   const router = useRouter();
 
@@ -169,27 +172,49 @@ export default function ProductClientPage() {
   };
 
   const onNext = async () => {
+    let errorMessage: string = "Failed to save. Please try again.";
     // deligate to the tab component
     switch (tabConfig[activeTab].key) {
       case "productInfo":
-        await productInfoRef.current?.saveTab();
-        // If productInfo is saved, enable the next ta
+        errorMessage =
+          (await (mode == Mode.ADD
+            ? productInfoRef.current?.saveTab()
+            : productInfoRef.current?.updateTab())) ?? "Failed to save. Please try again.";
         break;
       case "billOfMaterials":
-        await billOfMaterialsRef.current?.saveTab();
+        errorMessage =
+          (await (mode == Mode.ADD
+            ? billOfMaterialsRef.current?.saveTab()
+            : billOfMaterialsRef.current?.updateTab())) ?? "Failed to save. Please try again.";
         break;
       case "productionEnergy":
-        await productionEnergyRef.current?.saveTab();
+        errorMessage =
+          (await (mode == Mode.ADD
+            ? productionEnergyRef.current?.saveTab()
+            : productionEnergyRef.current?.updateTab())) ?? "Failed to save. Please try again.";
         break;
       case "userEnergy":
-        await userEnergyRef.current?.saveTab();
+        errorMessage =
+          (await (mode == Mode.ADD
+            ? userEnergyRef.current?.saveTab()
+            : userEnergyRef.current?.updateTab())) ?? "Failed to save. Please try again.";
         break;
       case "transportation":
-        await transportationRef.current?.saveTab();
+        errorMessage =
+          (await (mode == Mode.ADD
+            ? transportationRef.current?.saveTab()
+            : transportationRef.current?.updateTab())) ?? "Failed to save. Please try again.";
         break;
     }
-    // Move to the next tab 
-    setActiveTab(i => Math.min(i + 1, tabConfig.length - 1));
+
+    if (!errorMessage) {
+      // Record the tab as saved and move to the next tab
+      onTabSaved(tabConfig[activeTab].key);
+      setActiveTab(i => Math.min(i + 1, tabConfig.length - 1));
+    } else {
+      // If saving was unsuccessful, show an error banner
+      onTabSaveError(errorMessage);
+    }
   };
 
   return (
@@ -250,8 +275,6 @@ export default function ProductClientPage() {
                         cfg.map((tab, i) => (i === activeTab ? { ...tab, saved: false } : tab))
                       )
                     }
-                    onTabSaved={onTabSaved}
-                    onTabSaveError={onTabSaveError}
                   />
                 </TabPanel>
               ))}

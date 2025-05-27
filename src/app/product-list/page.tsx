@@ -11,6 +11,7 @@ import LoadingSkeleton from "../components/ui/LoadingSkeleton";
 import Modal from "../components/ui/PopupModal";
 // import ExportModal from "../components/ui/ExportModal";
 import ReactMarkdown from "react-markdown";
+import ExportModal from "../components/ui/ExportModal";
 
 // Types
 type Product = {
@@ -277,7 +278,14 @@ export default function ProductListPage() {
             </Button>
 
             {/* Add-product shortcut */}
-            <Button onClick={() => {router.push(`/product-list/product`)}}className="bg-black text-white rounded-full px-4 py-2 text-xl">+</Button>
+            <Button
+              onClick={() => {
+                router.push(`/product-list/product`);
+              }}
+              className="bg-black text-white rounded-full px-4 py-2 text-xl"
+            >
+              +
+            </Button>
           </div>
         </div>
       </div>
@@ -526,14 +534,14 @@ export default function ProductListPage() {
       </Card>
 
       {/* Export modal */}
-      { {showExportModal && selectedProductForExport && companyId && (
+      {showExportModal && selectedProductForExport && companyId && (
         <ExportModal
           isOpen={showExportModal}
           onClose={handleExportModalClose}
           product={selectedProductForExport}
           companyId={companyId}
         />
-      }
+      )}
 
       {/* AI modal (confirm → loading → result) */}
       {aiModalStep && (
