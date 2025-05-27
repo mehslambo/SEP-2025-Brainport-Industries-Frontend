@@ -301,6 +301,9 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
 
     };
 
+    const refName = (id: number) =>
+      referenceEmissionFactors.find(r => r.id === id)?.name ?? "Reference";
+
     return (
       <>
         <div>
@@ -313,8 +316,10 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
               <td className="p-2">Distance</td>
               <td className="p-2">Weight</td>
               <td className="p-2">Emission factor (reference)</td>
+              <td className="p-2">Reference</td>
               <td className="p-2">Lifecycle stage</td>
               <td className="p-2">Emissions (kg CO2e)</td>
+              <td className="p-2">Actions</td>
             </tr>
           </thead>
           <tbody>
@@ -323,11 +328,12 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
                 emission.override_factors.map((factor, fIdx) => (
                   <tr
                     key={`${emission.id}-${factor.id}`}
-                    className="border-b hover:bg-gray-50 bg-blue-50"
+                    className="border-b hover:bg-gray-50 border-l-4"
                   >
                     <td className="p-2">{emission.distance}</td>
                     <td className="p-2">{emission.weight}</td>
                     <td className="p-2">{emission.reference}</td>
+                    <td className="p-2"></td>
                     <td className="p-2">{factor.lifecycle_stage}</td>
                     <td className="p-2">
                       {factor.co_2_emission_factor}
@@ -351,11 +357,12 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
                   </tr>
                 ))
               ) : (
-                <tr key={emission.id} className="border-b hover:bg-gray-50">
+                <tr key={emission.id} className="border-b hover:bg-gray-500">
                   <td className="p-2">{emission.distance}</td>
                   <td className="p-2">{emission.weight}</td>
                   <td className="p-2">{emission.reference}</td>
-                  <td className="p-2">Reference</td>
+                  <td className="p-2">{refName(emission.reference)}</td>
+                  <td className="p-2"></td>
                   <td className="p-2">
                     {emission.distance * emission.weight * emission.reference}
                   </td>
