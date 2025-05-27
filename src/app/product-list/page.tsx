@@ -9,8 +9,8 @@ import Link from "next/link";
 import { useAuth } from "../context/AuthContext";
 import LoadingSkeleton from "../components/ui/LoadingSkeleton";
 import Modal from "../components/ui/PopupModal";
-import ExportModal from "../components/ui/ExportModal";
 import ReactMarkdown from "react-markdown";
+import ExportModal from "../components/ui/ExportModal";
 
 // Types
 type Product = {
@@ -57,6 +57,12 @@ export default function ProductListPage() {
   const [pendingProductName, setPendingProductName] = useState<string>("");
   const [aiModalStep, setAiModalStep] = useState<"confirm" | "loading" | "result" | null>(null);
   const [aiAdvice, setAiAdvice] = useState<string | null>(null);
+  const [userPromptInput, setUserPromptInput] = useState<string>("");
+
+  // Deletion confirmation state
+  const [toDeleteProduct, setToDeleteProduct] = useState<Product | null>(null);
+  const [confirmInput, setConfirmInput] = useState("");
+  const [isDeleting, setIsDeleting] = useState(false);
 
   // Ensure component is mounted
   useEffect(() => {
@@ -148,30 +154,45 @@ export default function ProductListPage() {
   }, [searchQuery, companyId, mounted]);
 
   // CRUD actions
-  const handleDelete = async (id: string) => {
+
+  // Opens the "type-to-confirm" modal
+  const handleDelete = (id: string) => {
+    const prod = products.find(p => p.id === id) ?? null;
+    setToDeleteProduct(prod);
+    setConfirmInput("");
+  };
+
+  // Actually calls DELETE once confirmed
+  const confirmDelete = async () => {
+    if (!toDeleteProduct) return;
+    setIsDeleting(true);
     try {
       const token = typeof window !== "undefined" ? localStorage.getItem("access_token") : null;
       const company_pk =
         typeof window !== "undefined" ? localStorage.getItem("selected_company_id") : null;
-
       if (!token || !company_pk) {
         router.push("/login");
         return;
       }
-
-      await fetch(`${process.env.NEXT_PUBLIC_API_URL}/companies/${company_pk}/products/${id}/`, {
-        method: "DELETE",
-        headers: { Authorization: `Bearer ${token}` },
-      });
-
-      setProducts(prev => prev.filter(p => p.id !== id));
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/companies/${company_pk}/products/${toDeleteProduct.id}/`,
+        { method: "DELETE", headers: { Authorization: `Bearer ${token}` } }
+      );
+      if (!res.ok) {
+        const errData = await res.json().catch(() => null);
+        throw new Error(errData?.detail || "Failed to delete product");
+      }
+      setProducts(prev => prev.filter(p => p.id !== toDeleteProduct.id));
     } catch (e) {
       console.error("Error deleting product:", e);
+    } finally {
+      setIsDeleting(false);
+      setToDeleteProduct(null);
+      setConfirmInput("");
     }
   };
 
   const handleEdit = (id: string) => {
-    // TODO: implement
     router.push(`/product-list/product?product_id=${id}`);
   };
 
@@ -187,8 +208,8 @@ export default function ProductListPage() {
     setSelectedProductForExport(null);
   };
 
-  //AI advice workflow
-  const handleRequestProductAdvice = async (productId: string) => {
+  // AI advice workflow
+  const handleRequestProductAdvice = async (productId: string, prompt: string) => {
     const API_URL = process.env.NEXT_PUBLIC_API_URL;
     const token = typeof window !== "undefined" ? localStorage.getItem("access_token") : null;
     const company =
@@ -207,8 +228,7 @@ export default function ProductListPage() {
         },
         body: JSON.stringify({
           product_id: productId,
-          user_prompt:
-            "Please analyze this product and suggest solutions to reduce carbon footprint. (in 150 words)",
+          user_prompt: prompt,
         }),
       });
 
@@ -289,9 +309,14 @@ export default function ProductListPage() {
             </Button>
 
             {/* Add-product shortcut */}
-            <Link href="/product-list/product">
-              <Button className="bg-black text-white rounded-full px-4 py-2 text-xl">+</Button>
-            </Link>
+            <Button
+              onClick={() => {
+                router.push(`/product-list/product`);
+              }}
+              className="bg-black text-white rounded-full px-4 py-2 text-xl"
+            >
+              +
+            </Button>
           </div>
         </div>
       </div>
@@ -311,7 +336,6 @@ export default function ProductListPage() {
 
       {/* Table card */}
       <Card className="p-4">
-        {/* Loading & error */}
         {dataLoading ? (
           <div className="flex justify-center items-center py-8">
             <div className="animate-spin rounded-full h-6 w-6 border-t-2 border-b-2 border-gray-400"></div>
@@ -340,9 +364,9 @@ export default function ProductListPage() {
                   {paginatedProducts.map(product => (
                     <tr
                       key={product.id}
-                      className={`border-b hover:bg-gray-50 cursor-${
-                        editMode ? "pointer" : "default"
-                      } ${editMode ? "opacity-50 hover:opacity-100" : ""}`}
+                      className={`border-b hover:bg-gray-50 cursor-${editMode ? "pointer" : "default"} ${
+                        editMode ? "opacity-50 hover:opacity-100" : ""
+                      }`}
                       onClick={() => handleProductClick(product.id)}
                     >
                       <td className="p-2">{product.manufacturer_name}</td>
@@ -375,7 +399,7 @@ export default function ProductListPage() {
                             Export
                           </Button>
 
-                          {/* Edit / delete shortcuts (stop row click) */}
+                          {/* Edit */}
                           <button
                             onClick={e => {
                               e.stopPropagation();
@@ -385,11 +409,14 @@ export default function ProductListPage() {
                           >
                             <Edit className="w-4 h-4 text-blue-500" />
                           </button>
+
+                          {/* Delete */}
                           <button
                             onClick={e => {
                               e.stopPropagation();
                               handleDelete(product.id);
                             }}
+                            disabled={isDeleting}
                             className="p-1 hover:bg-gray-100 rounded-full"
                           >
                             <Trash className="w-4 h-4 text-red-500" />
@@ -433,7 +460,7 @@ export default function ProductListPage() {
               </table>
             </div>
 
-            {/* Phone only stacked list  */}
+            {/* Phone only stacked list */}
             <div className="sm:hidden space-y-4">
               {paginatedProducts.map(product => (
                 <div
@@ -441,40 +468,26 @@ export default function ProductListPage() {
                   className="border rounded-md p-4 shadow-sm hover:bg-gray-50 cursor-pointer"
                   onClick={() => handleProductClick(product.id)}
                 >
-                  <div className="flex justify-between text-sm mb-1">
-                    <span className="font-semibold">Manufacturer</span>
-                    <span>{product.manufacturer_name}</span>
-                  </div>
-                  <div className="flex justify-between text-sm mb-1">
-                    <span className="font-semibold">Product</span>
-                    <span>{product.name}</span>
-                  </div>
-                  <div className="flex justify-between text-sm mb-1">
-                    <span className="font-semibold">SKU</span>
-                    <span>{product.sku}</span>
-                  </div>
-                  <div className="flex justify-between text-sm mb-1">
-                    <span className="font-semibold">Status</span>
+                  <div className="mb-2">
+                    <span className="font-medium text-gray-900">{product.name}</span>
                     <span
-                      className={`px-2 py-0.5 rounded text-xs ${getStatusColor(product.status)}`}
+                      className={`ml-2 text-xs font-medium px-2 py-1 rounded ${getStatusColor(
+                        product.status
+                      )}`}
                     >
                       {product.status}
                     </span>
                   </div>
-                  <div className="flex justify-between text-sm mb-1">
-                    <span className="font-semibold">PCF method</span>
-                    <span>{product.pcf_calculation_method}</span>
+                  <div className="text-sm text-gray-600 space-y-1">
+                    <p>Manufacturer: {product.manufacturer_name}</p>
+                    <p>SKU: {product.sku}</p>
+                    <p>Method: {product.pcf_calculation_method}</p>
+                    <p className="flex items-center gap-1">
+                      PCF: {product.emission_total}
+                      <Info className="w-3 h-3 text-gray-400" />
+                    </p>
                   </div>
-                  <div className="flex justify-between text-sm mb-3">
-                    <span className="font-semibold">PCF</span>
-                    <span className="flex items-center gap-1">
-                      {product.emission_total}
-                      <Info className="w-4 h-4 text-gray-400" />
-                    </span>
-                  </div>
-
-                  {/* Actions */}
-                  <div className="flex justify-end gap-2">
+                  <div className="flex justify-end gap-2 mt-3">
                     <Button
                       variant="outline"
                       size="sm"
@@ -498,6 +511,7 @@ export default function ProductListPage() {
                         e.stopPropagation();
                         handleDelete(product.id);
                       }}
+                      disabled={isDeleting}
                       className="p-1 hover:bg-gray-100 rounded-full"
                     >
                       <Trash className="w-4 h-4 text-red-500" />
@@ -598,23 +612,33 @@ export default function ProductListPage() {
             setAiModalStep(null);
             setAiAdvice(null);
             setPendingProductId(null);
+            setUserPromptInput("");
           }}
         >
-          {/* Confirm step */}
           {aiModalStep === "confirm" && (
             <>
-              <p className="text-sm text-gray-800 whitespace-pre-line">
-                You're about to request AI-generated recommendations for:
-                <strong> {pendingProductName} </strong>.{"\n\n"}
-                By pressing <strong>Send to AI</strong>, you agree to share this product's
-                manufacturing and supply-chain information with our AI system to generate advice. No
-                personal or sensitive data will be shared.
+              <p className="text-sm text-gray-800 whitespace-pre-line mb-2">
+                You're about to request AI-generated recommendations for:{" "}
+                <strong>{pendingProductName}</strong>
               </p>
-              <div className="mt-4 flex justify-end gap-2">
+
+              <textarea
+                value={userPromptInput}
+                onChange={e => setUserPromptInput(e.target.value)}
+                placeholder="Ask a specific question about this product..."
+                className="w-full border rounded px-3 py-2 text-sm mb-4 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                rows={4}
+              />
+
+              <div className="flex justify-end gap-2">
                 <Button
-                  onClick={() => {
-                    if (pendingProductId) {
-                      handleRequestProductAdvice(pendingProductId);
+                  onClick={async () => {
+                    if (pendingProductId !== null) {
+                      await handleRequestProductAdvice(
+                        pendingProductId,
+                        userPromptInput ||
+                          "Please analyze this product and suggest solutions to reduce carbon footprint. (in 150 words)"
+                      );
                     }
                   }}
                 >
@@ -624,7 +648,6 @@ export default function ProductListPage() {
             </>
           )}
 
-          {/* Loading step */}
           {aiModalStep === "loading" && (
             <div className="flex flex-col items-center justify-center py-8">
               <div className="animate-spin h-8 w-8 border-4 border-blue-500 border-t-transparent rounded-full mb-4" />
@@ -632,19 +655,40 @@ export default function ProductListPage() {
             </div>
           )}
 
-          {/* Result step */}
           {aiModalStep === "result" && aiAdvice && (
-            <>
-              <div className="prose prose-sm max-w-none text-gray-800">
-                <ReactMarkdown>{aiAdvice}</ReactMarkdown>
-              </div>
-              <div className="mt-4 text-right">
-                <Button onClick={() => setAiModalStep(null)} variant="outline">
-                  Close
-                </Button>
-              </div>
-            </>
+            <div className="prose prose-sm max-w-none text-gray-800 dark:text-gray-100">
+              <ReactMarkdown>{aiAdvice}</ReactMarkdown>
+            </div>
           )}
+        </Modal>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {toDeleteProduct && (
+        <Modal
+          title="Confirm Delete Product"
+          confirmationRequiredText={toDeleteProduct.name}
+          confirmLabel="Delete Product"
+          onConfirm={confirmDelete}
+          onClose={() => {
+            setToDeleteProduct(null);
+            setConfirmInput("");
+          }}
+        >
+          <div className="space-y-4">
+            <p className="text-sm text-gray-600 dark:text-gray-400">
+              Are you sure you want to delete this product? This action will:
+            </p>
+            <ul className="list-disc list-inside text-sm text-gray-600 dark:text-gray-400 space-y-1">
+              <li>
+                Permanently delete <strong>{toDeleteProduct.name}</strong> and remove it from your
+                company.
+              </li>
+            </ul>
+            <p className="text-sm font-medium text-red-600 dark:text-red-400">
+              This action cannot be undone.
+            </p>
+          </div>
         </Modal>
       )}
     </div>
