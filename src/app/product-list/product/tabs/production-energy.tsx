@@ -23,10 +23,7 @@ import {
 } from "@headlessui/react";
 
 const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
-  (
-    { productId: productIdString, onFieldChange, onTabSaved, onTabSaveError },
-    ref
-  ) => {
+  ({ productId: productIdString, onFieldChange }, ref) => {
     const [emissions, setEmissions] = useState<ProductionEnergyEmission[]>([]);
     const [isLoading, setIsLoading] = useState(false);
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -70,12 +67,19 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
       return id;
     };
 
-    useImperativeHandle(ref, () => ({ saveTab, updateTab }));
+    useImperativeHandle(ref, () => ({
+      saveTab,
+      updateTab,
+    }));
 
     // Save tab function which is called from the parent
-    const saveTab = async (): Promise<boolean> => {
-      onTabSaved();
-      return true;
+    const saveTab = async (): Promise<string> => {
+      return "";
+    };
+
+    //  Update tab function which is called from the parent in edit mode
+    const updateTab = async (): Promise<string> => {
+      return "";
     };
 
     // Fetch emissions when the component mounts
@@ -171,7 +175,6 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
         onFieldChange(); // Notify parent component of changes
       } catch (error) {
         console.error("Error saving emission:", error);
-        onTabSaveError("Failed to save production energy emission");
       } finally {
         setIsSubmitting(false);
       }
@@ -197,7 +200,6 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
         onFieldChange(); // Notify parent component of changes
       } catch (error) {
         console.error("Error deleting emission:", error);
-        onTabSaveError("Failed to delete production energy emission");
       }
     };
 
@@ -667,8 +669,8 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                             ).length === 0 ? (
                             <div className="relative cursor-default select-none py-2 px-4 text-gray-700 dark:text-gray-300">
                               {bomLineItemQuery === ""
-                                ? "All items already selected"
-                                : "No matching items found"}
+                                ? "All BOM items already selected."
+                                : "No matching items found."}
                             </div>
                           ) : (
                             bomLineItems
@@ -684,12 +686,9 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                                 <ComboboxOption
                                   key={item.id}
                                   value={item.id}
-                                  className="relative cursor-default select-none w-full py-2 pl-3 pr-9 text-gray-900 dark:text-white data-focus:bg-green-100 dark:data-focus:bg-green-800 data-hover:bg-gray-100 dark:data-hover:bg-gray-600"
+                                  className="relative cursor-default select-none py-2 pl-3 pr-9 text-gray-900 dark:text-white data-focus:bg-green-100 dark:data-focus:bg-green-800 data-hover:bg-gray-100 dark:data-hover:bg-gray-600"
                                 >
-                                  <div className="flex justify-between">
-                                    <span>{item.line_item_product.name}</span>
-                                    <span className="text-gray-500">×{item.quantity}</span>
-                                  </div>
+                                  {item.line_item_product.name}
                                 </ComboboxOption>
                               ))
                           )}
@@ -748,7 +747,7 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                                   query === "" || option.toLowerCase().includes(query.toLowerCase())
                               ).length === 0 ? (
                                 <div className="relative cursor-default select-none py-2 px-4 text-gray-700 dark:text-gray-300">
-                                  Nothing found.
+                                  No matching lifecycle stages found.
                                 </div>
                               ) : (
                                 lifecycleOptions
@@ -757,11 +756,11 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                                       query === "" ||
                                       option.toLowerCase().includes(query.toLowerCase())
                                   )
-                                  .map(option => (
+                                  .map((option, i) => (
                                     <ComboboxOption
-                                      key={option}
+                                      key={i}
                                       value={option}
-                                      className="relative cursor-default select-none w-full py-2 pl-3 pr-9 text-gray-900 dark:text-white data-focus:bg-green-100 dark:data-focus:bg-green-800 data-hover:bg-gray-100 dark:data-hover:bg-gray-600"
+                                      className="relative cursor-default select-none py-2 pl-3 pr-9 text-gray-900 dark:text-white data-focus:bg-green-100 dark:data-focus:bg-green-800 data-hover:bg-gray-100 dark:data-hover:bg-gray-600"
                                     >
                                       {option}
                                     </ComboboxOption>
