@@ -111,33 +111,30 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
 
     const handleAddTransportEmission = async () => {
       try {
-        const newEmission: CreateTransportEmission = {
+        const payload: CreateTransportEmission = {
           distance,
           weight,
           reference,
-          override_factors: overrideEmissons.length > 0
-            ? overrideEmissons.map(o => ({
-                id: o.id, 
-                lifecycle_stage: o.lifecycle_stage,
-                co_2_emission_factor: o.co_2_emission_factor,
-              }))
-            : [],
+          override_factors: overrideEmissons.map(({ lifecycle_stage, co_2_emission_factor }) => ({
+            lifecycle_stage,
+            co_2_emission_factor,
+          })),
         };
 
-        transportEmissionApi.createTransportEmission(
-          parseInt(company_pk || "0"),
-          parseInt(productId || "0"),
-          newEmission
-        ).then(async (response) => {
-          console.log("New transport emission added:", response);
+        await transportEmissionApi.createTransportEmission(
+          Number(company_pk),
+          Number(productId),
+          payload,
+        );
 
-          setIsModalOpen(false);
-          await fetchTransportEmissions();
-        });
-      } catch (error) {
-        // handle error
+        setIsModalOpen(false);
+        await fetchTransportEmissions();        // refresh list
+      } catch (err) {
+        console.error("Failed to add transport emission:", err);
+        onTabSaveError?.("Could not create transport emission");
       }
     };
+
 
     const fetchBOMItems = async () => {
       if (!productId) {
@@ -148,34 +145,21 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
       const company_pk = localStorage.getItem("selected_company_id");
 
       try {
-        const response = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/companies/${company_pk}/products/${productId}/bom/`,
-          {
-            headers:
-             {
-              Authorization: "Bearer " + token,
-            },
-          }
-        );
+        const companyId  = Number(localStorage.getItem("selected_company_id"));
+        const lineItems  = await bomApi.getAllLineItems(companyId, Number(productId));
+        console.log("BOM items fetched:", lineItems);
 
-        if (!response.ok) {
-          console.error(`Failed to fetch BoM items: ${response.status}`);
-        }
-
-        const data = (await response.json()) as BomLineItem[];
-        console.log("BOM items fetched:", data);
-
-        const transformedMaterials: Material[] = data.map((item: BomLineItem) => ({
-          id: item.id.toString(),
-          productName: item.line_item_product.name,
-          supplierName: item.line_item_product.manufacturer_name || "Unknown",
-          quantity: item.quantity,
-          emission_total: parseFloat(
-            (item.line_item_product.emission_total * item.quantity).toFixed(2)
+        const transformed: Material[] = lineItems.map(item => ({
+          id            : item.id.toString(),
+          productName   : item.line_item_product.name,
+          supplierName  : item.line_item_product.manufacturer ?? "Unknown",
+          quantity      : item.quantity,
+          emission_total: Number(
+            (item.line_item_product.emmision_total * item.quantity).toFixed(2)
           ),
         }));
 
-        setMaterials(transformedMaterials);
+        setMaterials(transformed);
       } catch (error) {
         console.error("Error fetching BoM items:", error);
       }
@@ -317,20 +301,12 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
           return;
         }
 
-        const response = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/companies/${company_pk}/products/${productId}/emissions/transport/${id}/`,
-          {
-            method: "DELETE",
-            headers: {
-              Authorization: "Bearer " + token,
-            },
-          }
+        transportEmissionApi.deleteTransportEmission(
+          parseInt(company_pk || "0"),
+          parseInt(productId || "0"),
+          id
         );
 
-        if (!response.ok) {
-          console.error("Failed to delete emission");
-        }
-        
         const updatedEmissions = transportEmissions.filter(
           transportEmission => transportEmission.id !== id
         );
@@ -370,10 +346,10 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
                   >
                     <td className="p-2">{emission.distance}</td>
                     <td className="p-2">{emission.weight}</td>
-                    <td className="p-2">{factor.co_2_emission_factor}</td>
+                    <td className="p-2">{emission.reference}</td>
                     <td className="p-2">{factor.lifecycle_stage}</td>
                     <td className="p-2">
-                      {emission.distance * emission.weight * factor.co_2_emission_factor}
+                      {factor.co_2_emission_factor}
                     </td>
                     <td className="p-2">
                       <div className="flex space-x-2">
