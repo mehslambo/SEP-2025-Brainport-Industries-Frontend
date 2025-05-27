@@ -8,7 +8,8 @@ import { DataPassedToTabs, TabHandle } from "../page";
 import { useRouter } from "next/navigation";
 import { productApi, Product } from "@/lib/api/productApi";
 import { bomApi, LineItem } from "@/lib/api/bomApi";
-import { transportEmissionApi } from "@/lib/api/transportEmissionApi";
+import { transportEmissionApi, CreateTransportEmission, TransportEmission } from "@/lib/api/transportEmissionApi";
+import { OverrideFactor, LifecycleStage } from "@/lib/api/materialEmissionApi";
 
 export type Material = {
   id: string;
@@ -16,13 +17,6 @@ export type Material = {
   supplierName: string;
   quantity: number;
   emission_total: number;
-};
-
-type Company = {
-  id: string;
-  name: string;
-  business_registration_number?: string;
-  vat_number?: string;
 };
 
 interface LineItemProduct {
@@ -41,21 +35,6 @@ interface BomLineItem {
   quantity: number;
   line_item_product: LineItemProduct;
   parent_product: number;
-}
-
-interface TransportOverrideFactor {
-  id: number;
-  lifecycle_stage: string;
-  co_2_emission_factor: number;
-}
-
-interface TransportEmission {
-  id: number;
-  distance: number;
-  weight: number;
-  reference: number;
-  override_factors: TransportOverrideFactor[];
-  line_items: number[];
 }
 
 interface LifecycleStageChoice {
@@ -86,7 +65,10 @@ interface ReferenceEmissionFactors {
 }
 
 const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
-  ({ productId, setProductId, onFieldChange, onTabSaved, onTabSaveError }, ref) => {
+  (
+    { productId, setProductId, onFieldChange, onTabSaved, onTabSaveError },
+    ref
+  ): React.ReactElement => {
     const company_pk = localStorage.getItem("selected_company_id");
     const access_token = localStorage.getItem("access_token");
     const [isLoading, setIsLoading] = useState(false);
@@ -98,7 +80,7 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
     const [weight, setWeight] = useState<number>(0);
     const [referenceEmissionFactors, setReferenceEmissionFactors] = useState<ReferenceEmissionFactors[]>([]);
     const [reference, setReference] = useState<number>(0);
-    const [overrideEmissons, setOverrideEmissons] = useState<TransportOverrideFactor[]>([]);
+    const [overrideEmissons, setOverrideEmissons] = useState<OverrideFactor[]>([]);
     const [lifecycleStageChoices, setLifecycleStageChoices] = useState<LifecycleStageChoice[]>([]);
 
     useImperativeHandle(ref, () => ({ saveTab }));
@@ -128,11 +110,32 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
     };
 
     const handleAddTransportEmission = async () => {
-      if (productId) {
-        setIsModalOpen(false);
+      try {
+        const newEmission: CreateTransportEmission = {
+          distance,
+          weight,
+          reference,
+          override_factors: overrideEmissons.length > 0
+            ? overrideEmissons.map(o => ({
+                id: o.id, 
+                lifecycle_stage: o.lifecycle_stage,
+                co_2_emission_factor: o.co_2_emission_factor,
+              }))
+            : [],
+        };
 
-        
+        transportEmissionApi.createTransportEmission(
+          parseInt(company_pk || "0"),
+          parseInt(productId || "0"),
+          newEmission
+        ).then(async (response) => {
+          console.log("New transport emission added:", response);
 
+          setIsModalOpen(false);
+          await fetchTransportEmissions();
+        });
+      } catch (error) {
+        // handle error
       }
     };
 
@@ -148,7 +151,8 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
         const response = await fetch(
           `${process.env.NEXT_PUBLIC_API_URL}/companies/${company_pk}/products/${productId}/bom/`,
           {
-            headers: {
+            headers:
+             {
               Authorization: "Bearer " + token,
             },
           }
@@ -326,6 +330,7 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
         if (!response.ok) {
           console.error("Failed to delete emission");
         }
+        
         const updatedEmissions = transportEmissions.filter(
           transportEmission => transportEmission.id !== id
         );
@@ -500,7 +505,7 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
                             value={override.lifecycle_stage}
                             onChange={(e) => {
                               const updated = [...overrideEmissons];
-                              updated[index].lifecycle_stage = e.target.value;
+                              updated[index].lifecycle_stage = e.target.value as LifecycleStage;
                               setOverrideEmissons(updated);
                             }}
                           >
@@ -549,7 +554,7 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
                         onClick={() =>
                           setOverrideEmissons([
                             ...overrideEmissons,
-                            { id: 0, lifecycle_stage: "", co_2_emission_factor: 0 },
+                            { id: 0, lifecycle_stage: lifecycleStageChoices[0]?.value as LifecycleStage, co_2_emission_factor: 0 },
                           ])
                         }
                       >
@@ -570,7 +575,7 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
                       <Button
                         onClick={handleAddTransportEmission}
                         variant="primary"
-                        disabled={!distance}
+                        disabled={!distance || !weight || !reference}
                       >
                         Add Emission
                       </Button>
