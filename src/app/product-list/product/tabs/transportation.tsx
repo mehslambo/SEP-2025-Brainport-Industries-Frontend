@@ -11,7 +11,7 @@ import { DataPassedToTabs, TabHandle } from "../page";
 import { Mode } from "../enums";
 import { useRouter } from "next/navigation";
 import { bomApi } from "@/lib/api/bomApi";
-import { 
+import {
   transportEmissionApi, CreateTransportEmission, TransportEmission
 } from "@/lib/api/transportEmissionApi";
 import { OverrideFactor, LifecycleStage } from "@/lib/api/materialEmissionApi";
@@ -54,7 +54,7 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
 
     // Fetch all BoM data
     useEffect(() => {
-      // Only fetch when we have a valid product IDs
+      // Only fetch in Edit mode
       if (mode == Mode.EDIT) {
         fetchBOMItems();
         fetchTransportEmissions();
@@ -196,7 +196,7 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
           router.push("/login");
           return;
         }
-                
+
         const schema = await transportEmissionApi.getTransportEmissionOptions(
           Number(companyPk),
           Number(productId)
@@ -376,11 +376,11 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
         </div>
         {/* Add Transport Emission Modal */}
         {isModalOpen && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-1000">
-            <Card className="w-full max-w-screen-sm px-4 sm:px-6">
-              <div>
-                {/* Header with title and close button */}
-                <div className="flex justify-between items-center mb-4">
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-1000 overflow-y-auto">
+            <Card className="w-full max-w-screen-sm px-0 sm:px-0">
+              <div className="flex flex-col max-h-[80vh]">
+                {/* Header */}
+                <div className="flex justify-between items-center mb-4 px-4 sm:px-4 flex-shrink-0">
                   <h3 className="text-lg font-semibold">Enter transport emission details</h3>
                   <button
                     onClick={() => {
@@ -393,9 +393,10 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
                   </button>
                 </div>
 
-                {/* Content */}
+                {/* Scrollable Content */}
+                <div className="mb-4 w-full overflow-y-auto flex-1 px-4 sm:px-4 pr-6">
                 {
-                  <div className="mb-4 w-full">
+                  <div className="mb-4 w-full overflow-visible">
                     <NumberField
                       name="distance"
                       label="Distance"
@@ -428,101 +429,105 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
                       onFieldChange={(val: string) => setReference(val ? Number(val) : 0)}
                       dropdownMaxHeight="max-h-[160px]"
                     />
-                    <MultiSelectDropdown
-                      label="Related BoM Items"
-                      options={materials.map(material => ({
-                        value: material.id,
-                        display_name: material.productName,
-                      }))}
-                      selectedValues={selectedBOMLineItems}
-                      onChange={setSelectedBOMLineItems}
-                    />
-                    <div className="relative mb-4">
-                      <label className="block text-sm font-medium text-gray-700 mb-1 mt-4">
-                        Override reference emissions
-                      </label>
-                      {/* Render each override input row */}
-                      <div className="space-y-2">
-                        {overrideEmissons.map((override, index) => (
-                          <div
-                            key={index}
-                            className="flex flex-col md:flex-row gap-4 w-full md:items-center"
-                          >
-                            {/* Lifecycle stage dropdown */}
-                            <div className="w-full md:w-1/2">
-                              <DropdownFieldGeneric
-                                name={`lifecycle_stage_${index}`}
-                                label="Lifecycle Stage"
-                                value={override.lifecycle_stage}
-                                required={true}
-                                placeholder="Select lifecycle stage"
-                                options={lifecycleStageChoices.map(({ value, display_name }) => ({
-                                  value,
-                                  display_name,
-                                }))}
-                                onFieldChange={(val: string) => {
-                                  const updated = [...overrideEmissons];
-                                  updated[index].lifecycle_stage = val as LifecycleStage;
-                                  setOverrideEmissons(updated);
-                                }}
-                                dropdownMaxHeight="max-h-[150px]"
-                              />
-                            </div>
-
-                            {/* CO2 emission factor input */}
-                            <div className="w-full md:w-1/2">
-                              <NumberField
-                                name={`co2_emission_${index}`}
-                                label="CO₂ Emissions (kg CO₂e)"
-                                value={override.co_2_emission_factor}
-                                placeholder="kg CO₂e"
-                                required={true}
-                                onFieldChange={(val) => {
-                                  const updated = [...overrideEmissons];
-                                  updated[index].co_2_emission_factor = val;
-                                  setOverrideEmissons(updated);
-                                }}
-                              />
-                            </div>
-
-                            {/* Remove override button */}
-                            <div className="flex justify-end md:justify-center items-center mt-2 md:mt-0">
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  const updated = overrideEmissons.filter((_, i) => i !== index);
-                                  setOverrideEmissons(updated);
-                                }}
-                                className="text-red-500 hover:text-red-700"
+                    <div className="flex-1 min-h-0 overflow-visible">
+                      <MultiSelectDropdown
+                        label="Related BoM Items"
+                        options={materials.map(material => ({
+                          value: material.id,
+                          display_name: material.productName,
+                        }))}
+                        selectedValues={selectedBOMLineItems}
+                        onChange={setSelectedBOMLineItems}
+                      />
+                      <div className="relative mb-4 overflow-visible">
+                        <div>
+                          <label className="block text-sm font-medium text-gray-700 mb-1 mt-4">
+                            Override reference emissions
+                          </label>
+                          {/* Make this a column flex so the button is always below the overrides */}
+                          <div className="flex flex-col space-y-2 overflow-visible">
+                            {overrideEmissons.map((override, index) => (
+                              <div
+                                key={index}
+                                className="flex flex-col md:flex-row gap-4 w-full md:items-center"
                               >
-                                <Trash className="w-5 h-5" />
-                              </button>
+                                {/* Lifecycle stage dropdown */}
+                                <div className="w-full md:w-1/2">
+                                  <DropdownFieldGeneric
+                                    name={`lifecycle_stage_${index}`}
+                                    label="Lifecycle Stage"
+                                    value={override.lifecycle_stage}
+                                    required={true}
+                                    placeholder="Select lifecycle stage"
+                                    options={lifecycleStageChoices.map(({ value, display_name }) => ({
+                                      value,
+                                      display_name,
+                                    }))}
+                                    onFieldChange={(val: string) => {
+                                      const updated = [...overrideEmissons];
+                                      updated[index].lifecycle_stage = val as LifecycleStage;
+                                      setOverrideEmissons(updated);
+                                    }}
+                                    dropdownMaxHeight="max-h-[150px]"
+                                  />
+                                </div>
+
+                                {/* CO2 emission factor input */}
+                                <div className="w-full md:w-1/2">
+                                  <NumberField
+                                    name={`co2_emission_${index}`}
+                                    label="CO₂ Emissions (kg CO₂e)"
+                                    value={override.co_2_emission_factor}
+                                    placeholder="kg CO₂e"
+                                    required={true}
+                                    onFieldChange={(val) => {
+                                      const updated = [...overrideEmissons];
+                                      updated[index].co_2_emission_factor = val;
+                                      setOverrideEmissons(updated);
+                                    }}
+                                  />
+                                </div>
+
+                                {/* Remove override button */}
+                                <div className="flex justify-end md:justify-center items-center">
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      const updated = overrideEmissons.filter((_, i) => i !== index);
+                                      setOverrideEmissons(updated);
+                                    }}
+                                    className="text-red-500 hover:text-red-700"
+                                  >
+                                    <Trash className="w-5 h-5" />
+                                  </button>
+                                </div>
+                              </div>
+                            ))}
+                            {/* Add new override */}
+                            <div className="mt-2">
+                              <Button
+                                type="button"
+                                variant="primary"
+                                className="flex items-center gap-2"
+                                onClick={() =>
+                                  setOverrideEmissons([
+                                    ...overrideEmissons,
+                                    { lifecycle_stage: "" as LifecycleStage, co_2_emission_factor: 0 },
+                                  ])
+                                }
+                              >
+                                <Plus className="w-4 h-4" /> Add override
+                              </Button>
                             </div>
                           </div>
-                        ))}
-                      </div>
-
-                      {/* Add new override */}
-                      <div className="mt-2">
-                        <Button
-                          type="button"
-                          variant="primary"
-                          className="flex items-center gap-2"
-                          onClick={() =>
-                            setOverrideEmissons([
-                              ...overrideEmissons,
-                              { lifecycle_stage: "" as LifecycleStage, co_2_emission_factor: 0 },
-                            ])
-                          }
-                        >
-                          <Plus className="w-4 h-4" /> Add override
-                        </Button>
+                        </div>
                       </div>
                     </div>
                   </div>
                 }
-                {/* Footer with buttons */}
-                <div className="flex justify-between mt-6 pt-4 border-t">
+                </div>
+                {/* Footer */}
+                <div className="flex justify-between mt-6 pt-4 border-t px-4 sm:px-4 flex-shrink-0">
                   {
                     <>
                       <Button onClick={() => {
