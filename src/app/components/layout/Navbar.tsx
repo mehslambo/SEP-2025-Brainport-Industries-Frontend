@@ -258,7 +258,7 @@ export default function Navbar() {
                     href="/product-list"
                     className={`flex items-center px-2 lg:px-3 py-2 rounded-md text-sm font-medium 
                       ${
-                        isActive("/product-list") || isActive("/get-started")
+                        isActive("/product-list")
                           ? "bg-red text-white"
                           : "text-gray-700 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-300 dark:hover:text-white dark:hover:bg-gray-700"
                       }`}
@@ -416,7 +416,7 @@ export default function Navbar() {
                   href="/product-list"
                   className={`flex items-center px-3 py-2 rounded-md text-base font-medium 
                     ${
-                      isActive("/product-list") || isActive("/get-started")
+                      isActive("/product-list")
                         ? "bg-red text-white"
                         : "text-gray-700 hover:text-gray-900 hover:bg-gray-50 dark:text-gray-300 dark:hover:text-white dark:hover:bg-gray-700"
                     }`}
