@@ -10,10 +10,9 @@ import { Trash, Edit, Plus, X } from "lucide-react";
 import { DataPassedToTabs, TabHandle } from "../page";
 import { Mode } from "../enums";
 import { useRouter } from "next/navigation";
-import { productApi, Product } from "@/lib/api/productApi";
-import { bomApi, LineItem } from "@/lib/api/bomApi";
+import { bomApi } from "@/lib/api/bomApi";
 import { 
-  transportEmissionApi, CreateTransportEmission, TransportEmission, TransportEmissionSchema 
+  transportEmissionApi, CreateTransportEmission, TransportEmission
 } from "@/lib/api/transportEmissionApi";
 import { OverrideFactor, LifecycleStage } from "@/lib/api/materialEmissionApi";
 import { emissionReferenceApi, EmissionReference } from "@/lib/api/emissionReferenceApi";
@@ -29,7 +28,6 @@ export type Material = {
 const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
   ({ productId, tabKey, mode, setProductId, onFieldChange }, ref) => {
     const company_pk = localStorage.getItem("selected_company_id");
-    const access_token = localStorage.getItem("access_token");
     const [isLoading, setIsLoading] = useState(false);
     const [materials, setMaterials] = useState<Material[]>([]);
     const [transportEmissions, setTransportEmissions] = useState<TransportEmission[]>([]);
@@ -53,7 +51,6 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
       return "";
     };
 
-
     // Fetch all BoM data
     useEffect(() => {
       // Only fetch when we have a valid product IDs
@@ -74,6 +71,7 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
     };
 
     const handleAddTransportEmission = async () => {
+      setIsLoading(true);
       try {
         const payload: CreateTransportEmission = {
           distance,
@@ -97,6 +95,8 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
         await fetchTransportEmissions();        // refresh list
       } catch (err) {
         console.error("Failed to add transport emission:", err);
+      } finally {
+        setIsLoading(false);
       }
     };
 
@@ -128,20 +128,18 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
     };
 
     const fetchTransportEmissions = async () => {
-      if (!productId) {
-        console.log("productId", productId);
-      }
-
+      setIsLoading(true);
       try {
         const companyId = Number(localStorage.getItem("selected_company_id"));
         const data = await transportEmissionApi.getAllTransportEmissions(
           companyId,
           Number(productId)
         );
-
         setTransportEmissions(data);
       } catch (error) {
         console.error("Error fetching emissions items:", error);
+      } finally {
+        setIsLoading(false);
       }
     };
 
@@ -196,9 +194,6 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
         console.log("productId", productId);
       }
 
-      const token = localStorage.getItem("access_token");
-      const company_pk = localStorage.getItem("selected_company_id");
-
       try {
         const referenceData = await emissionReferenceApi.getAllTransportReferences();
         console.log("Transport emissions fetched:", referenceData);
@@ -209,6 +204,7 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
     };
 
     const handleDelete = async (id: number) => {
+      setIsLoading(true);
       try {
         const token = localStorage.getItem("access_token");
         const company_pk = localStorage.getItem("selected_company_id");
@@ -230,6 +226,8 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
         setTransportEmissions(updatedEmissions);
       } catch (error) {
         console.error("Error deleting transport emission:", error);
+      } finally {
+        setIsLoading(false);
       }
     };
 
