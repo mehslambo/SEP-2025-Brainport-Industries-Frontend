@@ -39,8 +39,8 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
     const [transportEmissions, setTransportEmissions] = useState<TransportEmission[]>([]);
     const router = useRouter();
     const [isModalOpen, setIsModalOpen] = useState(false);
-    const [distance, setDistance] = useState<string>("0");
-    const [weight, setWeight] = useState<string>("0");
+    const [distance, setDistance] = useState<string>("");
+    const [weight, setWeight] = useState<string>("");
     const [referenceEmissionFactors, setReferenceEmissionFactors] = useState<EmissionReference[]>(
       []
     );
@@ -73,8 +73,8 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
 
     const handleClickToAddEmissions = () => {
       setIsModalOpen(true);
-      setDistance("0");
-      setWeight("0");
+      setDistance("");
+      setWeight("");
       setReference(0);
       setOverrideEmissons([]);
     };
