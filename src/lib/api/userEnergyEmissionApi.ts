@@ -4,21 +4,23 @@ import { OverrideFactor } from "./materialEmissionApi";
 export interface UserEnergyEmission {
   id: number;
   energy_consumption: number;
-  reference: number;
-  override_factors: OverrideFactor[];
-  line_items: number[];
+  reference?: number | null;
+  override_factors?: OverrideFactor[];
+  line_items?: number[];
 }
 
 export interface CreateUserEnergyEmission {
   energy_consumption: number;
-  reference: number;
+  reference: number | null;
   override_factors: OverrideFactor[];
+  line_items?: number[];
 }
 
 export interface UpdateUserEnergyEmission {
   energy_consumption?: number;
-  reference?: number;
+  reference?: number | null;
   override_factors?: OverrideFactor[];
+  line_items?: number[];
 }
 
 export const userEnergyEmissionApi = {

@@ -5,23 +5,25 @@ export interface TransportEmission {
   id: number;
   distance: number;
   weight: number;
-  reference: number;
-  override_factors: OverrideFactor[];
-  line_items: number[];
+  reference?: number | null;
+  override_factors?: OverrideFactor[];
+  line_items?: number[];
 }
 
 export interface CreateTransportEmission {
   distance: number;
   weight: number;
-  reference: number;
-  override_factors: OverrideFactor[];
+  reference?: number | null;
+  override_factors?: OverrideFactor[];
+  line_items?: number[];
 }
 
 export interface UpdateTransportEmission {
   distance?: number;
   weight?: number;
-  reference?: number;
+  reference?: number | null;
   override_factors?: OverrideFactor[];
+  line_items?: number[];
 }
 
 export const transportEmissionApi = {

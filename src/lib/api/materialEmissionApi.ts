@@ -26,7 +26,7 @@ export type LifecycleStage =
   | "Other";
 
 export interface OverrideFactor {
-  id: number;
+  id?: number;
   lifecycle_stage: LifecycleStage;
   co_2_emission_factor: number;
 }
@@ -34,21 +34,23 @@ export interface OverrideFactor {
 export interface MaterialEmission {
   id: number;
   weight: number;
-  reference: number;
-  override_factors: OverrideFactor[];
-  line_items: number[];
+  reference?: number | null;
+  override_factors?: OverrideFactor[];
+  line_items?: number[];
 }
 
 export interface CreateMaterialEmission {
   weight: number;
-  reference: number;
-  override_factors: OverrideFactor[];
+  reference?: number | null;
+  override_factors?: OverrideFactor[];
+  line_items?: number[];
 }
 
 export interface UpdateMaterialEmission {
   weight?: number;
-  reference?: number;
+  reference?: number | null;
   override_factors?: OverrideFactor[];
+  line_items?: number[];
 }
 
 export const materialEmissionApi = {
