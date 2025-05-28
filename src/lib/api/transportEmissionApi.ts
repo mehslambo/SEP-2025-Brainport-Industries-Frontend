@@ -77,7 +77,7 @@ export const transportEmissionApi = {
         method: "GET",
       }
     ),
-  
+
   getTransportEmissionOptions: (company_id: number, product_id: number) =>
     apiRequest<TransportEmissionSchema>(
       `/companies/${company_id}/products/${product_id}/emissions/transport/`,

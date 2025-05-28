@@ -58,7 +58,7 @@ export default function NumberField({
         max={max}
         value={value}
         placeholder={placeholder}
-        onChange={(e) => {
+        onChange={e => {
           const parsed = parseFloat(e.target.value);
           onFieldChange(isNaN(parsed) ? 0 : parsed);
         }}

@@ -56,9 +56,7 @@ export default function DropdownFieldGeneric({
   const filteredOptions =
     query === ""
       ? options
-      : options.filter(option =>
-        option.display_name.toLowerCase().includes(query.toLowerCase())
-      );
+      : options.filter(option => option.display_name.toLowerCase().includes(query.toLowerCase()));
 
   const tooltipBaseClass =
     "absolute left-full ml-2 top-1/2 transform -translate-y-1/2 " +
@@ -95,8 +93,9 @@ export default function DropdownFieldGeneric({
       >
         <div className="relative mt-1 overflow-visible">
           <div
-            className={`relative w-full h-10 flex items-center cursor-default overflow-hidden rounded-md bg-white border ${error ? "border-red-500" : "border-gray-300"
-              } text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:border-green-500`}
+            className={`relative w-full h-10 flex items-center cursor-default overflow-hidden rounded-md bg-white border ${
+              error ? "border-red-500" : "border-gray-300"
+            } text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:border-green-500`}
           >
             <ComboboxInput
               id={name}
@@ -110,8 +109,11 @@ export default function DropdownFieldGeneric({
             </ComboboxButton>
           </div>
 
-          <ComboboxOptions className={`absolute z-50 mt-1 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm ${dropdownMaxHeight || "max-h-60"
-            }`}>
+          <ComboboxOptions
+            className={`absolute z-50 mt-1 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm ${
+              dropdownMaxHeight || "max-h-60"
+            }`}
+          >
             {filteredOptions.map(option => (
               <ComboboxOption
                 key={option.value}

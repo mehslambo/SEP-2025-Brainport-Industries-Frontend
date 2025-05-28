@@ -27,7 +27,7 @@ export default function MultiSelectDropdown({
 }: MultiSelectDropdownProps) {
   const handleToggle = (value: string) => {
     if (selectedValues.includes(value)) {
-      onChange(selectedValues.filter((v) => v !== value));
+      onChange(selectedValues.filter(v => v !== value));
     } else {
       onChange([...selectedValues, value]);
     }
@@ -37,9 +37,7 @@ export default function MultiSelectDropdown({
 
   return (
     <div className="w-full">
-      <label className="block text-sm font-medium text-gray-700 mb-1">
-        {label}
-      </label>
+      <label className="block text-sm font-medium text-gray-700 mb-1">{label}</label>
 
       <Listbox value={selectedValues} onChange={onChange} multiple>
         <div className="relative">
@@ -47,8 +45,8 @@ export default function MultiSelectDropdown({
             <span className="block truncate">
               {selectedValues.length > 0
                 ? options
-                    .filter((opt) => selectedValues.includes(opt.value))
-                    .map((opt) => opt.display_name)
+                    .filter(opt => selectedValues.includes(opt.value))
+                    .map(opt => opt.display_name)
                     .join(", ")
                 : placeholder}
             </span>
@@ -64,12 +62,8 @@ export default function MultiSelectDropdown({
             leaveTo="opacity-0"
           >
             <Listbox.Options className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-sm shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
-              {options.map((option) => (
-                <Listbox.Option
-                  key={option.value}
-                  value={option.value}
-                  as={Fragment}
-                >
+              {options.map(option => (
+                <Listbox.Option key={option.value} value={option.value} as={Fragment}>
                   {({ active, selected }) => (
                     <li
                       className={clsx(
@@ -97,27 +91,21 @@ export default function MultiSelectDropdown({
       {/* Tags / pills below the dropdown */}
       {selectedValues.length > 0 && (
         <div className="flex flex-wrap gap-2 mt-2">
-          {selectedValues.map((value) => {
-            const item = options.find((opt) => opt.value === value);
+          {selectedValues.map(value => {
+            const item = options.find(opt => opt.value === value);
             return (
               <span
                 key={value}
                 className="flex items-center gap-1 px-2 py-1 text-sm bg-gray-100 rounded-full"
               >
                 {item?.display_name || value}
-                <button
-                  onClick={() => handleToggle(value)}
-                  className="hover:text-red-600"
-                >
+                <button onClick={() => handleToggle(value)} className="hover:text-red-600">
                   <X className="w-4 h-4" />
                 </button>
               </span>
             );
           })}
-          <button
-            onClick={clearAll}
-            className="text-sm text-red-500 hover:underline ml-auto"
-          >
+          <button onClick={clearAll} className="text-sm text-red-500 hover:underline ml-auto">
             Clear all
           </button>
         </div>
