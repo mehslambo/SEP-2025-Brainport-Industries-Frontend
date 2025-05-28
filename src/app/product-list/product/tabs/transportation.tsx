@@ -345,19 +345,20 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
                 ))
               ) : (
                 // Render non-overridden emission rows
-                <tr key={emission.id} className="border-b hover:bg-gray-400">
-                  <td className="p-2">{emission.distance}</td>
-                  <td className="p-2">{emission.weight}</td>
-                  <td className="p-2">{emission.reference}</td>
-                  <td className="p-2 hidden md:table-cell">{refName(emission.reference)}</td>
-                  <td className="p-2 hidden md:table-cell"></td>
-                  <td className="p-2">
-                    {emission.distance * emission.weight * emission.reference}
-                  </td>
-                  <td className="p-2">
-                    <div className="flex space-x-2">
-                      <button
-                        onClick={() => handleEdit(emission.id)}
+                  <tr key={emission.id} className="border-b hover:bg-gray-400">
+                    <td className="p-2">{emission.distance}</td>
+                    <td className="p-2">{emission.weight}</td>
+                    <td className="p-2">{refName(emission.reference)}</td>
+                    <td className="p-2 hidden md:table-cell">{refName(emission.reference)}</td>
+                    <td className="p-2 hidden md:table-cell"></td>
+                    <td className="p-2">
+                      {Number.isFinite(emission.distance * emission.weight * emission.reference) 
+                      ? (emission.distance * emission.weight * emission.reference) : "0" }
+                    </td>
+                    <td className="p-2">
+                      <div className="flex space-x-2">
+                        <button
+                          onClick={() => handleEdit(emission.id)}
                         className="p-1 hover:bg-gray-100 rounded-full"
                       >
                         <Edit className="w-4 h-4 text-blue-500" />
