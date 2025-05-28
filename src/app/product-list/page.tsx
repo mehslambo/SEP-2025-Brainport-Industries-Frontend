@@ -62,20 +62,6 @@ export default function ProductListPage() {
   const [confirmInput, setConfirmInput] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
 
-  // Helpers
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case "Imported":
-        return "bg-green-100 text-green-700";
-      case "Estimated":
-        return "bg-red-100 text-red-700";
-      case "Pending":
-        return "bg-yellow-100 text-yellow-700";
-      default:
-        return "bg-gray-100 text-gray-600";
-    }
-  };
-
   // Init
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -233,7 +219,6 @@ export default function ProductListPage() {
 
   // Row click (AI selection mode)
   const handleProductClick = (id: string) => {
-    if (!editMode) return;
     const product = products.find(p => p.id === id);
     setPendingProductId(id);
     setPendingProductName(product?.name ?? "");
@@ -296,9 +281,9 @@ export default function ProductListPage() {
               onClick={() => {
                 router.push(`/product-list/product`);
               }}
-              className="bg-black text-white rounded-full px-4 py-2 text-xl"
+              className="bg-black text-white rounded-full px-4 py-2 text-md"
             >
-              +
+              Add Product
             </Button>
           </div>
         </div>
@@ -336,8 +321,6 @@ export default function ProductListPage() {
                     <th className="p-2">Manufacturer</th>
                     <th className="p-2">Product name</th>
                     <th className="p-2">SKU</th>
-                    <th className="p-2">Status</th>
-                    <th className="p-2">PCF calculation method</th>
                     <th className="p-2">PCF</th>
                     <th className="p-2">Actions</th>
                   </tr>
@@ -355,16 +338,6 @@ export default function ProductListPage() {
                       <td className="p-2">{product.manufacturer_name}</td>
                       <td className="p-2">{product.name}</td>
                       <td className="p-2">{product.sku}</td>
-                      <td className="p-2">
-                        <span
-                          className={`text-xs font-medium px-2 py-1 rounded ${getStatusColor(
-                            product.status
-                          )}`}
-                        >
-                          {product.status}
-                        </span>
-                      </td>
-                      <td className="p-2">{product.pcf_calculation_method}</td>
                       <td className="p-2 flex items-center gap-1">
                         {product.emission_total}
                         <Info className="w-4 h-4 text-gray-400" />
@@ -412,7 +385,7 @@ export default function ProductListPage() {
                   {/* Empty state */}
                   {paginatedProducts.length === 0 && !dataLoading && (
                     <tr>
-                      <td colSpan={7} className="text-center text-gray-500 py-4">
+                      <td colSpan={5} className="text-center text-gray-500 py-4">
                         {searchQuery.length > 0 && searchQuery.length < 4
                           ? "Please enter at least 4 characters to search."
                           : "No products found."}

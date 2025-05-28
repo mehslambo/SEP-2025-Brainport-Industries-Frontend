@@ -222,9 +222,11 @@ export default function ProductClientPage() {
       <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <Card className="overflow-visible">
           <TabGroup selectedIndex={activeTab} onChange={setActiveTab}>
-            <TabList className="flex relative justify-between mb-10 px-6">
+            {/* Added overflow classes so the stepper scrolls on narrow screens */}
+            <TabList className="flex relative justify-between mb-10 px-6 overflow-x-auto sm:overflow-visible whitespace-nowrap">
               {tabConfig.map((t, index) => (
-                <div key={t.key} className="relative flex-1 flex justify-center">
+                // Added min-width so each step has room inside the scroll container
+                <div key={t.key} className="relative flex-1 flex justify-center min-w-[120px]">
                   <Tab
                     disabled={t.disabled}
                     className="flex flex-col items-center focus:outline-none group"
