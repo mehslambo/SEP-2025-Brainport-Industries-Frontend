@@ -27,6 +27,10 @@ export type Material = {
   emission_total: number;
 };
 
+type OverrideFactorForm = Omit<OverrideFactor, "co_2_emission_factor"> & {
+  co_2_emission_factor: string;
+};
+
 const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
   ({ productId, tabKey, mode, setProductId, onFieldChange }, ref) => {
     const company_pk = localStorage.getItem("selected_company_id");
@@ -41,7 +45,7 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
       []
     );
     const [reference, setReference] = useState<number>(0);
-    const [overrideEmissons, setOverrideEmissons] = useState<OverrideFactor[]>([]);
+    const [overrideEmissons, setOverrideEmissons] = useState<OverrideFactorForm[]>([]);
     const [lifecycleStageChoices, setLifecycleStageChoices] = useState<LifecycleStageChoice[]>([]);
     const [selectedBOMLineItems, setSelectedBOMLineItems] = useState<string[]>([]);
     const [editingEmissionId, setEditingEmissionId] = useState<number | null>(null);
@@ -84,7 +88,7 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
           reference,
           override_factors: overrideEmissons.map(({ lifecycle_stage, co_2_emission_factor }) => ({
             lifecycle_stage,
-            co_2_emission_factor,
+            co_2_emission_factor: String(co_2_emission_factor) === "" ? 0 : Number(co_2_emission_factor),
           })),
           line_items: selectedBOMLineItems.map(id => parseInt(id)),
         };
@@ -96,8 +100,15 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
           override_factors: overrideEmissons.map(
             ({ id, lifecycle_stage, co_2_emission_factor }) =>
               id
-                ? { id, lifecycle_stage, co_2_emission_factor } // update existing
-                : { lifecycle_stage, co_2_emission_factor } // create new
+                ? {
+                    id,
+                    lifecycle_stage,
+                    co_2_emission_factor: co_2_emission_factor === "" ? 0 : Number(co_2_emission_factor),
+                  } // update existing
+                : {
+                    lifecycle_stage,
+                    co_2_emission_factor: co_2_emission_factor === "" ? 0 : Number(co_2_emission_factor),
+                  } // create new
           ),
           line_items: selectedBOMLineItems.map(Number),
         };
@@ -267,7 +278,12 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
       setDistance(emission.distance.toString());
       setWeight(emission.weight.toString());
       setReference(emission.reference);
-      setOverrideEmissons(emission.override_factors || []);
+      setOverrideEmissons(
+        (emission.override_factors || []).map(f => ({
+          ...f,
+          co_2_emission_factor: f.co_2_emission_factor?.toString() ?? "",
+        }))
+      );
       setSelectedBOMLineItems(
         emission.line_items ? emission.line_items.map(item => item.toString()) : []
       );
@@ -379,7 +395,7 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
         {isModalOpen && (
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-1000 overflow-y-auto">
             <Card className="w-full max-w-screen-sm px-0 sm:px-0">
-              <div className="flex flex-col max-h-[80vh]">
+              <div className="flex flex-col">
                 {/* Header */}
                 <div className="flex justify-between items-center mb-4 px-4 sm:px-4 flex-shrink-0">
                   <h3 className="text-lg font-semibold">Enter transport emission details</h3>
@@ -395,7 +411,7 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
                 </div>
 
                 {/* Scrollable Content */}
-                <div className="mb-4 w-full overflow-y-auto flex-1 px-4 sm:px-4 pr-6">
+                <div className="mb-4 w-full px-4 sm:px-4 pr-6">
                   {
                     <div className="mb-4 w-full overflow-visible">
                       <NumberField
@@ -477,12 +493,12 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
                                     <NumberField
                                       name={`co2_emission_${index}`}
                                       label="CO₂ Emissions (kg CO₂e)"
-                                      value={override.co_2_emission_factor.toString()}
+                                      value={override.co_2_emission_factor}
                                       placeholder="kg CO₂e"
                                       required={true}
                                       onFieldChange={val => {
                                         const updated = [...overrideEmissons];
-                                        updated[index].co_2_emission_factor = Number(val);
+                                        updated[index].co_2_emission_factor = val; // <-- store as string
                                         setOverrideEmissons(updated);
                                       }}
                                     />
@@ -516,7 +532,7 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
                                       ...overrideEmissons,
                                       {
                                         lifecycle_stage: "" as LifecycleStage,
-                                        co_2_emission_factor: 0,
+                                        co_2_emission_factor: "", // <-- string
                                       },
                                     ])
                                   }
