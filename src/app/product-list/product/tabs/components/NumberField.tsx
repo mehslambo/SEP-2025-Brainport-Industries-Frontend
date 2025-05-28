@@ -7,7 +7,7 @@ import { CircleHelp } from "lucide-react";
 export interface NumberFieldProps {
   name: string;
   label: string;
-  value: number;
+  value: string; // <-- change to string
   placeholder: string;
   tooltip?: string;
   required: boolean;
@@ -15,7 +15,7 @@ export interface NumberFieldProps {
   step?: number;
   min?: number;
   max?: number;
-  onFieldChange: (val: number) => void;
+  onFieldChange: (val: string) => void; // <-- change to string
 }
 
 export default function NumberField({
@@ -59,8 +59,7 @@ export default function NumberField({
         value={value}
         placeholder={placeholder}
         onChange={e => {
-          const parsed = parseFloat(e.target.value);
-          onFieldChange(isNaN(parsed) ? 0 : parsed);
+          onFieldChange(e.target.value); // <-- pass string directly
         }}
         className={`h-10 mt-1 block w-full rounded-md border ${
           error ? "border-red-500" : "border-gray-300"

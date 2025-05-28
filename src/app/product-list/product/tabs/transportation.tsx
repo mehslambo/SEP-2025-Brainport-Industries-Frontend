@@ -35,8 +35,8 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
     const [transportEmissions, setTransportEmissions] = useState<TransportEmission[]>([]);
     const router = useRouter();
     const [isModalOpen, setIsModalOpen] = useState(false);
-    const [distance, setDistance] = useState<number>(0);
-    const [weight, setWeight] = useState<number>(0);
+    const [distance, setDistance] = useState<string>("0");
+    const [weight, setWeight] = useState<string>("0");
     const [referenceEmissionFactors, setReferenceEmissionFactors] = useState<EmissionReference[]>(
       []
     );
@@ -69,8 +69,8 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
 
     const handleClickToAddEmissions = () => {
       setIsModalOpen(true);
-      setDistance(0);
-      setWeight(0);
+      setDistance("0");
+      setWeight("0");
       setReference(0);
       setOverrideEmissons([]);
     };
@@ -79,8 +79,8 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
       setIsLoading(true);
       try {
         const createPayload: CreateTransportEmission = {
-          distance,
-          weight,
+          distance: distance === "" ? 0 : Number(distance),
+          weight: weight === "" ? 0 : Number(weight),
           reference,
           override_factors: overrideEmissons.map(({ lifecycle_stage, co_2_emission_factor }) => ({
             lifecycle_stage,
@@ -90,8 +90,8 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
         };
 
         const updatePayload = {
-          distance,
-          weight,
+          distance: Number(distance),
+          weight: Number(weight),
           reference,
           override_factors: overrideEmissons.map(
             ({ id, lifecycle_stage, co_2_emission_factor }) =>
@@ -264,8 +264,8 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
       if (!emission) return;
       setEditingEmissionId(id);
       setIsModalOpen(true);
-      setDistance(emission.distance);
-      setWeight(emission.weight);
+      setDistance(emission.distance.toString());
+      setWeight(emission.weight.toString());
       setReference(emission.reference);
       setOverrideEmissons(emission.override_factors || []);
       setSelectedBOMLineItems(
@@ -477,12 +477,12 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
                                     <NumberField
                                       name={`co2_emission_${index}`}
                                       label="CO₂ Emissions (kg CO₂e)"
-                                      value={override.co_2_emission_factor}
+                                      value={override.co_2_emission_factor.toString()}
                                       placeholder="kg CO₂e"
                                       required={true}
                                       onFieldChange={val => {
                                         const updated = [...overrideEmissons];
-                                        updated[index].co_2_emission_factor = val;
+                                        updated[index].co_2_emission_factor = Number(val);
                                         setOverrideEmissons(updated);
                                       }}
                                     />
