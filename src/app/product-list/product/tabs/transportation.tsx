@@ -301,7 +301,7 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
                   // Render each override factor as a separate row
                   <tr
                     key={`${emission.id}-${factor.id ?? fIdx}`}
-                    className="border-b hover:bg-gray-50 border-l-4"
+                    className="border-b hover:bg-gray-400 border-l-4"
                   >
                     <td className="p-2">{emission.distance}</td>
                     <td className="p-2">{emission.weight}</td>
@@ -329,7 +329,7 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
                 ))
               ) : (
                 // Render non-overridden emission rows
-                <tr key={emission.id} className="border-b hover:bg-gray-500">
+                <tr key={emission.id} className="border-b hover:bg-gray-400">
                   <td className="p-2">{emission.distance}</td>
                   <td className="p-2">{emission.weight}</td>
                   <td className="p-2">{emission.reference}</td>
