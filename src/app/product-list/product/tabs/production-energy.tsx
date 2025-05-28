@@ -2,11 +2,7 @@
 
 import React, { forwardRef, useImperativeHandle, useState, useEffect } from "react";
 import { DataPassedToTabs, TabHandle } from "../page";
-import {
-  productionEnergyApi,
-  ProductionEnergyEmission,
-  EmissionOverrideFactor,
-} from "@/lib/api/productionEmissionApi";
+import { ProductionEnergyEmission, productionEnergyEmissionApi } from "@/lib/api/productionEnergyEmissionApi";
 import { EmissionReference, emissionReferenceApi } from "@/lib/api/emissionReferenceApi";
 import { bomApi, LineItem } from "@/lib/api/bomApi";
 import Button from "@/app/components/ui/Button";
@@ -21,6 +17,7 @@ import {
   DialogPanel,
   DialogTitle,
 } from "@headlessui/react";
+import { OverrideFactor } from "@/lib/api";
 
 const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
   ({ productId: productIdString, onFieldChange }, ref) => {
@@ -32,7 +29,7 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
     const [formData, setFormData] = useState<{
       energy_consumption: string;
       reference: string;
-      override_factors: EmissionOverrideFactor[];
+      override_factors: OverrideFactor[];
       line_items: number[];
     }>({
       energy_consumption: "",
@@ -93,7 +90,7 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
     const fetchEmissions = async () => {
       setIsLoading(true);
       try {
-        const data = await productionEnergyApi.getAllProductionEmissions(company_pk, productId());
+        const data = await productionEnergyEmissionApi.getAllProductionEnergyEmissions(company_pk, productId());
         setEmissions(data);
       } catch (error) {
         console.error("Error fetching emissions:", error);
@@ -137,7 +134,7 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
       }
       if (
         formData.override_factors.some(
-          factor => factor.lifecycle_stage === "" || isNaN(factor.co_2_emission_factor)
+          factor => isNaN(factor.co_2_emission_factor)
         )
       ) {
         alert("Please fill in all override factor fields correctly.");
@@ -158,7 +155,7 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
 
         if (currentEmission) {
           // Update existing emission
-          await productionEnergyApi.updateProductionEmission(
+          await productionEnergyEmissionApi.updateProductionEnergyEmission(
             company_pk,
             productId(),
             currentEmission.id,
@@ -166,7 +163,7 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
           );
         } else {
           // Create new emission
-          await productionEnergyApi.createProductionEmission(company_pk, productId(), data);
+          await productionEnergyEmissionApi.createProductionEnergyEmission(company_pk, productId(), data);
         }
 
         // Refresh the list of emissions
@@ -189,7 +186,7 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
       if (deletingEmissionId === null) return;
 
       try {
-        await productionEnergyApi.deleteProductionEmission(
+        await productionEnergyEmissionApi.deleteProductionEnergyEmission(
           company_pk,
           productId(),
           deletingEmissionId
