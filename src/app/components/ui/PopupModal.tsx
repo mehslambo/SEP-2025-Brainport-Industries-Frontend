@@ -70,18 +70,20 @@ export default function PopupModal({
           </div>
         )}
 
-        <footer className="flex justify-end space-x-2">
-          <Button variant="outline" onClick={onClose}>
-            Cancel
-          </Button>
-          <Button
-            onClick={onConfirm}
-            disabled={!isMatch}
-            className="bg-red-600 text-white hover:bg-red-700 focus:ring-red-500"
-          >
-            {confirmLabel}
-          </Button>
-        </footer>
+        {(onConfirm || confirmationRequiredText) && (
+          <footer className="flex justify-end space-x-2 mt-4">
+            <Button variant="outline" onClick={onClose}>
+              Cancel
+            </Button>
+            <Button
+              onClick={onConfirm}
+              disabled={!isMatch}
+              className="bg-red-600 text-white hover:bg-red-700 focus:ring-red-500"
+            >
+              {confirmLabel}
+            </Button>
+          </footer>
+        )}
       </div>
     </div>,
     document.body

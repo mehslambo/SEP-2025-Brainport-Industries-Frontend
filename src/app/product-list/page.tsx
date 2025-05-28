@@ -4,7 +4,7 @@ import Card from "../components/ui/Card";
 import Button from "../components/ui/Button";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Edit, Info, Trash, FileDown } from "lucide-react";
+import { Edit, Info, Trash, FileDown, Boxes } from "lucide-react";
 import Link from "next/link";
 import { useAuth } from "../context/AuthContext";
 import LoadingSkeleton from "../components/ui/LoadingSkeleton";
@@ -43,6 +43,7 @@ export default function ProductListPage() {
   const [dataLoading, setDataLoading] = useState(false);
   const [initializing, setInitializing] = useState(true);
   const [error, setError] = useState("");
+  const [mounted, setMounted] = useState(false);
 
   // UI modes
   const [editMode, setEditMode] = useState(false); // AI-selection toggle
@@ -56,11 +57,17 @@ export default function ProductListPage() {
   const [pendingProductName, setPendingProductName] = useState<string>("");
   const [aiModalStep, setAiModalStep] = useState<"confirm" | "loading" | "result" | null>(null);
   const [aiAdvice, setAiAdvice] = useState<string | null>(null);
+  const [userPromptInput, setUserPromptInput] = useState<string>("");
 
-  // ── Deletion confirmation state ──
+  // Deletion confirmation state
   const [toDeleteProduct, setToDeleteProduct] = useState<Product | null>(null);
   const [confirmInput, setConfirmInput] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
+
+  // Ensure component is mounted
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   // Helpers
   const getStatusColor = (status: string) => {
@@ -78,7 +85,7 @@ export default function ProductListPage() {
 
   // Init
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    if (typeof window === "undefined" || !mounted) return;
 
     const id = localStorage.getItem("selected_company_id");
     if (!id) {
@@ -87,7 +94,7 @@ export default function ProductListPage() {
       setCompanyId(id);
     }
     setInitializing(false);
-  }, [router]);
+  }, [router, mounted]);
 
   // Data fetch
   const fetchProducts = async (query = "") => {
@@ -97,7 +104,7 @@ export default function ProductListPage() {
       setDataLoading(true);
       setError("");
 
-      const token = localStorage.getItem("access_token");
+      const token = typeof window !== "undefined" ? localStorage.getItem("access_token") : null;
       if (!token) {
         router.push("/login");
         return;
@@ -125,11 +132,13 @@ export default function ProductListPage() {
   };
 
   useEffect(() => {
-    if (companyId) fetchProducts();
-  }, [companyId]);
+    if (companyId && mounted) fetchProducts();
+  }, [companyId, mounted]);
 
   // Debounced search
   useEffect(() => {
+    if (!mounted) return;
+
     const t = setTimeout(() => {
       if (!companyId) return;
 
@@ -142,11 +151,11 @@ export default function ProductListPage() {
     }, 300);
 
     return () => clearTimeout(t);
-  }, [searchQuery]);
+  }, [searchQuery, companyId, mounted]);
 
   // CRUD actions
 
-  // Opens the “type-to-confirm” modal
+  // Opens the "type-to-confirm" modal
   const handleDelete = (id: string) => {
     const prod = products.find(p => p.id === id) ?? null;
     setToDeleteProduct(prod);
@@ -158,8 +167,9 @@ export default function ProductListPage() {
     if (!toDeleteProduct) return;
     setIsDeleting(true);
     try {
-      const token = localStorage.getItem("access_token");
-      const company_pk = localStorage.getItem("selected_company_id");
+      const token = typeof window !== "undefined" ? localStorage.getItem("access_token") : null;
+      const company_pk =
+        typeof window !== "undefined" ? localStorage.getItem("selected_company_id") : null;
       if (!token || !company_pk) {
         router.push("/login");
         return;
@@ -183,7 +193,6 @@ export default function ProductListPage() {
   };
 
   const handleEdit = (id: string) => {
-    // TODO: implement
     router.push(`/product-list/product?product_id=${id}`);
   };
 
@@ -193,20 +202,24 @@ export default function ProductListPage() {
     setSelectedProductForExport(product);
     setShowExportModal(true);
   };
+
   const handleExportModalClose = () => {
     setShowExportModal(false);
     setSelectedProductForExport(null);
   };
 
   // AI advice workflow
-  const handleRequestProductAdvice = async (productId: string) => {
+  const handleRequestProductAdvice = async (productId: string, prompt: string) => {
     const API_URL = process.env.NEXT_PUBLIC_API_URL;
-    const token = localStorage.getItem("access_token");
-    const company = localStorage.getItem("selected_company_id");
+    const token = typeof window !== "undefined" ? localStorage.getItem("access_token") : null;
+    const company =
+      typeof window !== "undefined" ? localStorage.getItem("selected_company_id") : null;
+
     if (!API_URL || !token || !company) return;
 
     try {
       setAiModalStep("loading");
+
       const res = await fetch(`${API_URL}/companies/${company}/products/${productId}/ai/`, {
         method: "POST",
         headers: {
@@ -215,12 +228,13 @@ export default function ProductListPage() {
         },
         body: JSON.stringify({
           product_id: productId,
-          user_prompt:
-            "Please analyze this product and suggest solutions to reduce carbon footprint. (in 150 words)",
+          user_prompt: prompt,
         }),
       });
+
       const data = await res.json();
       const product = products.find(p => p.id === productId);
+
       setAiAdvice(data.response);
       setPendingProductName(product?.name ?? "this product");
       setAiModalStep("result");
@@ -234,6 +248,7 @@ export default function ProductListPage() {
   // Row click (AI selection mode)
   const handleProductClick = (id: string) => {
     if (!editMode) return;
+
     const product = products.find(p => p.id === id);
     setPendingProductId(id);
     setPendingProductName(product?.name ?? "");
@@ -247,7 +262,7 @@ export default function ProductListPage() {
   );
 
   // Early UI states
-  if (isLoading) {
+  if (isLoading || !mounted) {
     return (
       <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <LoadingSkeleton count={3} />
@@ -279,7 +294,9 @@ export default function ProductListPage() {
         )}
 
         <div className="flex justify-between items-center">
-          <div />
+          <p className="text-gray-500 dark:text-gray-400">
+            Manage your products and calculate their carbon footprint
+          </p>
           <div className="flex gap-2">
             {/* AI toggle */}
             <Button
@@ -412,10 +429,30 @@ export default function ProductListPage() {
                   {/* Empty state */}
                   {paginatedProducts.length === 0 && !dataLoading && (
                     <tr>
-                      <td colSpan={7} className="text-center text-gray-500 py-4">
-                        {searchQuery.length > 0 && searchQuery.length < 4
-                          ? "Please enter at least 4 characters to search."
-                          : "No products found."}
+                      <td colSpan={7} className="text-center py-8">
+                        {searchQuery.length > 0 && searchQuery.length < 4 ? (
+                          <div className="text-gray-500">
+                            Please enter at least 4 characters to search.
+                          </div>
+                        ) : searchQuery.length >= 4 ? (
+                          <div className="text-gray-500">
+                            No products found matching "{searchQuery}".
+                          </div>
+                        ) : (
+                          <div className="space-y-4">
+                            <Boxes className="mx-auto h-12 w-12 text-gray-400" />
+                            <div className="text-gray-500">
+                              <p className="text-lg font-medium">No products yet</p>
+                              <p className="text-sm mt-1">
+                                Start by adding your first product to calculate its carbon
+                                footprint.
+                              </p>
+                            </div>
+                            <Link href="/product-list/product">
+                              <Button className="mt-4">Add Your First Product</Button>
+                            </Link>
+                          </div>
+                        )}
                       </td>
                     </tr>
                   )}
@@ -431,9 +468,26 @@ export default function ProductListPage() {
                   className="border rounded-md p-4 shadow-sm hover:bg-gray-50 cursor-pointer"
                   onClick={() => handleProductClick(product.id)}
                 >
-                  {/* Manufacturer, Product, SKU, Status, PCF method, PCF display unchanged */}
-                  {/* ... */}
-                  <div className="flex justify-end gap-2">
+                  <div className="mb-2">
+                    <span className="font-medium text-gray-900">{product.name}</span>
+                    <span
+                      className={`ml-2 text-xs font-medium px-2 py-1 rounded ${getStatusColor(
+                        product.status
+                      )}`}
+                    >
+                      {product.status}
+                    </span>
+                  </div>
+                  <div className="text-sm text-gray-600 space-y-1">
+                    <p>Manufacturer: {product.manufacturer_name}</p>
+                    <p>SKU: {product.sku}</p>
+                    <p>Method: {product.pcf_calculation_method}</p>
+                    <p className="flex items-center gap-1">
+                      PCF: {product.emission_total}
+                      <Info className="w-3 h-3 text-gray-400" />
+                    </p>
+                  </div>
+                  <div className="flex justify-end gap-2 mt-3">
                     <Button
                       variant="outline"
                       size="sm"
@@ -468,34 +522,66 @@ export default function ProductListPage() {
 
               {/* Mobile empty-state */}
               {paginatedProducts.length === 0 && !dataLoading && (
-                <p className="text-center text-gray-500">
-                  {searchQuery.length > 0 && searchQuery.length < 4
-                    ? "Please enter at least 4 characters to search."
-                    : "No products found."}
-                </p>
+                <div className="text-center py-8">
+                  {searchQuery.length > 0 && searchQuery.length < 4 ? (
+                    <p className="text-gray-500">Please enter at least 4 characters to search.</p>
+                  ) : searchQuery.length >= 4 ? (
+                    <p className="text-gray-500">No products found matching "{searchQuery}".</p>
+                  ) : (
+                    <div className="space-y-4">
+                      <Boxes className="mx-auto h-12 w-12 text-gray-400" />
+                      <div className="text-gray-500">
+                        <p className="text-lg font-medium">No products yet</p>
+                        <p className="text-sm mt-1">
+                          Start by adding your first product to calculate its carbon footprint.
+                        </p>
+                      </div>
+                      <Link href="/product-list/product">
+                        <Button className="mt-4">Add Your First Product</Button>
+                      </Link>
+                    </div>
+                  )}
+                </div>
               )}
             </div>
 
-            {/* Pagination controls */}
+            {/* Pagination */}
             {products.length > 0 && (
               <div className="flex justify-between items-center mt-4">
-                <Button
-                  className="px-2 py-1 rounded hover:bg-gray-100 transition-colors"
-                  onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
-                  disabled={currentPage === 1}
-                >
-                  Previous
-                </Button>
-                <span className="text-sm">
-                  {currentPage} / {Math.ceil(products.length / rowsPerPage)}
-                </span>
-                <Button
-                  className="px-2 py-1 rounded hover:bg-gray-100 transition-colors"
-                  onClick={() => setCurrentPage(p => p + 1)}
-                  disabled={currentPage * rowsPerPage >= products.length}
-                >
-                  Next
-                </Button>
+                <div className="flex items-center gap-2">
+                  <Button
+                    className="px-2 py-1 rounded hover:bg-gray-100 transition-colors"
+                    onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                    disabled={currentPage === 1}
+                  >
+                    Previous
+                  </Button>
+                  <span className="text-sm">
+                    {currentPage} / {Math.ceil(products.length / rowsPerPage)}
+                  </span>
+                  <Button
+                    className="px-2 py-1 rounded hover:bg-gray-100 transition-colors"
+                    onClick={() => setCurrentPage(p => p + 1)}
+                    disabled={currentPage * rowsPerPage >= products.length}
+                  >
+                    Next
+                  </Button>
+                </div>
+                <div>
+                  <label className="text-sm">Rows per page:</label>{" "}
+                  <select
+                    className="border rounded px-2 py-1 text-sm ml-2"
+                    value={rowsPerPage}
+                    onChange={e => {
+                      setRowsPerPage(Number(e.target.value));
+                      setCurrentPage(1);
+                    }}
+                  >
+                    <option value={15}>15</option>
+                    <option value={30}>30</option>
+                    <option value={50}>50</option>
+                  </select>
+                </div>
               </div>
             )}
           </>
@@ -526,10 +612,54 @@ export default function ProductListPage() {
             setAiModalStep(null);
             setAiAdvice(null);
             setPendingProductId(null);
+            setUserPromptInput("");
           }}
-          children={undefined}
         >
-          {/* ... AI modal content unchanged ... */}
+          {aiModalStep === "confirm" && (
+            <>
+              <p className="text-sm text-gray-800 whitespace-pre-line mb-2">
+                You're about to request AI-generated recommendations for:{" "}
+                <strong>{pendingProductName}</strong>
+              </p>
+
+              <textarea
+                value={userPromptInput}
+                onChange={e => setUserPromptInput(e.target.value)}
+                placeholder="Ask a specific question about this product..."
+                className="w-full border rounded px-3 py-2 text-sm mb-4 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                rows={4}
+              />
+
+              <div className="flex justify-end gap-2">
+                <Button
+                  onClick={async () => {
+                    if (pendingProductId !== null) {
+                      await handleRequestProductAdvice(
+                        pendingProductId,
+                        userPromptInput ||
+                          "Please analyze this product and suggest solutions to reduce carbon footprint. (in 150 words)"
+                      );
+                    }
+                  }}
+                >
+                  Send to AI
+                </Button>
+              </div>
+            </>
+          )}
+
+          {aiModalStep === "loading" && (
+            <div className="flex flex-col items-center justify-center py-8">
+              <div className="animate-spin h-8 w-8 border-4 border-blue-500 border-t-transparent rounded-full mb-4" />
+              <p className="text-sm text-gray-600">AI is thinking, please wait...</p>
+            </div>
+          )}
+
+          {aiModalStep === "result" && aiAdvice && (
+            <div className="prose prose-sm max-w-none text-gray-800 dark:text-gray-100">
+              <ReactMarkdown>{aiAdvice}</ReactMarkdown>
+            </div>
+          )}
         </Modal>
       )}
 
