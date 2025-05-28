@@ -1,13 +1,12 @@
 import { apiRequest } from "./apiClient";
-import { OverrideFactor } from "./materialEmissionApi";
-
-export type DraftOverrideFactor = Omit<OverrideFactor, "id">;
+import { OverrideFactor, LifecycleStage } from "./materialEmissionApi";
 
 export interface TransportEmission {
   id: number;
   distance: number;
   weight: number;
   reference: number;
+  reference_details: ReferenceDetails;
   override_factors: OverrideFactor[];
   line_items: number[];
 }
@@ -16,7 +15,7 @@ export interface CreateTransportEmission {
   distance: number;
   weight: number;
   reference: number;
-  override_factors: DraftOverrideFactor[];
+  override_factors?: OverrideFactor[];
   line_items?: number[];
 }
 
@@ -41,6 +40,19 @@ export interface TransportEmissionSchema {
       };
     };
   };
+}
+
+export interface ReferenceDetails {
+  id: number;
+  name: string;
+  emission_factors: EmissionFactor[];
+}
+
+export interface EmissionFactor {
+  id: number;
+  lifecycle_stage: LifecycleStage;
+  co_2_emission_factor_biogenic: number;
+  co_2_emission_factor_non_biogenic: number;
 }
 
 interface LifecycleStageChoice {

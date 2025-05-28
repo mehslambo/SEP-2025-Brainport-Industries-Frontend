@@ -27,10 +27,6 @@ export type Material = {
   emission_total: number;
 };
 
-type OverrideFactorForm = Omit<OverrideFactor, "co_2_emission_factor"> & {
-  co_2_emission_factor: string;
-};
-
 const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
   ({ productId, tabKey, mode, setProductId, onFieldChange }, ref) => {
     const company_pk = localStorage.getItem("selected_company_id");
@@ -41,11 +37,11 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [distance, setDistance] = useState<string>("");
     const [weight, setWeight] = useState<string>("");
+    const [reference, setReference] = useState<string>("");
     const [referenceEmissionFactors, setReferenceEmissionFactors] = useState<EmissionReference[]>(
       []
     );
-    const [reference, setReference] = useState<number>(0);
-    const [overrideEmissons, setOverrideEmissons] = useState<OverrideFactorForm[]>([]);
+    const [overrideEmissons, setOverrideEmissons] = useState<OverrideFactor[]>([]);
     const [lifecycleStageChoices, setLifecycleStageChoices] = useState<LifecycleStageChoice[]>([]);
     const [selectedBOMLineItems, setSelectedBOMLineItems] = useState<string[]>([]);
     const [editingEmissionId, setEditingEmissionId] = useState<number | null>(null);
@@ -75,7 +71,7 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
       setIsModalOpen(true);
       setDistance("");
       setWeight("");
-      setReference(0);
+      setReference("");
       setOverrideEmissons([]);
     };
 
@@ -85,29 +81,43 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
         const createPayload: CreateTransportEmission = {
           distance: distance === "" ? 0 : Number(distance),
           weight: weight === "" ? 0 : Number(weight),
-          reference,
-          override_factors: overrideEmissons.map(({ lifecycle_stage, co_2_emission_factor }) => ({
-            lifecycle_stage,
-            co_2_emission_factor: String(co_2_emission_factor) === "" ? 0 : Number(co_2_emission_factor),
-          })),
+          reference: reference === "" ? 0 : Number(reference),
+          override_factors: overrideEmissons.map(
+            ({
+              lifecycle_stage,
+              co_2_emission_factor_non_biogenic,
+              co_2_emission_factor_biogenic,
+            }) => ({
+              lifecycle_stage,
+              co_2_emission_factor_non_biogenic: Number(co_2_emission_factor_non_biogenic),
+              co_2_emission_factor_biogenic: Number(co_2_emission_factor_biogenic),
+            })
+          ),
           line_items: selectedBOMLineItems.map(id => parseInt(id)),
         };
 
         const updatePayload = {
           distance: Number(distance),
           weight: Number(weight),
-          reference,
+          reference: Number(reference),
           override_factors: overrideEmissons.map(
-            ({ id, lifecycle_stage, co_2_emission_factor }) =>
+            ({
+              id,
+              lifecycle_stage,
+              co_2_emission_factor_non_biogenic,
+              co_2_emission_factor_biogenic,
+            }) =>
               id
                 ? {
                     id,
                     lifecycle_stage,
-                    co_2_emission_factor: co_2_emission_factor === "" ? 0 : Number(co_2_emission_factor),
+                    co_2_emission_factor_non_biogenic: Number(co_2_emission_factor_non_biogenic),
+                    co_2_emission_factor_biogenic: Number(co_2_emission_factor_biogenic),
                   } // update existing
                 : {
                     lifecycle_stage,
-                    co_2_emission_factor: co_2_emission_factor === "" ? 0 : Number(co_2_emission_factor),
+                    co_2_emission_factor_non_biogenic: Number(co_2_emission_factor_non_biogenic),
+                    co_2_emission_factor_biogenic: Number(co_2_emission_factor_biogenic),
                   } // create new
           ),
           line_items: selectedBOMLineItems.map(Number),
@@ -175,6 +185,7 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
           companyId,
           Number(productId)
         );
+
         setTransportEmissions(data);
       } catch (error) {
         console.error("Error fetching emissions items:", error);
@@ -202,6 +213,23 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
           };
         };
       };
+    }
+
+    function sumTotalEmissions(emission: TransportEmission): number {
+      if (!emission.reference_details || !emission.reference_details.emission_factors) {
+        return 0;
+      }
+
+      return emission.reference_details.emission_factors.reduce((total, factor) => {
+        const biogenic = Number.isFinite(factor.co_2_emission_factor_biogenic)
+          ? factor.co_2_emission_factor_biogenic
+          : 0;
+        const non_biogenic = Number.isFinite(factor.co_2_emission_factor_non_biogenic)
+          ? factor.co_2_emission_factor_non_biogenic
+          : 0;
+
+        return total + biogenic + non_biogenic;
+      }, 0);
     }
 
     const fetchLifecycleStageChoices = async (): Promise<void> => {
@@ -234,8 +262,8 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
       }
 
       try {
+        // Store possible reference emission factors
         const referenceData = await emissionReferenceApi.getAllTransportReferences();
-        console.log("Transport emissions fetched:", referenceData);
         setReferenceEmissionFactors(referenceData);
       } catch (error) {
         console.error("Error fetching emissions items:", error);
@@ -277,11 +305,11 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
       setIsModalOpen(true);
       setDistance(emission.distance.toString());
       setWeight(emission.weight.toString());
-      setReference(emission.reference);
+      setReference(emission.reference.toString());
       setOverrideEmissons(
         (emission.override_factors || []).map(f => ({
           ...f,
-          co_2_emission_factor: f.co_2_emission_factor?.toString() ?? "",
+          co_2_emission_factor_non_biogenic: f.co_2_emission_factor_non_biogenic,
         }))
       );
       setSelectedBOMLineItems(
@@ -289,8 +317,15 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
       );
     };
 
-    const refName = (id: number) =>
-      referenceEmissionFactors.find(r => r.id === id)?.name ?? "Reference";
+    const overridesIncomplete = overrideEmissons.some(
+      o =>
+        !o.lifecycle_stage ||
+        o.co_2_emission_factor_non_biogenic === undefined ||
+        o.co_2_emission_factor_non_biogenic === null ||
+        isNaN(Number(o.co_2_emission_factor_non_biogenic))
+    );
+
+    const formIncomplete = !distance.trim() || !weight.trim() || !reference || overridesIncomplete;
 
     return (
       <>
@@ -321,10 +356,10 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
                   >
                     <td className="p-2">{emission.distance}</td>
                     <td className="p-2">{emission.weight}</td>
-                    <td className="p-2">{emission.reference}</td>
+                    <td className="p-2">{sumTotalEmissions(emission)}</td>
                     <td className="p-2 hidden md:table-cell">Overridden</td>
                     <td className="p-2 hidden md:table-cell">{factor.lifecycle_stage}</td>
-                    <td className="p-2">{factor.co_2_emission_factor}</td>
+                    <td className="p-2">{factor.co_2_emission_factor_non_biogenic}</td>
                     <td className="p-2">
                       <div className="flex space-x-2">
                         <button
@@ -345,20 +380,23 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
                 ))
               ) : (
                 // Render non-overridden emission rows
-                  <tr key={emission.id} className="border-b hover:bg-gray-400">
-                    <td className="p-2">{emission.distance}</td>
-                    <td className="p-2">{emission.weight}</td>
-                    <td className="p-2">{refName(emission.reference)}</td>
-                    <td className="p-2 hidden md:table-cell">{refName(emission.reference)}</td>
-                    <td className="p-2 hidden md:table-cell"></td>
-                    <td className="p-2">
-                      {Number.isFinite(emission.distance * emission.weight * emission.reference) 
-                      ? (emission.distance * emission.weight * emission.reference) : "0" }
-                    </td>
-                    <td className="p-2">
-                      <div className="flex space-x-2">
-                        <button
-                          onClick={() => handleEdit(emission.id)}
+                <tr key={emission.id} className="border-b hover:bg-gray-400">
+                  <td className="p-2">{emission.distance}</td>
+                  <td className="p-2">{emission.weight}</td>
+                  <td className="p-2">{sumTotalEmissions(emission)}</td>
+                  <td className="p-2 hidden md:table-cell">{emission.reference_details.name}</td>
+                  <td className="p-2 hidden md:table-cell"></td>
+                  <td className="p-2">
+                    {Number.isFinite(
+                      emission.distance * emission.weight * sumTotalEmissions(emission)
+                    )
+                      ? emission.distance * emission.weight * sumTotalEmissions(emission)
+                      : "-"}
+                  </td>
+                  <td className="p-2">
+                    <div className="flex space-x-2">
+                      <button
+                        onClick={() => handleEdit(emission.id)}
                         className="p-1 hover:bg-gray-100 rounded-full"
                       >
                         <Edit className="w-4 h-4 text-blue-500" />
@@ -442,7 +480,7 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
                           value: String(ref.id),
                           display_name: ref.name,
                         }))}
-                        onFieldChange={(val: string) => setReference(val ? Number(val) : 0)}
+                        onFieldChange={(val: string) => setReference(val)}
                         dropdownMaxHeight="max-h-[160px]"
                       />
                       <div className="flex-1 min-h-0 overflow-visible">
@@ -494,12 +532,15 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
                                     <NumberField
                                       name={`co2_emission_${index}`}
                                       label="CO₂ Emissions (kg CO₂e)"
-                                      value={override.co_2_emission_factor}
-                                      placeholder="kg CO₂e"
+                                      value={
+                                        override.co_2_emission_factor_non_biogenic?.toString() || ""
+                                      }
+                                      placeholder="100"
                                       required={true}
                                       onFieldChange={val => {
                                         const updated = [...overrideEmissons];
-                                        updated[index].co_2_emission_factor = val; // <-- store as string
+                                        updated[index].co_2_emission_factor_non_biogenic =
+                                          val === "" ? undefined : Number(val);
                                         setOverrideEmissons(updated);
                                       }}
                                     />
@@ -533,7 +574,8 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
                                       ...overrideEmissons,
                                       {
                                         lifecycle_stage: "" as LifecycleStage,
-                                        co_2_emission_factor: "", // <-- string
+                                        co_2_emission_factor_non_biogenic: 0, // <-- string
+                                        co_2_emission_factor_biogenic: 0, // <-- string
                                       },
                                     ])
                                   }
@@ -562,26 +604,11 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
                       >
                         Cancel
                       </Button>
+
                       <Button
                         onClick={handleAddOrUpdateTransportEmission}
-                        variant={
-                          !distance ||
-                          !weight ||
-                          !reference ||
-                          overrideEmissons.some(
-                            o => !o.lifecycle_stage || o.co_2_emission_factor === ""
-                          )
-                            ? "outline"
-                            : "primary"
-                        }
-                        disabled={
-                          !distance ||
-                          !weight ||
-                          !reference ||
-                          overrideEmissons.some(
-                            o => !o.lifecycle_stage || o.co_2_emission_factor === ""
-                          )
-                        }
+                        variant={formIncomplete ? "outline" : "primary"}
+                        disabled={formIncomplete}
                       >
                         {editingEmissionId ? "Update Emission" : "Add Emission"}
                       </Button>
