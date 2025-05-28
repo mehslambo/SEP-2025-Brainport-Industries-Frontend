@@ -567,7 +567,9 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
                           !distance ||
                           !weight ||
                           !reference ||
-                          overrideEmissons.some(o => !o.lifecycle_stage)
+                          overrideEmissons.some(
+                            o => !o.lifecycle_stage || o.co_2_emission_factor === ""
+                          )
                             ? "outline"
                             : "primary"
                         }
@@ -575,7 +577,9 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
                           !distance ||
                           !weight ||
                           !reference ||
-                          overrideEmissons.some(o => !o.lifecycle_stage)
+                          overrideEmissons.some(
+                            o => !o.lifecycle_stage || o.co_2_emission_factor === ""
+                          )
                         }
                       >
                         {editingEmissionId ? "Update Emission" : "Add Emission"}
