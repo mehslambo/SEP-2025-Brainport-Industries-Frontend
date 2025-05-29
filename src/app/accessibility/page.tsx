@@ -30,7 +30,7 @@ export default function AccessibilityStatementPage() {
         <Card className="mb-8">
           <h2 className="text-2xl font-semibold mb-6">Our Accessibility Commitment</h2>
           <p className="text-gray-600 dark:text-gray-400 mb-4">
-            Carbon Insight is committed to ensuring digital accessibility for people with
+            CarbonInsight is committed to ensuring digital accessibility for people with
             disabilities. We are continually improving the user experience for everyone and applying
             the relevant accessibility standards.
           </p>
@@ -44,7 +44,7 @@ export default function AccessibilityStatementPage() {
         <Card className="mb-8">
           <h2 className="text-2xl font-semibold mb-6">Conformance Status</h2>
           <p className="text-gray-600 dark:text-gray-400 mb-4">
-            <strong>Carbon Insight is partially conformant with WCAG 2.1 level AA.</strong>{" "}
+            <strong>CarbonInsight is partially conformant with WCAG 2.1 level AA.</strong>{" "}
             Partially conformant means that some parts of the content do not fully conform to the
             accessibility standard.
           </p>
@@ -100,7 +100,7 @@ export default function AccessibilityStatementPage() {
           </h2>
           <div className="space-y-4">
             <p className="text-gray-600 dark:text-gray-400">
-              Carbon Insight is designed to work seamlessly with assistive technologies.
+              CarbonInsight is designed to work seamlessly with assistive technologies.
             </p>
 
             <div>
@@ -137,7 +137,7 @@ export default function AccessibilityStatementPage() {
         <Card className="mb-8">
           <h2 className="text-2xl font-semibold mb-6">Keyboard Navigation</h2>
           <p className="text-gray-600 dark:text-gray-400 mb-4">
-            You can navigate Carbon Insight entirely using your keyboard.
+            You can navigate CarbonInsight entirely using your keyboard.
           </p>
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
@@ -235,7 +235,7 @@ export default function AccessibilityStatementPage() {
         <Card className="mb-8">
           <h2 className="text-2xl font-semibold mb-6">Feedback and Contact</h2>
           <p className="text-gray-600 dark:text-gray-400 mb-4">
-            We welcome your feedback on the accessibility of Carbon Insight. Please let us know if
+            We welcome your feedback on the accessibility of CarbonInsight. Please let us know if
             you encounter accessibility barriers:
           </p>
           <div className="bg-gray-50 dark:bg-gray-800 rounded-md p-4">

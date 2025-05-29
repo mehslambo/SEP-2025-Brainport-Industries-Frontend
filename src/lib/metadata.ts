@@ -1,6 +1,6 @@
 import { Metadata } from "next";
 
-const baseTitle = "Carbon Insight";
+const baseTitle = "CarbonInsight";
 const baseDescription =
   "Calculate your product carbon footprint and generate Digital Product Passports";
 

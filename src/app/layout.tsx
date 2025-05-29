@@ -5,7 +5,7 @@ import { AuthProvider } from "./context/AuthContext";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Carbon Insight - Product Carbon Footprint Calculator",
+  title: "CarbonInsight - Product Carbon Footprint Calculator",
   description:
     "Calculate your product carbon footprint and generate Digital Product Passports compliant with AAS standards",
   keywords: "carbon footprint, PCF, digital product passport, DPP, sustainability, AAS",
