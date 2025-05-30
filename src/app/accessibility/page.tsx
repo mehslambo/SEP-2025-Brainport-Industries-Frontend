@@ -44,8 +44,8 @@ export default function AccessibilityStatementPage() {
         <Card className="mb-8">
           <h2 className="text-2xl font-semibold mb-6">Conformance Status</h2>
           <p className="text-gray-600 dark:text-gray-400 mb-4">
-            <strong>CarbonInsight is partially conformant with WCAG 2.1 level AA.</strong>{" "}
-            Partially conformant means that some parts of the content do not fully conform to the
+            <strong>CarbonInsight is partially conformant with WCAG 2.1 level AA.</strong> Partially
+            conformant means that some parts of the content do not fully conform to the
             accessibility standard.
           </p>
           <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-md p-4">
