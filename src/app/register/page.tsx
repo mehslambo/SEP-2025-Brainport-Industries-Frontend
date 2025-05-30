@@ -48,6 +48,8 @@ export default function RegisterPage() {
     if (passwordError) {
       setError(passwordError);
       setIsLoading(false);
+      // Focus the confirm password field for user convenience
+      document.getElementById("confirm_password")?.focus();
       return;
     }
 
@@ -55,8 +57,18 @@ export default function RegisterPage() {
       // Use the register method from AuthContext which now uses our API client
       await register(formData);
 
-      // Redirect to home page or dashboard on success
-      router.push("/");
+      // Announce success to screen readers before redirect
+      const announcement = document.createElement("div");
+      announcement.setAttribute("role", "status");
+      announcement.setAttribute("aria-live", "polite");
+      announcement.className = "sr-only";
+      announcement.textContent = "Registration successful. Redirecting to home page...";
+      document.body.appendChild(announcement);
+
+      // Small delay to ensure announcement is read
+      setTimeout(() => {
+        router.push("/");
+      }, 100);
     } catch (err) {
       setError(err instanceof Error ? err.message : "An unknown error occurred");
     } finally {
@@ -102,6 +114,7 @@ export default function RegisterPage() {
                 id="first_name"
                 name="first_name"
                 type="text"
+                autoComplete="given-name"
                 required
                 aria-required="true"
                 aria-invalid={!!error}
@@ -109,7 +122,7 @@ export default function RegisterPage() {
                 value={formData.first_name}
                 onChange={handleChange}
                 disabled={isLoading}
-                className="p-2 mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-red-500 focus:ring-red-500 dark:bg-gray-700 dark:border-gray-600 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="p-2 mt-1 block w-full rounded-md border-gray-500 shadow-sm focus:border-red-500 focus:ring-red-500 dark:bg-gray-700 dark:border-gray-600 disabled:opacity-50 disabled:cursor-not-allowed"
               />
               <span id="first-name-hint" className="sr-only">
                 Enter your first name
@@ -130,6 +143,7 @@ export default function RegisterPage() {
                 id="last_name"
                 name="last_name"
                 type="text"
+                autoComplete="family-name"
                 required
                 aria-required="true"
                 aria-invalid={!!error}
@@ -137,7 +151,7 @@ export default function RegisterPage() {
                 value={formData.last_name}
                 onChange={handleChange}
                 disabled={isLoading}
-                className="p-2 mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-red-500 focus:ring-red-500 dark:bg-gray-700 dark:border-gray-600 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="p-2 mt-1 block w-full rounded-md border-gray-500 shadow-sm focus:border-red-500 focus:ring-red-500 dark:bg-gray-700 dark:border-gray-600 disabled:opacity-50 disabled:cursor-not-allowed"
               />
               <span id="last-name-hint" className="sr-only">
                 Enter your last name
@@ -167,7 +181,7 @@ export default function RegisterPage() {
               value={formData.email}
               onChange={handleChange}
               disabled={isLoading}
-              className="p-2 mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-red-500 focus:ring-red-500 dark:bg-gray-700 dark:border-gray-600 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="p-2 mt-1 block w-full rounded-md border-gray-500 shadow-sm focus:border-red-500 focus:ring-red-500 dark:bg-gray-700 dark:border-gray-600 disabled:opacity-50 disabled:cursor-not-allowed"
               placeholder="your@email.com"
             />
             <span id="email-hint" className="sr-only">
@@ -189,6 +203,7 @@ export default function RegisterPage() {
               id="password"
               name="password"
               type="password"
+              autoComplete="new-password"
               required
               aria-required="true"
               aria-invalid={!!error}
@@ -196,7 +211,7 @@ export default function RegisterPage() {
               value={formData.password}
               onChange={handleChange}
               disabled={isLoading}
-              className="p-2 mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-red-500 focus:ring-red-500 dark:bg-gray-700 dark:border-gray-600 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="p-2 mt-1 block w-full rounded-md border-gray-500 shadow-sm focus:border-red-500 focus:ring-red-500 dark:bg-gray-700 dark:border-gray-600 disabled:opacity-50 disabled:cursor-not-allowed"
             />
             <p id="password-requirements" className="mt-1 text-xs text-gray-500 dark:text-gray-400">
               Password must be at least 8 characters long and contain at least one letter and one
@@ -218,6 +233,7 @@ export default function RegisterPage() {
               id="confirm_password"
               name="confirm_password"
               type="password"
+              autoComplete="new-password"
               required
               aria-required="true"
               aria-invalid={!!error || formData.password !== formData.confirm_password}
@@ -229,7 +245,7 @@ export default function RegisterPage() {
               value={formData.confirm_password}
               onChange={handleChange}
               disabled={isLoading}
-              className="p-2 mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-red-500 focus:ring-red-500 dark:bg-gray-700 dark:border-gray-600 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="p-2 mt-1 block w-full rounded-md border-gray-500 shadow-sm focus:border-red-500 focus:ring-red-500 dark:bg-gray-700 dark:border-gray-600 disabled:opacity-50 disabled:cursor-not-allowed"
             />
             <span id="confirm-password-hint" className="sr-only">
               Re-enter your password
@@ -249,7 +265,7 @@ export default function RegisterPage() {
             <div className="text-sm">
               <Link
                 href="/login"
-                className="font-medium text-red hover:text-red-700 dark:text-red-400 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 rounded"
+                className="font-medium text-red-600 hover:text-red-500 dark:text-red-400 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 rounded"
               >
                 Already have an account? Sign in
               </Link>
