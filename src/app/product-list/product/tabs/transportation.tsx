@@ -149,6 +149,7 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
         console.error("Failed to add/update transport emission:", err);
       } finally {
         setIsLoading(false);
+        onFieldChange();
       }
     };
 
@@ -295,6 +296,7 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
         console.error("Error deleting transport emission:", error);
       } finally {
         setIsLoading(false);
+        onFieldChange();
       }
     };
 
