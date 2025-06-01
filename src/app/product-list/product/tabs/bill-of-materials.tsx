@@ -10,8 +10,6 @@ import { bomApi, LineItem } from "@/lib/api/bomApi";
 import { companyApi, Company } from "@/lib/api/companyApi";
 import { productApi, Product } from "@/lib/api/productApi";
 import { Mode } from "../enums";
-import { on } from "events";
-
 
 export type Material = {
   id: number;
@@ -42,8 +40,9 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const [newQuantity, setNewQuantity] = useState<string>("1");
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-    const [deleteMaterial, setDeleteMaterial] = useState<Material|null>(null);
-    const [mainProduct, setMainProduct] = useState<Product|null>(null);
+    const [deleteMaterial, setDeleteMaterial] = useState<Material | null>(null);
+    const [mainProduct, setMainProduct] = useState<Product | null>(null);
+    const [addMaterialError, setAddMaterialError] = useState<string | null>(null);
 
     let company_pk_string = localStorage.getItem("selected_company_id");
 
@@ -136,21 +135,9 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
         } catch (e) {
           console.error("Error loading main product", e);
         }
-    };
-    fetchMain();
-},  [company_pk_string, productId_string]);
-
-    const handleDelete = async (id: number) => {
-      try {
-        await bomApi.deleteLineItem(company_pk, productId(), id);
-
-        const updatedMaterials = materials.filter(material => material.id !== id);
-        setMaterials(updatedMaterials);
-        onFieldChange();
-      } catch (error) {
-        console.error("Error deleting material:", error);
-      }
-    };
+      };
+      fetchMain();
+    }, [company_pk_string, productId_string]);
 
     const handleEdit = (id: number) => {
       const foundMaterial = materials.find((m: Material) => m.id === id);
@@ -224,6 +211,8 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
     };
 
     const handleAddProduct = async () => {
+      setAddMaterialError(null);
+
       const parsedQuantity = parseInt(quantity);
       if (isNaN(parsedQuantity) || parsedQuantity <= 0) {
         alert("Please enter a valid quantity greater than 0");
@@ -254,8 +243,65 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
           setMaterials(updatedMaterials);
           setIsModalOpen(false);
           onFieldChange();
-        } catch (error) {
+        } catch (error: unknown) {
           console.error("Error adding material:", error);
+
+          // Log the entire error object to see what we're working with
+          console.log("Full error response:", JSON.stringify(error));
+
+          let errorMessage = "Failed to add material. Please try again.";
+
+          // Try to extract error from various possible formats
+          try {
+            if (typeof error === "object" && error !== null) {
+              // Try to extract directly from the response data
+              const errorObj = error as any;
+
+              // Check for errors array in the raw error object
+              if (errorObj.errors && Array.isArray(errorObj.errors)) {
+                const detail = errorObj.errors.find(
+                  (e: any) => e.attr === "non_field_errors"
+                )?.detail;
+                if (detail) {
+                  errorMessage = detail;
+                }
+              }
+
+              // Check in response property (common in fetch/axios wrappers)
+              else if (errorObj.response?.data?.errors) {
+                const detail = errorObj.response.data.errors.find(
+                  (e: any) => e.attr === "non_field_errors"
+                )?.detail;
+                if (detail) {
+                  errorMessage = detail;
+                }
+              }
+
+              // Check in body property (common in some API clients)
+              else if (errorObj.body?.errors) {
+                const detail = errorObj.body.errors.find(
+                  (e: any) => e.attr === "non_field_errors"
+                )?.detail;
+                if (detail) {
+                  errorMessage = detail;
+                }
+              }
+
+              // Access potentially raw error data
+              else if (errorObj.data?.errors) {
+                const detail = errorObj.data.errors.find(
+                  (e: any) => e.attr === "non_field_errors"
+                )?.detail;
+                if (detail) {
+                  errorMessage = detail;
+                }
+              }
+            }
+          } catch (parseError) {
+            console.error("Error parsing error response:", parseError);
+          }
+
+          setAddMaterialError(errorMessage);
         }
       }
     };
@@ -324,6 +370,15 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
           console.error("Error adding material:", error);
         }
       }
+    };
+
+    const closeModal = () => {
+      setIsModalOpen(false);
+      setAddMaterialError(null);
+      setCurrentStep(1);
+      setSelectedCompany(null);
+      setSelectedProduct(null);
+      setQuantity("1");
     };
 
     function openDeleteModal(item: Material) {
@@ -538,7 +593,7 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
                     {currentStep === 1 ? "Step 1: Select a Company" : "Step 2: Select a Product"}
                   </h3>
                   <button
-                    onClick={() => setIsModalOpen(false)}
+                    onClick={closeModal}
                     className="p-1 rounded-full hover:bg-gray-100 dark:hover:bg-gray-900"
                   >
                     <X className="w-5 h-5" />
@@ -612,6 +667,13 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
                       <p className="font-medium">{selectedCompany.name}</p>
                     </div>
 
+                    {/* Error message display */}
+                    {addMaterialError && (
+                      <div className="mb-4 p-3 text-sm bg-red-100 border border-red-200 text-red-800 rounded-lg">
+                        <p>{addMaterialError}</p>
+                      </div>
+                    )}
+
                     <div className="relative mb-4">
                       <input
                         type="text"
@@ -678,11 +740,7 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
                       </Button>
                     </>
                   ) : (
-                    <Button
-                      onClick={() => setIsModalOpen(false)}
-                      variant="outline"
-                      className="ml-auto"
-                    >
+                    <Button onClick={closeModal} variant="outline" className="ml-auto">
                       Cancel
                     </Button>
                   )}
@@ -762,8 +820,12 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
                 <span className="font-medium"> {mainProduct?.name} </span>?
               </p>
               <div className="flex justify-end space-x-2">
-                <Button variant="outline" onClick={closeDeleteModal}>Cancel</Button>
-                <Button variant="primary" onClick={confirmDelete}>Delete</Button>
+                <Button variant="outline" onClick={closeDeleteModal}>
+                  Cancel
+                </Button>
+                <Button variant="primary" onClick={confirmDelete}>
+                  Delete
+                </Button>
               </div>
             </Card>
           </div>
