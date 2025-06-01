@@ -27,14 +27,22 @@ export type LifecycleStage =
 
 export interface OverrideFactor {
   id?: number;
-  lifecycle_stage: LifecycleStage;
-  co_2_emission_factor: number;
+  lifecycle_stage?: LifecycleStage;
+  co_2_emission_factor_biogenic?: number;
+  co_2_emission_factor_non_biogenic?: number;
+}
+
+export interface ReferenceDetail {
+  id: number;
+  name: string;
+  emission_factors: OverrideFactor[];
 }
 
 export interface MaterialEmission {
   id: number;
   weight: number;
   reference?: number | null;
+  reference_details?: ReferenceDetail[];
   override_factors?: OverrideFactor[];
   line_items?: number[];
 }
@@ -86,9 +94,7 @@ export const materialEmissionApi = {
     data: UpdateMaterialEmission
   ) => {
     if (
-      data.weight !== undefined &&
-      data.reference !== undefined &&
-      data.override_factors !== undefined
+      data.weight !== undefined
     ) {
       return apiRequest(
         `/companies/${company_id}/products/${product_id}/emissions/material/${emission_id}/`,

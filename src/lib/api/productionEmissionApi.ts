@@ -7,7 +7,7 @@ export interface EmissionOverrideFactor {
   co_2_emission_factor_non_biogenic: number;
 }
 
-export interface ReferenceDetail {
+export interface ReferenceDetailTemp {
   id: number;
   name: string;
   emission_factors: EmissionOverrideFactor[];
@@ -17,7 +17,7 @@ export interface ProductionEnergyEmission {
   id: number;
   energy_consumption: number;
   reference?: number | null;
-  reference_details: ReferenceDetail[];
+  reference_details: ReferenceDetailTemp[];
   override_factors?: EmissionOverrideFactor[];
   line_items?: number[];
 }
