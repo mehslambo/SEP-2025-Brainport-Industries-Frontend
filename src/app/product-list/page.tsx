@@ -110,7 +110,7 @@ export default function ProductListPage() {
       setError("");
 
       // Announce loading to screen readers
-      const liveRegion = document.getElementById("live-announcements");
+      const liveRegion = document.getElementById("status-announcements");
       if (liveRegion) {
         liveRegion.textContent = "Loading products...";
       }
@@ -144,7 +144,7 @@ export default function ProductListPage() {
       setError(err instanceof Error ? err.message : "Something went wrong");
 
       // Announce error
-      const urgentRegion = document.getElementById("live-urgent");
+      const urgentRegion = document.getElementById("error-announcements");
       if (urgentRegion) {
         urgentRegion.textContent = "Error loading products";
       }
@@ -207,7 +207,7 @@ export default function ProductListPage() {
       setProducts(prev => prev.filter(p => p.id !== toDeleteProduct.id));
 
       // Announce deletion
-      const liveRegion = document.getElementById("live-announcements");
+      const liveRegion = document.getElementById("status-announcements");
       if (liveRegion) {
         liveRegion.textContent = `Product ${toDeleteProduct.name} deleted`;
       }
@@ -684,9 +684,12 @@ export default function ProductListPage() {
         >
           {aiModalStep === "confirm" && (
             <>
-              <p className="text-sm text-gray-800 whitespace-pre-line mb-2">
-                You're about to request AI-generated recommendations for:{" "}
-                <strong>{pendingProductName}</strong>
+              <p className="text-sm text-gray-800 dark:text-gray-300 whitespace-pre-line mb-2">
+                You're about to share product data for <strong>{pendingProductName}</strong> with our AI
+                system to receive tailored carbon reduction recommendations.{"\n\n"}
+                By clicking <strong>Ask AI</strong>, you consent to this use.{"\n\n"}
+                You may also enter a specific question below to guide the response.{"\n\n"}
+                <strong>No personal or sensitive data will be stored.</strong>
               </p>
 
               <textarea
@@ -709,7 +712,7 @@ export default function ProductListPage() {
                     }
                   }}
                 >
-                  Send to AI
+                  Ask AI
                 </Button>
               </div>
             </>
