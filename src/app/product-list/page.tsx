@@ -378,27 +378,31 @@ export default function ProductListPage() {
                           </Button>
 
                           {/* Edit */}
-                          <button
+                          <Button
+                            variant="outline"
+                            size="sm"     
+                            className="flex items-center gap-1 text-xs" 
                             onClick={e => {
                               e.stopPropagation();
                               handleEdit(product.id);
                             }}
-                            className="p-1 hover:bg-gray-100 rounded-full"
                           >
                             <Edit className="w-4 h-4 text-blue-500" />
-                          </button>
+                          </Button>
 
                           {/* Delete */}
-                          <button
+                          <Button
+                            variant="outline"
+                            size="sm"     
+                            className="flex items-center gap-1 text-xs" 
                             onClick={e => {
                               e.stopPropagation();
                               handleDelete(product.id);
                             }}
                             disabled={isDeleting}
-                            className="p-1 hover:bg-gray-100 rounded-full"
                           >
                             <Trash className="w-4 h-4 text-red-500" />
-                          </button>
+                          </Button>
                         </div>
                       </td>
                     </tr>
@@ -452,17 +456,7 @@ export default function ProductListPage() {
                     </p>
                   </div>
                   <div className="flex justify-end gap-2 mt-3">
-                    {/* AI advice per-row (mobile) */}
-                    <button
-                      onClick={e => {
-                        e.stopPropagation();
-                        handleAIButtonClick(product.id);
-                      }}
-                      className="inline-flex items-center gap-1 whitespace-nowrap p-1 hover:bg-gray-100 rounded-full"
-                    >
-                      <Sparkles className="w-4 h-4 text-purple-500" />Ask AI
-                    </button>
-
+                    
                     <Button
                       variant="outline"
                       size="sm"
@@ -472,6 +466,20 @@ export default function ProductListPage() {
                       <FileDown className="w-3 h-3" />
                       Export
                     </Button>
+                    
+                    {/* AI advice per-row (mobile) */}
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="flex items-center gap-1 text-xs"
+                      onClick={e => {
+                        e.stopPropagation();
+                        handleAIButtonClick(product.id);
+                      }}
+                    >
+                      <Sparkles className="w-4 h-4 text-purple-500" />Ask AI
+                    </Button>
+
                     <button
                       onClick={e => {
                         e.stopPropagation();
