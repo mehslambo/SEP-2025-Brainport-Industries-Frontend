@@ -1,10 +1,10 @@
 import { apiRequest } from "./apiClient";
-import { LifecycleStage } from "./materialEmissionApi";
+import { OverrideFactor } from "./materialEmissionApi";
 
 export interface EmissionReference {
   id: number;
   name: string;
-  emission_factors: Partial<Record<LifecycleStage, number>>;
+  emission_factors: OverrideFactor[];
 }
 
 export const emissionReferenceApi = {
