@@ -1,11 +1,12 @@
 import { apiRequest } from "./apiClient";
-import { OverrideFactor } from "./materialEmissionApi";
+import { OverrideFactor, ReferenceDetails } from "./materialEmissionApi";
 
 export interface TransportEmission {
   id: number;
   distance: number;
   weight: number;
   reference?: number | null;
+  reference_details?: ReferenceDetails;
   override_factors?: OverrideFactor[];
   line_items?: number[];
 }
@@ -64,9 +65,7 @@ export const transportEmissionApi = {
   ) => {
     if (
       data.distance !== undefined &&
-      data.weight !== undefined &&
-      data.reference !== undefined &&
-      data.override_factors !== undefined
+      data.weight !== undefined
     ) {
       return apiRequest(
         `/companies/${company_id}/products/${product_id}/emissions/transport/${emission_id}/`,

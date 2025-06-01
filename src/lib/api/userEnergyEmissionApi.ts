@@ -1,10 +1,11 @@
 import { apiRequest } from "./apiClient";
-import { OverrideFactor } from "./materialEmissionApi";
+import { OverrideFactor, ReferenceDetails } from "./materialEmissionApi";
 
 export interface UserEnergyEmission {
   id: number;
   energy_consumption: number;
   reference?: number | null;
+  reference_details?: ReferenceDetails;
   override_factors?: OverrideFactor[];
   line_items?: number[];
 }
@@ -60,9 +61,7 @@ export const userEnergyEmissionApi = {
     data: UpdateUserEnergyEmission
   ) => {
     if (
-      data.energy_consumption !== undefined &&
-      data.reference !== undefined &&
-      data.override_factors !== undefined
+      data.energy_consumption !== undefined
     ) {
       return apiRequest(
         `/companies/${company_id}/products/${product_id}/emissions/user_energy/${emission_id}/`,

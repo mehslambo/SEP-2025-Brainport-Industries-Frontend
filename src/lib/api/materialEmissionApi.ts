@@ -32,7 +32,7 @@ export interface OverrideFactor {
   co_2_emission_factor_non_biogenic?: number;
 }
 
-export interface ReferenceDetail {
+export interface ReferenceDetails {
   id: number;
   name: string;
   emission_factors: OverrideFactor[];
@@ -42,7 +42,7 @@ export interface MaterialEmission {
   id: number;
   weight: number;
   reference?: number | null;
-  reference_details?: ReferenceDetail[];
+  reference_details?: ReferenceDetails;
   override_factors?: OverrideFactor[];
   line_items?: number[];
 }
