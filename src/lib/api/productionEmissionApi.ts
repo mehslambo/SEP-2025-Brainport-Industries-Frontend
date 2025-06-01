@@ -1,19 +1,25 @@
 import { apiRequest } from "./apiClient";
 
+export interface EmissionOverrideFactor {
+  id?: number;
+  lifecycle_stage: string;
+  co_2_emission_factor_biogenic: number;
+  co_2_emission_factor_non_biogenic: number;
+}
+
+export interface ReferenceDetail {
+  id: number;
+  name: string;
+  emission_factors: EmissionOverrideFactor[];
+}
+
 export interface ProductionEnergyEmission {
   id: number;
   energy_consumption: number;
   reference?: number | null;
+  reference_details: ReferenceDetail[];
   override_factors?: EmissionOverrideFactor[];
   line_items?: number[];
-  created_at?: string;
-  updated_at?: string;
-}
-
-export interface EmissionOverrideFactor {
-  id?: number;
-  lifecycle_stage: string;
-  co_2_emission_factor: number;
 }
 
 export interface CreateProductionEnergyEmissionRequest {
