@@ -59,7 +59,7 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
     // Fetch all BoM data
     useEffect(() => {
       // Only fetch in Edit mode
-      if (mode == Mode.EDIT) {
+      if (mode == Mode.EDIT || mode == Mode.ADD) {
         fetchBOMItems();
         fetchTransportEmissions();
         fetchLifecycleStageChoices();
