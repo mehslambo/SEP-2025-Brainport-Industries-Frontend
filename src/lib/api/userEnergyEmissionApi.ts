@@ -43,7 +43,7 @@ export const userEnergyEmissionApi = {
     data: CreateUserEnergyEmissionRequest
   ): Promise<UserEnergyEmission> => {
     return apiRequest<UserEnergyEmission, Partial<CreateUserEnergyEmissionRequest>>(
-      `/companies/${companyId}/products/${productId}/emissions/production_energy/`,
+      `/companies/${companyId}/products/${productId}/emissions/user_energy/`,
       {
         method: "POST",
         body: data,
@@ -66,7 +66,7 @@ export const userEnergyEmissionApi = {
     data: Partial<CreateUserEnergyEmissionRequest>
   ): Promise<UserEnergyEmission> => {
     return apiRequest<UserEnergyEmission, Partial<CreateUserEnergyEmissionRequest>>(
-      `/companies/${companyId}/products/${productId}/emissions/production_energy/${emissionId}/`,
+      `/companies/${companyId}/products/${productId}/emissions/user_energy/${emissionId}/`,
       {
         method: "PATCH",
         body: data,
