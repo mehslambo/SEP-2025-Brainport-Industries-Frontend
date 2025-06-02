@@ -584,7 +584,7 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
 
         {/* Add Material Modal */}
         {isModalOpen && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-20">
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-60">
             <Card className="w-11/12 max-w-2xl">
               <div>
                 {/* Header with title and close button */}
