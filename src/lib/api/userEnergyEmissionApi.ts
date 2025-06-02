@@ -1,11 +1,12 @@
 import { apiRequest } from "./apiClient";
-import { OverrideFactor, ReferenceDetails } from "./materialEmissionApi";
+import { EmissionReference } from "./emissionReferenceApi";
+import { OverrideFactor } from "./materialEmissionApi";
 
 export interface UserEnergyEmission {
   id: number;
   energy_consumption: number;
   reference?: number | null;
-  reference_details?: ReferenceDetails;
+  reference_details?: EmissionReference;
   override_factors?: OverrideFactor[];
   line_items?: number[];
 }

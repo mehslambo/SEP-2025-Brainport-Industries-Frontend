@@ -1,12 +1,13 @@
 import { apiRequest } from "./apiClient";
-import { OverrideFactor, ReferenceDetails } from "./materialEmissionApi";
+import { EmissionReference } from "./emissionReferenceApi";
+import { OverrideFactor } from "./materialEmissionApi";
 
 export interface TransportEmission {
   id: number;
   distance: number;
   weight: number;
   reference?: number | null;
-  reference_details?: ReferenceDetails;
+  reference_details?: EmissionReference;
   override_factors?: OverrideFactor[];
   line_items?: number[];
 }

@@ -1,4 +1,5 @@
 import { apiRequest } from "./apiClient";
+import { EmissionReference } from "./emissionReferenceApi";
 
 export type LifecycleStage =
   | "A1"
@@ -32,17 +33,11 @@ export interface OverrideFactor {
   co_2_emission_factor_non_biogenic?: number;
 }
 
-export interface ReferenceDetails {
-  id: number;
-  name: string;
-  emission_factors: OverrideFactor[];
-}
-
 export interface MaterialEmission {
   id: number;
   weight: number;
   reference?: number | null;
-  reference_details?: ReferenceDetails;
+  reference_details?: EmissionReference;
   override_factors?: OverrideFactor[];
   line_items?: number[];
 }
