@@ -177,7 +177,7 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
               ...material,
               quantity: parsedQuantity,
               emission_total: parseFloat(
-                ((material.emission_total / material.quantity) * parsedQuantity).toFixed(2)
+                (((material.emission_total / material.quantity) * parsedQuantity).toFixed(2))
               ),
             };
           }
@@ -320,12 +320,9 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
         const transformedMaterials: Material[] = data.map((item: LineItem) => ({
           id: item.id,
           productName: item.line_item_product.name,
-          supplierName: item.line_item_product.manufacturer || "Unknown",
+          supplierName: item.line_item_product.manufacturer_name || "Unknown",
           quantity: item.quantity,
-          emission_total: (item.calculate_emissions ?? []).reduce(
-            (total, e) => total + e.quantity,
-            0
-          ),
+          emission_total: parseFloat((item.line_item_product.emission_total * item.quantity).toFixed(2)),
           supplierId: item.line_item_product.supplier,
           productId: item.line_item_product.id,
           product_sharing_request_status: item.product_sharing_request_status,
@@ -693,7 +690,7 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
                           <div
                             key={product.id}
                             onClick={() => setSelectedProduct(product)}
-                            className={`p-3 border rounded-lg mb-2 cursor-pointer ${selectedProduct?.id === product.id ? "border-blue-500 bg-blue-50" : "hover:bg-gray-50 dark:hover:bg-gray-900"}`}
+                            className={`p-3 border rounded-lg mb-2 cursor-pointer ${selectedProduct?.id === product.id ? "bg-gray-50 dark:bg-gray-900" : "hover:bg-gray-50 dark:hover:bg-gray-900"}`}
                           >
                             <p className="font-medium">{product.name}</p>
                             <div className="flex justify-between text-sm text-gray-500 mt-1">
