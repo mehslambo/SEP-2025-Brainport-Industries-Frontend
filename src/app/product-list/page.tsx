@@ -11,6 +11,7 @@ import LoadingSkeleton from "../components/ui/LoadingSkeleton";
 import Modal from "../components/ui/PopupModal";
 import ReactMarkdown from "react-markdown";
 import ExportModal from "../components/ui/ExportModal";
+import { TableRow } from "../components/ui/tableRow";
 
 // Set page title
 if (typeof document !== "undefined") {
@@ -415,11 +416,9 @@ export default function ProductListPage() {
 
                 <tbody className="text-base">
                   {paginatedProducts.map(product => (
-                    <tr
+                    <TableRow
                       key={product.id}
-                      className={`border-b hover:bg-gray-50 cursor-${editMode ? "pointer" : "default"} ${
-                        editMode ? "opacity-50 hover:opacity-100" : ""
-                      }`}
+                      editMode={editMode}
                       onClick={() => handleProductClick(product.id)}
                     >
                       <td className="p-2">{product.manufacturer_name}</td>
@@ -480,7 +479,7 @@ export default function ProductListPage() {
                           </button>
                         </div>
                       </td>
-                    </tr>
+                    </TableRow>
                   ))}
 
                   {/* Empty state */}
