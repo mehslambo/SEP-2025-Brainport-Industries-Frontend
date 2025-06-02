@@ -10,6 +10,7 @@ interface PopupModalProps {
     confirmLabel?: string;
     onConfirm?: () => void;
     onClose: () => void;
+    showCancel?: boolean;
     children: ReactNode;
 }
 
@@ -19,6 +20,7 @@ export default function PopupModal({
                                        confirmLabel = "Confirm",
                                        onConfirm,
                                        onClose,
+                                       showCancel = true,
                                        children,
                                    }: PopupModalProps) {
     // Prevent background scrolling while modal is open
@@ -72,9 +74,11 @@ export default function PopupModal({
 
                 {(onConfirm || confirmationRequiredText) && (
                     <footer className="flex justify-end space-x-2 mt-4">
-                        <Button variant="outline" onClick={onClose}>
-                            Cancel
-                        </Button>
+                        {showCancel && (
+                            <Button variant="outline" onClick={onClose}>
+                                Cancel
+                            </Button>
+                        )}
                         <Button
                             onClick={onConfirm}
                             disabled={!isMatch}
