@@ -1,9 +1,17 @@
-export default function LoadingSkeleton({ count = 3 }: { count?: number }) {
+export default function LoadingSkeleton() {
   return (
-    <div className="space-y-4">
-      {[...Array(count)].map((_, i) => (
-        <div key={i} className="h-20 bg-gray-200 rounded-md animate-pulse" />
-      ))}
+    <div
+      className="flex items-center justify-center min-h-[200px]"
+      role="status"
+      aria-live="polite"
+    >
+      <div className="text-center">
+        <div
+          className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-red"
+          aria-hidden="true"
+        ></div>
+        <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">Loading...</p>
+      </div>
     </div>
   );
 }
