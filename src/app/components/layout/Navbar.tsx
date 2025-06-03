@@ -14,6 +14,7 @@ import {
   HelpCircle,
   Plus,
   Users,
+  Share2,
 } from "lucide-react";
 import { companyApi } from "@/lib/api/companyApi";
 import { setLocalStorageItem } from "@/lib/api/apiClient";
@@ -235,6 +236,13 @@ export default function Navbar() {
     }
   };
 
+  const handleDataSharing = () => {
+    if (companyId) {
+      setLocalStorageItem("selected_company_id", companyId);
+      router.push("/product-data-sharing");
+    }
+  };
+
   return (
     <>
       <nav
@@ -354,6 +362,7 @@ export default function Navbar() {
                     onCreateCompany={handleCreateCompany}
                     onCompanySettings={handleCompanySettings}
                     onManageUsers={handleManageUsers}
+                    onDataSharing={handleDataSharing}
                     isOpen={isCompanyMenuOpen}
                     onToggle={toggleCompanyMenu}
                     onClose={() => setIsCompanyMenuOpen(false)}
@@ -523,6 +532,16 @@ export default function Navbar() {
                         >
                           <Users size={14} className="mr-2" />
                           Manage Users
+                        </button>
+                        <button
+                          onClick={() => {
+                            handleDataSharing();
+                            setIsMenuOpen(false);
+                          }}
+                          className="flex items-center text-sm text-gray-600 hover:text-gray-900 py-1"
+                        >
+                          <Share2 size={14} className="mr-2" />
+                          Data Sharing
                         </button>
                       </>
                     )}
