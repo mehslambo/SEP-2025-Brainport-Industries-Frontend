@@ -61,9 +61,7 @@ export const userEnergyEmissionApi = {
     emission_id: number,
     data: UpdateUserEnergyEmission
   ) => {
-    if (
-      data.energy_consumption !== undefined
-    ) {
+    if (data.energy_consumption !== undefined) {
       return apiRequest(
         `/companies/${company_id}/products/${product_id}/emissions/user_energy/${emission_id}/`,
         {

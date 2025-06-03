@@ -88,9 +88,7 @@ export const materialEmissionApi = {
     emission_id: number,
     data: UpdateMaterialEmission
   ) => {
-    if (
-      data.weight !== undefined
-    ) {
+    if (data.weight !== undefined) {
       return apiRequest(
         `/companies/${company_id}/products/${product_id}/emissions/material/${emission_id}/`,
         {

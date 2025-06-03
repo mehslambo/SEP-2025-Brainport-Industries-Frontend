@@ -137,7 +137,8 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
       }
       if (
         formData.override_factors.some(
-          factor => factor.lifecycle_stage === "" ||
+          factor =>
+            factor.lifecycle_stage === "" ||
             isNaN(factor.co_2_emission_factor_biogenic) ||
             isNaN(factor.co_2_emission_factor_non_biogenic)
         )
@@ -214,7 +215,7 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
           {
             lifecycle_stage: "",
             co_2_emission_factor_biogenic: 1,
-            co_2_emission_factor_non_biogenic: 1
+            co_2_emission_factor_non_biogenic: 1,
           },
         ],
       });
@@ -726,7 +727,10 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                   </div>
 
                   {formData.override_factors.map((factor, index) => (
-                    <div key={index} className="mb-4 border p-3 rounded-lg dark:border-gray-700 relative">
+                    <div
+                      key={index}
+                      className="mb-4 border p-3 rounded-lg dark:border-gray-700 relative"
+                    >
                       <button
                         type="button"
                         onClick={() => handleRemoveOverrideFactor(index)}
@@ -743,8 +747,8 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                           value={
                             factor.lifecycle_stage
                               ? lifecycleOptions.find(opt =>
-                              opt.startsWith(factor.lifecycle_stage)
-                            ) || ""
+                                  opt.startsWith(factor.lifecycle_stage)
+                                ) || ""
                               : ""
                           }
                           onChange={value => {
@@ -801,7 +805,9 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                           <input
                             type="number"
                             value={factor.co_2_emission_factor_biogenic}
-                            onChange={e => handleOverrideFactorChange(index, "biogenic", e.target.value)}
+                            onChange={e =>
+                              handleOverrideFactorChange(index, "biogenic", e.target.value)
+                            }
                             min={0}
                             className="w-full p-2 border rounded-lg dark:bg-gray-700 dark:border-gray-600 dark:text-white"
                           />
@@ -813,7 +819,9 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                           <input
                             type="number"
                             value={factor.co_2_emission_factor_non_biogenic}
-                            onChange={e => handleOverrideFactorChange(index, "non_biogenic", e.target.value)}
+                            onChange={e =>
+                              handleOverrideFactorChange(index, "non_biogenic", e.target.value)
+                            }
                             min={0}
                             className="w-full p-2 border rounded-lg dark:bg-gray-700 dark:border-gray-600 dark:text-white"
                           />

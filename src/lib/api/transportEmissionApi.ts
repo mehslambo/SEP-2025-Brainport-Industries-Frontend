@@ -93,10 +93,7 @@ export const transportEmissionApi = {
     emission_id: number,
     data: UpdateTransportEmission
   ) => {
-    if (
-      data.distance !== undefined &&
-      data.weight !== undefined
-    ) {
+    if (data.distance !== undefined && data.weight !== undefined) {
       return apiRequest(
         `/companies/${company_id}/products/${product_id}/emissions/transport/${emission_id}/`,
         {
