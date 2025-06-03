@@ -43,14 +43,14 @@ export default function CompanyDetailsPage() {
     setIsLoading(true);
     companyApi
       .getCompany(companyId)
-      .then((data) => setFormData(data))
+      .then(data => setFormData(data))
       .catch(() => setError("Could not load company data."))
       .finally(() => setIsLoading(false));
   }, [companyId]);
 
   // Handlers for form fields
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setFormData((p) => ({ ...p, [e.target.name]: e.target.value }));
+    setFormData(p => ({ ...p, [e.target.name]: e.target.value }));
   };
 
   // Save edits
@@ -74,6 +74,13 @@ export default function CompanyDetailsPage() {
         business_registration_number: formData.business_registration_number.trim(),
       });
       setSuccessMessage("Company data successfully edited!");
+
+      // Notify navbar that company data changed (name might have changed)
+      if (typeof window !== "undefined") {
+        console.log("Company updated - dispatching events");
+        window.dispatchEvent(new CustomEvent("companyListChanged"));
+        window.dispatchEvent(new CustomEvent("companyChanged"));
+      }
     } catch (err) {
       if (err instanceof ApiError && err.data) {
         setFieldErrors(err.data as { [key: string]: string[] });
@@ -98,9 +105,30 @@ export default function CompanyDetailsPage() {
     setIsDeleting(true);
     setError("");
     try {
+      console.log("About to delete company:", companyId);
       await companyApi.deleteCompany(companyId);
-      router.push("/list-companies");
+      console.log("Company deleted successfully");
+
+      // Clear the selected company from localStorage first
+      if (typeof window !== "undefined") {
+        localStorage.removeItem("selected_company_id");
+
+        // Then dispatch events to notify navbar with a small delay
+        console.log("Company deleted - dispatching events");
+        setTimeout(() => {
+          window.dispatchEvent(new CustomEvent("companyListChanged"));
+          window.dispatchEvent(new CustomEvent("companyChanged"));
+          console.log("Events dispatched");
+        }, 50);
+      }
+
+      // Small delay to ensure events are processed before redirect
+      setTimeout(() => {
+        console.log("Redirecting to list companies");
+        router.push("/list-companies");
+      }, 200);
     } catch (err) {
+      console.error("Error deleting company:", err);
       setError((err as Error).message || "Delete failed");
     } finally {
       setIsDeleting(false);
@@ -120,7 +148,9 @@ export default function CompanyDetailsPage() {
   return (
     <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
       {error && <div className="p-4 bg-red-50 text-red-800 rounded">{error}</div>}
-      {successMessage && <div className="p-4 bg-green-50 text-green-800 rounded">{successMessage}</div>}
+      {successMessage && (
+        <div className="p-4 bg-green-50 text-green-800 rounded">{successMessage}</div>
+      )}
 
       {/* Edit Company Form */}
       <Card className="max-w-md mx-auto">
@@ -133,14 +163,13 @@ export default function CompanyDetailsPage() {
             <input
               id="name"
               name="name"
+              autoComplete="organization"
               value={formData.name}
               onChange={handleChange}
               required
               className="mt-1 p-2 w-full border rounded focus:ring focus:ring-green-300"
             />
-            {fieldErrors.name && (
-              <p className="mt-1 text-sm text-red-600">{fieldErrors.name[0]}</p>
-            )}
+            {fieldErrors.name && <p className="mt-1 text-sm text-red-600">{fieldErrors.name[0]}</p>}
           </div>
           <div>
             <label htmlFor="vat_number" className="block text-sm font-medium">
@@ -149,6 +178,7 @@ export default function CompanyDetailsPage() {
             <input
               id="vat_number"
               name="vat_number"
+              autoComplete="off"
               value={formData.vat_number}
               onChange={handleChange}
               className="mt-1 p-2 w-full border rounded focus:ring focus:ring-green-300"
@@ -158,15 +188,13 @@ export default function CompanyDetailsPage() {
             )}
           </div>
           <div>
-            <label
-              htmlFor="business_registration_number"
-              className="block text-sm font-medium"
-            >
+            <label htmlFor="business_registration_number" className="block text-sm font-medium">
               Registration #
             </label>
             <input
               id="business_registration_number"
               name="business_registration_number"
+              autoComplete="off"
               value={formData.business_registration_number}
               onChange={handleChange}
               className="mt-1 p-2 w-full border rounded focus:ring focus:ring-green-300"
@@ -189,9 +217,7 @@ export default function CompanyDetailsPage() {
       <Card className="max-w-md mx-auto mt-8">
         <h2 className="text-xl font-semibold mb-4">Delete Company</h2>
         <div className="bg-red-50 border border-red-200 rounded-md p-4 dark:bg-red-900/20 dark:border-red-900">
-          <h3 className="text-lg font-medium text-red-800 dark:text-red-300">
-            Delete Company
-          </h3>
+          <h3 className="text-lg font-medium text-red-800 dark:text-red-300">Delete Company</h3>
           <p className="mt-1 text-sm text-red-700 dark:text-red-200">
             Permanently delete <strong>{formData.name}</strong>. This cannot be undone.
           </p>
@@ -225,8 +251,8 @@ export default function CompanyDetailsPage() {
             </p>
             <ul className="list-disc list-inside text-sm text-gray-600 dark:text-gray-400 space-y-1">
               <li>
-                Permanently delete the company <strong>{formData.name}</strong> and all
-                associated data.
+                Permanently delete the company <strong>{formData.name}</strong> and all associated
+                data.
               </li>
             </ul>
             <p className="text-sm font-medium text-red-600 dark:text-red-400">

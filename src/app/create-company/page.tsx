@@ -51,9 +51,16 @@ export default function CreateCompanyPage() {
       // Store the new company ID in localStorage using the helper function
       setLocalStorageItem("selected_company_id", newCompany.id);
 
+      // Notify navbar that company list changed
+      if (typeof window !== "undefined") {
+        console.log("Company created - dispatching events");
+        window.dispatchEvent(new CustomEvent("companyListChanged"));
+        window.dispatchEvent(new CustomEvent("companyChanged"));
+      }
+
       // Redirect after a short delay to show the success message
       setTimeout(() => {
-        router.push("/company-details");
+        router.push("/dashboard");
       }, 2000);
     } catch (err) {
       console.error("Error creating company:", err);
@@ -75,7 +82,7 @@ export default function CreateCompanyPage() {
   if (isLoading) {
     return (
       <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <LoadingSkeleton count={3} />
+        <LoadingSkeleton />
       </div>
     );
   }
@@ -110,6 +117,7 @@ export default function CreateCompanyPage() {
               type="text"
               id="name"
               name="name"
+              autoComplete="organization"
               value={formData.name}
               onChange={handleChange}
               required
@@ -132,6 +140,7 @@ export default function CreateCompanyPage() {
               type="text"
               id="vat_number"
               name="vat_number"
+              autoComplete="off"
               value={formData.vat_number}
               onChange={handleChange}
               required
@@ -156,6 +165,7 @@ export default function CreateCompanyPage() {
               type="text"
               id="business_registration_number"
               name="business_registration_number"
+              autoComplete="off"
               value={formData.business_registration_number}
               onChange={handleChange}
               required

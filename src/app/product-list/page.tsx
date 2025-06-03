@@ -11,6 +11,12 @@ import LoadingSkeleton from "../components/ui/LoadingSkeleton";
 import Modal from "../components/ui/PopupModal";
 import ReactMarkdown from "react-markdown";
 import ExportModal from "../components/ui/ExportModal";
+import { TableRow } from "../components/ui/tableRow";
+
+// Set page title
+if (typeof document !== "undefined") {
+  document.title = "Products - CarbonInsight";
+}
 
 // Types
 type Product = {
@@ -25,7 +31,7 @@ type Product = {
   pcf_calculation_method: string;
 };
 
-// - Component -
+// Component
 export default function ProductListPage() {
   const router = useRouter();
   const { isLoading, requireAuth } = useAuth();
@@ -89,13 +95,19 @@ export default function ProductListPage() {
     setInitializing(false);
   }, [router, mounted]);
 
-  // Data fetch
+  // Data fetch with loading announcement
   const fetchProducts = async (query = "") => {
     if (!companyId) return;
 
     try {
       setDataLoading(true);
       setError("");
+
+      // Announce loading to screen readers
+      const liveRegion = document.getElementById("status-announcements");
+      if (liveRegion) {
+        liveRegion.textContent = "Loading products...";
+      }
 
       const token = typeof window !== "undefined" ? localStorage.getItem("access_token") : null;
       if (!token) {
@@ -117,8 +129,19 @@ export default function ProductListPage() {
 
       const data = await res.json();
       setProducts(data);
+
+      // Announce completion
+      if (liveRegion) {
+        liveRegion.textContent = `${data.length} products loaded`;
+      }
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Something went wrong");
+
+      // Announce error
+      const urgentRegion = document.getElementById("error-announcements");
+      if (urgentRegion) {
+        urgentRegion.textContent = "Error loading products";
+      }
     } finally {
       setDataLoading(false);
     }
@@ -176,6 +199,12 @@ export default function ProductListPage() {
         throw new Error(errData?.detail || "Failed to delete product");
       }
       setProducts(prev => prev.filter(p => p.id !== toDeleteProduct.id));
+
+      // Announce deletion
+      const liveRegion = document.getElementById("status-announcements");
+      if (liveRegion) {
+        liveRegion.textContent = `Product ${toDeleteProduct.name} deleted`;
+      }
     } catch (e) {
       console.error("Error deleting product:", e);
     } finally {
@@ -189,7 +218,7 @@ export default function ProductListPage() {
     router.push(`/product-list/product?product_id=${id}`);
   };
 
-  // Export workflow
+  // Export workflow with announcement
   const handleExportClick = (product: Product, e: React.MouseEvent) => {
     e.stopPropagation();
     setSelectedProductForExport(product);
@@ -258,7 +287,7 @@ export default function ProductListPage() {
   if (isLoading || !mounted) {
     return (
       <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <LoadingSkeleton count={3} />
+        <LoadingSkeleton />
       </div>
     );
   }
@@ -275,12 +304,12 @@ export default function ProductListPage() {
   // Render
   return (
     <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      {/* Header  */}
+      {/* Header */}
       <div className="mb-4">
         <h1 className="text-3xl font-bold mb-2">Products</h1>
 
         {dataLoading && (
-          <div className="flex items-center text-sm text-gray-500 mb-2">
+          <div className="flex items-center text-sm text-gray-500 mb-2" role="status">
             <div className="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-gray-500 mr-2"></div>
             Loading product data...
           </div>
@@ -308,22 +337,32 @@ export default function ProductListPage() {
         </Button>
       </div>
 
-      {error && <div className="mb-4 p-3 bg-red-100 text-red-800 rounded-md">{error}</div>}
+      {error && (
+        <div className="mb-4 p-3 bg-red-100 text-red-800 rounded-md" role="alert">
+          {error}
+        </div>
+      )}
 
       {/* Table card */}
       <Card className="p-4">
         {dataLoading ? (
-          <div className="flex justify-center items-center py-8">
+          <div className="flex justify-center items-center py-8" role="status">
             <div className="animate-spin rounded-full h-6 w-6 border-t-2 border-b-2 border-gray-400"></div>
             <span className="ml-3 text-gray-500">Loading products...</span>
           </div>
         ) : error ? (
-          <p className="text-red-500">{error}</p>
+          <p className="text-red-500" role="alert">
+            {error}
+          </p>
         ) : (
           <>
             {/* Desktop and tablet table */}
             <div className="hidden sm:block overflow-x-auto">
               <table className="min-w-full table-auto text-base">
+                <caption className="sr-only">
+                  Products table showing manufacturer, product name, SKU, status, PCF calculation
+                  method, and carbon footprint
+                </caption>
                 <thead>
                   <tr className="text-left border-b">
                     <th className="p-2">Manufacturer</th>
@@ -336,7 +375,7 @@ export default function ProductListPage() {
 
                 <tbody className="text-base">
                   {paginatedProducts.map(product => (
-                    <tr
+                    <TableRow
                       key={product.id}
                       className={`border-b hover:bg-gray-50 cursor-${editMode ? "pointer" : "default"} ${editMode ? "opacity-50 hover:opacity-100" : ""
                         }`}
@@ -346,8 +385,10 @@ export default function ProductListPage() {
                       <td className="p-2">{product.name}</td>
                       <td className="p-2">{product.sku}</td>
                       <td className="p-2 flex items-center gap-1">
-                        {product.emission_total}
-                        <Info className="w-4 h-4 text-gray-400" />
+                        <span aria-label={`${product.emission_total} kilograms CO2 equivalent`}>
+                          {product.emission_total}
+                        </span>
+                        <Info className="w-4 h-4 text-gray-400" aria-hidden="true" />
                       </td>
                       <td className="p-2">
                         <div className="flex items-center gap-2">
@@ -405,7 +446,7 @@ export default function ProductListPage() {
                           </Button>
                         </div>
                       </td>
-                    </tr>
+                    </TableRow>
                   ))}
 
                   {/* Empty state */}
@@ -486,6 +527,7 @@ export default function ProductListPage() {
                         handleEdit(product.id);
                       }}
                       className="p-1 hover:bg-gray-100 rounded-full"
+                      aria-label={`Edit ${product.name}`}
                     >
                       <Edit className="w-4 h-4 text-blue-500" />
                     </button>
@@ -496,6 +538,7 @@ export default function ProductListPage() {
                       }}
                       disabled={isDeleting}
                       className="p-1 hover:bg-gray-100 rounded-full"
+                      aria-label={`Delete ${product.name}`}
                     >
                       <Trash className="w-4 h-4 text-red-500" />
                     </button>
@@ -528,7 +571,7 @@ export default function ProductListPage() {
 
             {/* Pagination */}
             {products.length > 0 && (
-              <div className="flex justify-between items-center mt-4">
+              <nav className="flex justify-between items-center mt-4" aria-label="Pagination">
                 <div className="flex items-center gap-2">
                   <Button
                     className="px-2 py-1 rounded hover:bg-gray-100 transition-colors"
@@ -537,8 +580,8 @@ export default function ProductListPage() {
                   >
                     Previous
                   </Button>
-                  <span className="text-sm">
-                    {currentPage} / {Math.ceil(products.length / rowsPerPage)}
+                  <span className="text-sm" aria-current="page">
+                    Page {currentPage} of {Math.ceil(products.length / rowsPerPage)}
                   </span>
                   <Button
                     className="px-2 py-1 rounded hover:bg-gray-100 transition-colors"
@@ -549,8 +592,11 @@ export default function ProductListPage() {
                   </Button>
                 </div>
                 <div>
-                  <label className="text-sm">Rows per page:</label>{" "}
+                  <label htmlFor="rows-per-page" className="text-sm">
+                    Rows per page:
+                  </label>
                   <select
+                    id="rows-per-page"
                     className="border rounded px-2 py-1 text-sm ml-2"
                     value={rowsPerPage}
                     onChange={e => {
@@ -598,9 +644,12 @@ export default function ProductListPage() {
         >
           {aiModalStep === "confirm" && (
             <>
-              <p className="text-sm text-gray-800 whitespace-pre-line mb-2">
-                You're about to request AI-generated recommendations for: {" "}
-                <strong>{pendingProductName}</strong>
+              <p className="text-sm text-gray-800 dark:text-gray-300 whitespace-pre-line mb-2">
+                You're about to share product data for <strong>{pendingProductName}</strong> with our AI
+                system to receive tailored carbon reduction recommendations.{"\n\n"}
+                By clicking <strong>Ask AI</strong>, you consent to this use.{"\n\n"}
+                You may also enter a specific question below to guide the response.{"\n\n"}
+                <strong>No personal or sensitive data will be stored.</strong>
               </p>
 
               <textarea
@@ -630,7 +679,7 @@ export default function ProductListPage() {
           )}
 
           {aiModalStep === "loading" && (
-            <div className="flex flex-col items-center justify-center py-8">
+            <div className="flex flex-col items-center justify-center py-8" role="status">
               <div className="animate-spin h-8 w-8 border-4 border-blue-500 border-t-transparent rounded-full mb-4" />
               <p className="text-sm text-gray-600">AI is thinking, please wait...</p>
             </div>
