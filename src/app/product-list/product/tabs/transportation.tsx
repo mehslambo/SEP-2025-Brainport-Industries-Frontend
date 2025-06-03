@@ -16,7 +16,7 @@ import {
   CreateTransportEmission,
   TransportEmission,
 } from "@/lib/api/transportEmissionApi";
-import { OverrideFactor, LifecycleStage } from "@/lib/api/materialEmissionApi";
+import { OverrideFactor, LifecycleStage } from "@/lib/api/productionEmissionApi";
 import { emissionReferenceApi, EmissionReference } from "@/lib/api/emissionReferenceApi";
 
 export type Material = {
