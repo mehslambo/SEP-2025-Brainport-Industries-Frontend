@@ -2,9 +2,9 @@ import { apiRequest } from "./apiClient";
 
 export interface Company {
   id: string;
-  name: string;
-  business_registration_number: string;
-  vat_number: string;
+  name?: string;
+  business_registration_number?: string;
+  vat_number?: string;
 }
 
 export interface CompanyCreateData {

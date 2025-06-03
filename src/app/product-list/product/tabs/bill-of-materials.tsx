@@ -10,7 +10,6 @@ import { bomApi, LineItem } from "@/lib/api/bomApi";
 import { companyApi, Company } from "@/lib/api/companyApi";
 import { productApi, Product } from "@/lib/api/productApi";
 import { Mode } from "../enums";
-import { on } from "events";
 
 
 export type Material = {
@@ -44,6 +43,7 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [deleteMaterial, setDeleteMaterial] = useState<Material|null>(null);
     const [mainProduct, setMainProduct] = useState<Product|null>(null);
+    const [isEstimationMode, setIsEstimationMode] = useState(false);
 
     let company_pk_string = localStorage.getItem("selected_company_id");
 
@@ -260,6 +260,17 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
       }
     };
 
+    useEffect(() => {
+      // Check if we're in step 2 and have either a selected company or estimation mode
+      if (
+        currentStep === 2 &&
+        selectedCompany &&
+        (searchProduct.length >= 2 || searchProduct.length === 0)
+      ) {
+        fetchProducts(selectedCompany.id, searchProduct);
+      }
+    }, [selectedCompany, searchProduct, currentStep]);
+
     // Fetch all BoM data
     useEffect(() => {
       if (mode == Mode.EDIT) {
@@ -347,6 +358,15 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
         closeDeleteModal();
       }
     }
+
+    const handleEstimationButton = () => {
+      setIsEstimationMode(true);
+      setSelectedCompany({
+        id: "reference",
+      });
+      setCurrentStep(2);
+      setSearchProduct("");
+    };
 
     return (
       <>
@@ -564,101 +584,119 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
 
                 {/* Step content */}
                 {currentStep === 1 && (
-                  <div>
-                    <div className="relative mb-4">
-                      <input
-                        type="text"
-                        placeholder="Search companies..."
-                        value={searchCompany}
-                        onChange={e => setSearchCompany(e.target.value)}
-                        className="w-full p-2 pl-10 border rounded-lg"
-                      />
-                      <Search className="w-5 h-5 absolute left-2 top-2.5 text-gray-400" />
-                    </div>
+                  <>
+                    <div>
+                      <div className="relative mb-4">
+                        <input
+                          type="text"
+                          placeholder="Search companies..."
+                          value={searchCompany}
+                          onChange={e => setSearchCompany(e.target.value)}
+                          className="w-full p-2 pl-10 border rounded-lg"
+                        />
+                        <Search className="w-5 h-5 absolute left-2 top-2.5 text-gray-400" />
+                      </div>
 
-                    <div className="max-h-80 overflow-y-auto">
-                      {isLoading ? (
-                        <div className="text-center py-4">Loading...</div>
-                      ) : companies.length > 0 ? (
-                        companies.map(company => (
-                          <div
-                            key={company.id}
-                            onClick={() => handleSelectCompany(company)}
-                            className="p-3 border-b hover:bg-gray-50 dark:hover:bg-gray-900 cursor-pointer flex justify-between items-center"
-                          >
-                            <div>
-                              <p className="font-medium">{company.name}</p>
-                              {company.business_registration_number && (
-                                <p className="text-xs text-gray-500">
-                                  Reg: {company.business_registration_number}
-                                </p>
-                              )}
+                      <div className="max-h-80 overflow-y-auto">
+                        {isLoading ? (
+                          <div className="text-center py-4">Loading...</div>
+                        ) : companies.length > 0 ? (
+                          companies.map(company => (
+                            <div
+                              key={company.id}
+                              onClick={() => handleSelectCompany(company)}
+                              className="p-3 border-b hover:bg-gray-50 dark:hover:bg-gray-900 cursor-pointer flex justify-between items-center"
+                            >
+                              <div>
+                                <p className="font-medium">{company.name}</p>
+                                {company.business_registration_number && (
+                                  <p className="text-xs text-gray-500">
+                                    Reg: {company.business_registration_number}
+                                  </p>
+                                )}
+                              </div>
+                              <ChevronRight className="w-5 h-5 text-gray-400" />
                             </div>
-                            <ChevronRight className="w-5 h-5 text-gray-400" />
-                          </div>
-                        ))
-                      ) : (
-                        <div className="text-center py-4 text-gray-500">No companies found</div>
-                      )}
+                          ))
+                        ) : (
+                          <div className="text-center py-4 text-gray-500">No companies found</div>
+                        )}
+                      </div>
                     </div>
-                  </div>
+                    <Button onClick={handleEstimationButton} className="mt-4">
+                      Add by estimation
+                    </Button>
+                  </>
                 )}
 
                 {/* Step 2: Select Product */}
                 {currentStep === 2 && selectedCompany && (
                   <div>
                     <div className="mb-4">
-                      <p className="text-sm text-gray-500">Selected Company:</p>
+                      <p className="text-sm text-gray-500">
+                        {isEstimationMode ? "Estimation Mode - Reference Database:" : "Selected Company:"}
+                      </p>
                       <p className="font-medium">{selectedCompany.name}</p>
-                    </div>
-
-                    <div className="relative mb-4">
-                      <input
-                        type="text"
-                        placeholder="Search products..."
-                        value={searchProduct}
-                        onChange={e => setSearchProduct(e.target.value)}
-                        className="w-full p-2 pl-10 border rounded-lg"
-                      />
-                      <Search className="w-5 h-5 absolute left-2 top-2.5 text-gray-400" />
-                    </div>
-
-                    <div className="max-h-60 overflow-y-auto mb-4">
-                      {isLoading ? (
-                        <div className="text-center py-4">Loading products...</div>
-                      ) : products.length > 0 ? (
-                        products.map(product => (
-                          <div
-                            key={product.id}
-                            onClick={() => setSelectedProduct(product)}
-                            className={`p-3 border rounded-lg mb-2 cursor-pointer ${selectedProduct?.id === product.id ? "border-blue-500 bg-blue-50" : "hover:bg-gray-50 dark:hover:bg-gray-900"}`}
-                          >
-                            <p className="font-medium">{product.name}</p>
-                            <div className="flex justify-between text-sm text-gray-500 mt-1">
-                              <span>SKU: {product.sku || "N/A"}</span>
-                              <span>Carbon: {product.emission_total} kg</span>
-                            </div>
-                          </div>
-                        ))
-                      ) : (
-                        <div className="text-center py-4 text-gray-500">No products found</div>
+                      {isEstimationMode && (
+                        <p className="text-xs text-amber-600 mt-1">
+                          Using reference values for estimation purposes
+                        </p>
                       )}
                     </div>
-
-                    {selectedProduct && (
+                    <div>
                       <div className="mb-4">
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
-                          Quantity
-                        </label>
-                        <input
-                          type="number"
-                          min="1"
-                          value={quantity}
-                          onChange={e => setQuantity(e.target.value)}
-                          className="w-full p-2 border rounded-lg"
-                        />
+                        <p className="text-sm text-gray-500">Selected Company:</p>
+                        <p className="font-medium">{selectedCompany.name}</p>
                       </div>
-                    )}
+
+                      <div className="relative mb-4">
+                        <input
+                          type="text"
+                          placeholder="Search products..."
+                          value={searchProduct}
+                          onChange={e => setSearchProduct(e.target.value)}
+                          className="w-full p-2 pl-10 border rounded-lg"
+                        />
+                        <Search className="w-5 h-5 absolute left-2 top-2.5 text-gray-400" />
+                      </div>
+
+                      <div className="max-h-60 overflow-y-auto mb-4">
+                        {isLoading ? (
+                          <div className="text-center py-4">Loading products...</div>
+                        ) : products.length > 0 ? (
+                          products.map(product => (
+                            <div
+                              key={product.id}
+                              onClick={() => setSelectedProduct(product)}
+                              className={`p-3 border rounded-lg mb-2 cursor-pointer ${selectedProduct?.id === product.id ? "border-blue-500 bg-blue-50" : "hover:bg-gray-50 dark:hover:bg-gray-900"}`}
+                            >
+                              <p className="font-medium">{product.name}</p>
+                              <div className="flex justify-between text-sm text-gray-500 mt-1">
+                                <span>SKU: {product.sku || "N/A"}</span>
+                                <span>Carbon: {product.emission_total} kg</span>
+                              </div>
+                            </div>
+                          ))
+                        ) : (
+                          <div className="text-center py-4 text-gray-500">No products found</div>
+                        )}
+                      </div>
+
+                      {selectedProduct && (
+                        <div className="mb-4">
+                          <label className="block text-sm font-medium text-gray-700 mb-1">
+                            Quantity
+                          </label>
+                          <input
+                            type="number"
+                            min="1"
+                            value={quantity}
+                            onChange={e => setQuantity(e.target.value)}
+                            className="w-full p-2 border rounded-lg"
+                          />
+                        </div>
+                      )}
+                    </div>
                   </div>
                 )}
 
