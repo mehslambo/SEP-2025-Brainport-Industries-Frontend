@@ -143,7 +143,7 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
             isNaN(factor.co_2_emission_factor_non_biogenic)
         )
       ) {
-        alert("Please fill in all override factor fields correctly.");
+        alert("Please fill in all override fields correctly.");
         return;
       }
 
@@ -360,7 +360,7 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                           onClick={() => setShowFactorsForEmission(emission)}
                           className="underline"
                         >
-                          View factors ({emission.override_factors.length})
+                          View override ({emission.override_factors.length})
                         </button>
                       </div>
                     </>
@@ -395,7 +395,7 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                 <th className="p-2">ID</th>
                 <th className="p-2">Reference</th>
                 <th className="p-2">Energy Consumption (kWh)</th>
-                <th className="p-2">Override Factors</th>
+                <th className="p-2">Overrides</th>
                 <th className="p-2">BOM Items</th>
                 <th className="p-2">Actions</th>
               </tr>
@@ -433,7 +433,7 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                           onClick={() => setShowFactorsForEmission(emission)}
                           className="underline hover:underline text-sm flex items-center"
                         >
-                          View factor{emission.override_factors.length !== 1 ? "s" : ""} (
+                          View override{emission.override_factors.length !== 1 ? "s" : ""} (
                           {emission.override_factors.length})
                         </button>
                       ) : (
@@ -715,7 +715,7 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                 <div>
                   <div className="flex justify-between items-center mb-2">
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                      Override Factors
+                      Overrides
                     </label>
                     <button
                       type="button"
@@ -907,7 +907,7 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                 as="h3"
                 className="text-lg font-medium leading-6 text-gray-900 dark:text-white"
               >
-                Override Factors
+                Overrides
               </DialogTitle>
 
               <div className="mt-4">
@@ -920,7 +920,7 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                           Lifecycle Stage
                         </th>
                         <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                          CO₂ Emission Factor
+                          CO₂ Emissions
                         </th>
                       </tr>
                     </thead>
@@ -940,7 +940,7 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                     </tbody>
                   </table>
                 ) : (
-                  <p className="text-gray-500 dark:text-gray-300">No override factors found.</p>
+                  <p className="text-gray-500 dark:text-gray-300">No overrides found.</p>
                 )}
               </div>
 
