@@ -287,7 +287,7 @@ export default function ProductListPage() {
   if (isLoading || !mounted) {
     return (
       <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <LoadingSkeleton count={3} />
+        <LoadingSkeleton />
       </div>
     );
   }
