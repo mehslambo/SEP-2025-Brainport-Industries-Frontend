@@ -287,7 +287,7 @@ export default function ProductListPage() {
   if (isLoading || !mounted) {
     return (
       <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <LoadingSkeleton />
+        <LoadingSkeleton count={3} />
       </div>
     );
   }
@@ -304,12 +304,12 @@ export default function ProductListPage() {
   // Render
   return (
     <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      {/* Header */}
+      {/* Header  */}
       <div className="mb-4">
         <h1 className="text-3xl font-bold mb-2">Products</h1>
 
         {dataLoading && (
-          <div className="flex items-center text-sm text-gray-500 mb-2" role="status">
+          <div className="flex items-center text-sm text-gray-500 mb-2">
             <div className="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-gray-500 mr-2"></div>
             Loading product data...
           </div>
@@ -337,32 +337,22 @@ export default function ProductListPage() {
         </Button>
       </div>
 
-      {error && (
-        <div className="mb-4 p-3 bg-red-100 text-red-800 rounded-md" role="alert">
-          {error}
-        </div>
-      )}
+      {error && <div className="mb-4 p-3 bg-red-100 text-red-800 rounded-md">{error}</div>}
 
       {/* Table card */}
       <Card className="p-4">
         {dataLoading ? (
-          <div className="flex justify-center items-center py-8" role="status">
+          <div className="flex justify-center items-center py-8">
             <div className="animate-spin rounded-full h-6 w-6 border-t-2 border-b-2 border-gray-400"></div>
             <span className="ml-3 text-gray-500">Loading products...</span>
           </div>
         ) : error ? (
-          <p className="text-red-500" role="alert">
-            {error}
-          </p>
+          <p className="text-red-500">{error}</p>
         ) : (
           <>
             {/* Desktop and tablet table */}
             <div className="hidden sm:block overflow-x-auto">
               <table className="min-w-full table-auto text-base">
-                <caption className="sr-only">
-                  Products table showing manufacturer, product name, SKU, status, PCF calculation
-                  method, and carbon footprint
-                </caption>
                 <thead>
                   <tr className="text-left border-b">
                     <th className="p-2">Manufacturer</th>
@@ -375,7 +365,7 @@ export default function ProductListPage() {
 
                 <tbody className="text-base">
                   {paginatedProducts.map(product => (
-                    <TableRow
+                    <tr
                       key={product.id}
                       className={`border-b hover:bg-gray-50 cursor-${editMode ? "pointer" : "default"} ${editMode ? "opacity-50 hover:opacity-100" : ""
                         }`}
@@ -385,10 +375,8 @@ export default function ProductListPage() {
                       <td className="p-2">{product.name}</td>
                       <td className="p-2">{product.sku}</td>
                       <td className="p-2 flex items-center gap-1">
-                        <span aria-label={`${product.emission_total} kilograms CO2 equivalent`}>
-                          {product.emission_total}
-                        </span>
-                        <Info className="w-4 h-4 text-gray-400" aria-hidden="true" />
+                        {product.emission_total}
+                        <Info className="w-4 h-4 text-gray-400" />
                       </td>
                       <td className="p-2">
                         <div className="flex items-center gap-2">
@@ -446,7 +434,7 @@ export default function ProductListPage() {
                           </Button>
                         </div>
                       </td>
-                    </TableRow>
+                    </tr>
                   ))}
 
                   {/* Empty state */}
@@ -527,7 +515,6 @@ export default function ProductListPage() {
                         handleEdit(product.id);
                       }}
                       className="p-1 hover:bg-gray-100 rounded-full"
-                      aria-label={`Edit ${product.name}`}
                     >
                       <Edit className="w-4 h-4 text-blue-500" />
                     </button>
@@ -538,7 +525,6 @@ export default function ProductListPage() {
                       }}
                       disabled={isDeleting}
                       className="p-1 hover:bg-gray-100 rounded-full"
-                      aria-label={`Delete ${product.name}`}
                     >
                       <Trash className="w-4 h-4 text-red-500" />
                     </button>
