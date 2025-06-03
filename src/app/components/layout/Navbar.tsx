@@ -244,7 +244,7 @@ export default function Navbar() {
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between h-16">
-            {/* Logo and brand - FIXED: Always go to home page */}
+            {/* Logo and brand */}
             <div className="flex-shrink-0 flex items-center">
               <Link
                 href="/"
@@ -313,7 +313,7 @@ export default function Navbar() {
             <div className="hidden sm:flex sm:items-center sm:space-x-4">
               {isAuthenticated && mounted ? (
                 <>
-                  {/* Main Navigation - Only show Dashboard and Products when company is selected */}
+                  {/* Main Navigation */}
                   {companyId && (
                     <nav className="flex items-center space-x-1" role="navigation">
                       <Link
@@ -346,7 +346,7 @@ export default function Navbar() {
                     </nav>
                   )}
 
-                  {/* Clean Company Selector */}
+                  {/* Company Selector */}
                   <CleanCompanySelector
                     companies={allCompanies}
                     currentCompanyId={companyId}
@@ -493,10 +493,13 @@ export default function Navbar() {
                         handleCreateCompany();
                         setIsMenuOpen(false);
                       }}
-                      className="flex items-center text-sm text-green-600 hover:text-green-900 py-1"
+                      className="flex items-center justify-between w-full text-sm text-green-600 hover:text-green-900 py-1"
                     >
-                      <Plus size={14} className="mr-1" />
-                      Create New Company
+                      <div className="flex items-center">
+                        <Plus size={14} className="mr-1" />
+                        Create New Company
+                      </div>
+                      <span className="text-xs text-gray-400">N</span>
                     </button>
 
                     {companyId && (
@@ -506,7 +509,7 @@ export default function Navbar() {
                             handleCompanySettings();
                             setIsMenuOpen(false);
                           }}
-                          className="flex items-center text-sm text-gray-600 hover:text-gray-900 py-1"
+                          className="flex items-center text-sm text-gray-600 hover:text-gray-900 py-1 w-full"
                         >
                           <SettingsIcon size={14} className="mr-2" />
                           Company Settings
@@ -516,7 +519,7 @@ export default function Navbar() {
                             handleManageUsers();
                             setIsMenuOpen(false);
                           }}
-                          className="flex items-center text-sm text-gray-600 hover:text-gray-900 py-1"
+                          className="flex items-center text-sm text-gray-600 hover:text-gray-900 py-1 w-full"
                         >
                           <Users size={14} className="mr-2" />
                           Manage Users
