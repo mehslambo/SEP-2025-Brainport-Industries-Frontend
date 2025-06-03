@@ -1,6 +1,6 @@
 import { apiRequest } from "./apiClient";
 import { EmissionReference } from "./emissionReferenceApi";
-import { OverrideFactor } from "./materialEmissionApi";
+import { OverrideFactor } from "./productionEmissionApi";
 
 export interface TransportEmission {
   id: number;

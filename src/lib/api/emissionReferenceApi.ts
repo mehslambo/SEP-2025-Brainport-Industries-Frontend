@@ -1,5 +1,5 @@
 import { apiRequest } from "./apiClient";
-import { OverrideFactor } from "./materialEmissionApi";
+import { OverrideFactor } from "./productionEmissionApi";
 
 export interface EmissionReference {
   id: number;
@@ -8,12 +8,6 @@ export interface EmissionReference {
 }
 
 export const emissionReferenceApi = {
-  // Material Emission References
-  getAllMaterialReferences: () => apiRequest<EmissionReference[]>(`/reference/material/`),
-
-  getMaterialReference: (referenceId: number) =>
-    apiRequest<EmissionReference>(`/reference/material/${referenceId}/`),
-
   // Production Energy Emission References
   getAllProductionEnergyReferences: () =>
     apiRequest<EmissionReference[]>(`/reference/production_energy/`),
