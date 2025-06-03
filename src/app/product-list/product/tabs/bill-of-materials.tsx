@@ -429,6 +429,8 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
         setSelectedCompany({
           id: "reference",
           name: "Reference Database",
+          vat_number: "",
+          business_registration_number: "",
         });
         setCurrentStep(2);
         setSearchProduct("");
