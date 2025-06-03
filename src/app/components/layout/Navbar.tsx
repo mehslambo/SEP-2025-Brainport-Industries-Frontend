@@ -556,6 +556,13 @@ export default function Navbar() {
                     Sign out
                   </button>
                 </div>
+
+                {/* Keyboard shortcuts info for mobile */}
+                <div className="border-t border-gray-200 dark:border-gray-700 pt-2 px-3 py-2">
+                  <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">
+                    Press ? to see keyboard shortcuts
+                  </p>
+                </div>
               </>
             ) : (
               <>
