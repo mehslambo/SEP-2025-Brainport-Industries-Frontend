@@ -13,8 +13,8 @@ export interface UserEnergyEmission {
 
 export interface CreateUserEnergyEmission {
   energy_consumption: number;
-  reference: number | null;
-  override_factors: OverrideFactor[];
+  reference?: number | null;
+  override_factors?: OverrideFactor[];
   line_items?: number[];
 }
 
