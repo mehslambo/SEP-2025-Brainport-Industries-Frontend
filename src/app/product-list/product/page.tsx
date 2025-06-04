@@ -53,6 +53,7 @@ export default function ProductClientPage() {
     setProductId(id);
     console.log("Product ID from URL:", id);
     setMode(id ? Mode.EDIT : Mode.ADD);
+    setProductInfoSavedOnce(id ? true : false);
   }, []);
 
   const [mode, setMode] = useState<Mode>(Mode.ADD);
@@ -266,6 +267,13 @@ export default function ProductClientPage() {
             shadow-sm dark:shadow-none
           "
         >
+            {/* Page title */}
+          <div className="text-center mb-12">
+            <h1 className="text-3xl font-extrabold tracking-tight text-gray-900 dark:text-white sm:text-4xl">
+              {mode === Mode.ADD ? "Add Product" : "Edit Product"}
+            </h1>
+          </div>
+
           <TabGroup selectedIndex={activeTab} onChange={setActiveTab}>
             {/* Added overflow classes so the stepper scrolls on narrow screens */}
             <TabList
@@ -290,7 +298,7 @@ export default function ProductClientPage() {
                           className={`
                             z-10 w-8 h-8 rounded-full flex items-center justify-center mb-1
                             text-white text-sm font-medium
-                            ${t.saved
+                            ${selected
                               ? "bg-red-600 dark:bg-red-500"
                               : "bg-gray-600 dark:bg-gray-500"}
                           `}
