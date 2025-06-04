@@ -143,7 +143,7 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
             isNaN(factor.co_2_emission_factor_non_biogenic)
         )
       ) {
-        alert("Please fill in all override factor fields correctly.");
+        alert("Please fill in all overrides fields correctly.");
         return;
       }
 
@@ -715,7 +715,7 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                 <div>
                   <div className="flex justify-between items-center mb-2">
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                      Override Factors
+                      Overrides
                     </label>
                     <button
                       type="button"
@@ -914,7 +914,7 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                 as="h3"
                 className="text-lg font-medium leading-6 text-gray-900 dark:text-white"
               >
-                Override Factors
+                Overrides
               </DialogTitle>
 
               <div className="mt-4">
@@ -947,7 +947,7 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                     </tbody>
                   </table>
                 ) : (
-                  <p className="text-gray-500 dark:text-gray-300">No override factors found.</p>
+                  <p className="text-gray-500 dark:text-gray-300">No overrides found.</p>
                 )}
               </div>
 
