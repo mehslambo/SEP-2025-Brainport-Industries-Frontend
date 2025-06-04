@@ -29,6 +29,40 @@ export interface ProductSharingRequest {
   requester: number;
 }
 
+interface Mention {
+  mention_class: MentionClass;
+  message: string;
+}
+
+type MentionClass = "Information" | "Warning" | "Error";
+
+export interface EmissionTrace {
+  label: string;
+  reference_impact_unit: string;
+  methodology: string;
+  emissions_subtotal: { [key: string]: number };
+  children: {
+    emission_trace: EmissionTrace;
+    quantity: number;
+  }[];
+  mentions: Mention[];
+  total: number;
+  source:
+    | "Product"
+    | "ProductReference"
+    | "TransportEmission"
+    | "TransportEmissionReference"
+    | "Material"
+    | "MaterialReference"
+    | "UserEnergy"
+    | "UserEnergyReference"
+    | "ProductionEnergy"
+    | "ProductionEnergyReference"
+    | "Other"
+    | "OtherReference";
+  pcf_calculation_method: string 
+}
+
 export const productApi = {
   // List products for a company
   listProducts: (companyId: string) => apiRequest<Product[]>(`/companies/${companyId}/products/`),

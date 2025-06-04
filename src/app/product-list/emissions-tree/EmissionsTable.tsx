@@ -13,32 +13,7 @@ import {
   Edit,
   Info,
 } from "lucide-react";
-
-export interface EmissionTrace {
-  total: number;
-  label: string;
-  reference_impact_unit: "g" | "kg" | "t" | "ml" | "l" | "m3" | "m2" | "pc" | "kWh" | "Other";
-  source:
-    | "Product"
-    | "ProductReference"
-    | "TransportEmission"
-    | "TransportEmissionReference"
-    | "Material"
-    | "MaterialReference"
-    | "UserEnergy"
-    | "UserEnergyReference"
-    | "ProductionEnergy"
-    | "ProductionEnergyReference"
-    | "Other"
-    | "OtherReference";
-  methodology: string;
-  emissions_subtotal: { [key: string]: number };
-  children: {
-    emission_trace: EmissionTrace;
-    quantity: number;
-  }[];
-  mentions: { mention_class: "Information" | "Warning" | "Error"; message: string }[];
-}
+import { EmissionTrace } from "@/lib/api/productApi"
 
 export interface EmissionsTableProps {
   emissions: EmissionTrace;
@@ -185,7 +160,7 @@ export const EmissionTreeItem: FC<EmissionTreeItemProps> = ({
         </td>
         <td className="px-2 py-2 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
           {emissionValue !== undefined && Number.isFinite(emissionValue)
-            ? emissionValue.toFixed(2)
+            ? emissionValue.toFixed(3)
             : ""}
           {"\u00A0"}
           <Tooltip

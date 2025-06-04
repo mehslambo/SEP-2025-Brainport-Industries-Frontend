@@ -8,45 +8,13 @@ import { EmissionsTable } from "./EmissionsTable";
 import LoadingSkeleton from "../../components/ui/LoadingSkeleton";
 import { Suspense } from "react";
 import { companyApi } from "@/lib/api/companyApi";
+import { productApi, EmissionTrace } from "@/lib/api/productApi"
 
 interface CompanyData {
   id: string;
   name: string;
   vat_number: string;
   business_registration_number: string;
-}
-
-interface Mention {
-  mention_class: MentionClass;
-  message: string;
-}
-
-type MentionClass = "Information" | "Warning" | "Error";
-
-export interface EmissionTrace {
-  total: number;
-  label: string;
-  reference_impact_unit: "g" | "kg" | "t" | "ml" | "l" | "m3" | "m2" | "pc" | "kWh" | "Other";
-  source:
-    | "Product"
-    | "ProductReference"
-    | "TransportEmission"
-    | "TransportEmissionReference"
-    | "Material"
-    | "MaterialReference"
-    | "UserEnergy"
-    | "UserEnergyReference"
-    | "ProductionEnergy"
-    | "ProductionEnergyReference"
-    | "Other"
-    | "OtherReference";
-  methodology: string;
-  emissions_subtotal: { [key: string]: number };
-  children: {
-    emission_trace: EmissionTrace;
-    quantity: number;
-  }[];
-  mentions: Mention[];
 }
 
 interface Product {
