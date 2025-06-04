@@ -14,7 +14,7 @@ import {
 } from "@/lib/api/transportEmissionApi";
 import { bomApi, LineItem } from "@/lib/api/bomApi";
 import { emissionReferenceApi, EmissionReference } from "@/lib/api/emissionReferenceApi";
-import { EmissionOverrideFactor } from "@/lib/api/productionEmissionApi";
+import { OverrideFactor } from "@/lib/api/productionEmissionApi";
 import Button from "@/app/components/ui/Button";
 import { Plus, Trash, Edit, X, AlertCircle, ChevronDown } from "lucide-react";
 import {
