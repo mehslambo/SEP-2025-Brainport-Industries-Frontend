@@ -360,7 +360,7 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                           onClick={() => setShowFactorsForEmission(emission)}
                           className="underline"
                         >
-                          View factors ({emission.override_factors.length})
+                          View override ({emission.override_factors.length})
                         </button>
                       </div>
                     </>
@@ -433,7 +433,7 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                           onClick={() => setShowFactorsForEmission(emission)}
                           className="underline hover:underline text-sm flex items-center"
                         >
-                          View factor{emission.override_factors.length !== 1 ? "s" : ""} (
+                          View override{emission.override_factors.length !== 1 ? "s" : ""} (
                           {emission.override_factors.length})
                         </button>
                       ) : (
