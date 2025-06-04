@@ -671,7 +671,7 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
         <Dialog
           open={isModalOpen}
           as="div"
-          className="fixed inset-0 z-20 overflow-y-auto"
+          className="fixed inset-0 overflow-y-auto pt-12 z-20"
           onClose={handleCloseModal}
         >
           <div className="min-h-screen px-4 text-center">
