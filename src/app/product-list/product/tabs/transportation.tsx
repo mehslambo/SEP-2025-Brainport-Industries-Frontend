@@ -438,8 +438,8 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
                       key={`${emission.id}-${factor.id ?? fIdx}`}
                       className="border-b hover:bg-gray-400 border-l-4"
                     >
-                      <td className="p-2">{emission.distance}</td>
-                      <td className="p-2">{emission.weight}</td>
+                      <td className="p-2">{emission.distance} km</td>
+                      <td className="p-2">{emission.weight} kg</td>
                       <td className="p-2">{sumTotalEmissions(emission)}</td>
                       <td className="p-2 hidden md:table-cell">Overridden</td>
                       <td className="p-2 hidden md:table-cell">{factor.lifecycle_stage}</td>
@@ -465,8 +465,8 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
                 ) : (
                   // Render non-overridden emission rows
                   <tr key={emission.id} className="border-b hover:bg-gray-400">
-                    <td className="p-2">{emission.distance}</td>
-                    <td className="p-2">{emission.weight}</td>
+                    <td className="p-2">{emission.distance} km</td>
+                    <td className="p-2">{emission.weight} kg</td>
                     <td className="p-2">{sumTotalEmissions(emission)}</td>
                     <td className="p-2 hidden md:table-cell">{emission.reference_details.name}</td>
                     <td className="p-2 hidden md:table-cell"></td>
