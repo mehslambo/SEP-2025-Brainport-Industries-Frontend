@@ -23,6 +23,7 @@ interface Product {
   manufacturer_name: string;
   sku: string;
   is_public: boolean;
+  reference_impact_unit: string;
 }
 
 export interface LineItem {
