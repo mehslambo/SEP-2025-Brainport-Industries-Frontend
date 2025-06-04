@@ -255,14 +255,13 @@ export default function ProductClientPage() {
       <div
         className="
           py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8
-          bg-white dark:bg-gray-900
           text-gray-900 dark:text-gray-100
         "
       >
         <Card
           className="
             overflow-visible
-            bg-white dark:bg-gray-800
+            bg-gray-900 dark:bg-gray-800
             border border-gray-200 dark:border-gray-700
             shadow-sm dark:shadow-none
           "
