@@ -403,7 +403,7 @@ export default function ProductListPage() {
                       <td className="p-2">{product.name}</td>
                       <td className="p-2">{product.sku}</td>
                       <td className="p-2 flex items-center gap-1">
-                        {product.emission_total}
+                        {product.emission_total} kg
                         <Info className="w-4 h-4 text-gray-400" />
                       </td>
                       <td className="p-2">
