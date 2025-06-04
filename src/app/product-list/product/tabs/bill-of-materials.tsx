@@ -639,13 +639,13 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
                   <div className="flex items-center justify-center mb-6">
                     <div className="flex items-center">
                       <div
-                        className={`w-8 h-8 rounded-full flex items-center justify-center ${currentStep === 1 ? "bg-red text-white" : "bg-blue-100 text-blue-500"}`}
+                        className={`w-8 h-8 rounded-full flex items-center justify-center ${currentStep === 1 ? "bg-gray-100 dark:bg-gray-600" : "bg-red text-white"}`}
                       >
                         1
                       </div>
                       <div className="mx-2 w-16 h-0.5 bg-gray-300"></div>
                       <div
-                        className={`w-8 h-8 rounded-full flex items-center justify-center ${currentStep === 2 ? "bg-red text-white" : "bg-gray-100 dark:bg-gray-600"}`}
+                        className={`w-8 h-8 rounded-full flex items-center justify-center bg-gray-100 dark:bg-gray-600`}
                       >
                         2
                       </div>
@@ -740,7 +740,7 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
                               <div
                                 key={product.id}
                                 onClick={() => setSelectedProduct(product)}
-                                className={`p-3 border rounded-lg mb-2 cursor-pointer ${selectedProduct?.id === product.id ? "border-blue-500 bg-blue-50" : "hover:bg-gray-50 dark:hover:bg-gray-900"}`}
+                                className={`p-3 border rounded-lg mb-2 cursor-pointer ${selectedProduct?.id === product.id ? "bg-grey-50 dark:bg-gray-700" : "hover:bg-gray-50 dark:hover:bg-gray-900"}`}
                               >
                                 <p className="font-medium">{product.name}</p>
                                 <div className="flex justify-between text-sm text-gray-500 mt-1">
