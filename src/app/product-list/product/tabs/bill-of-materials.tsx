@@ -1,7 +1,18 @@
 "use client";
 
 import { useState, useEffect, forwardRef, useImperativeHandle } from "react";
-import { Info, Trash, Edit, Plus, X, Search, ChevronRight, Clock, EyeOff } from "lucide-react";
+import {
+  Info,
+  Trash,
+  Edit,
+  Plus,
+  X,
+  Search,
+  ChevronRight,
+  Clock,
+  EyeOff,
+  AlertCircle,
+} from "lucide-react";
 import Card from "@/app/components/ui/Card";
 import Button from "@/app/components/ui/Button";
 import { useRouter } from "next/navigation";
@@ -10,6 +21,7 @@ import { bomApi, LineItem } from "@/lib/api/bomApi";
 import { companyApi, Company } from "@/lib/api/companyApi";
 import { productApi, Product } from "@/lib/api/productApi";
 import { Mode } from "../enums";
+import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
 
 export type Material = {
   id: number;
@@ -864,32 +876,48 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
           </div>
         )}
         {/* Delete Confirmation Modal */}
-        {isDeleteModalOpen && deleteMaterial && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-30">
-            <Card className="w-11/12 max-w-md p-6">
-              <div className="flex justify-between items-center mb-4">
-                <h3 className="text-lg font-semibold">Confirm Deletion</h3>
-                <button onClick={closeDeleteModal} className="p-1 rounded-full hover:bg-gray-100">
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
+        <Dialog
+          open={isDeleteModalOpen}
+          as="div"
+          className="fixed inset-0 z-20 overflow-y-auto"
+          onClose={closeDeleteModal}
+        >
+          <div className="min-h-screen px-4 text-center">
+            {/* Static backdrop */}
+            <div className="fixed inset-0 bg-black/50" />
+
+            {/* This element centers the modal contents */}
+            <span className="inline-block h-screen align-middle" aria-hidden="true">
+              &#8203;
+            </span>
+
+            <DialogPanel className="relative inline-block w-full max-w-md p-6 my-8 overflow-hidden text-left align-middle bg-white dark:bg-gray-800 shadow-xl rounded-lg z-30">
+              <DialogTitle as="h3" className="flex items-center gap-3 mb-4 text-red">
+                <AlertCircle className="w-6 h-6" />
+                <span className="text-lg font-semibold">Confirm Deletion</span>
+              </DialogTitle>
+
               <p className="mb-6">
                 Are you sure you want to delete
-                <span className="font-medium"> {deleteMaterial.productName} </span>
-                from
-                <span className="font-medium"> {mainProduct?.name} </span>?
+                <span className="font-medium"> {deleteMaterial?.productName}</span>? This action
+                cannot be undone.
               </p>
-              <div className="flex justify-end space-x-2">
-                <Button variant="outline" onClick={closeDeleteModal}>
+
+              <div className="flex justify-end gap-2">
+                <Button onClick={closeDeleteModal} variant="outline">
                   Cancel
                 </Button>
-                <Button variant="primary" onClick={confirmDelete}>
+                <Button
+                  onClick={confirmDelete}
+                  variant="primary"
+                  className="bg-red hover:bg-red-800 text-white"
+                >
                   Delete
                 </Button>
               </div>
-            </Card>
+            </DialogPanel>
           </div>
-        )}
+        </Dialog>
       </>
     );
   }
