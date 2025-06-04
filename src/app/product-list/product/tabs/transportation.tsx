@@ -392,22 +392,30 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
     // Update override fields
     const handleOverrideFactorChange = (
       index: number,
-      field: "lifecycle_stage" | "biogenic" | "non_biogenic",
-      value: string
+      field: 'lifecycle_stage' | 'biogenic' | 'non_biogenic',
+      raw: string            // 👈 the string from the <input>
     ) => {
       const updated = [...formData.override_factors];
-      if (field === "lifecycle_stage") {
-        updated[index].lifecycle_stage = value as LifecycleStage;
-      } else if (field === "biogenic") {
-        updated[index].co_2_emission_factor_biogenic = parseFloat(value);
-      } else {
-        updated[index].co_2_emission_factor_non_biogenic = parseFloat(value);
+
+      switch (field) {
+        case 'lifecycle_stage':
+          updated[index].lifecycle_stage = raw as LifecycleStage;
+          break;
+
+        case 'biogenic':
+          updated[index].co_2_emission_factor_biogenic =
+            raw.trim() === '' ? undefined : Number(raw);
+          break;
+
+        case 'non_biogenic':
+          updated[index].co_2_emission_factor_non_biogenic =
+            raw.trim() === '' ? undefined : Number(raw);
+          break;
       }
-      setFormData({
-        ...formData,
-        override_factors: updated,
-      });
+
+      setFormData({ ...formData, override_factors: updated });
     };
+
 
     // Remove override factor
     const handleRemoveOverrideFactor = (index: number) => {
@@ -1063,7 +1071,11 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
                         <input
                           type="number"
                           min="0"
-                          value={factor.co_2_emission_factor_biogenic}
+                          value={
+                            Number.isFinite(factor.co_2_emission_factor_biogenic)
+                              ? factor.co_2_emission_factor_biogenic
+                              : ''
+                          }
                           onChange={(e) =>
                             handleOverrideFactorChange(
                               index,
@@ -1084,7 +1096,11 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
                         <input
                           type="number"
                           min="0"
-                          value={factor.co_2_emission_factor_non_biogenic}
+                          value={
+                            Number.isFinite(factor.co_2_emission_factor_non_biogenic)
+                              ? factor.co_2_emission_factor_non_biogenic
+                              : ''
+                          }
                           onChange={(e) =>
                             handleOverrideFactorChange(
                               index,
