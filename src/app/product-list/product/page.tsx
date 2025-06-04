@@ -167,11 +167,11 @@ export default function ProductClientPage() {
   /* ----------------------------------------------------- */
 
   const handleAddProduct = () => {
-    if (!tabConfig.every(tab => tab.saved)) {
+    if (!productInfoSavedOnce) {
       setTabConfig(cfg =>
         cfg.map((t, i) =>
           i === activeTab
-        ? { ...t, errorBannerText: "Please save all sections before continuing." }
+        ? { ...t, errorBannerText: "Please save the Product Info tab before continuing" }
         : t
         )
       );
@@ -360,14 +360,16 @@ export default function ProductClientPage() {
               </Button>
             </div>
 
-            <Button
+            {activeTab === 0 && (
+              <Button
               onClick={onSaveTab}
               disabled={tabConfig[activeTab].saved}
               variant={tabConfig[activeTab].saved ? "outline" : "primary"}
               className="dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-700"
-            >
+              >
               Save
-            </Button>
+              </Button>
+            )}
 
             <Button
               onClick={onNext}
@@ -382,7 +384,7 @@ export default function ProductClientPage() {
               onClick={handleAddProduct}
               disabled={false}
               variant={
-                !tabConfig.every((tab) => tab.saved) ? "outline" : "primary"
+                !productInfoSavedOnce ? "outline" : "primary"
               }
               className="dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-700"
             >
