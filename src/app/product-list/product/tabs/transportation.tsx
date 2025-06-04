@@ -109,16 +109,16 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
             }) =>
               id
                 ? {
-                    id,
-                    lifecycle_stage,
-                    co_2_emission_factor_non_biogenic: Number(co_2_emission_factor_non_biogenic),
-                    co_2_emission_factor_biogenic: Number(co_2_emission_factor_biogenic),
-                  } // update existing
+                  id,
+                  lifecycle_stage,
+                  co_2_emission_factor_non_biogenic: Number(co_2_emission_factor_non_biogenic),
+                  co_2_emission_factor_biogenic: Number(co_2_emission_factor_biogenic),
+                } // update existing
                 : {
-                    lifecycle_stage,
-                    co_2_emission_factor_non_biogenic: Number(co_2_emission_factor_non_biogenic),
-                    co_2_emission_factor_biogenic: Number(co_2_emission_factor_biogenic),
-                  } // create new
+                  lifecycle_stage,
+                  co_2_emission_factor_non_biogenic: Number(co_2_emission_factor_non_biogenic),
+                  co_2_emission_factor_biogenic: Number(co_2_emission_factor_biogenic),
+                } // create new
           ),
           line_items: selectedBOMLineItems.map(Number),
         };
@@ -335,33 +335,148 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
           <h2 className="text-xl font-semibold mb-4">Transportation emissions</h2>
           <p className="mb-4">Add transportation emissions.</p>
         </div>
-        <table className="min-w-full text-sm">
-          <thead>
-            <tr className="text-left border-b">
-              <td className="p-2">Distance</td>
-              <td className="p-2">Weight</td>
-              <td className="p-2">Emission factor (reference)</td>
-              <td className="p-2 hidden md:table-cell">Category</td>
-              <td className="p-2 hidden md:table-cell">Lifecycle stage</td>
-              <td className="p-2">Emissions (kg CO2e)</td>
-              <td className="p-2">Actions</td>
-            </tr>
-          </thead>
-          <tbody>
-            {transportEmissions.map((emission, idx) =>
-              emission.override_factors && emission.override_factors.length > 0 ? (
-                emission.override_factors.map((factor, fIdx) => (
-                  // Render each override factor as a separate row
-                  <tr
-                    key={`${emission.id}-${factor.id ?? fIdx}`}
-                    className="border-b hover:bg-gray-400 border-l-4"
-                  >
+
+        {/* Transport emissions list – mobile view */}
+        <div className="md:hidden">
+          {isLoading ? (
+            <div className="text-center py-4">Loading…</div>
+          ) : transportEmissions.length === 0 ? (
+            <div className="text-center text-gray-500 py-4">
+              No transport emissions added yet.
+            </div>
+          ) : (
+            transportEmissions.map(emission => (
+              <div
+                key={emission.id}
+                className="border rounded-lg p-4 mb-4 shadow-sm"
+              >
+                {/* Card header */}
+                <div className="flex justify-between items-center mb-2">
+                  <h3 className="font-medium">Emission #{emission.id}</h3>
+                  <div className="flex space-x-2">
+                    <button
+                      onClick={() => handleEdit(emission.id)}
+                      className="p-1 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full"
+                    >
+                      <Edit className="w-4 h-4 text-blue-500" />
+                    </button>
+                    <button
+                      onClick={() => handleDelete(emission.id)}
+                      className="p-1 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full"
+                    >
+                      <Trash className="w-4 h-4 text-red-500" />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Card body */}
+                <div className="grid grid-cols-2 gap-2 text-sm">
+                  <div className="text-gray-500">Distance:</div>
+                  <div>{emission.distance}</div>
+
+                  <div className="text-gray-500">Weight:</div>
+                  <div>{emission.weight}</div>
+
+                  <div className="text-gray-500">Reference:</div>
+                  <div>{emission.reference_details?.name ?? emission.reference}</div>
+
+                  <div className="text-gray-500">Emission factor:</div>
+                  <div>{sumTotalEmissions(emission)}</div>
+
+                  <div className="text-gray-500">Total kg CO₂e:</div>
+                  <div>
+                    {Number.isFinite(
+                      emission.distance * emission.weight * sumTotalEmissions(emission)
+                    )
+                      ? (
+                        emission.distance *
+                        emission.weight *
+                        sumTotalEmissions(emission)
+                      ).toFixed(2)
+                      : "—"}
+                  </div>
+
+                  {emission.override_factors?.length ? (
+                    <>
+                      <div className="text-gray-500">Overrides:</div>
+                      <div>{emission.override_factors.length}</div>
+                    </>
+                  ) : null}
+
+                  {emission.line_items?.length ? (
+                    <>
+                      <div className="text-gray-500">BOM items:</div>
+                      <div>{emission.line_items.length}</div>
+                    </>
+                  ) : null}
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        {/* Transport emissions list – desktop view */}
+        <div className="hidden md:block overflow-x-auto">
+          <table className="min-w-full text-sm">
+            <thead>
+              <tr className="text-left border-b">
+                <td className="p-2">Distance</td>
+                <td className="p-2">Weight</td>
+                <td className="p-2">Emission factor (reference)</td>
+                <td className="p-2 hidden md:table-cell">Category</td>
+                <td className="p-2 hidden md:table-cell">Lifecycle stage</td>
+                <td className="p-2">Emissions (kg CO2e)</td>
+                <td className="p-2">Actions</td>
+              </tr>
+            </thead>
+            <tbody>
+              {transportEmissions.map((emission, idx) =>
+                emission.override_factors && emission.override_factors.length > 0 ? (
+                  emission.override_factors.map((factor, fIdx) => (
+                    // Render each override factor as a separate row
+                    <tr
+                      key={`${emission.id}-${factor.id ?? fIdx}`}
+                      className="border-b hover:bg-gray-400 border-l-4"
+                    >
+                      <td className="p-2">{emission.distance}</td>
+                      <td className="p-2">{emission.weight}</td>
+                      <td className="p-2">{sumTotalEmissions(emission)}</td>
+                      <td className="p-2 hidden md:table-cell">Overridden</td>
+                      <td className="p-2 hidden md:table-cell">{factor.lifecycle_stage}</td>
+                      <td className="p-2">{factor.co_2_emission_factor_non_biogenic}</td>
+                      <td className="p-2">
+                        <div className="flex space-x-2">
+                          <button
+                            onClick={() => handleEdit(emission.id)}
+                            className="p-1 hover:bg-gray-100 rounded-full"
+                          >
+                            <Edit className="w-4 h-4 text-blue-500" />
+                          </button>
+                          <button
+                            onClick={() => handleDelete(emission.id)}
+                            className="p-1 hover:bg-gray-100 rounded-full"
+                          >
+                            <Trash className="w-4 h-4 text-red-500" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))
+                ) : (
+                  // Render non-overridden emission rows
+                  <tr key={emission.id} className="border-b hover:bg-gray-400">
                     <td className="p-2">{emission.distance}</td>
                     <td className="p-2">{emission.weight}</td>
                     <td className="p-2">{sumTotalEmissions(emission)}</td>
-                    <td className="p-2 hidden md:table-cell">Overridden</td>
-                    <td className="p-2 hidden md:table-cell">{factor.lifecycle_stage}</td>
-                    <td className="p-2">{factor.co_2_emission_factor_non_biogenic}</td>
+                    <td className="p-2 hidden md:table-cell">{emission.reference_details.name}</td>
+                    <td className="p-2 hidden md:table-cell"></td>
+                    <td className="p-2">
+                      {Number.isFinite(
+                        emission.distance * emission.weight * sumTotalEmissions(emission)
+                      )
+                        ? emission.distance * emission.weight * sumTotalEmissions(emission)
+                        : "-"}
+                    </td>
                     <td className="p-2">
                       <div className="flex space-x-2">
                         <button
@@ -379,50 +494,18 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
                       </div>
                     </td>
                   </tr>
-                ))
-              ) : (
-                // Render non-overridden emission rows
-                <tr key={emission.id} className="border-b hover:bg-gray-400">
-                  <td className="p-2">{emission.distance}</td>
-                  <td className="p-2">{emission.weight}</td>
-                  <td className="p-2">{sumTotalEmissions(emission)}</td>
-                  <td className="p-2 hidden md:table-cell">{emission.reference_details.name}</td>
-                  <td className="p-2 hidden md:table-cell"></td>
-                  <td className="p-2">
-                    {Number.isFinite(
-                      emission.distance * emission.weight * sumTotalEmissions(emission)
-                    )
-                      ? emission.distance * emission.weight * sumTotalEmissions(emission)
-                      : "-"}
-                  </td>
-                  <td className="p-2">
-                    <div className="flex space-x-2">
-                      <button
-                        onClick={() => handleEdit(emission.id)}
-                        className="p-1 hover:bg-gray-100 rounded-full"
-                      >
-                        <Edit className="w-4 h-4 text-blue-500" />
-                      </button>
-                      <button
-                        onClick={() => handleDelete(emission.id)}
-                        className="p-1 hover:bg-gray-100 rounded-full"
-                      >
-                        <Trash className="w-4 h-4 text-red-500" />
-                      </button>
-                    </div>
+                )
+              )}
+              {transportEmissions.length === 0 && (
+                <tr>
+                  <td colSpan={6} className="text-center text-gray-500 py-4">
+                    No transport emissions added yet.
                   </td>
                 </tr>
-              )
-            )}
-            {transportEmissions.length === 0 && (
-              <tr>
-                <td colSpan={6} className="text-center text-gray-500 py-4">
-                  No transport emissions added yet.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+              )}
+            </tbody>
+          </table>
+        </div>
         <div className="mt-6">
           <Button
             onClick={handleClickToAddEmissions}
