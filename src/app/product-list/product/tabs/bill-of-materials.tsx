@@ -20,6 +20,7 @@ export type Material = {
   supplierId: number;
   productId: number;
   product_sharing_request_status: "Pending" | "Accepted" | "Rejected" | "Not requested";
+  reference_impact_unit: string;
 };
 
 const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
@@ -238,6 +239,7 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
             supplierId: parseInt(selectedCompany.id),
             productId: parseInt(selectedProduct.id),
             product_sharing_request_status: responseData.product_sharing_request_status,
+            reference_impact_unit: selectedProduct.reference_impact_unit,
           };
 
           const updatedMaterials = [...materials, newMaterial];
@@ -340,6 +342,7 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
           supplierId: item.line_item_product.supplier,
           productId: item.line_item_product.id,
           product_sharing_request_status: item.product_sharing_request_status,
+          reference_impact_unit: item.line_item_product.reference_impact_unit,
         }));
 
         setMaterials(transformedMaterials);
@@ -474,7 +477,7 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
                   <div className="text-gray-500">Supplier:</div>
                   <div>{material.supplierName}</div>
                   <div className="text-gray-500">Quantity:</div>
-                  <div>{material.quantity}</div>
+                  <div>{`${material.quantity} ${material.reference_impact_unit}`}</div>
                   <div className="text-gray-500">Emission:</div>
                   <div className="flex items-center gap-1">
                     {material.product_sharing_request_status === "Accepted" && (
@@ -540,7 +543,7 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
                   <td className="p-2">{material.id}</td>
                   <td className="p-2">{material.productName}</td>
                   <td className="p-2">{material.supplierName}</td>
-                  <td className="p-2">{material.quantity}</td>
+                  <td className="p-2">{`${material.quantity} ${material.reference_impact_unit}`}</td>
                   <td className="p-2 flex items-center gap-1">
                     {material.product_sharing_request_status === "Accepted" && (
                       <>
