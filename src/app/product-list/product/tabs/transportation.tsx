@@ -241,7 +241,7 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
     };
 
     // Sum total emission factor for an emission
-    const sumTotalEmissions = (emission: TransportEmission): number => {
+    const sumBioAndNonBioEmissions = (emission: TransportEmission): number => {
       if (
         !emission.reference_details ||
         !emission.reference_details.emission_factors
@@ -264,6 +264,31 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
         },
         0
       );
+    };
+
+    const sumOverrideEmissions = (emission: TransportEmission): number => {
+      if (!emission.override_factors || emission.override_factors.length === 0) {
+        return 0;
+      }
+
+      return emission.override_factors.reduce((total, factor) => {
+        const biogenic = factor.co_2_emission_factor_biogenic ?? 0;
+        const nonBiogenic = factor.co_2_emission_factor_non_biogenic ?? 0;
+        return total + biogenic + nonBiogenic;
+      }, 0);
+    };
+
+    const computeTotalEmissions = (emission: TransportEmission): number => {
+      if (emission.override_factors && emission.override_factors.length > 0) {
+        return emission.override_factors.reduce((total, factor) => {
+          const biogenic = factor.co_2_emission_factor_biogenic ?? 0;
+          const nonBiogenic = factor.co_2_emission_factor_non_biogenic ?? 0;
+          return total + biogenic + nonBiogenic;
+        }, 0);
+      } else {
+        const emissionFactor = sumBioAndNonBioEmissions(emission);
+        return emission.distance * emission.weight * emissionFactor;
+      }
     };
 
     // Submit add or update
@@ -485,25 +510,19 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
                   </div>
 
                   <div className="text-gray-500">Emission Factor:</div>
-                  <div>{sumTotalEmissions(emission)}</div>
+                  <div>{sumBioAndNonBioEmissions(emission).toFixed(3)}</div>
 
                   <div className="text-gray-500">Total kg CO₂e:</div>
                   <div>
-                    {Number.isFinite(
-                      emission.distance *
-                        emission.weight *
-                        sumTotalEmissions(emission)
-                    )
-                      ? (
-                          emission.distance *
-                          emission.weight *
-                          sumTotalEmissions(emission)
-                        ).toFixed(2)
-                      : "—"}
+                    {(() => {
+                      const total = computeTotalEmissions(emission);
+                      return Number.isFinite(total) ? total.toFixed(3) : "—";
+                    })()}
+
                   </div>
 
                   {emission.override_factors &&
-                  emission.override_factors.length > 0 ? (
+                    emission.override_factors.length > 0 ? (
                     <>
                       <div className="text-gray-500">Overrides:</div>
                       <div>
@@ -589,21 +608,16 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
                       {emission.reference_details?.name ??
                         emission.reference}
                     </td>
-                    <td className="p-2">{sumTotalEmissions(emission)}</td>
+                    <td className="p-2">{sumBioAndNonBioEmissions(emission).toFixed(3)}</td>
                     <td className="p-2">
-                      {Number.isFinite(
-                        emission.distance *
-                          emission.weight *
-                          sumTotalEmissions(emission)
-                      )
-                        ? emission.distance *
-                          emission.weight *
-                          sumTotalEmissions(emission)
-                        : "—"}
+                      {(() => {
+                        const total = computeTotalEmissions(emission);
+                        return Number.isFinite(total) ? total.toFixed(3) : "—";
+                      })()}
                     </td>
                     <td className="p-2">
                       {emission.override_factors &&
-                      emission.override_factors.length > 0 ? (
+                        emission.override_factors.length > 0 ? (
                         <button
                           onClick={() =>
                             setShowOverridesForEmission(emission)
@@ -716,7 +730,7 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
                     id="distance"
                     min="0"
                     step="0.01"
-                    value={formData.distance ?? 0}
+                    value={formData.distance ?? ""}
                     onChange={(e) =>
                       setFormData({
                         ...formData,
@@ -741,7 +755,7 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
                     id="weight"
                     min="0"
                     step="0.01"
-                    value={formData.weight}
+                    value={formData.weight ?? ""}
                     onChange={(e) =>
                       setFormData({
                         ...formData,
