@@ -323,7 +323,7 @@ export default function ProductClientPage() {
                             text-sm text-center
                             ${
                               selected
-                                ? "text-green-600 dark:text-green-300 font-semibold"
+                                ? "text-red dark:text-red font-semibold"
                                 : "text-gray-500 dark:text-gray-400 group-hover:text-gray-700 dark:group-hover:text-gray-300"
                             }`}
                         >
