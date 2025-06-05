@@ -38,6 +38,9 @@ export default function AuditLog({
       </AccessibleTable>
     </Card>
   ) : (
-    <p className="text-gray-500 italic">No audit logs available.</p>
+    <Card>
+        <h2 className="text-xl font-semibold mb-4">Audit Log</h2>
+        <p className="">No audit logs available.</p>
+    </Card>
   );
 }

@@ -334,7 +334,7 @@ export default function DashboardPage() {
         )}
       </Card>
 
-      {/* Audit log of company changes */}
+      {/* Audit log of company */}
       <caption className="sr-only">
         Table showing the audit log of the company.
       </caption>
