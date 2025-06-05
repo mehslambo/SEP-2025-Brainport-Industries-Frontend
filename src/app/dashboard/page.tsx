@@ -10,6 +10,7 @@ import LoadingSkeleton from "../components/ui/LoadingSkeleton";
 import { useRouter } from "next/navigation";
 import AuditLog from "../components/ui/AuditLog";
 import { productApi } from "@/lib/api/productApi";
+import { TableRow } from "../components/ui/tableRow";
 
 interface CompanyData {
   id: string;
@@ -299,7 +300,7 @@ export default function DashboardPage() {
       </div>
 
       {/* Recent Activity */}
-      <Card>
+      <Card className="mb-10">
         <h2 className="text-xl font-semibold mb-4">Recent Activity</h2>
         {recentActivity.length > 0 ? (
           <ul className="divide-y divide-gray-200 dark:divide-gray-700">
@@ -327,9 +328,10 @@ export default function DashboardPage() {
       <AuditLog caption="AuditLog">
         <caption className="sr-only">
           Table showing the audit log of the company.
+          <TableRow>
+            
+          </TableRow>
         </caption>
-
-        <div></div>
       </AuditLog>
     </div>
   );
