@@ -8,6 +8,7 @@ import { useAuth } from "../context/AuthContext";
 import { Building2, BoxesIcon, BarChartIcon, FileTextIcon } from "lucide-react";
 import LoadingSkeleton from "../components/ui/LoadingSkeleton";
 import { useRouter } from "next/navigation";
+import AuditLog from "../components/ui/AuditLog";
 
 interface CompanyData {
   id: string;
@@ -301,6 +302,15 @@ export default function DashboardPage() {
           <p className="text-gray-500 dark:text-gray-400">No recent activity</p>
         )}
       </Card>
+
+      {/* Audit log of company changes */}
+      <AuditLog caption="AuditLog">
+        <caption className="sr-only">
+          Table showing the audit log of the company.
+        </caption>
+        
+        <div></div>
+      </AuditLog>
     </div>
   );
 }
