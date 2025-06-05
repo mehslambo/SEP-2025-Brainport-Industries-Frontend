@@ -12,6 +12,12 @@ export type ContentTypeModel = "company" | "product" | "productionenergyemission
     3: access.
 */
 export type AuditLogAction = 0 | 1 | 2 | 3; 
+export const AuditLogActionDefinition: Record<AuditLogAction, string> = {
+  0: "Create",
+  1: "Update",
+  2: "Delete",
+  3: "Access",
+};
 
 export interface LogItem {
   id: number;
