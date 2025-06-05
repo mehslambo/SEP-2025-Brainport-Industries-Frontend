@@ -321,18 +321,6 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
       }
     };
 
-    // ── Fetch products for step 2 if needed ─────────────────────
-    useEffect(() => {
-      // Check if we're in step 2 and have either a selected company or estimation mode
-      if (
-        currentStep === 2 &&
-        selectedCompany &&
-        (searchProduct.length >= 2 || searchProduct.length === 0)
-      ) {
-        fetchProducts(selectedCompany.id, searchProduct);
-      }
-    }, [selectedCompany, searchProduct, currentStep]);
-
     // ── Fetch all BoM data if editing ───────────────────────────
     useEffect(() => {
       if (mode == Mode.EDIT) {
