@@ -10,7 +10,7 @@ import LoadingSkeleton from "../components/ui/LoadingSkeleton";
 import { useRouter } from "next/navigation";
 import AuditLog from "../components/ui/AuditLog";
 import { productApi } from "@/lib/api/productApi";
-import { TableRow } from "../components/ui/tableRow";
+import { auditLogApi, LogItem } from "@/lib/api/auditLogApi";
 
 interface CompanyData {
   id: string;
@@ -36,6 +36,7 @@ export default function DashboardPage() {
   const [pendingRequestsCount, setPendingRequestsCount] = useState(0);
   const [selectedCompany, setSelectedCompany] = useState<CompanyData | null>(null);
   const [recentActivity, setRecentActivity] = useState<ActivityItem[]>([]);
+  const [logItems, setLogItems] = useState<LogItem[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [dataLoading, setDataLoading] = useState(true);
   const [mounted, setMounted] = useState(false);
@@ -156,6 +157,15 @@ export default function DashboardPage() {
           });
 
           setRecentActivity(recentActivities);
+
+          // Load audit log items
+          // Fetch product sharing requests and count pending ones
+          try {
+            const auditLogItems = await auditLogApi.getCompanyAuditLogs(parseInt(selectedCompanyId));
+            setLogItems(auditLogItems);
+          } catch (err) {
+            console.error("Error fetching audit logs:", err);
+          }
         }
 
         setError(null);
@@ -325,13 +335,10 @@ export default function DashboardPage() {
       </Card>
 
       {/* Audit log of company changes */}
-      <AuditLog caption="AuditLog">
-        <caption className="sr-only">
-          Table showing the audit log of the company.
-          <TableRow>
-            
-          </TableRow>
-        </caption>
+      <caption className="sr-only">
+        Table showing the audit log of the company.
+      </caption>
+      <AuditLog caption="AuditLog" logItems={logItems}>
       </AuditLog>
     </div>
   );
