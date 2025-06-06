@@ -38,11 +38,11 @@ export default function AuditLog({
                     <tbody className="text-sm">
                         {logItems.map((log) => (
                             <TableRow key={log.id} onClick={() => toggleExpanded(log.id)} className="cursor-pointer">
-                                <td className="py-3 px-6 text-left whitespace-nowrap w-1/6">{new Date(log.timestamp).toLocaleString()}</td>
-                                <td className={"py-3 px-6 text-left w-1/6"}>{log.actor_username}</td>
-                                <td className="py-3 px-6 text-left w-1/6">{AuditLogActionDefinition[log.action]}</td>
+                                <td className="py-3 px-6 text-left whitespace-nowrap">{new Date(log.timestamp).toLocaleString()}</td>
+                                <td className={"py-3 px-6 text-left"}>{log.actor_username}</td>
+                                <td className="py-3 px-6 text-left">{AuditLogActionDefinition[log.action]}</td>
                                 <td 
-                                    className={`py-3 px-6 text-left w-1/2 ${expandedId !== log.id ? "truncate max-w-[1px]" : ""}`}
+                                    className={`py-3 px-6 text-left break-words w-full ${expandedId !== log.id ? "truncate max-w-[1px]" : "max-w-[1px]"}`}
                                 >
                                     {log.changes}
                                 </td>

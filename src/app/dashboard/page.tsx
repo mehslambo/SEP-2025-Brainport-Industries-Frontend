@@ -159,7 +159,6 @@ export default function DashboardPage() {
           setRecentActivity(recentActivities);
 
           // Load audit log items
-          // Fetch product sharing requests and count pending ones
           try {
             const auditLogItems = await auditLogApi.getCompanyAuditLogs(parseInt(selectedCompanyId));
             setLogItems(auditLogItems);
