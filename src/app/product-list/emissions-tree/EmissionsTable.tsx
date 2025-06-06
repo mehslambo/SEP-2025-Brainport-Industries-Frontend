@@ -167,9 +167,13 @@ export const EmissionTreeItem: FC<EmissionTreeItemProps> = ({
             content={
               <div>
                 {Object.entries(emission.emissions_subtotal).map(([stage, factor]) => (
-                  <p key={stage} className="mb-0.5">
-                    {stage}: {factor}
-                  </p>
+                  <div key={stage} className="mb-1">
+                    <p className="font-semibold">{stage}</p>
+                    <p className="text-sm text-gray-600">
+                      Biogenic: {factor.biogenic.toFixed(2)}<br />
+                      Non-biogenic: {factor.non_biogenic.toFixed(2)}
+                    </p>
+                  </div>
                 ))}
               </div>
             }
