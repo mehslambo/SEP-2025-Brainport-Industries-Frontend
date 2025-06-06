@@ -23,6 +23,7 @@ import { productApi, Product } from "@/lib/api/productApi";
 import { Mode } from "../enums";
 import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
 
+// ── Material type for table rows ───────────────────────────────
 export type Material = {
   id: number;
   productName: string;
@@ -35,8 +36,10 @@ export type Material = {
   reference_impact_unit: string;
 };
 
+// ── BillOfMaterials Tab: Handles BoM CRUD (Create, Read, Update, Delete) and UI ───────────────
 const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
   ({ productId: productId_string, tabKey, mode, setProductId, onFieldChange }, ref) => {
+    // ── State for modal, steps, selections, and data ─────────────
     const [materials, setMaterials] = useState<Material[]>([]);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [currentStep, setCurrentStep] = useState(1);
@@ -54,10 +57,10 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
     const [newQuantity, setNewQuantity] = useState<string>("1");
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [deleteMaterial, setDeleteMaterial] = useState<Material | null>(null);
-    const [mainProduct, setMainProduct] = useState<Product | null>(null);
     const [addMaterialError, setAddMaterialError] = useState<string | null>(null);
     const [isEstimationMode, setIsEstimationMode] = useState(false);
 
+    // ── Get company ID from localStorage ────────────────────────
     let company_pk_string = localStorage.getItem("selected_company_id");
 
     if (!company_pk_string) {
@@ -67,6 +70,7 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
 
     const company_pk = parseInt(company_pk_string, 10);
 
+    // ── Helper to parse productId from string ───────────────────
     const productId = () => {
       const id = parseInt(productId_string, 10);
 
@@ -77,8 +81,10 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
       return id;
     };
 
+    // ── Expose saveTab/updateTab to parent ──────────────────────
     useImperativeHandle(ref, () => ({ saveTab, updateTab }));
 
+    // ── Save/Update stubs for parent API ────────────────────────
     const saveTab = async (): Promise<string> => {
       return "";
     };
@@ -87,7 +93,7 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
       return "";
     };
 
-    // Fetch companies
+    // ── Fetch companies for step 1 ──────────────────────────────
     const fetchCompanies = async (search = "") => {
       setIsLoading(true);
       try {
@@ -103,7 +109,7 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
       }
     };
 
-    // Fetch products from selected company
+    // ── Fetch products for selected company ─────────────────────
     const fetchProducts = async (companyId: string, search = "") => {
       if (!companyId) return;
       setIsLoading(true);
@@ -120,6 +126,7 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
       }
     };
 
+    // ── Fetch companies when searching in modal ────────────────
     useEffect(() => {
       if (
         isModalOpen &&
@@ -130,6 +137,7 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
       }
     }, [isModalOpen, searchCompany]);
 
+    // ── Fetch products when searching in modal ─────────────────
     useEffect(() => {
       // Here is length at least 2 since there are 2 character products (e.g. "TV")
       if (
@@ -141,18 +149,6 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
       }
     }, [selectedCompany, searchProduct, currentStep]);
 
-    useEffect(() => {
-      const fetchMain = async () => {
-        try {
-          const prod = await productApi.getProduct(company_pk_string, productId_string);
-          setMainProduct(prod);
-        } catch (e) {
-          console.error("Error loading main product", e);
-        }
-      };
-      fetchMain();
-    }, [company_pk_string, productId_string]);
-
     const handleEdit = (id: number) => {
       const foundMaterial = materials.find((m: Material) => m.id === id);
       if (foundMaterial) {
@@ -162,8 +158,9 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
       }
     };
 
+    // ── Update quantity for a material ─────────────────────────
     const handleUpdateQuantity = async () => {
-      const parsedQuantity = parseInt(newQuantity);
+      const parsedQuantity = parseFloat(newQuantity);
       if (isNaN(parsedQuantity) || parsedQuantity <= 0) {
         alert("Please enter a valid quantity greater than 0");
         return;
@@ -207,6 +204,7 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
       }
     };
 
+    // ── Modal step 1: Add material (open modal) ────────────────
     const handleAddMaterial = () => {
       setIsModalOpen(true);
       setCurrentStep(1);
@@ -217,6 +215,7 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
       setSearchProduct("");
     };
 
+    // ── Modal step 1: Select company ───────────────────────────
     const handleSelectCompany = (company: Company) => {
       setSelectedCompany(company);
       setCurrentStep(2);
@@ -224,10 +223,11 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
       setProducts([]);
     };
 
+    // ── Modal step 2: Add product to BoM ───────────────────────
     const handleAddProduct = async () => {
       setAddMaterialError(null);
 
-      const parsedQuantity = parseInt(quantity);
+      const parsedQuantity = parseFloat(quantity);
       if (isNaN(parsedQuantity) || parsedQuantity <= 0) {
         alert("Please enter a valid quantity greater than 0");
         return;
@@ -321,24 +321,14 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
       }
     };
 
-    useEffect(() => {
-      // Check if we're in step 2 and have either a selected company or estimation mode
-      if (
-        currentStep === 2 &&
-        selectedCompany &&
-        (searchProduct.length >= 2 || searchProduct.length === 0)
-      ) {
-        fetchProducts(selectedCompany.id, searchProduct);
-      }
-    }, [selectedCompany, searchProduct, currentStep]);
-
-    // Fetch all BoM data
+    // ── Fetch all BoM data if editing ───────────────────────────
     useEffect(() => {
       if (mode == Mode.EDIT) {
         fetchBOMItems();
       }
     }, [mode]);
 
+    // ── Fetch all BoM items from API ────────────────────────────
     const fetchBOMItems = async () => {
       try {
         const data = await bomApi.getAllLineItems(company_pk, productId());
@@ -363,6 +353,7 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
       }
     };
 
+    // ── Info button: open emissions tree in new tab ─────────────
     const handleInfoClick = (materialId: number) => {
       const material = materials.find(m => m.id === materialId);
       if (material) {
@@ -373,6 +364,7 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
       }
     };
 
+    // ── Request access to a material's emissions ────────────────
     const handleRequestAccess = async (materialId: number) => {
       const material = materials.find(m => m.id === materialId);
       if (material) {
@@ -398,6 +390,7 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
       }
     };
 
+    // ── Modal close helpers ─────────────────────────────────────
     const closeModal = () => {
       setIsModalOpen(false);
       setAddMaterialError(null);
@@ -408,6 +401,7 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
       setIsEstimationMode(false);
     };
 
+    // ── Delete modal helpers ────────────────────────────────────
     function openDeleteModal(item: Material) {
       setDeleteMaterial(item);
       setIsDeleteModalOpen(true);
@@ -430,6 +424,7 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
       }
     }
 
+    // ── Handle estimation mode for reference company ────────────
     const handleEstimationButton = async () => {
       try {
         const referenceCompany = await companyApi.getCompany("reference");
@@ -452,6 +447,7 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
       }
     };
 
+    // ── Render ─────────────────────────────────────────────────
     return (
       <>
         <div>
@@ -687,10 +683,18 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
                             <div className="text-center py-4">Loading...</div>
                           ) : companies.length > 0 ? (
                             companies.map(company => (
-                              <div
+                              <button
                                 key={company.id}
                                 onClick={() => handleSelectCompany(company)}
-                                className="p-3 border-b hover:bg-gray-50 dark:hover:bg-gray-900 cursor-pointer flex justify-between items-center"
+                                onKeyDown={(e) => {
+                                  if (e.key === 'Enter' || e.key === ' ') {
+                                    e.preventDefault();
+                                    handleSelectCompany(company);
+                                  }
+                                }}
+                                className="w-full p-3 border-b hover:bg-gray-50 dark:hover:bg-gray-900 focus:bg-gray-50 dark:focus:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-inset cursor-pointer flex justify-between items-center text-left transition-colors"
+                                type="button"
+                                aria-label={`Select company ${company.name}${company.business_registration_number ? `, registration: ${company.business_registration_number}` : ''}`}
                               >
                                 <div className="overflow-hidden">
                                   <p className="font-medium truncate">{company.name}</p>
@@ -700,8 +704,8 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
                                     </p>
                                   )}
                                 </div>
-                                <ChevronRight className="w-5 h-5 text-gray-400 flex-shrink-0" />
-                              </div>
+                                <ChevronRight className="w-5 h-5 text-gray-400 flex-shrink-0" aria-hidden="true" />
+                              </button>
                             ))
                           ) : (
                             <div className="text-center py-4 text-gray-500">No companies found</div>
@@ -775,7 +779,7 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
                             </label>
                             <input
                               type="number"
-                              min="1"
+                              min="0"
                               value={quantity}
                               onChange={e => setQuantity(e.target.value)}
                               className="w-full p-2 border rounded-lg"
@@ -851,7 +855,7 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
                   <label className="block text-sm font-medium text-gray-700 mb-1">Quantity</label>
                   <input
                     type="number"
-                    min="1"
+                    min="0"
                     value={newQuantity}
                     onChange={e => setNewQuantity(e.target.value)}
                     className="w-full p-2 border rounded-lg"
@@ -866,7 +870,7 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
                   <Button
                     onClick={handleUpdateQuantity}
                     variant="primary"
-                    disabled={parseInt(newQuantity) <= 0 || newQuantity === ""}
+                    disabled={parseFloat(newQuantity) <= 0 || newQuantity === ""}
                   >
                     Update Quantity
                   </Button>
