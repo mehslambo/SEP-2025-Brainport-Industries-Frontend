@@ -158,7 +158,7 @@ export const EmissionTreeItem: FC<EmissionTreeItemProps> = ({
           {emission.methodology}
         </td>
         <td className="px-2 py-2 whitespace-nowrap text-sm text-gray-900 dark:text-white hidden-when-closed">
-          {quantity} {unit}
+          {quantity ? `${quantity} ${unit}` : ''}
         </td>
         <td className="px-2 py-2 whitespace-nowrap text-sm text-gray-900 dark:text-white">
           {emissionValue !== undefined && Number.isFinite(emissionValue)
