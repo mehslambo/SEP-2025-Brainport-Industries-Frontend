@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import AccessibleTable from "./AccessibleTable";
 import Card from "./Card";
 import { AuditLogActionDefinition, LogItem } from "@/lib/api/auditLogApi";
@@ -15,16 +15,39 @@ export default function AuditLog({
     logItems,
 }: AuditLogProps) {
     const [expandedId, setExpandedId] = useState<number | null>(null);
+    const [selectedAction, setSelectedAction] = useState<number | null>(null);
 
     const toggleExpanded = (id: number) => {
         setExpandedId(prev => (prev === id ? null : id));
     };
 
-    return logItems.length > 0 ? (
-        <Card>
-            <h2 className="text-xl font-semibold mb-4">Audit Log</h2>
+    const filteredLogs = selectedAction !== null
+        ? logItems.filter((log) => log.action === selectedAction)
+        : logItems;
 
-            <div className="max-w-full min-w-full">
+    return (
+        <Card>
+            <div className="flex">
+                <h2 className="text-xl font-semibold mb-4">Audit Log</h2>
+
+                <div className="mb-4 ml-auto">
+                    <select
+                        value={selectedAction !== null ? selectedAction : "all"}
+                        onChange={(e) =>
+                            setSelectedAction(e.target.value === "all" ? null : Number(e.target.value))
+                        }
+                        className="border px-3 py-2 rounded-md bg-white text-black dark:bg-gray-800 dark:text-white"
+                    >
+                        <option value="all">All</option>
+                        {Object.entries(AuditLogActionDefinition).map(([key, label]) => (
+                            <option key={key} value={key}>{label}</option>
+                        ))}
+                    </select>
+                </div>
+            </div>
+
+            {filteredLogs.length > 0 ? (
+                <>
                 {/* Desktop view */}
                 <AccessibleTable caption={caption} className="hidden md:block" scrollable={false}>
                     <thead className="border-b font-bold text-l w-full">
@@ -36,7 +59,7 @@ export default function AuditLog({
                         </tr>
                     </thead>
                     <tbody className="text-sm">
-                        {logItems.map((log) => (
+                        {filteredLogs.map((log) => (
                             <TableRow key={log.id} onClick={() => toggleExpanded(log.id)} className="cursor-pointer">
                                 <td className="py-3 px-6 text-left whitespace-nowrap">{new Date(log.timestamp).toLocaleString()}</td>
                                 <td className={"py-3 px-6 text-left"}>{log.actor_username}</td>
@@ -53,7 +76,7 @@ export default function AuditLog({
 
                 {/* Mobile view */}
                 <div className="md:hidden">
-                    {logItems.map((log) => (
+                    {filteredLogs.map((log) => (
                         <MobileTableCard
                             title = {new Date(log.timestamp).toLocaleString()}
                             fields = {[
@@ -64,12 +87,10 @@ export default function AuditLog({
                         />
                     ))}
                 </div>
-            </div>
+                </>
+            ) : (
+                <p className="">No audit logs available.</p>
+            )}
         </Card>
-    ) : (
-        <Card>
-            <h2 className="text-xl font-semibold mb-4">Audit Log</h2>
-            <p className="">No audit logs available.</p>
-        </Card>
-    );
+    )
 }
