@@ -46,7 +46,7 @@ export const Tooltip: FC<TooltipProps> = ({ content, children }) => (
         <RadixTooltip.Content
           side="bottom"
           align="center"
-          className="z-50 rounded bg-gray-800 text-white text-xs px-3 py-1 shadow-lg"
+          className="z-50 rounded bg-gray-100 dark:bg-gray-800 text-white text-xs px-3 py-1 shadow-lg"
           sideOffset={6}
         >
           {content}
@@ -152,26 +152,27 @@ export const EmissionTreeItem: FC<EmissionTreeItemProps> = ({
             {emission.label}
           </div>
         </td>
-        <td className="px-2 py-2 text-sm text-gray-500 dark:text-gray-400">
+        <td className="px-2 py-2 text-sm text-gray-900 dark:text-white">
           {emission.methodology}
         </td>
-        <td className="px-2 py-2 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400 hidden-when-closed">
-          {quantity}
+        <td className="px-2 py-2 whitespace-nowrap text-sm text-gray-900 dark:text-white hidden-when-closed">
+          {quantity} {}
         </td>
-        <td className="px-2 py-2 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+        <td className="px-2 py-2 whitespace-nowrap text-sm text-gray-900 dark:text-white">
           {emissionValue !== undefined && Number.isFinite(emissionValue)
             ? emissionValue.toFixed(3)
             : ""}
           {"\u00A0"}
+          {Object.keys(emission.emissions_subtotal || {}).length > 0 && (
           <Tooltip
             content={
               <div>
                 {Object.entries(emission.emissions_subtotal).map(([stage, factor]) => (
                   <div key={stage} className="mb-1">
-                    <p className="font-semibold">{stage}</p>
-                    <p className="text-sm text-gray-600">
-                      Biogenic: {factor.biogenic.toFixed(2)}<br />
-                      Non-biogenic: {factor.non_biogenic.toFixed(2)}
+                    <p className="font-semibold text-gray-900 dark:text-white">{stage}</p>
+                    <p className="text-sm text-gray-900 dark:text-white">
+                      Bio: {factor.biogenic.toFixed(2)}<br />
+                      Non-bio: {factor.non_biogenic.toFixed(2)}
                     </p>
                   </div>
                 ))}
@@ -180,6 +181,7 @@ export const EmissionTreeItem: FC<EmissionTreeItemProps> = ({
           >
             <Info className="w-4 h-4 text-gray-400" />
           </Tooltip>
+          )}
         </td>
       </tr>
       {isOpen &&
@@ -247,22 +249,22 @@ export const EmissionsTable: FC<EmissionsTableProps> = ({ emissions }) => {
           <tr>
             <th
               scope="col"
-              className="px-2 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400"
+              className="px-2 py-2 text-left text-sm font-medium tracking-wider text-gray-900 dark:text-white"
             >
               Label
             </th>
             <th
               scope="col"
-              className="px-2 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400"
+              className="px-2 py-2 text-left text-sm font-medium tracking-wider text-gray-900 dark:text-white"
             >
               Methodology
             </th>
-            <th className="px-2 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider dark:text-gray-400">
+            <th className="px-2 py-2 text-left text-sm font-medium tracking-wider text-gray-900 dark:text-white">
               Quantity
             </th>
             <th
               scope="col"
-              className="px-2 py-2 text-left text-xs font-medium text-gray-500 tracking-wider dark:text-gray-400"
+              className="px-2 py-2 text-left text-sm font-medium tracking-wider text-gray-900 dark:text-white"
             >
               EMISSIONS (kg CO2e)
             </th>

@@ -8,32 +8,13 @@ import { EmissionsTable } from "./EmissionsTable";
 import LoadingSkeleton from "../../components/ui/LoadingSkeleton";
 import { Suspense } from "react";
 import { companyApi } from "@/lib/api/companyApi";
-import { productApi, EmissionTrace } from "@/lib/api/productApi"
+import { productApi, EmissionTrace, Product } from "@/lib/api/productApi"
 
 interface CompanyData {
   id: string;
   name: string;
   vat_number: string;
   business_registration_number: string;
-}
-
-interface Product {
-  id: number;
-  supplier: number;
-  emission_total: number;
-  name: string;
-  description: string;
-  manufacturer_name: string;
-  manufacturer_country: string;
-  manufacturer_city: string;
-  manufacturer_street: string;
-  manufacturer_zip_code: string;
-  year_of_construction: number;
-  family: string;
-  sku: string;
-  reference_impact_unit: string;
-  pcf_calculation_method: string;
-  is_public: boolean;
 }
 
 function EmissionsTreePageContent() {
@@ -106,6 +87,7 @@ function EmissionsTreePageContent() {
         if (!productResponse.ok) throw new Error("Failed to fetch product");
 
         const productData = await productResponse.json();
+        console.log("Fetched product data:", productData);
 
         let supplierData = null;
         let manufacturerData = null;
@@ -163,10 +145,7 @@ function EmissionsTreePageContent() {
           <div className="flex justify-between items-center mb-4">
             <h2 className="text-xl font-semibold">Product details</h2>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-y-2 gap-x-8">
-            <div>
-              <span className="font-semibold">Product Name:</span> {product.name}
-            </div>
+          <div className="grid md:grid-rows-4 md:grid-flow-col gap-y-2 gap-x-8">
             <div>
               <span className="font-semibold">SKU:</span> {product.sku}
             </div>
@@ -177,7 +156,13 @@ function EmissionsTreePageContent() {
               <span className="font-semibold">Supplier:</span> {supplier?.name}
             </div>
             <div>
-              <span className="font-semibold">Emissions:</span> {product.emission_total} kg CO2e
+              <span className="font-semibold">Total emissions:</span> {product.emission_total} kg CO2e
+            </div>
+            <div>
+              <span className="font-semibold">Biogenic emissions:</span> {product.emission_total_biogenic} kg CO2e
+            </div>
+            <div>
+              <span className="font-semibold">Non-biogenic emissions:</span> {product.emission_total_non_biogenic} kg CO2e
             </div>
             <div>
               <span className="font-semibold">Public:</span> {product.is_public ? "Yes" : "No"}

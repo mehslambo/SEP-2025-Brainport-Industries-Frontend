@@ -1,14 +1,27 @@
 import { apiRequest } from "./apiClient";
+import { OverrideFactor} from "./productionEmissionApi";
+
 
 export interface Product {
-  id: string;
-  company_name: string;
-  name: string;
-  sku: string;
-  status: string;
-  pcf_calculation_method: string;
+  id: number;
+  supplier: number;
   emission_total: number;
+  emission_total_biogenic: number;
+  emission_total_non_biogenic: number;
+  override_factors: OverrideFactor[];
+  name: string;
+  description: string;
+  manufacturer_name: string;
+  manufacturer_country: string;
+  manufacturer_city: string;
+  manufacturer_street: string;
+  manufacturer_zip_code: string;
+  year_of_construction: number;
+  family: string;
+  sku: string;
   reference_impact_unit: string;
+  pcf_calculation_method: string;
+  is_public: boolean;
 }
 
 export interface ProductCreateData {
