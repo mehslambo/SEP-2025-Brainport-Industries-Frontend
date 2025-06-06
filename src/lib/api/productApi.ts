@@ -36,11 +36,16 @@ interface Mention {
 
 type MentionClass = "Information" | "Warning" | "Error";
 
+type EmissionSplit = {
+  biogenic: number;
+  non_biogenic: number 
+}
+
 export interface EmissionTrace {
   label: string;
   reference_impact_unit: string;
   methodology: string;
-  emissions_subtotal: { [key: string]: number };
+  emissions_subtotal: Record<string, EmissionSplit>;
   children: {
     emission_trace: EmissionTrace;
     quantity: number;
