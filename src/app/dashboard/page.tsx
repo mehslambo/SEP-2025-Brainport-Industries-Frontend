@@ -256,7 +256,7 @@ export default function DashboardPage() {
             <Link href="/list-companies" className="block">
               <Button className="w-full flex justify-between items-center">
                 <span>View Companies</span>
-                <Building2 className="h-4 w-4" />
+                <Building2 className="ml-2 h-4 w-4" />
               </Button>
             </Link>
             <Link href="/create-company" className="block">
@@ -277,7 +277,7 @@ export default function DashboardPage() {
             <Link href="/product-list" className="block">
               <Button className="w-full flex justify-between items-center">
                 <span>View Products</span>
-                <BoxesIcon className="h-4 w-4" />
+                <BoxesIcon className="ml-2 h-4 w-4" />
               </Button>
             </Link>
             <Link href="/product-list/product" className="block">
