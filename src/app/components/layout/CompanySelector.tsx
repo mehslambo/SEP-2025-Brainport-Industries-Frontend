@@ -333,8 +333,6 @@ export default function CleanCompanySelector({
           {companies.length === 0 && (
             <div className="p-4 border-t border-gray-100 dark:border-gray-700 bg-gray-50 dark:bg-gray-700/50 rounded-b-lg">
               <div className="text-center">
-                <Building2 size={32} className="mx-auto mb-3 text-gray-400" />
-                <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">No companies yet</p>
                 <button
                   onClick={() => {
                     onCreateCompany();
