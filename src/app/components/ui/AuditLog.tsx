@@ -49,7 +49,7 @@ export default function AuditLog({
             {filteredLogs.length > 0 ? (
                 <>
                 {/* Desktop view */}
-                <AccessibleTable caption={caption} className="hidden md:block" scrollable={false}>
+                <AccessibleTable caption={caption} className="hidden md:block">
                     <thead className="border-b font-bold text-l w-full">
                         <tr>
                             <td className="py-3 px-6 text-left">Time</td>
