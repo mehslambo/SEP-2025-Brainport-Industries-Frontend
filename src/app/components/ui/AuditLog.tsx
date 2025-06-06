@@ -22,48 +22,50 @@ export default function AuditLog({
 
     return logItems.length > 0 ? (
         <Card>
-        <h2 className="text-xl font-semibold mb-4">Audit Log</h2>
+            <h2 className="text-xl font-semibold mb-4">Audit Log</h2>
 
-        {/* Desktop view */}
-        <AccessibleTable caption={caption} className="hidden lg:block max-w-full">
-            <thead className="border-b font-bold text-xl">
-                <tr>
-                    <td className="py-3 px-6 text-left">Time</td>
-                    <td className="py-3 px-6 text-left">User</td>
-                    <td className="py-3 px-6 text-left">Action</td>
-                    <td className="py-3 px-6 text-left">Changes</td>
-                </tr>
-            </thead>
-            <tbody>
-                {logItems.map((log) => (
-                    <TableRow key={log.id} onClick={() => toggleExpanded(log.id)} className="cursor-pointer">
-                        <td className="py-3 px-6 text-left whitespace-nowrap">{new Date(log.timestamp).toLocaleString()}</td>
-                        <td className="py-3 px-6 text-left">{log.actor_username}</td>
-                        <td className="py-3 px-6 text-left">{AuditLogActionDefinition[log.action]}</td>
-                        <td 
-                            className={`py-3 px-6 text-left ${expandedId !== log.id ? "truncate" : ""}`}
-                        >
-                            {log.changes}
-                        </td>
-                    </TableRow>
-                ))}
-            </tbody>
-        </AccessibleTable>
+            <div className="max-w-full min-w-full">
+                {/* Desktop view */}
+                <AccessibleTable caption={caption} className="hidden md:block" scrollable={false}>
+                    <thead className="border-b font-bold text-l w-full">
+                        <tr>
+                            <td className="py-3 px-6 text-left">Time</td>
+                            <td className="py-3 px-6 text-left">User</td>
+                            <td className="py-3 px-6 text-left">Action</td>
+                            <td className="py-3 px-6 text-left">Changes</td>
+                        </tr>
+                    </thead>
+                    <tbody className="text-sm">
+                        {logItems.map((log) => (
+                            <TableRow key={log.id} onClick={() => toggleExpanded(log.id)} className="cursor-pointer">
+                                <td className="py-3 px-6 text-left whitespace-nowrap w-1/6">{new Date(log.timestamp).toLocaleString()}</td>
+                                <td className={"py-3 px-6 text-left w-1/6"}>{log.actor_username}</td>
+                                <td className="py-3 px-6 text-left w-1/6">{AuditLogActionDefinition[log.action]}</td>
+                                <td 
+                                    className={`py-3 px-6 text-left w-1/2 ${expandedId !== log.id ? "truncate max-w-[1px]" : ""}`}
+                                >
+                                    {log.changes}
+                                </td>
+                            </TableRow>
+                        ))}
+                    </tbody>
+                </AccessibleTable>
 
-        {/* Mobile view */}
-        <div className="lg:hidden">
-            {logItems.map((log) => (
-                <MobileTableCard
-                    title = {new Date(log.timestamp).toLocaleString()}
-                    fields = {[
-                        { label: "User", value: log.actor_username },
-                        { label: "Action", value: AuditLogActionDefinition[log.action] },
-                        { label: "Changes", value: log.changes },
-                    ]}
-                />
-            ))}
-        </div>
-    </Card>
+                {/* Mobile view */}
+                <div className="md:hidden">
+                    {logItems.map((log) => (
+                        <MobileTableCard
+                            title = {new Date(log.timestamp).toLocaleString()}
+                            fields = {[
+                                { label: "User", value: log.actor_username },
+                                { label: "Action", value: AuditLogActionDefinition[log.action] },
+                                { label: "Changes", value: log.changes },
+                            ]}
+                        />
+                    ))}
+                </div>
+            </div>
+        </Card>
     ) : (
         <Card>
             <h2 className="text-xl font-semibold mb-4">Audit Log</h2>
