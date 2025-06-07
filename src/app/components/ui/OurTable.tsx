@@ -12,7 +12,7 @@ export interface Column<T> {
 }
 
 interface OurTableProps<T> {
-  title: string;
+  title?: string;
   description?: string;
   caption: string;
   items: T[];
@@ -35,9 +35,9 @@ export function OurTable<T>({
   const totalPages = Math.ceil(items.length / itemsPerPage);
 
   return (
-    <Card className="max-w-lg">
-      <h2 className="text-xl font-semibold">{title}</h2>
-      <h3 className="text-md mb-4 dark:text-gray-400"> {description} </h3>
+    <Card className="w-full">
+      {title ? <h2 className="text-xl font-semibold">{title}</h2> : <></>}
+      {description ? <h3 className="text-md mb-4 dark:text-gray-400"> {description} </h3> : <></>}
 
       {paginatedItems.length > 0 ? (
         <>
@@ -45,9 +45,14 @@ export function OurTable<T>({
           <AccessibleTable caption={caption} className="hidden md:block w-full">
             <thead className="border-b font-bold text-l">
               <tr>
-                {columns.map(({label}, idx) => (
-                  <td key={idx} className="py-3 px-6 text-left">{label}</td>
-                ))}
+                {columns.map(({ key, label }, idx) => {
+                  const alignmentClass = key === "actions" ? "text-right" : "text-left";
+                  return (
+                    <td key={idx} className={`py-3 px-6 ${alignmentClass} whitespace-nowrap`}>
+                      {label}
+                    </td>
+                  );
+                })}
               </tr>
             </thead>
             <tbody className="text-sm">
@@ -55,8 +60,10 @@ export function OurTable<T>({
                 <TableRow key={rowIndex}>
                   {columns.map(({ key, render }, colIndex) => {
                     const value = key === "actions" ? undefined : item[key as keyof T];
+                    const alignmentClass = key === "actions" ? "text-right" : "text-left";
+
                     return (
-                      <td key={colIndex} className="py-3 px-6 text-left whitespace-nowrap">
+                      <td key={colIndex} className={`py-3 px-6 ${alignmentClass} whitespace-nowrap min-w-0 w-[1%]`}>
                         {render ? render(value, item) : String(value ?? "")}
                       </td>
                     );

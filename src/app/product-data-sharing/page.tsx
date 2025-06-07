@@ -197,7 +197,7 @@ export default function ProductDataSharing() {
       key: "actions",
       label: "Actions",
       render: (_value, request) => (
-        <div className="flex justify-center items-center gap-4">
+        <div className="flex justify-end items-center gap-4">
           <button
             className="text-green-500 hover:text-green-700"
             onClick={() => {
@@ -287,8 +287,14 @@ export default function ProductDataSharing() {
         </div>
       )}
 
-      <div className="flex flex-col justify-self-center items-center gap-8">
-        <div className="font-bold text-4xl text-center w-auto">Manage Data Requests</div>
+      <div className="w-full flex flex-col justify-self-center">
+        <h1 className="text-3xl font-semibold mb-2">
+          Manage Data Sharing Requests
+        </h1>
+        <h2 className="text-md mb-4 dark:text-gray-400 mb-8"> 
+          Approve or deny data sharing requests from other companies here.
+          This gives them access to the emission data related to that product. 
+        </h2>
 
         {/* Status messages */}
         {approveMessage && <div className="text-green-500 rounded-md">{approveMessage}</div>}
@@ -297,100 +303,17 @@ export default function ProductDataSharing() {
         {denyError && <div className="text-red-500 rounded-md">{denyError}</div>}
 
         {/* Table */}
-        <Card className="max-w-[90vw]">
-          <div className="overflow-x-auto">
-            <table className="min-w-full table-auto">
-              <thead className="border-b text-xl">
-                <tr>
-                  <th className="py-3 px-6 text-left">Product Name</th>
-                  <th className="py-3 px-6 text-left">Requesting Company</th>
-                  <th className="py-3 px-6 text-left">Status</th>
-                  <th className="py-3 px-6 text-left">Request Date</th>
-                  <th className="py-3 px-6 text-left">Action</th>
-                </tr>
-              </thead>
-              <tbody className="text-lg">
-                {dataLoading && (
-                  <tr>
-                    <td colSpan={5} className="py-3 px-6 text-center">
-                      Loading requests...
-                    </td>
-                  </tr>
-                )}
-                {loadingError && (
-                  <tr>
-                    <td colSpan={5} className="py-3 px-6 text-center text-red-500">
-                      Error: {loadingError}
-                    </td>
-                  </tr>
-                )}
-                {!dataLoading && !loadingError && requests.length === 0 && (
-                  <tr>
-                    <td colSpan={5} className="py-5 text-center">
-                      This company currently has no data sharing requests.
-                    </td>
-                  </tr>
-                )}
-                {!dataLoading &&
-                  !loadingError &&
-                  requests.map(request => (
-                    <TableRow key={request.id}>
-                      <td className="py-3 px-6 text-left">{request.product_name}</td>
-                      <td className="py-3 px-6 text-left">{request.requesting_company_name}</td>
-                      <td
-                        className={`py-3 px-6 text-left ${
-                          request.status === "Accepted"
-                            ? "text-green-500"
-                            : request.status === "Pending"
-                              ? "text-yellow-500"
-                              : request.status === "Rejected"
-                                ? "text-red-500"
-                                : "text-gray-500"
-                        }`}
-                      >
-                        {request.status}
-                      </td>
-                      <td className="py-3 px-6 text-left">
-                        {request.formatted_date ?? "No date found"}
-                      </td>
-                      <td className="py-3 px-6">
-                        <div className="flex justify-center items-center gap-4">
-                          <button
-                            className="text-green-500 hover:text-green-700"
-                            onClick={() => {
-                              setRequestToApprove(request.id.toString());
-                              setApprovingModal(true);
-                            }}
-                          >
-                            <Check size={24} />
-                          </button>
-                          <button
-                            className="text-red-500 hover:text-red-700"
-                            onClick={() => {
-                              setRequestToDeny(request.id.toString());
-                              setDenyModal(true);
-                            }}
-                          >
-                            <Trash size={24} />
-                          </button>
-                        </div>
-                      </td>
-                    </TableRow>
-                  ))}
-              </tbody>
-            </table>
-          </div>
-        </Card>
-
-        {/* New Table */}
-        <OurTable 
-          title="Manage Data Sharing Requests"
-          description="Approve or deny data sharing requests from other companies here. 
-            This gives them access to the emission data related to that product."
-          caption="A table displaying the data sharing requests of this company."
-          items={requests} 
-          columns={columns}
-        />
+        {loadingError ? (
+          <div className="text-red-500 text-center py-6">{loadingError}</div>
+        ) : requests.length === 0 ? (
+          <div className="text-center py-6">No data sharing requests found.</div>
+        ) : (
+          <OurTable 
+            caption="A table displaying the data sharing requests of this company."
+            items={requests} 
+            columns={columns}
+          />
+        )}
       </div>
     </div>
   );
