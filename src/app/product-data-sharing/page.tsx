@@ -291,19 +291,21 @@ export default function ProductDataSharing() {
         <h1 className="text-3xl font-semibold mb-2">
           Manage Data Sharing Requests
         </h1>
-        <h2 className="text-md mb-4 dark:text-gray-400 mb-8"> 
+        <h2 className="text-md mb-4 dark:text-gray-400 mb-6"> 
           Approve or deny data sharing requests from other companies here.
           This gives them access to the emission data related to that product. 
         </h2>
 
         {/* Status messages */}
-        {approveMessage && <div className="text-green-500 rounded-md mb-8">{approveMessage}</div>}
-        {approveError && <div className="text-red-500 rounded-md mb-8">{approveError}</div>}
-        {denyMessage && <div className="text-green-500 rounded-md mb-8">{denyMessage}</div>}
-        {denyError && <div className="text-red-500 rounded-md mb-8">{denyError}</div>}
+        {approveMessage && <div className="text-green-500 rounded-md mb-6">{approveMessage}</div>}
+        {approveError && <div className="text-red-500 rounded-md mb-6">{approveError}</div>}
+        {denyMessage && <div className="text-green-500 rounded-md mb-6">{denyMessage}</div>}
+        {denyError && <div className="text-red-500 rounded-md mb-6">{denyError}</div>}
 
         {/* Table */}
-        {loadingError ? (
+        {dataLoading ? (
+          <div className="text-center py-6">Data loading...</div>
+        ) : loadingError ? (
           <div className="text-red-500 text-center py-6">{loadingError}</div>
         ) : requests.length === 0 ? (
           <div className="text-center py-6">No data sharing requests found.</div>
