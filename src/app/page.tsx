@@ -120,8 +120,10 @@ export default function Home() {
 
         <div className="mt-12 grid gap-8 md:grid-cols-2 lg:grid-cols-4">
           <Card className="flex flex-col items-center text-center p-6">
-            <div className="h-12 w-12 rounded-md bg-red flex items-center justify-center text-white text-xl font-bold mb-4">
-              1
+            <div className="flex flex-col items-center">
+              <div className="h-12 w-12 rounded-md bg-red flex items-center justify-center text-white text-xl font-bold mb-4">
+                1
+              </div>
             </div>
             <h3 className="text-lg font-medium text-gray-900 dark:text-white">Create Company</h3>
             <p className="mt-2 text-base text-gray-500 dark:text-gray-400">
@@ -130,8 +132,10 @@ export default function Home() {
           </Card>
 
           <Card className="flex flex-col items-center text-center p-6">
-            <div className="h-12 w-12 rounded-md bg-red flex items-center justify-center text-white text-xl font-bold mb-4">
-              2
+            <div className="flex flex-col items-center">
+              <div className="h-12 w-12 rounded-md bg-red flex items-center justify-center text-white text-xl font-bold mb-4">
+                2
+              </div>
             </div>
             <h3 className="text-lg font-medium text-gray-900 dark:text-white">Add Products</h3>
             <p className="mt-2 text-base text-gray-500 dark:text-gray-400">
@@ -140,8 +144,10 @@ export default function Home() {
           </Card>
 
           <Card className="flex flex-col items-center text-center p-6">
-            <div className="h-12 w-12 rounded-md bg-red flex items-center justify-center text-white text-xl font-bold mb-4">
-              3
+            <div className="flex flex-col items-center">
+              <div className="h-12 w-12 rounded-md bg-red flex items-center justify-center text-white text-xl font-bold mb-4">
+                3
+              </div>
             </div>
             <h3 className="text-lg font-medium text-gray-900 dark:text-white">Supply Chain</h3>
             <p className="mt-2 text-base text-gray-500 dark:text-gray-400">
@@ -150,8 +156,10 @@ export default function Home() {
           </Card>
 
           <Card className="flex flex-col items-center text-center p-6">
-            <div className="h-12 w-12 rounded-md bg-red flex items-center justify-center text-white text-xl font-bold mb-4">
-              4
+            <div className="flex flex-col items-center">
+              <div className="h-12 w-12 rounded-md bg-red flex items-center justify-center text-white text-xl font-bold mb-4">
+                4
+              </div>
             </div>
             <h3 className="text-lg font-medium text-gray-900 dark:text-white">Results & DPP</h3>
             <p className="mt-2 text-base text-gray-500 dark:text-gray-400">

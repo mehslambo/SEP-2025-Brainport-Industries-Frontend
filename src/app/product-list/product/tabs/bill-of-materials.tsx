@@ -835,7 +835,7 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
                   <h3 className="text-lg font-semibold">Edit Material Quantity</h3>
                   <button
                     onClick={() => setIsEditModalOpen(false)}
-                    className="p-1 rounded-full hover:bg-gray-100"
+                    className="p-1 rounded-full hover:bg-gray-100 dark:hover:bg-gray-900"
                   >
                     <X className="w-5 h-5" />
                   </button>
