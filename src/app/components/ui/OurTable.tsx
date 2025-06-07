@@ -36,8 +36,8 @@ export function OurTable<T>({
 
   return (
     <Card className="w-full">
-      {title ? <h2 className="text-xl font-semibold">{title}</h2> : <></>}
-      {description ? <h3 className="text-md mb-4 dark:text-gray-400"> {description} </h3> : <></>}
+      {title && <h2 className="text-xl font-semibold">{title}</h2>}
+      {description && <h3 className="text-md mb-4 dark:text-gray-400"> {description} </h3>}
 
       {paginatedItems.length > 0 ? (
         <>

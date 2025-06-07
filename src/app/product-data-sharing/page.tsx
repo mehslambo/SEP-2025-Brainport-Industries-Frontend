@@ -297,10 +297,10 @@ export default function ProductDataSharing() {
         </h2>
 
         {/* Status messages */}
-        {approveMessage && <div className="text-green-500 rounded-md">{approveMessage}</div>}
-        {approveError && <div className="text-red-500 rounded-md">{approveError}</div>}
-        {denyMessage && <div className="text-green-500 rounded-md">{denyMessage}</div>}
-        {denyError && <div className="text-red-500 rounded-md">{denyError}</div>}
+        {approveMessage && <div className="text-green-500 rounded-md mb-8">{approveMessage}</div>}
+        {approveError && <div className="text-red-500 rounded-md mb-8">{approveError}</div>}
+        {denyMessage && <div className="text-green-500 rounded-md mb-8">{denyMessage}</div>}
+        {denyError && <div className="text-red-500 rounded-md mb-8">{denyError}</div>}
 
         {/* Table */}
         {loadingError ? (
