@@ -246,8 +246,6 @@ export default function ManageUserPage() {
           </div>
         </div>
 
-
-
         {/* Display Removal Message or Error */}
         {removalMessage && <div className="text-green-500 rounded-md mb-6">{removalMessage}</div>}
         {removingError && <div className="text-red-500 rounded-md mb-6">{removingError}</div>}
