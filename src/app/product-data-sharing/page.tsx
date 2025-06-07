@@ -10,6 +10,7 @@ import { companyApi } from "@/lib/api/companyApi";
 import { useAuth } from "../context/AuthContext";
 import LoadingSkeleton from "../components/ui/LoadingSkeleton";
 import { TableRow } from "../components/ui/tableRow";
+import {Column, OurTable} from "../components/ui/OurTable";
 
 interface DataSharingRequestDisplay {
   id: number;
@@ -167,6 +168,59 @@ export default function ProductDataSharing() {
       </div>
     );
   }
+
+  // We define the columns that will be used in the table.
+  // key: is the key of the actual datatype.
+  // label: the header label we will display.
+  // render: modifications we will do to the rendering of the value.
+  const columns: Column<DataSharingRequestDisplay>[] = [
+    { key: "product_name", label: "Product Name" },
+    { key: "requesting_company_name", label: "Requesting Company" },
+    {
+      key: "status",
+      label: "Status",
+      render: (value: unknown) => {
+        const colorClass =
+          value === "Accepted"
+            ? "text-green-500"
+            : value === "Pending"
+            ? "text-yellow-500"
+            : value === "Rejected"
+            ? "text-red-500"
+            : "text-gray-500";
+
+        return <span className={colorClass}>{String(value)}</span>;
+      }
+    },
+    { key: "formatted_date", label: "Request Date" },
+    {
+      key: "actions",
+      label: "Actions",
+      render: (_value, request) => (
+        <div className="flex justify-center items-center gap-4">
+          <button
+            className="text-green-500 hover:text-green-700"
+            onClick={() => {
+              setRequestToApprove(request.id.toString());
+              setApprovingModal(true);
+            }}
+          >
+            <Check size={24} />
+          </button>
+          <button
+            className="text-red-500 hover:text-red-700"
+            onClick={() => {
+              setRequestToDeny(request.id.toString());
+              setDenyModal(true);
+            }}
+          >
+            <Trash size={24} />
+          </button>
+        </div>
+      ),
+    },
+  ];
+
 
   return (
     <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -327,6 +381,16 @@ export default function ProductDataSharing() {
             </table>
           </div>
         </Card>
+
+        {/* New Table */}
+        <OurTable 
+          title="Manage Data Sharing Requests"
+          description="Approve or deny data sharing requests from other companies here. 
+            This gives them access to the emission data related to that product."
+          caption="A table displaying the data sharing requests of this company."
+          items={requests} 
+          columns={columns}
+        />
       </div>
     </div>
   );

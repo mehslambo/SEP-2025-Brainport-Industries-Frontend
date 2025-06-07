@@ -3,18 +3,29 @@ import AccessibleTable from "./AccessibleTable";
 import Card from "./Card";
 import Button from "./Button";
 import { MobileTableCard } from "./MobileTableCard";
+import { TableRow } from "./tableRow";
 
-interface OurTableProps {
-  title: string;
-  caption: string;
-  items: Record<string, any>[];
+export interface Column<T> {
+  key: keyof T | "actions"; // Falls back to the "actions" when no key is entered.
+  label: string; // Actual header label to be displayed
+  render?: (value: unknown, row: T) => React.ReactNode; // Allows modifications to the rendering of the value.
 }
 
-export default function OurTable({
+interface OurTableProps<T> {
+  title: string;
+  description?: string;
+  caption: string;
+  items: T[];
+  columns: Column<T>[];
+}
+
+export function OurTable<T>({
   title,
+  description,
   caption,
   items,
-}: OurTableProps) {
+  columns,
+}: OurTableProps<T>) {
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
 
@@ -23,14 +34,10 @@ export default function OurTable({
   const paginatedItems = items.slice(startIndex, endIndex);
   const totalPages = Math.ceil(items.length / itemsPerPage);
 
-  // Headers from first item keys
-  const headers = items.length > 0 ? Object.keys(items[0]) : [];
-
   return (
-    <Card>
-      <div className="flex">
-        <h2 className="text-xl font-semibold mb-4">{title}</h2>
-      </div>
+    <Card className="max-w-lg">
+      <h2 className="text-xl font-semibold">{title}</h2>
+      <h3 className="text-md mb-4 dark:text-gray-400"> {description} </h3>
 
       {paginatedItems.length > 0 ? (
         <>
@@ -38,38 +45,30 @@ export default function OurTable({
           <AccessibleTable caption={caption} className="hidden md:block w-full">
             <thead className="border-b font-bold text-l">
               <tr>
-                {headers.map((header) => (
-                  <td key={header} className="py-3 px-6 text-left">
-                    {header}
-                  </td>
+                {columns.map(({label}, idx) => (
+                  <td key={idx} className="py-3 px-6 text-left">{label}</td>
                 ))}
               </tr>
             </thead>
             <tbody className="text-sm">
               {paginatedItems.map((item, rowIndex) => (
-                <tr key={rowIndex}>
-                  {headers.map((header) => (
-                    <td key={header} className="py-3 px-6 text-left">
-                      {String(item[header])}
-                    </td>
-                  ))}
-                </tr>
+                <TableRow key={rowIndex}>
+                  {columns.map(({ key, render }, colIndex) => {
+                    const value = key === "actions" ? undefined : item[key as keyof T];
+                    return (
+                      <td key={colIndex} className="py-3 px-6 text-left whitespace-nowrap">
+                        {render ? render(value, item) : String(value ?? "")}
+                      </td>
+                    );
+                  })}
+                </TableRow>
               ))}
             </tbody>
           </AccessibleTable>
 
           {/* Mobile Cards */}
           <div className="md:hidden space-y-2">
-            {paginatedItems.map((item, index) => (
-              <MobileTableCard
-                key={index}
-                title={String(item[headers[0]]) || `Item ${startIndex + index + 1}`}
-                fields={headers.map((header) => ({
-                  label: header,
-                  value: String(item[header]),
-                }))}
-              />
-            ))}
+
           </div>
 
           {/* Pagination */}
