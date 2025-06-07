@@ -292,8 +292,7 @@ export default function DashboardPage() {
       </div>
 
       {/* Audit log of company */}
-      <caption className="sr-only">Table showing the audit log of the company.</caption>
-      <AuditLog caption="AuditLog" logItems={logItems} />
+      <AuditLog caption="A table displaying the auditlog of a company." logItems={logItems}/>
     </div>
   );
 }

@@ -207,8 +207,7 @@ function EmissionsTreePageContent() {
       </Card>
 
       {/* Audit log of company */}
-      <caption className="sr-only">Table showing the audit log of the company.</caption>
-      <AuditLog caption="AuditLog" logItems={logItems} />
+      <AuditLog caption="A table displayingthe auditlog of a product." logItems={logItems} />
     </div>
   );
 }
