@@ -1,12 +1,13 @@
-import { useState } from "react";
+import { ReactNode, useState } from "react";
 
 type MobileTableCardProps = {
     title: string;
     fields: { label: string; value: string | number}[];
     onClick?: () => void;
+    actions?: ReactNode;
 }
 
-export const MobileTableCard = ({ title, fields, onClick }: MobileTableCardProps) => {
+export const MobileTableCard = ({ title, fields, onClick, actions }: MobileTableCardProps) => {
     const [expanded, setExpanded] = useState(false);
 
     const handleClick = () => {
@@ -33,6 +34,12 @@ export const MobileTableCard = ({ title, fields, onClick }: MobileTableCardProps
                     </p>
                 ))}
             </div>
+
+            {actions && (
+              <div className="flex-shrink-0 ml-2" onClick={(e) => e.stopPropagation()}>
+                {actions}
+              </div>
+            )}
         </div>
     );
 };

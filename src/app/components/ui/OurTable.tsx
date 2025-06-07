@@ -20,7 +20,7 @@ interface OurTableProps<T> {
 }
 
 export function OurTable<T>({
-  title,
+ title,
   description,
   caption,
   items,
@@ -75,8 +75,33 @@ export function OurTable<T>({
 
           {/* Mobile Cards */}
           <div className="md:hidden space-y-2">
+            {paginatedItems.map((item, rowIndex) => {
+              const fields = columns
+                .filter((col) => col.key !== "actions")
+                .map((col) => {
+                  const rawValue = item[col.key as keyof T]
 
+                  let value: string | number;
+                  if (typeof rawValue === "string" || typeof rawValue === "number") {
+                    value = rawValue;
+                  } else { value = "" }
+
+                  return {label: col.label, value: value}
+                });
+
+              return (
+                <MobileTableCard
+                  key={rowIndex}
+                  title={fields[0].value?.toString() || `Item #${startIndex + rowIndex + 1}`}
+                  fields={fields.slice(1)}
+                  actions={
+                    columns.find((col) => col.key === "actions")?.render?.(undefined, item)
+                  }
+                />
+              );
+            })}
           </div>
+
 
           {/* Pagination */}
           <nav className="flex justify-between items-center mt-4" aria-label="Pagination">
