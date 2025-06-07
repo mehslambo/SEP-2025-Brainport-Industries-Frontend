@@ -90,7 +90,7 @@ export default function AuditLog({
                 </AccessibleTable>
 
                 {/* Mobile view */}
-                <div className="md:hidden">
+                <div className="md:hidden space-y-2">
                     {paginatedLogs.map((log) => (
                         <MobileTableCard
                             title = {new Date(log.timestamp).toLocaleString()}

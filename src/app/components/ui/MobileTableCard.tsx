@@ -19,7 +19,7 @@ export const MobileTableCard = ({ title, fields, onClick }: MobileTableCardProps
 
     return (
         <div
-            className="border rounded-md p-4 m-5 shadow-sm hover:bg-gray-300 dark:hover:bg-gray-600 transition cursor-pointer"
+            className="border rounded-md p-4 shadow-sm hover:bg-gray-300 dark:hover:bg-gray-600 transition cursor-pointer"
             onClick={handleClick}
         >
             <div className="mb-2 font-semibold text-gray-900 dark:text-gray-100">
