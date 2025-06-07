@@ -97,6 +97,7 @@ export default function AuditLog({ caption, logItems }: AuditLogProps) {
           <div className="md:hidden">
             {paginatedLogs.map(log => (
               <MobileTableCard
+                key={log.id}
                 title={new Date(log.timestamp).toLocaleString()}
                 fields={[
                   { label: "User", value: log.actor_username },
