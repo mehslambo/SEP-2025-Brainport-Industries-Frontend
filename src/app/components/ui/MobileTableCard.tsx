@@ -10,13 +10,13 @@ type MobileTableCardProps = {
 export const MobileTableCard = ({ title, fields, onClick, actions }: MobileTableCardProps) => {
     const [expanded, setExpanded] = useState(false);
 
-    const handleClick = () => {
-        if (onClick) {
-            onClick() 
-        } else {
-            setExpanded(!expanded);
-        }
-    };
+  const handleClick = () => {
+    if (onClick) {
+      onClick();
+    } else {
+      setExpanded(!expanded);
+    }
+  };
 
     return (
         <div

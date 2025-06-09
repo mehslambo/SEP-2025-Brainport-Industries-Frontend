@@ -10,7 +10,7 @@ import { Suspense } from "react";
 import { companyApi } from "@/lib/api/companyApi";
 import AuditLog from "@/app/components/ui/AuditLog";
 import { auditLogApi, LogItem } from "@/lib/api/auditLogApi";
-import { productApi, EmissionTrace, Product } from "@/lib/api/productApi"
+import { productApi, EmissionTrace, Product } from "@/lib/api/productApi";
 
 interface CompanyData {
   id: string;
@@ -105,7 +105,10 @@ function EmissionsTreePageContent() {
         // Load audit log items
         if (companyId && productId) {
           try {
-            const auditLogItems = await auditLogApi.getProductAuditLogs(parseInt(companyId), parseInt(productId));
+            const auditLogItems = await auditLogApi.getProductAuditLogs(
+              parseInt(companyId),
+              parseInt(productId)
+            );
             setLogItems(auditLogItems);
           } catch (err) {
             console.error("Error fetching audit logs:", err);
@@ -169,13 +172,16 @@ function EmissionsTreePageContent() {
               <span className="font-semibold">Supplier:</span> {supplier?.name}
             </div>
             <div>
-              <span className="font-semibold">Total emissions:</span> {product.emission_total} kg CO2e
+              <span className="font-semibold">Total emissions:</span> {product.emission_total} kg
+              CO2e
             </div>
             <div>
-              <span className="font-semibold">Biogenic emissions:</span> {product.emission_total_biogenic} kg CO2e
+              <span className="font-semibold">Biogenic emissions:</span>{" "}
+              {product.emission_total_biogenic} kg CO2e
             </div>
             <div>
-              <span className="font-semibold">Non-biogenic emissions:</span> {product.emission_total_non_biogenic} kg CO2e
+              <span className="font-semibold">Non-biogenic emissions:</span>{" "}
+              {product.emission_total_non_biogenic} kg CO2e
             </div>
             <div>
               <span className="font-semibold">Public:</span> {product.is_public ? "Yes" : "No"}
@@ -201,10 +207,7 @@ function EmissionsTreePageContent() {
       </Card>
 
       {/* Audit log of company */}
-      <caption className="sr-only">
-        Table showing the audit log of the company.
-      </caption>
-      <AuditLog caption="AuditLog" logItems={logItems}/>
+      <AuditLog caption="A table displayingthe auditlog of a product." logItems={logItems} />
     </div>
   );
 }

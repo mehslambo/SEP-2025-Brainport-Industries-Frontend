@@ -136,7 +136,9 @@ export default function DashboardPage() {
 
           // Load audit log items
           try {
-            const auditLogItems = await auditLogApi.getCompanyAuditLogs(parseInt(selectedCompanyId));
+            const auditLogItems = await auditLogApi.getCompanyAuditLogs(
+              parseInt(selectedCompanyId)
+            );
             setLogItems(auditLogItems);
           } catch (err) {
             console.error("Error fetching audit logs:", err);
@@ -290,10 +292,7 @@ export default function DashboardPage() {
       </div>
 
       {/* Audit log of company */}
-      <caption className="sr-only">
-        Table showing the audit log of the company.
-      </caption>
-      <AuditLog caption="AuditLog" logItems={logItems}/>
+      <AuditLog caption="A table displaying the auditlog of a company." logItems={logItems}/>
     </div>
   );
 }

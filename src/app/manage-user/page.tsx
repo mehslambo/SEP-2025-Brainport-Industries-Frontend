@@ -4,11 +4,10 @@ import Card from "../components/ui/Card";
 import Button from "../components/ui/Button";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { Trash } from "lucide-react";
+import { Trash, X } from "lucide-react";
 import { companyApi, AuthenticatedUser } from "@/lib/api/companyApi";
 import { useAuth } from "../context/AuthContext";
 import LoadingSkeleton from "../components/ui/LoadingSkeleton";
-import { TableRow } from "../components/ui/tableRow";
 import { Column, OurTable } from "../components/ui/OurTable";
 
 export default function ManageUserPage() {
@@ -159,15 +158,17 @@ export default function ManageUserPage() {
           <Card className="">
             <div className="flex flex-col justify-center items-center gap-5">
               <div className="flex w-full">
-                <Button className="invisible flex-none"> X </Button>
-                <div className="grow flex justify-center items-center px-4 text-2xl font-bold">
+                <div className="grow flex justify-start items-center text-2xl font-bold">
                   Add User
                 </div>
-                <Button className="flex-none" onClick={() => setAddingModal(false)}>
-                  X
-                </Button>
+                <button
+                    onClick={() => setAddingModal(false)}
+                    className="p-1 rounded-full hover:bg-gray-100 dark:hover:bg-gray-900"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
               </div>
-              <div className="w-100 max-w-full text-center">
+              <div className="w-100 max-w-full">
                 Type the username of the user you want to authenticate for this company.
               </div>
               <input
@@ -177,7 +178,7 @@ export default function ManageUserPage() {
                 value={userToAdd}
                 onChange={e => setUserToAdd(e.target.value)}
                 placeholder="Enter a username"
-                className="w-full border border-gray-300 rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full border dark:border-gray-300 rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
 
               {/* Display Adding Message */}
@@ -208,15 +209,17 @@ export default function ManageUserPage() {
           <Card className="">
             <div className="flex flex-col justify-center items-center gap-5">
               <div className="flex w-full">
-                <Button className="invisible flex-none"> X </Button>
-                <div className="grow flex justify-center items-center px-4 text-2xl font-bold">
+                <div className="grow flex justify-start items-center text-2xl font-bold">
                   Remove User
                 </div>
-                <Button className="flex-none" onClick={() => setRemovingModal(false)}>
-                  X
-                </Button>
+                <button
+                    onClick={() => setRemovingModal(false)}
+                    className="p-1 rounded-full hover:bg-gray-100 dark:hover:bg-gray-900"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
               </div>
-              <div className="w-100 max-w-full text-center">
+              <div className="w-100 max-w-full">
                 Are you sure you want to remove {userToRemove} from this company?
               </div>
               <Button

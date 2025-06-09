@@ -1,6 +1,5 @@
 import { apiRequest } from "./apiClient";
-import { OverrideFactor} from "./productionEmissionApi";
-
+import { OverrideFactor } from "./productionEmissionApi";
 
 export interface Product {
   id: string;
@@ -51,8 +50,8 @@ type MentionClass = "Information" | "Warning" | "Error";
 
 type EmissionSplit = {
   biogenic: number;
-  non_biogenic: number 
-}
+  non_biogenic: number;
+};
 
 export interface EmissionTrace {
   label: string;
@@ -78,7 +77,7 @@ export interface EmissionTrace {
     | "ProductionEnergyReference"
     | "Other"
     | "OtherReference";
-  pcf_calculation_method: string 
+  pcf_calculation_method: string;
 }
 
 export const productApi = {

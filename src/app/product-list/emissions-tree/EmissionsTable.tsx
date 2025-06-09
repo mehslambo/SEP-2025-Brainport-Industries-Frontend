@@ -13,7 +13,7 @@ import {
   Edit,
   Info,
 } from "lucide-react";
-import { EmissionTrace } from "@/lib/api/productApi"
+import { EmissionTrace } from "@/lib/api/productApi";
 
 export interface EmissionsTableProps {
   emissions: EmissionTrace;
@@ -154,11 +154,9 @@ export const EmissionTreeItem: FC<EmissionTreeItemProps> = ({
             {emission.label}
           </div>
         </td>
-        <td className="px-2 py-2 text-sm text-gray-900 dark:text-white">
-          {emission.methodology}
-        </td>
+        <td className="px-2 py-2 text-sm text-gray-900 dark:text-white">{emission.methodology}</td>
         <td className="px-2 py-2 whitespace-nowrap text-sm text-gray-900 dark:text-white hidden-when-closed">
-          {quantity ? `${quantity} ${unit}` : ''}
+          {quantity ? `${quantity} ${unit}` : ""}
         </td>
         <td className="px-2 py-2 whitespace-nowrap text-sm text-gray-900 dark:text-white">
           {emissionValue !== undefined && Number.isFinite(emissionValue)
@@ -166,23 +164,24 @@ export const EmissionTreeItem: FC<EmissionTreeItemProps> = ({
             : ""}
           {"\u00A0"}
           {Object.keys(emission.emissions_subtotal || {}).length > 0 && (
-          <Tooltip
-            content={
-              <div>
-                {Object.entries(emission.emissions_subtotal).map(([stage, factor]) => (
-                  <div key={stage} className="mb-1">
-                    <p className="font-semibold text-gray-900 dark:text-white">{stage}</p>
-                    <p className="text-sm text-gray-900 dark:text-white">
-                      Bio: {factor.biogenic.toFixed(2)}<br />
-                      Non-bio: {factor.non_biogenic.toFixed(2)}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            }
-          >
-            <Info className="w-4 h-4 text-gray-400" />
-          </Tooltip>
+            <Tooltip
+              content={
+                <div>
+                  {Object.entries(emission.emissions_subtotal).map(([stage, factor]) => (
+                    <div key={stage} className="mb-1">
+                      <p className="font-semibold text-gray-900 dark:text-white">{stage}</p>
+                      <p className="text-sm text-gray-900 dark:text-white">
+                        Bio: {factor.biogenic.toFixed(2)}
+                        <br />
+                        Non-bio: {factor.non_biogenic.toFixed(2)}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              }
+            >
+              <Info className="w-4 h-4 text-gray-400" />
+            </Tooltip>
           )}
         </td>
       </tr>
@@ -250,25 +249,14 @@ export const EmissionsTable: FC<EmissionsTableProps> = ({ emissions }) => {
       <table className="min-w-full divide-y overflow-visible">
         <thead className="border-b text-black dark:text-white">
           <tr>
-            <th
-              scope="col"
-              className="p-2 text-left text-sm font-medium"
-            >
+            <th scope="col" className="p-2 text-left text-sm font-medium">
               Label
             </th>
-            <th
-              scope="col"
-              className="p-2 text-left text-sm font-medium"
-            >
+            <th scope="col" className="p-2 text-left text-sm font-medium">
               Methodology
             </th>
-            <th className="p-2 text-left text-sm font-medium">
-              Quantity
-            </th>
-            <th
-              scope="col"
-              className="p-2 text-left text-sm font-medium"
-            >
+            <th className="p-2 text-left text-sm font-medium">Quantity</th>
+            <th scope="col" className="p-2 text-left text-sm font-medium">
               Emissions (kg CO2e)
             </th>
           </tr>
