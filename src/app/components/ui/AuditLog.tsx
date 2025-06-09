@@ -94,7 +94,7 @@ export default function AuditLog({ caption, logItems }: AuditLogProps) {
           </AccessibleTable>
 
           {/* Mobile view */}
-          <div className="md:hidden">
+          <div className="md:hidden space-y-2">
             {paginatedLogs.map(log => (
               <MobileTableCard
                 key={log.id}

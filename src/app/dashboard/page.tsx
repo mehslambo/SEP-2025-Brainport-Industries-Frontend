@@ -292,7 +292,7 @@ export default function DashboardPage() {
       </div>
 
       {/* Audit log of company */}
-      <AuditLog caption="A table displaying the auditlog of a company." logItems={logItems}/>
+      <AuditLog caption="A table displaying the auditlog of a company." logItems={logItems} />
     </div>
   );
 }
