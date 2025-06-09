@@ -162,11 +162,11 @@ export default function ManageUserPage() {
                   Add User
                 </div>
                 <button
-                    onClick={() => setAddingModal(false)}
-                    className="p-1 rounded-full hover:bg-gray-100 dark:hover:bg-gray-900"
-                  >
-                    <X className="w-5 h-5" />
-                  </button>
+                  onClick={() => setAddingModal(false)}
+                  className="p-1 rounded-full hover:bg-gray-100 dark:hover:bg-gray-900"
+                >
+                  <X className="w-5 h-5" />
+                </button>
               </div>
               <div className="w-100 max-w-full">
                 Type the username of the user you want to authenticate for this company.
@@ -213,11 +213,11 @@ export default function ManageUserPage() {
                   Remove User
                 </div>
                 <button
-                    onClick={() => setRemovingModal(false)}
-                    className="p-1 rounded-full hover:bg-gray-100 dark:hover:bg-gray-900"
-                  >
-                    <X className="w-5 h-5" />
-                  </button>
+                  onClick={() => setRemovingModal(false)}
+                  className="p-1 rounded-full hover:bg-gray-100 dark:hover:bg-gray-900"
+                >
+                  <X className="w-5 h-5" />
+                </button>
               </div>
               <div className="w-100 max-w-full">
                 Are you sure you want to remove {userToRemove} from this company?
@@ -240,7 +240,9 @@ export default function ManageUserPage() {
         <div className="flex flex-wrap justify-between mb-6">
           <div>
             <h1 className="text-3xl font-semibold mb-2">Manage Authorized Users</h1>
-            <h2 className="text-md dark:text-gray-400">View or remove users from the company here.</h2>
+            <h2 className="text-md dark:text-gray-400">
+              View or remove users from the company here.
+            </h2>
           </div>
           <div className="flex items-end">
             <Button className="w-3xs mt-6" onClick={() => setAddingModal(true)}>
@@ -261,9 +263,9 @@ export default function ManageUserPage() {
         ) : users.length === 0 ? (
           <div className="text-center py-6">No users found.</div>
         ) : (
-          <OurTable 
+          <OurTable
             caption="A table displaying the users of this company."
-            items={users} 
+            items={users}
             columns={columns}
           />
         )}

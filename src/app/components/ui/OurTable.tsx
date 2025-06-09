@@ -19,13 +19,7 @@ interface OurTableProps<T> {
   columns: Column<T>[];
 }
 
-export function OurTable<T>({
- title,
-  description,
-  caption,
-  items,
-  columns,
-}: OurTableProps<T>) {
+export function OurTable<T>({ title, description, caption, items, columns }: OurTableProps<T>) {
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
 
@@ -63,7 +57,10 @@ export function OurTable<T>({
                     const alignmentClass = key === "actions" ? "text-right" : "text-left";
 
                     return (
-                      <td key={colIndex} className={`py-3 px-6 ${alignmentClass} whitespace-nowrap min-w-0 w-[1%]`}>
+                      <td
+                        key={colIndex}
+                        className={`py-3 px-6 ${alignmentClass} whitespace-nowrap min-w-0 w-[1%]`}
+                      >
                         {render ? render(value, item) : String(value ?? "")}
                       </td>
                     );
@@ -77,16 +74,18 @@ export function OurTable<T>({
           <div className="md:hidden space-y-2">
             {paginatedItems.map((item, rowIndex) => {
               const fields = columns
-                .filter((col) => col.key !== "actions")
-                .map((col) => {
-                  const rawValue = item[col.key as keyof T]
+                .filter(col => col.key !== "actions")
+                .map(col => {
+                  const rawValue = item[col.key as keyof T];
 
                   let value: string | number;
                   if (typeof rawValue === "string" || typeof rawValue === "number") {
                     value = rawValue;
-                  } else { value = "" }
+                  } else {
+                    value = "";
+                  }
 
-                  return {label: col.label, value: value}
+                  return { label: col.label, value: value };
                 });
 
               return (
@@ -94,20 +93,17 @@ export function OurTable<T>({
                   key={rowIndex}
                   title={fields[0].value?.toString() || `Item #${startIndex + rowIndex + 1}`}
                   fields={fields.slice(1)}
-                  actions={
-                    columns.find((col) => col.key === "actions")?.render?.(undefined, item)
-                  }
+                  actions={columns.find(col => col.key === "actions")?.render?.(undefined, item)}
                 />
               );
             })}
           </div>
 
-
           {/* Pagination */}
           <nav className="flex justify-between items-center mt-4" aria-label="Pagination">
             <div className="flex items-center gap-2">
               <Button
-                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
                 disabled={currentPage === 1}
               >
                 Previous
@@ -116,7 +112,7 @@ export function OurTable<T>({
                 Page {currentPage} of {totalPages}
               </span>
               <Button
-                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
                 disabled={currentPage === totalPages}
               >
                 Next

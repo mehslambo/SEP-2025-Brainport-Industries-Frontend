@@ -10,7 +10,7 @@ import { companyApi } from "@/lib/api/companyApi";
 import { useAuth } from "../context/AuthContext";
 import LoadingSkeleton from "../components/ui/LoadingSkeleton";
 import { TableRow } from "../components/ui/tableRow";
-import {Column, OurTable} from "../components/ui/OurTable";
+import { Column, OurTable } from "../components/ui/OurTable";
 
 interface DataSharingRequestDisplay {
   id: number;
@@ -184,13 +184,13 @@ export default function ProductDataSharing() {
           value === "Accepted"
             ? "text-green-500"
             : value === "Pending"
-            ? "text-yellow-500"
-            : value === "Rejected"
-            ? "text-red-500"
-            : "text-gray-500";
+              ? "text-yellow-500"
+              : value === "Rejected"
+                ? "text-red-500"
+                : "text-gray-500";
 
         return <span className={colorClass}>{String(value)}</span>;
-      }
+      },
     },
     { key: "formatted_date", label: "Request Date" },
     {
@@ -220,7 +220,6 @@ export default function ProductDataSharing() {
       ),
     },
   ];
-
 
   return (
     <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -288,12 +287,10 @@ export default function ProductDataSharing() {
       )}
 
       <div className="w-full flex flex-col justify-self-center">
-        <h1 className="text-3xl font-semibold mb-2">
-          Manage Data Sharing Requests
-        </h1>
-        <h2 className="text-md mb-4 dark:text-gray-400 mb-6"> 
-          Approve or deny data sharing requests from other companies here.
-          This gives them access to the emission data related to that product. 
+        <h1 className="text-3xl font-semibold mb-2">Manage Data Sharing Requests</h1>
+        <h2 className="text-md mb-4 dark:text-gray-400 mb-6">
+          Approve or deny data sharing requests from other companies here. This gives them access to
+          the emission data related to that product.
         </h2>
 
         {/* Status messages */}
@@ -310,9 +307,9 @@ export default function ProductDataSharing() {
         ) : requests.length === 0 ? (
           <div className="text-center py-6">No data sharing requests found.</div>
         ) : (
-          <OurTable 
+          <OurTable
             caption="A table displaying the data sharing requests of this company."
-            items={requests} 
+            items={requests}
             columns={columns}
           />
         )}
