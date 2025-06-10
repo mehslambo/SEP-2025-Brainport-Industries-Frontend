@@ -400,6 +400,11 @@ export function getExportFormats(): Array<{
 }> {
   return [
     {
+      value: "zip",
+      label: "ZIP Export",
+      description: "ZIP archive of all files of the product",
+    },
+    {
       value: "pdf",
       label: "PDF Report",
       description: "Complete Digital Product Passport report (opens print dialog)",
@@ -428,11 +433,6 @@ export function getExportFormats(): Array<{
       value: "aas_json",
       label: "AAS JSON",
       description: "Asset Administration Shell JSON format",
-    },
-    {
-      value: "zip",
-      label: "ZIP Export",
-      description: "ZIP archive of all files of the product",
     },
     {
       value: "scsn_pcf_xml",

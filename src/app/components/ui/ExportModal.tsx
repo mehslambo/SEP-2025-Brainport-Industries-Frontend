@@ -29,7 +29,7 @@ interface ExportModalProps {
 }
 
 export default function ExportModal({ isOpen, onClose, product, companyId }: ExportModalProps) {
-  const [selectedFormat, setSelectedFormat] = useState<ExportFormat>("pdf");
+  const [selectedFormat, setSelectedFormat] = useState<ExportFormat>("zip");
   const [isExporting, setIsExporting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
