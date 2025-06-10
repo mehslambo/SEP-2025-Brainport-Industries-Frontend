@@ -15,13 +15,13 @@ import {
 } from "lucide-react";
 import Card from "@/app/components/ui/Card";
 import Button from "@/app/components/ui/Button";
-import { useRouter } from "next/navigation";
-import { DataPassedToTabs, TabHandle } from "../page";
+import { DataPassedToTabs, TabHandle } from "../../page";
 import { bomApi, LineItem } from "@/lib/api/bomApi";
 import { companyApi, Company } from "@/lib/api/companyApi";
 import { productApi, Product } from "@/lib/api/productApi";
-import { Mode } from "../enums";
+import { Mode } from "../../enums";
 import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
+import { fetchCompanies, fetchProducts, handleUpdateQuantity } from "./api-calls";
 
 // ── Material type for table rows ───────────────────────────────
 export type Material = {
@@ -38,7 +38,7 @@ export type Material = {
 
 // ── BillOfMaterials Tab: Handles BoM CRUD (Create, Read, Update, Delete) and UI ───────────────
 const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
-  ({ productId: productId_string, tabKey, mode, setProductId, onFieldChange }, ref) => {
+  ({ productId: productId_string, mode, onFieldChange }, ref) => {
     // ── State for modal, steps, selections, and data ─────────────
     const [materials, setMaterials] = useState<Material[]>([]);
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -51,7 +51,6 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
     const [searchCompany, setSearchCompany] = useState("");
     const [searchProduct, setSearchProduct] = useState("");
     const [isLoading, setIsLoading] = useState(false);
-    const router = useRouter();
     const [editingMaterial, setEditingMaterial] = useState<Material | null>(null);
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const [newQuantity, setNewQuantity] = useState<string>("1");
@@ -59,6 +58,29 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
     const [deleteMaterial, setDeleteMaterial] = useState<Material | null>(null);
     const [addMaterialError, setAddMaterialError] = useState<string | null>(null);
     const [isEstimationMode, setIsEstimationMode] = useState(false);
+
+    useEffect(() => {
+      // ── Fetch companies when searching in modal ────────────────
+      if (
+        isModalOpen &&
+        currentStep === 1 &&
+        (searchCompany.length >= 4 || searchCompany.length === 0)
+      ) {
+        fetchCompanies(setIsLoading, setCompanies, searchCompany);
+      }
+      // ── Fetch products when searching in modal ─────────────────
+      if (
+        selectedCompany &&
+        currentStep === 2 &&
+        (searchProduct.length >= 2 || searchProduct.length === 0)
+      ) {
+        fetchProducts(setIsLoading, setProducts, selectedCompany.id, searchProduct);
+      }
+      // ── Fetch all BoM data if editing ───────────────────────────
+      if (mode == Mode.EDIT) {
+        fetchBOMItems();
+      }
+    }, [isModalOpen, searchCompany, selectedCompany, searchProduct, currentStep, mode]);
 
     // ── Get company ID from localStorage ────────────────────────
     let company_pk_string = localStorage.getItem("selected_company_id");
@@ -70,7 +92,7 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
 
     const company_pk = parseInt(company_pk_string, 10);
 
-    // ── Helper to parse productId from string ───────────────────
+    // ── Check if supplied productId is valid ───────────────────
     const productId = () => {
       const id = parseInt(productId_string, 10);
 
@@ -93,114 +115,12 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
       return "";
     };
 
-    // ── Fetch companies for step 1 ──────────────────────────────
-    const fetchCompanies = async (search = "") => {
-      setIsLoading(true);
-      try {
-        const searchParam = search.length >= 4 ? `?search=${encodeURIComponent(search)}` : "";
-
-        const data = await companyApi.searchAllCompanies(searchParam);
-        setCompanies(data);
-      } catch (error) {
-        console.error("Error fetching companies:", error);
-        setCompanies([]);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    // ── Fetch products for selected company ─────────────────────
-    const fetchProducts = async (companyId: string, search = "") => {
-      if (!companyId) return;
-      setIsLoading(true);
-      try {
-        const searchParam = search.length >= 4 ? `?search=${encodeURIComponent(search)}` : "";
-
-        const data = await productApi.searchProducts(companyId, searchParam);
-        setProducts(data);
-      } catch (error) {
-        console.error("Error fetching products:", error);
-        setProducts([]);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    // ── Fetch companies when searching in modal ────────────────
-    useEffect(() => {
-      if (
-        isModalOpen &&
-        currentStep === 1 &&
-        (searchCompany.length >= 4 || searchCompany.length === 0)
-      ) {
-        fetchCompanies(searchCompany);
-      }
-    }, [isModalOpen, searchCompany]);
-
-    // ── Fetch products when searching in modal ─────────────────
-    useEffect(() => {
-      // Here is length at least 2 since there are 2 character products (e.g. "TV")
-      if (
-        selectedCompany &&
-        currentStep === 2 &&
-        (searchProduct.length >= 2 || searchProduct.length === 0)
-      ) {
-        fetchProducts(selectedCompany.id, searchProduct);
-      }
-    }, [selectedCompany, searchProduct, currentStep]);
-
     const handleEdit = (id: number) => {
       const foundMaterial = materials.find((m: Material) => m.id === id);
       if (foundMaterial) {
         setEditingMaterial(foundMaterial);
         setNewQuantity(foundMaterial.quantity.toString());
         setIsEditModalOpen(true);
-      }
-    };
-
-    // ── Update quantity for a material ─────────────────────────
-    const handleUpdateQuantity = async () => {
-      const parsedQuantity = parseFloat(newQuantity);
-      if (isNaN(parsedQuantity) || parsedQuantity <= 0) {
-        alert("Please enter a valid quantity greater than 0");
-        return;
-      }
-
-      if (!editingMaterial) {
-        return;
-      }
-
-      try {
-        const token = localStorage.getItem("access_token");
-        if (!token || !company_pk) {
-          router.push("/login");
-          return;
-        }
-
-        await bomApi.updateLineItem(company_pk, productId(), editingMaterial.id, {
-          quantity: parsedQuantity,
-          line_item_product_id: undefined,
-        });
-
-        const updatedMaterials = materials.map(material => {
-          if (material.id === editingMaterial.id) {
-            return {
-              ...material,
-              quantity: parsedQuantity,
-              emission_total: parseFloat(
-                ((material.emission_total / material.quantity) * parsedQuantity).toFixed(2)
-              ),
-            };
-          }
-          return material;
-        });
-
-        setMaterials(updatedMaterials);
-        setIsEditModalOpen(false);
-        setEditingMaterial(null);
-        onFieldChange();
-      } catch (error) {
-        console.error("Error updating material:", error);
       }
     };
 
@@ -320,13 +240,6 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
         }
       }
     };
-
-    // ── Fetch all BoM data if editing ───────────────────────────
-    useEffect(() => {
-      if (mode == Mode.EDIT) {
-        fetchBOMItems();
-      }
-    }, [mode]);
 
     // ── Fetch all BoM items from API ────────────────────────────
     const fetchBOMItems = async () => {
@@ -871,7 +784,19 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
                     Cancel
                   </Button>
                   <Button
-                    onClick={handleUpdateQuantity}
+                    onClick={() =>
+                      handleUpdateQuantity(
+                        newQuantity,
+                        editingMaterial,
+                        company_pk,
+                        productId,
+                        materials,
+                        setMaterials,
+                        setIsEditModalOpen,
+                        setEditingMaterial,
+                        onFieldChange
+                      )
+                    }
                     variant="primary"
                     disabled={parseFloat(newQuantity) <= 0 || newQuantity === ""}
                   >
