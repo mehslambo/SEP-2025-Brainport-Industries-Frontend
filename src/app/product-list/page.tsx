@@ -383,18 +383,18 @@ export default function ProductListPage() {
                           <Button
                             variant="outline"
                             size="sm"
-                            className="flex items-center gap-1 text-xs"
+                            className="flex items-center gap-1 text-xs hover:animate-hue active:animate-hue-fast"
                             onClick={e => handleExportClick(product, e)}
                           >
                             <FileDown className="w-3 h-3" />
                             Export
                           </Button>
 
-                          {/* AI advice per-row */}
+                          {/* Ask AI */}
                           <Button
                             variant="outline"
                             size="sm"
-                            className="flex items-center gap-1 text-xs"
+                            className="flex items-center gap-1 text-xs hover:animate-hue active:animate-hue-fast"
                             onClick={e => {
                               e.stopPropagation();
                               handleAIButtonClick(product.id);
@@ -406,30 +406,29 @@ export default function ProductListPage() {
 
                           {/* Edit */}
                           <Button
-                            variant="outline"
                             size="sm"
-                            className="flex items-center gap-1 text-xs"
+                            className="flex items-center gap-1 text-xs !bg-blue-500 !border-blue-500 !text-white"
                             onClick={e => {
                               e.stopPropagation();
                               handleEdit(product.id);
                             }}
                           >
-                            <Edit className="w-4 h-4 text-blue-500" />
+                            <Edit className="w-4 h-4 text-white" />
                           </Button>
 
                           {/* Delete */}
                           <Button
-                            variant="outline"
                             size="sm"
-                            className="flex items-center gap-1 text-xs"
+                            className="flex items-center gap-1 text-xs !bg-red-500 !border-red-500 !text-white"
                             onClick={e => {
                               e.stopPropagation();
                               handleDelete(product.id);
                             }}
                             disabled={isDeleting}
                           >
-                            <Trash className="w-4 h-4 text-red-500" />
+                            <Trash className="w-4 h-4 text-white" />
                           </Button>
+
                         </div>
                       </td>
                     </TableRow>
@@ -662,7 +661,7 @@ export default function ProductListPage() {
                       await handleRequestProductAdvice(
                         pendingProductId,
                         userPromptInput ||
-                          "Please analyze this product and suggest solutions to reduce carbon footprint. (in 150 words)"
+                        "Please analyze this product and suggest solutions to reduce carbon footprint. (in 150 words)"
                       );
                     }
                   }}
