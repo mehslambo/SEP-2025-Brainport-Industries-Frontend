@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { ReactNode, useState } from "react";
 import AccessibleTable from "./AccessibleTable";
 import Card from "./Card";
 import Button from "./Button";
@@ -77,15 +77,12 @@ export function OurTable<T>({ title, description, caption, items, columns }: Our
                 .filter(col => col.key !== "actions")
                 .map(col => {
                   const rawValue = item[col.key as keyof T];
+                  const rendered = col.render ? col.render(rawValue, item) : rawValue;
 
-                  let value: string | number;
-                  if (typeof rawValue === "string" || typeof rawValue === "number") {
-                    value = rawValue;
-                  } else {
-                    value = "";
-                  }
-
-                  return { label: col.label, value: value };
+                  return {
+                    label: col.label,
+                    value: rendered as ReactNode,
+                  };
                 });
 
               return (
