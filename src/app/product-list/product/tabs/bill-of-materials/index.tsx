@@ -158,9 +158,7 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-2 text-sm">
-                  <div className="text-gray-500">ID:</div>
-                  <div>{material.id}</div>
-                  <div className="text-gray-500">Supplier:</div>
+                  <div className="text-gray-500">Manufacturer:</div>
                   <div>{material.supplierName}</div>
                   <div className="text-gray-500">Quantity:</div>
                   <div>{`${material.quantity} ${material.reference_impact_unit}`}</div>
@@ -220,9 +218,8 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
           <table className="min-w-full text-sm">
             <thead>
               <tr className="text-left border-b">
-                <th className="p-2">Product ID</th>
                 <th className="p-2">Product Name</th>
-                <th className="p-2">Supplier</th>
+                <th className="p-2">Manufacturer</th>
                 <th className="p-2">Quantity</th>
                 <th className="p-2">Total Emission</th>
                 <th className="p-2">Actions</th>
@@ -231,7 +228,6 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
             <tbody>
               {materials.map((material, idx) => (
                 <tr key={idx} className="border-b hover:bg-gray-50 dark:hover:bg-gray-700">
-                  <td className="p-2">{material.id}</td>
                   <td className="p-2">{material.productName}</td>
                   <td className="p-2">{material.supplierName}</td>
                   <td className="p-2">{`${material.quantity} ${material.reference_impact_unit}`}</td>
