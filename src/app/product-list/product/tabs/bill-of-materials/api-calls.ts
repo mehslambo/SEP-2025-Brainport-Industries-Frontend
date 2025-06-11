@@ -16,7 +16,8 @@ export const fetchBOMItems = async (
     const transformedMaterials: Material[] = data.map((item: LineItem) => ({
       id: item.id,
       productName: item.line_item_product.name,
-      supplierName: item.line_item_product.manufacturer_name || "Unknown",
+      manufacturerName: item.line_item_product.manufacturer_name || "Unknown",
+      supplierName: item.line_item_product.supplier_name || "Unknown",
       quantity: item.quantity,
       emission_total: parseFloat(
         (item.line_item_product.emission_total * item.quantity).toFixed(2)
@@ -156,7 +157,8 @@ export const handleAddProduct = async (
       const newMaterial = {
         id: responseData.id,
         productName: selectedProduct.name,
-        supplierName: selectedCompany.name || "Unknown",
+        manufacturerName: selectedCompany.name || "Unknown",
+        supplierName: selectedProduct.supplier_name || "Unknown",
         quantity: parsedQuantity,
         emission_total: parseFloat((selectedProduct.emission_total * parsedQuantity).toFixed(2)),
         supplierId: parseInt(selectedCompany.id),

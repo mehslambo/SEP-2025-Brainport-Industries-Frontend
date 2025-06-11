@@ -4,6 +4,7 @@ import { OverrideFactor } from "./productionEmissionApi";
 export interface Product {
   id: string;
   supplier: number;
+  supplier_name: string;
   emission_total: number;
   emission_total_biogenic: number;
   emission_total_non_biogenic: number;
