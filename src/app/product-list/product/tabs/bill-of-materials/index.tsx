@@ -457,8 +457,8 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
                   {currentStep === 2 && selectedCompany && (
                     <div>
                       <div className="mb-4">
-                        <p className="text-sm text-gray-500">
-                          {isEstimationMode ? "Estimation Mode:" : "Selected Company:"}
+                        <p className="text-sm text-gray-500 dark:text-gray-300 font-medium">
+                          {isEstimationMode ? "Estimation Mode:" : "Selected Supplier:"}
                         </p>
                         <p className="font-medium truncate">{selectedCompany.name}</p>
                         {isEstimationMode && (
@@ -509,7 +509,7 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
 
                         {selectedProduct && (
                           <div className="mb-4">
-                            <label className="block text-sm font-medium text-gray-500 mb-1">
+                            <label className="block text-sm font-medium text-gray-500 dark:text-gray-300 mb-1">
                               Quantity ({selectedProduct.reference_impact_unit})
                             </label>
                             <input
@@ -605,16 +605,16 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
 
                 {/* Material Information */}
                 <div className="mb-4">
-                  <p className="text-sm text-gray-500">Product:</p>
+                  <p className="text-sm text-gray-500 dark:text-gray-300 font-medium">Product:</p>
                   <p className="font-medium">{editingMaterial.productName}</p>
 
-                  <p className="text-sm text-gray-500 mt-2">Supplier:</p>
+                  <p className="text-sm text-gray-500 mt-2 dark:text-gray-300 font-medium">Supplier:</p>
                   <p className="font-medium">{editingMaterial.supplierName}</p>
                 </div>
 
                 {/* Quantity Input */}
                 <div className="mb-4">
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Quantity</label>
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 font-medium mb-1">Quantity</label>
                   <input
                     type="number"
                     min="0"
