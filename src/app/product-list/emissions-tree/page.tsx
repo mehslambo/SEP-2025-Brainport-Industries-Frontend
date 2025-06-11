@@ -24,6 +24,7 @@ function EmissionsTreePageContent() {
   const [product, setProduct] = useState<Product | null>(null);
   const [logItems, setLogItems] = useState<LogItem[]>([]);
   const searchParams = useSearchParams();
+
   const productId = searchParams.get("id");
 
   // API URL from environment variables with fallback
@@ -50,7 +51,7 @@ function EmissionsTreePageContent() {
         // Load emission traces
         if (companyId && productId) {
           try {
-            const emissionData = await productApi.getProductEmissionTrace(companyId, productId);
+            const emissionData = await productApi.getProductEmissionTrace(companyId, productId); 
             setEmissions(emissionData);
           } catch (err) {
             console.error("Error fetching emission traces:", err);
@@ -81,6 +82,7 @@ function EmissionsTreePageContent() {
             console.error("Error fetching audit logs:", err);
           }
         }
+
       } catch (err: unknown) {
         if (err instanceof Error) {
           setError(err.message);
@@ -130,15 +132,14 @@ function EmissionsTreePageContent() {
               <span className="font-semibold">SKU:</span> {product.sku || "—"}
             </div>
             <div>
-              <span className="font-semibold">Manufacturer:</span>{" "}
-              {product.manufacturer_name || "—"}
+              <span className="font-semibold">Manufacturer:</span> {product.manufacturer_name || "—"}
             </div>
             <div>
               <span className="font-semibold">Supplier:</span> {product.supplier_name || "—"}
             </div>
             <div>
-              <span className="font-semibold">Total emissions:</span>{" "}
-              {product.emission_total || "—"} kg CO₂-eq
+              <span className="font-semibold">Total emissions:</span> {product.emission_total || "—"} kg
+              CO₂-eq
             </div>
             <div>
               <span className="font-semibold">Biogenic emissions:</span>{" "}
@@ -166,9 +167,7 @@ function EmissionsTreePageContent() {
           <EmissionsTable emissions={emissions} />
         ) : (
           <div className="text-center py-6">
-            <p className="text-gray-500 dark:text-gray-400 mb-4">
-              No detailed emission data available.
-            </p>
+            <p className="text-gray-500 dark:text-gray-400 mb-4">No detailed emission data available.</p>
           </div>
         )}
       </Card>
