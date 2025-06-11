@@ -307,11 +307,13 @@ export default function ProductDataSharing() {
         ) : requests.length === 0 ? (
           <div className="text-center py-6">No data sharing requests found.</div>
         ) : (
-          <OurTable
-            caption="A table displaying the data sharing requests of this company."
-            items={requests}
-            columns={columns}
-          />
+          <Card>
+            <OurTable
+              caption="A table displaying the data sharing requests of this company."
+              items={requests}
+              columns={columns}
+            />
+          </Card>
         )}
       </div>
     </div>

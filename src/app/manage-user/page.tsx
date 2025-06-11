@@ -263,11 +263,13 @@ export default function ManageUserPage() {
         ) : users.length === 0 ? (
           <div className="text-center py-6">No users found.</div>
         ) : (
-          <OurTable
-            caption="A table displaying the users of this company."
-            items={users}
-            columns={columns}
-          />
+          <Card>
+            <OurTable
+              caption="A table displaying the users of this company."
+              items={users}
+              columns={columns}
+            />
+          </Card>
         )}
       </div>
     </div>

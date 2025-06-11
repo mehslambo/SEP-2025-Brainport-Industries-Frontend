@@ -29,7 +29,7 @@ export function OurTable<T>({ title, description, caption, items, columns }: Our
   const totalPages = Math.ceil(items.length / itemsPerPage);
 
   return (
-    <Card className="w-full">
+    <div className="w-full">
       {title && <h2 className="text-xl font-semibold">{title}</h2>}
       {description && <h3 className="text-md mb-4 dark:text-gray-400"> {description} </h3>}
 
@@ -123,6 +123,6 @@ export function OurTable<T>({ title, description, caption, items, columns }: Our
       ) : (
         <p>No data available.</p>
       )}
-    </Card>
+    </div>
   );
 }
