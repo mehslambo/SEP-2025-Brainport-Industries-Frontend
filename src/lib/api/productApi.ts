@@ -97,6 +97,10 @@ export const productApi = {
   getProduct: (companyId: string, productId: string) =>
     apiRequest<Product>(`/companies/${companyId}/products/${productId}/`),
 
+  // Get emission traces for a product
+  getProductEmissionTrace: (companyId: string, productId: string) =>
+    apiRequest<EmissionTrace>(`/companies/${companyId}/products/${productId}/emission_traces/`),
+
   // Create a new product
   createProduct: (companyId: string, data: ProductCreateData) =>
     apiRequest<Product>(`companies/${companyId}/products/`, {
