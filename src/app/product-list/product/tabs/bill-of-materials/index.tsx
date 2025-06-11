@@ -16,12 +16,12 @@ import {
 import Card from "@/app/components/ui/Card";
 import Button from "@/app/components/ui/Button";
 import { DataPassedToTabs, TabHandle } from "../../page";
-import { bomApi, LineItem } from "@/lib/api/bomApi";
-import { companyApi, Company } from "@/lib/api/companyApi";
-import { productApi, Product } from "@/lib/api/productApi";
+import { Company } from "@/lib/api/companyApi";
+import { Product } from "@/lib/api/productApi";
 import { Mode } from "../../enums";
 import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
-import { fetchCompanies, fetchProducts, handleUpdateQuantity } from "./api-calls";
+import * as apiCalls from "./api-calls";
+import * as Helpers from "./helpers";
 
 // ── Material type for table rows ───────────────────────────────
 export type Material = {
@@ -66,7 +66,7 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
         currentStep === 1 &&
         (searchCompany.length >= 4 || searchCompany.length === 0)
       ) {
-        fetchCompanies(setIsLoading, setCompanies, searchCompany);
+        apiCalls.fetchCompanies(setIsLoading, setCompanies, searchCompany);
       }
       // ── Fetch products when searching in modal ─────────────────
       if (
@@ -74,11 +74,11 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
         currentStep === 2 &&
         (searchProduct.length >= 2 || searchProduct.length === 0)
       ) {
-        fetchProducts(setIsLoading, setProducts, selectedCompany.id, searchProduct);
+        apiCalls.fetchProducts(setIsLoading, setProducts, selectedCompany.id, searchProduct);
       }
       // ── Fetch all BoM data if editing ───────────────────────────
       if (mode == Mode.EDIT) {
-        fetchBOMItems();
+        apiCalls.fetchBOMItems(company_pk, productId, setMaterials);
       }
     }, [isModalOpen, searchCompany, selectedCompany, searchProduct, currentStep, mode]);
 
@@ -115,251 +115,6 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
       return "";
     };
 
-    const handleEdit = (id: number) => {
-      const foundMaterial = materials.find((m: Material) => m.id === id);
-      if (foundMaterial) {
-        setEditingMaterial(foundMaterial);
-        setNewQuantity(foundMaterial.quantity.toString());
-        setIsEditModalOpen(true);
-      }
-    };
-
-    // ── Modal step 1: Add material (open modal) ────────────────
-    const handleAddMaterial = () => {
-      setIsModalOpen(true);
-      setCurrentStep(1);
-      setSelectedCompany(null);
-      setSelectedProduct(null);
-      setQuantity("1");
-      setSearchCompany("");
-      setSearchProduct("");
-    };
-
-    // ── Modal step 1: Select company ───────────────────────────
-    const handleSelectCompany = (company: Company) => {
-      setSelectedCompany(company);
-      setCurrentStep(2);
-      setSearchProduct("");
-      setProducts([]);
-    };
-
-    // ── Modal step 2: Add product to BoM ───────────────────────
-    const handleAddProduct = async () => {
-      setAddMaterialError(null);
-
-      const parsedQuantity = parseFloat(quantity);
-      if (isNaN(parsedQuantity) || parsedQuantity <= 0) {
-        alert("Please enter a valid quantity greater than 0");
-        return;
-      }
-
-      if (selectedProduct && selectedCompany) {
-        try {
-          const responseData = await bomApi.createNewLineItem(company_pk, productId(), {
-            quantity: parsedQuantity,
-            line_item_product_id: parseInt(selectedProduct.id),
-          });
-
-          const newMaterial = {
-            id: responseData.id,
-            productName: selectedProduct.name,
-            supplierName: selectedCompany.name || "Unknown",
-            quantity: parsedQuantity,
-            emission_total: parseFloat(
-              (selectedProduct.emission_total * parsedQuantity).toFixed(2)
-            ),
-            supplierId: parseInt(selectedCompany.id),
-            productId: parseInt(selectedProduct.id),
-            product_sharing_request_status: responseData.product_sharing_request_status,
-            reference_impact_unit: selectedProduct.reference_impact_unit,
-          };
-
-          const updatedMaterials = [...materials, newMaterial];
-          setMaterials(updatedMaterials);
-          setIsModalOpen(false);
-          onFieldChange();
-        } catch (error: unknown) {
-          console.error("Error adding material:", error);
-
-          // Log the entire error object to see what we're working with
-          console.log("Full error response:", JSON.stringify(error));
-
-          let errorMessage = "Failed to add material. Please try again.";
-
-          // Try to extract error from various possible formats
-          try {
-            if (typeof error === "object" && error !== null) {
-              // Try to extract directly from the response data
-              const errorObj = error as any;
-
-              // Check for errors array in the raw error object
-              if (errorObj.errors && Array.isArray(errorObj.errors)) {
-                const detail = errorObj.errors.find(
-                  (e: any) => e.attr === "non_field_errors"
-                )?.detail;
-                if (detail) {
-                  errorMessage = detail;
-                }
-              }
-
-              // Check in response property (common in fetch/axios wrappers)
-              else if (errorObj.response?.data?.errors) {
-                const detail = errorObj.response.data.errors.find(
-                  (e: any) => e.attr === "non_field_errors"
-                )?.detail;
-                if (detail) {
-                  errorMessage = detail;
-                }
-              }
-
-              // Check in body property (common in some API clients)
-              else if (errorObj.body?.errors) {
-                const detail = errorObj.body.errors.find(
-                  (e: any) => e.attr === "non_field_errors"
-                )?.detail;
-                if (detail) {
-                  errorMessage = detail;
-                }
-              }
-
-              // Access potentially raw error data
-              else if (errorObj.data?.errors) {
-                const detail = errorObj.data.errors.find(
-                  (e: any) => e.attr === "non_field_errors"
-                )?.detail;
-                if (detail) {
-                  errorMessage = detail;
-                }
-              }
-            }
-          } catch (parseError) {
-            console.error("Error parsing error response:", parseError);
-          }
-
-          setAddMaterialError(errorMessage);
-        }
-      }
-    };
-
-    // ── Fetch all BoM items from API ────────────────────────────
-    const fetchBOMItems = async () => {
-      try {
-        const data = await bomApi.getAllLineItems(company_pk, productId());
-
-        const transformedMaterials: Material[] = data.map((item: LineItem) => ({
-          id: item.id,
-          productName: item.line_item_product.name,
-          supplierName: item.line_item_product.manufacturer_name || "Unknown",
-          quantity: item.quantity,
-          emission_total: parseFloat(
-            (item.line_item_product.emission_total * item.quantity).toFixed(2)
-          ),
-          supplierId: item.line_item_product.supplier,
-          productId: item.line_item_product.id,
-          product_sharing_request_status: item.product_sharing_request_status,
-          reference_impact_unit: item.line_item_product.reference_impact_unit,
-        }));
-
-        setMaterials(transformedMaterials);
-      } catch (error) {
-        console.error("Error fetching BoM items:", error);
-      }
-    };
-
-    // ── Info button: open emissions tree in new tab ─────────────
-    const handleInfoClick = (materialId: number) => {
-      const material = materials.find(m => m.id === materialId);
-      if (material) {
-        window.open(
-          `/product-list/emissions-tree?cid=${material.supplierId}&id=${material.productId}`,
-          "_blank"
-        );
-      }
-    };
-
-    // ── Request access to a material's emissions ────────────────
-    const handleRequestAccess = async (materialId: number) => {
-      const material = materials.find(m => m.id === materialId);
-      if (material) {
-        try {
-          await productApi.requestProductSharing(
-            material.supplierId,
-            company_pk,
-            material.productId
-          );
-          const updatedMaterials = materials.map(m => {
-            if (m.id === materialId) {
-              return {
-                ...m,
-                product_sharing_request_status: "Pending" as const,
-              };
-            }
-            return m;
-          });
-          setMaterials(updatedMaterials);
-        } catch (error) {
-          console.error("Error adding material:", error);
-        }
-      }
-    };
-
-    // ── Modal close helpers ─────────────────────────────────────
-    const closeModal = () => {
-      setIsModalOpen(false);
-      setAddMaterialError(null);
-      setCurrentStep(1);
-      setSelectedCompany(null);
-      setSelectedProduct(null);
-      setQuantity("1");
-      setIsEstimationMode(false);
-    };
-
-    // ── Delete modal helpers ────────────────────────────────────
-    function openDeleteModal(item: Material) {
-      setDeleteMaterial(item);
-      setIsDeleteModalOpen(true);
-    }
-    function closeDeleteModal() {
-      setDeleteMaterial(null);
-      setIsDeleteModalOpen(false);
-    }
-    async function confirmDelete() {
-      if (!deleteMaterial) return;
-      try {
-        await bomApi.deleteLineItem(company_pk, productId(), deleteMaterial.id);
-        // update list and notify parent
-        setMaterials(mats => mats.filter(m => m.id !== deleteMaterial.id));
-        onFieldChange();
-      } catch (e) {
-        console.error("Delete failed", e);
-      } finally {
-        closeDeleteModal();
-      }
-    }
-
-    // ── Handle estimation mode for reference company ────────────
-    const handleEstimationButton = async () => {
-      try {
-        const referenceCompany = await companyApi.getCompany("reference");
-
-        setIsEstimationMode(true);
-        setSelectedCompany(referenceCompany);
-        setCurrentStep(2);
-        setSearchProduct("");
-      } catch (error) {
-        console.error("Error fetching reference company:", error);
-        setIsEstimationMode(true);
-        setSelectedCompany({
-          id: "reference",
-          name: "Reference Database",
-          vat_number: "",
-          business_registration_number: "",
-        });
-        setCurrentStep(2);
-        setSearchProduct("");
-      }
-    };
-
     // ── Render ─────────────────────────────────────────────────
     return (
       <>
@@ -379,13 +134,23 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
                   <h3 className="font-medium">{material.productName}</h3>
                   <div className="flex space-x-2">
                     <button
-                      onClick={() => handleEdit(material.id)}
+                      onClick={() =>
+                        Helpers.handleEdit(
+                          materials,
+                          setEditingMaterial,
+                          setNewQuantity,
+                          setIsEditModalOpen,
+                          material.id
+                        )
+                      }
                       className="p-1 hover:bg-gray-100 rounded-full"
                     >
                       <Edit className="w-4 h-4 text-blue-500" />
                     </button>
                     <button
-                      onClick={() => openDeleteModal(material)}
+                      onClick={() =>
+                        Helpers.openDeleteModal(setDeleteMaterial, setIsDeleteModalOpen, material)
+                      }
                       className="p-1 hover:bg-gray-100 rounded-full"
                     >
                       <Trash className="w-4 h-4 text-red-500" />
@@ -407,7 +172,7 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
                         <button
                           onClick={e => {
                             e.stopPropagation();
-                            handleInfoClick(material.id);
+                            Helpers.handleInfoClick(materials, material.id);
                           }}
                           className="hover:bg-gray-100 rounded-full p-0.5"
                         >
@@ -431,7 +196,12 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
                       <button
                         onClick={e => {
                           e.stopPropagation();
-                          handleRequestAccess(material.id);
+                          Helpers.handleRequestAccess(
+                            materials,
+                            company_pk,
+                            setMaterials,
+                            material.id
+                          );
                         }}
                         className="text-xs bg-red hover:bg-red-800 text-white px-2 py-1 rounded"
                       >
@@ -472,7 +242,7 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
                         <button
                           onClick={e => {
                             e.stopPropagation();
-                            handleInfoClick(material.id);
+                            Helpers.handleInfoClick(materials, material.id);
                           }}
                           className="hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full p-0.5"
                         >
@@ -496,7 +266,12 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
                       <button
                         onClick={e => {
                           e.stopPropagation();
-                          handleRequestAccess(material.id);
+                          Helpers.handleRequestAccess(
+                            materials,
+                            company_pk,
+                            setMaterials,
+                            material.id
+                          );
                         }}
                         className="text-xs bg-red hover:bg-red-800 text-white px-2 py-1 rounded"
                       >
@@ -507,13 +282,23 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
                   <td className="p-2">
                     <div className="flex space-x-2">
                       <button
-                        onClick={() => handleEdit(material.id)}
+                        onClick={() =>
+                          Helpers.handleEdit(
+                            materials,
+                            setEditingMaterial,
+                            setNewQuantity,
+                            setIsEditModalOpen,
+                            material.id
+                          )
+                        }
                         className="p-1 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full"
                       >
                         <Edit className="w-4 h-4 text-blue-500" />
                       </button>
                       <button
-                        onClick={() => openDeleteModal(material)}
+                        onClick={() =>
+                          Helpers.openDeleteModal(setDeleteMaterial, setIsDeleteModalOpen, material)
+                        }
                         className="p-1 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full"
                       >
                         <Trash className="w-4 h-4 text-red-500" />
@@ -535,7 +320,21 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
 
         {/* Add Material button */}
         <div className="mt-6">
-          <Button onClick={handleAddMaterial} className="flex items-center gap-2" variant="primary">
+          <Button
+            onClick={() => {
+              Helpers.handleAddMaterial(
+                setIsModalOpen,
+                setCurrentStep,
+                setSelectedCompany,
+                setSelectedProduct,
+                setQuantity,
+                setSearchCompany,
+                setSearchProduct
+              );
+            }}
+            className="flex items-center gap-2"
+            variant="primary"
+          >
             <Plus className="w-4 h-4" /> Add a material
           </Button>
         </div>
@@ -552,7 +351,17 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
                       {currentStep === 1 ? "Step 1: Select a Company" : "Step 2: Select a Product"}
                     </h3>
                     <button
-                      onClick={closeModal}
+                      onClick={() => {
+                        Helpers.closeModal(
+                          setIsModalOpen,
+                          setAddMaterialError,
+                          setCurrentStep,
+                          setSelectedCompany,
+                          setSelectedProduct,
+                          setQuantity,
+                          setIsEstimationMode
+                        );
+                      }}
                       className="p-1 rounded-full hover:bg-gray-100 dark:hover:bg-gray-900 flex-shrink-0"
                     >
                       <X className="w-5 h-5" />
@@ -598,11 +407,25 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
                             companies.map(company => (
                               <button
                                 key={company.id}
-                                onClick={() => handleSelectCompany(company)}
+                                onClick={() =>
+                                  Helpers.handleSelectCompany(
+                                    setSelectedCompany,
+                                    setCurrentStep,
+                                    setSearchProduct,
+                                    setProducts,
+                                    company
+                                  )
+                                }
                                 onKeyDown={e => {
                                   if (e.key === "Enter" || e.key === " ") {
                                     e.preventDefault();
-                                    handleSelectCompany(company);
+                                    Helpers.handleSelectCompany(
+                                      setSelectedCompany,
+                                      setCurrentStep,
+                                      setSearchProduct,
+                                      setProducts,
+                                      company
+                                    );
                                   }
                                 }}
                                 className="w-full p-3 border-b hover:bg-gray-50 dark:hover:bg-gray-900 focus:bg-gray-50 dark:focus:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-inset cursor-pointer flex justify-between items-center text-left transition-colors"
@@ -628,7 +451,7 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
                           )}
                         </div>
                       </div>
-                      <Button onClick={handleEstimationButton} className="mt-4">
+                      <Button onClick={() => apiCalls.handleEstimationButton} className="mt-4">
                         Add by estimation
                       </Button>
                     </>
@@ -722,7 +545,20 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
                           Back
                         </Button>
                         <Button
-                          onClick={handleAddProduct}
+                          onClick={() => {
+                            apiCalls.handleAddProduct(
+                              setAddMaterialError,
+                              quantity,
+                              selectedProduct,
+                              selectedCompany,
+                              company_pk,
+                              productId,
+                              materials,
+                              setMaterials,
+                              setIsModalOpen,
+                              onFieldChange
+                            );
+                          }}
                           variant="primary"
                           disabled={!selectedProduct || parseInt(quantity) <= 0 || quantity === ""}
                         >
@@ -730,7 +566,21 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
                         </Button>
                       </>
                     ) : (
-                      <Button onClick={closeModal} variant="outline" className="ml-auto">
+                      <Button
+                        onClick={() => {
+                          Helpers.closeModal(
+                            setIsModalOpen,
+                            setAddMaterialError,
+                            setCurrentStep,
+                            setSelectedCompany,
+                            setSelectedProduct,
+                            setQuantity,
+                            setIsEstimationMode
+                          );
+                        }}
+                        variant="outline"
+                        className="ml-auto"
+                      >
                         Cancel
                       </Button>
                     )}
@@ -785,7 +635,7 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
                   </Button>
                   <Button
                     onClick={() =>
-                      handleUpdateQuantity(
+                      apiCalls.handleUpdateQuantity(
                         newQuantity,
                         editingMaterial,
                         company_pk,
@@ -812,7 +662,7 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
           open={isDeleteModalOpen}
           as="div"
           className="fixed inset-0 z-20 overflow-y-auto"
-          onClose={closeDeleteModal}
+          onClose={() => Helpers.closeDeleteModal(setDeleteMaterial, setIsDeleteModalOpen)}
         >
           <div className="min-h-screen px-4 text-center">
             {/* Static backdrop */}
@@ -836,11 +686,24 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
               </p>
 
               <div className="flex justify-end gap-2">
-                <Button onClick={closeDeleteModal} variant="outline">
+                <Button
+                  onClick={() => Helpers.closeDeleteModal(setDeleteMaterial, setIsDeleteModalOpen)}
+                  variant="outline"
+                >
                   Cancel
                 </Button>
                 <Button
-                  onClick={confirmDelete}
+                  onClick={() =>
+                    apiCalls.confirmDelete(
+                      deleteMaterial,
+                      company_pk,
+                      productId,
+                      setMaterials,
+                      onFieldChange,
+                      setDeleteMaterial,
+                      setIsDeleteModalOpen
+                    )
+                  }
                   variant="primary"
                   className="bg-red hover:bg-red-800 text-white"
                 >
