@@ -344,7 +344,7 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
                   {/* Header with title and close button */}
                   <div className="flex justify-between items-center mb-4">
                     <h3 className="text-lg font-semibold truncate pr-2">
-                      {currentStep === 1 ? "Step 1: Select a Company" : "Step 2: Select a Product"}
+                      {currentStep === 1 ? "Step 1: Select a Supplier" : "Step 2: Select a Product"}
                     </h3>
                     <button
                       onClick={() => {
