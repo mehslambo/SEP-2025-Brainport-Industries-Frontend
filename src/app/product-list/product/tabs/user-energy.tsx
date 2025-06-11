@@ -7,7 +7,7 @@ import { userEnergyEmissionApi, UserEnergyEmission } from "@/lib/api/userEnergyE
 import { EmissionReference, emissionReferenceApi } from "@/lib/api/emissionReferenceApi";
 import { bomApi, LineItem } from "@/lib/api/bomApi";
 import Button from "@/app/components/ui/Button";
-import { Plus, Trash, Edit, X, AlertCircle, ChevronDown } from "lucide-react";
+import { Info, Plus, Trash, Edit, X, AlertCircle, ChevronDown } from "lucide-react";
 import {
   Combobox,
   ComboboxButton,
@@ -18,6 +18,7 @@ import {
   DialogPanel,
   DialogTitle,
 } from "@headlessui/react";
+import { Tooltip } from "./components/ToolTip";
 import { LifecycleStage, lifecycleStages, OverrideFactor } from "@/lib/api";
 
 // ── UserEnergy Tab: Handles adding, viewing, editing, and deleting user energy emissions ──────────
@@ -572,7 +573,7 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                     htmlFor="reference"
                     className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
                   >
-                    Reference
+                    Reference Emission Factor
                   </label>
                   <div className="relative">
                     <Combobox
@@ -736,14 +737,14 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                 <div>
                   <div className="flex justify-between items-center mb-2">
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                      Overrides
+                      Override Reference Emissions
                     </label>
                     <button
                       type="button"
                       onClick={handleAddOverrideFactor}
                       className="text-sm text-red hover:text-red-800"
                     >
-                      + Add Factor
+                      + Add override
                     </button>
                   </div>
 
@@ -821,7 +822,24 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                       <div className="grid grid-cols-2 gap-3">
                         <div>
                           <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
-                            Biogenic CO₂ Emission
+                            Impact (biogenic) kg CO₂-eq
+                            <Tooltip
+                              content={
+                                <div className="text-sm text-gray-900 dark:text-white">
+                                  <div>
+                                    LCIA method: IPCC 2021 (incl. biogenic CO2)
+                                  </div>
+                                  <div>
+                                    Impact category: climate change: biogenic (incl. CO2)
+                                  </div>
+                                  <div>
+                                    Indicator: GWP100
+                                  </div>
+                                </div>
+                              }
+                            >
+                              <Info className="w-4 h-4 text-gray-400" />
+                            </Tooltip>
                           </label>
                           <input
                             type="number"
@@ -835,7 +853,24 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                         </div>
                         <div>
                           <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
-                            Non-Biogenic CO₂ Emission
+                            Impact (non-biogenic) kg CO₂-eq
+                            <Tooltip
+                              content={
+                                <div className="text-sm text-gray-900 dark:text-white">
+                                  <div>
+                                    LCIA method: IPCC 2021
+                                  </div>
+                                  <div>
+                                    Impact category: climate change: total (excl. biogenic CO2, incl. SLCFs)
+                                  </div>
+                                  <div>
+                                    Indicator: GWP100
+                                  </div>
+                                </div>
+                              }
+                            >
+                              <Info className="w-4 h-4 text-gray-400" />
+                            </Tooltip>
                           </label>
                           <input
                             type="number"
