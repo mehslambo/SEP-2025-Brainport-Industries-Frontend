@@ -346,7 +346,12 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
             emissions.map(emission => (
               <div key={emission.id} className="border rounded-lg p-4 mb-4 shadow-sm">
                 <div className="flex justify-between items-center mb-2">
-                  <h3 className="font-medium">Emission #{emission.id}</h3>
+                  <h3 className="font-medium">
+                    {emission.reference
+                      ? references.find(ref => ref.id === emission.reference)?.name ||
+                        emission.reference
+                      : "Free Input"}
+                  </h3>
                   <div className="flex space-x-2">
                     <button
                       onClick={() => handleOpenModal(emission)}
@@ -365,15 +370,6 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                 <div className="grid grid-cols-2 gap-2 text-sm">
                   <div className="text-gray-500">Energy Consumption:</div>
                   <div>{emission.energy_consumption} kWh</div>
-                  {emission.reference && (
-                    <>
-                      <div className="text-gray-500">Reference:</div>
-                      <div>
-                        {references.find(ref => ref.id === emission.reference)?.name ||
-                          emission.reference}
-                      </div>
-                    </>
-                  )}
                   {emission.override_factors && emission.override_factors.length > 0 && (
                     <>
                       <div className="text-gray-500">Override Factors:</div>
@@ -414,7 +410,6 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
           <table className="min-w-full text-sm">
             <thead>
               <tr className="text-left border-b">
-                <th className="p-2">ID</th>
                 <th className="p-2">Reference</th>
                 <th className="p-2">Energy Consumption (kWh)</th>
                 <th className="p-2">Overrides</th>
@@ -441,12 +436,11 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                     key={emission.id}
                     className="border-b hover:bg-gray-50 dark:hover:bg-gray-700"
                   >
-                    <td className="p-2">{emission.id}</td>
                     <td className="p-2">
                       {emission.reference
                         ? references.find(ref => ref.id === emission.reference)?.name ||
                           emission.reference
-                        : "—"}
+                        : "Free Input"}
                     </td>
                     <td className="p-2">{emission.energy_consumption}</td>
                     <td className="p-2">
@@ -826,15 +820,9 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                             <Tooltip
                               content={
                                 <div className="text-sm text-gray-900 dark:text-white">
-                                  <div>
-                                    LCIA method: IPCC 2021 (incl. biogenic CO2)
-                                  </div>
-                                  <div>
-                                    Impact category: climate change: biogenic (incl. CO2)
-                                  </div>
-                                  <div>
-                                    Indicator: GWP100
-                                  </div>
+                                  <div>LCIA method: IPCC 2021 (incl. biogenic CO2)</div>
+                                  <div>Impact category: climate change: biogenic (incl. CO2)</div>
+                                  <div>Indicator: GWP100</div>
                                 </div>
                               }
                             >
@@ -857,15 +845,12 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                             <Tooltip
                               content={
                                 <div className="text-sm text-gray-900 dark:text-white">
+                                  <div>LCIA method: IPCC 2021</div>
                                   <div>
-                                    LCIA method: IPCC 2021
+                                    Impact category: climate change: total (excl. biogenic CO2,
+                                    incl. SLCFs)
                                   </div>
-                                  <div>
-                                    Impact category: climate change: total (excl. biogenic CO2, incl. SLCFs)
-                                  </div>
-                                  <div>
-                                    Indicator: GWP100
-                                  </div>
+                                  <div>Indicator: GWP100</div>
                                 </div>
                               }
                             >

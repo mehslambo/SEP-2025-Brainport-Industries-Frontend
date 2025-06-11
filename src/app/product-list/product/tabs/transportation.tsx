@@ -426,7 +426,11 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
             emissions.map(emission => (
               <div key={emission.id} className="border rounded-lg p-4 mb-4 shadow-sm">
                 <div className="flex justify-between items-center mb-2">
-                  <h3 className="font-medium">Emission #{emission.id}</h3>
+                  <h3 className="font-medium">
+                    {emission.reference
+                      ? (emission.reference_details?.name ?? emission.reference)
+                      : "Free Input"}
+                  </h3>
                   <div className="flex space-x-2">
                     <button
                       onClick={() => handleOpenModal(emission)}
@@ -506,10 +510,9 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
           <table className="min-w-full text-sm">
             <thead>
               <tr className="text-left border-b">
-                <th className="p-2">ID</th>
+                <th className="p-2">Reference</th>
                 <th className="p-2">Distance (km)</th>
                 <th className="p-2">Weight (kg)</th>
-                <th className="p-2">Reference</th>
                 <th className="p-2">Emission Factor</th>
                 <th className="p-2">Total kg CO₂e</th>
                 <th className="p-2">Overrides</th>
@@ -536,12 +539,13 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
                     key={emission.id}
                     className="border-b hover:bg-gray-50 dark:hover:bg-gray-700"
                   >
-                    <td className="p-2">{emission.id}</td>
+                    <td className="p-2">
+                      {emission.reference
+                        ? (emission.reference_details?.name ?? emission.reference)
+                        : "Free Input"}
+                    </td>
                     <td className="p-2">{emission.distance}</td>
                     <td className="p-2">{emission.weight}</td>
-                    <td className="p-2">
-                      {emission.reference_details?.name ?? emission.reference}
-                    </td>
                     <td className="p-2">{sumBioAndNonBioEmissions(emission).toFixed(3)}</td>
                     <td className="p-2">
                       {(() => {
@@ -961,15 +965,9 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
                             <Tooltip
                               content={
                                 <div className="text-sm text-gray-900 dark:text-white">
-                                  <div>
-                                    LCIA method: IPCC 2021 (incl. biogenic CO2)
-                                  </div>
-                                  <div>
-                                    Impact category: climate change: biogenic (incl. CO2)
-                                  </div>
-                                  <div>
-                                    Indicator: GWP100
-                                  </div>
+                                  <div>LCIA method: IPCC 2021 (incl. biogenic CO2)</div>
+                                  <div>Impact category: climate change: biogenic (incl. CO2)</div>
+                                  <div>Indicator: GWP100</div>
                                 </div>
                               }
                             >
@@ -999,15 +997,12 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
                             <Tooltip
                               content={
                                 <div className="text-sm text-gray-900 dark:text-white">
+                                  <div>LCIA method: IPCC 2021</div>
                                   <div>
-                                    LCIA method: IPCC 2021
+                                    Impact category: climate change: total (excl. biogenic CO2,
+                                    incl. SLCFs)
                                   </div>
-                                  <div>
-                                    Impact category: climate change: total (excl. biogenic CO2, incl. SLCFs)
-                                  </div>
-                                  <div>
-                                    Indicator: GWP100
-                                  </div>
+                                  <div>Indicator: GWP100</div>
                                 </div>
                               }
                             >
