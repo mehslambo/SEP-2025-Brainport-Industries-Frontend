@@ -394,13 +394,23 @@ html.dark .support-email-text {
   overflow: hidden;
 }
 
-/* styles/globals.css — or whatever global CSS file you import in _app.tsx */
-@layer utilities {
-  @keyframes hue {
-    0%   { filter: hue-rotate(0deg);   }
-    100% { filter: hue-rotate(360deg); }
-  }
+/* ...existing code... */
 
-  .animate-hue      { animation: hue 1s linear infinite; }
-  .animate-hue-fast { animation: hue 300ms linear 1;     }
+@keyframes hue-rotate {
+  from {
+    filter: hue-rotate(0deg);
+  }
+  to {
+    filter: hue-rotate(360deg);
+  }
 }
+
+.animate-hue {
+  animation: hue-rotate 10s linear infinite;
+}
+
+.animate-hue-fast {
+  animation: hue-rotate 5s linear infinite;
+}
+
+

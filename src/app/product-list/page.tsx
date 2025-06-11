@@ -383,24 +383,24 @@ export default function ProductListPage() {
                           <Button
                             variant="outline"
                             size="sm"
-                            className="flex items-center gap-1 text-xs hover:animate-hue active:animate-hue-fast"
+                            className="flex items-center gap-1 text-xs"
                             onClick={e => handleExportClick(product, e)}
                           >
                             <FileDown className="w-3 h-3" />
-                            Export
+                            <span>Export</span>
                           </Button>
 
                           {/* Ask AI */}
                           <Button
                             variant="outline"
                             size="sm"
-                            className="flex items-center gap-1 text-xs hover:animate-hue active:animate-hue-fast"
+                            className="group flex items-center gap-1 text-xs hover:bg-gradient-to-r from-purple-500 to-blue-500 hover:text-white"
                             onClick={e => {
                               e.stopPropagation();
                               handleAIButtonClick(product.id);
                             }}
                           >
-                            <Sparkles className="w-3 h-3 text-purple-500" />
+                            <Sparkles className="w-3 h-3 text-purple-500 group-hover:text-white" />
                             Ask AI
                           </Button>
 
@@ -491,28 +491,34 @@ export default function ProductListPage() {
                     </p>
                   </div>
                   <div className="flex justify-end gap-2 mt-3">
+                    {/* Export */}
                     <Button
                       variant="outline"
                       size="sm"
-                      className="flex items-center gap-1 text-xs"
+                      /* group = lets icons & label inherit the hover state if you want */
+                      className="group flex items-center gap-1 text-xs transition-colors
+                      motion-safe:hover:animate-hue
+                      motion-safe:active:animate-hue-fast"
                       onClick={e => handleExportClick(product, e)}
                     >
                       <FileDown className="w-3 h-3" />
-                      Export
+                      <span>Export</span>
                     </Button>
 
-                    {/* AI advice per-row (mobile) */}
+                    {/* Ask AI */}
                     <Button
                       variant="outline"
                       size="sm"
-                      className="flex items-center gap-1 text-xs"
+                      className="group flex items-center gap-1 text-xs transition-colors
+                      motion-safe:hover:animate-hue
+                      motion-safe:active:animate-hue-fast"
                       onClick={e => {
                         e.stopPropagation();
                         handleAIButtonClick(product.id);
                       }}
                     >
-                      <Sparkles className="w-4 h-4 text-purple-500" />
-                      Ask AI
+                      <Sparkles className="w-3 h-3 text-purple-500" />
+                      <span>Ask&nbsp;AI</span>
                     </Button>
 
                     <button
