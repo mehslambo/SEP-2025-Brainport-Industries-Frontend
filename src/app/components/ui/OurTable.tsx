@@ -35,7 +35,7 @@ export function OurTable<T>({ title, description, caption, cardTitle, items, col
       {paginatedItems.length > 0 ? (
         <>
           {/* Desktop Table */}
-          <div className="hidden md:block">
+          <div className="hidden md:block overflow-x-auto">
             <table className="min-w-full">
               <caption className="sr-only">{caption}</caption>
               <thead className="border-b font-bold text-md">
@@ -43,7 +43,7 @@ export function OurTable<T>({ title, description, caption, cardTitle, items, col
                   {columns.map(({ key, label }, idx) => {
                     const alignmentClass = key === "actions" ? "text-right" : "text-left";
                     return (
-                      <th key={idx} className={`py-2 px-6 ${alignmentClass}`}>
+                      <th key={idx} className={`p-2 ${alignmentClass}`}>
                         {label}
                       </th>
                     );
@@ -60,7 +60,7 @@ export function OurTable<T>({ title, description, caption, cardTitle, items, col
                       return (
                         <td
                           key={colIndex}
-                          className={`py-2 px-6 ${alignmentClass}`}
+                          className={`p-2 ${alignmentClass}`}
                         >
                           {render ? render(value, item) : String(value ?? "")}
                         </td>

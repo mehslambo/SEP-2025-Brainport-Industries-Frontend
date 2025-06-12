@@ -22,6 +22,8 @@ import { Mode } from "../../enums";
 import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
 import * as apiCalls from "./api-calls";
 import * as Helpers from "./helpers";
+import { Column, OurTable } from "@/app/components/ui/OurTable";
+import { TableRow } from "@/app/components/ui/tableRow";
 
 // ── Material type for table rows ───────────────────────────────
 export type Material = {
@@ -116,6 +118,117 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
       return "";
     };
 
+    // ── Define columns of table. ─────────────────────────────────
+    const columns: Column<Material>[] = [
+      { 
+        key: "productName", 
+        label: "Product Name"
+      },
+      { 
+        key: "manufacturerName", 
+        label: "Manufacturer"
+      },
+      { 
+        key: "supplierName", 
+        label: "Supplier"
+      },
+      { 
+        key: "quantity", 
+        label: "Quantity",
+        render: (_value, material) => (
+          material.quantity + " " + material.reference_impact_unit
+        ),
+      },
+      {
+        key: "product_sharing_request_status",
+        label: "Total Emission",
+        render: (status, material) => {
+          switch (status) {
+            case "Accepted":
+              return (
+                <span className="flex items-center gap-1">
+                  {material.emission_total} kg
+                  <button
+                    onClick={e => {
+                      e.stopPropagation();
+                      Helpers.handleInfoClick(materials, material.id);
+                    }}
+                    className="hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full p-0.5 hover:cursor-pointer"
+                  >
+                    <Info className="w-4 h-4 text-gray-400" />
+                  </button>
+                </span>
+              );
+            case "Pending":
+              return (
+                <span className="flex items-center gap-1">
+                  <Clock className="w-4 h-4 text-yellow-500" />
+                  Pending
+                </span>
+              );
+            case "Rejected":
+              return (
+                <span className="flex items-center gap-1">
+                  <EyeOff className="w-4 h-4 text-red-500" />
+                  Access denied
+                </span>
+              );
+            case "Not requested":
+              return (
+                <button
+                  onClick={e => {
+                    e.stopPropagation();
+                    Helpers.handleRequestAccess(
+                      materials,
+                      company_pk,
+                      setMaterials,
+                      material.id
+                    );
+                  }}
+                  className="text-xs bg-red hover:bg-red-800 text-white px-2 py-1 rounded hover:cursor-pointer"
+                >
+                  Request access
+                </button>
+              );
+          }
+        }
+      },
+      {
+        key: "actions",
+        label: "Actions",
+        render: (_value, material) => (
+          <div className="flex items-center justify-end gap-2">
+            <Button
+              size="sm"
+              className="flex items-center gap-1 text-xs !bg-blue-500 !border-blue-500 !text-white hover:cursor-pointer"
+              onClick={e => {
+                e.stopPropagation();
+                Helpers.handleEdit(
+                  materials,
+                  setEditingMaterial,
+                  setNewQuantity,
+                  setIsEditModalOpen,
+                  material.id
+                )
+              }}
+            >
+              <Edit className="w-4 h-4 text-white" />
+            </Button>
+            <Button
+              size="sm"
+              className="flex items-center gap-1 text-xs !bg-red-500 !border-red-500 !text-white hover:cursor-pointer"
+              onClick={e => {
+                e.stopPropagation();
+                Helpers.openDeleteModal(setDeleteMaterial, setIsDeleteModalOpen, material)
+              }}
+            >
+              <Trash className="w-4 h-4 text-white" />
+            </Button>
+          </div>
+        ),
+      },
+    ];
+
     // ── Render ─────────────────────────────────────────────────
     return (
       <>
@@ -124,200 +237,18 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
           <p className="mb-4">Add product parts to the bill of materials.</p>
         </div>
 
-        {/* Mobile view (card layout) */}
-        <div className="md:hidden">
-          {materials.length === 0 ? (
-            <div className="text-center text-gray-500 py-4">No materials added yet.</div>
-          ) : (
-            materials.map((material, idx) => (
-              <div key={idx} className="border rounded-lg p-4 mb-4 shadow-sm">
-                <div className="flex justify-between items-center mb-2">
-                  <h3 className="font-medium">{material.productName}</h3>
-                  <div className="flex space-x-2">
-                    <button
-                      onClick={() =>
-                        Helpers.handleEdit(
-                          materials,
-                          setEditingMaterial,
-                          setNewQuantity,
-                          setIsEditModalOpen,
-                          material.id
-                        )
-                      }
-                      className="p-1 hover:bg-gray-100 rounded-full"
-                    >
-                      <Edit className="w-4 h-4 text-blue-500" />
-                    </button>
-                    <button
-                      onClick={() =>
-                        Helpers.openDeleteModal(setDeleteMaterial, setIsDeleteModalOpen, material)
-                      }
-                      className="p-1 hover:bg-gray-100 rounded-full"
-                    >
-                      <Trash className="w-4 h-4 text-red-500" />
-                    </button>
-                  </div>
-                </div>
-                <div className="grid grid-cols-2 gap-2 text-sm">
-                  <div className="text-gray-500">Manufacturer:</div>
-                  <div>{material.manufacturerName}</div>
-                  <div className="text-gray-500">Supplier:</div>
-                  <div>{material.supplierName}</div>
-                  <div className="text-gray-500">Quantity:</div>
-                  <div>{`${material.quantity} ${material.reference_impact_unit}`}</div>
-                  <div className="text-gray-500">Emission:</div>
-                  <div className="flex items-center gap-1">
-                    {material.product_sharing_request_status === "Accepted" && (
-                      <>
-                        {material.emission_total} kg
-                        <button
-                          onClick={e => {
-                            e.stopPropagation();
-                            Helpers.handleInfoClick(materials, material.id);
-                          }}
-                          className="hover:bg-gray-100 rounded-full p-0.5"
-                        >
-                          <Info className="w-4 h-4 text-gray-400" />
-                        </button>
-                      </>
-                    )}
-                    {material.product_sharing_request_status === "Pending" && (
-                      <>
-                        <Clock className="w-4 h-4 text-yellow-500" />
-                        <span className="text-xs">Pending</span>
-                      </>
-                    )}
-                    {material.product_sharing_request_status === "Rejected" && (
-                      <>
-                        <EyeOff className="w-4 h-4 text-red-500"></EyeOff>
-                        <span className="text-xs">Access denied</span>
-                      </>
-                    )}
-                    {material.product_sharing_request_status === "Not requested" && (
-                      <button
-                        onClick={e => {
-                          e.stopPropagation();
-                          Helpers.handleRequestAccess(
-                            materials,
-                            company_pk,
-                            setMaterials,
-                            material.id
-                          );
-                        }}
-                        className="text-xs bg-red hover:bg-red-800 text-white px-2 py-1 rounded"
-                      >
-                        Request access
-                      </button>
-                    )}
-                  </div>
-                </div>
-              </div>
-            ))
-          )}
-        </div>
-
-        {/* Desktop view (table layout) */}
-        <div className="hidden md:block overflow-x-auto">
-          <table className="min-w-full text-sm">
-            <thead>
-              <tr className="text-left border-b">
-                <th className="p-2">Product Name</th>
-                <th className="p-2">Manufacturer</th>
-                <th className="p-2">Supplier</th>
-                <th className="p-2">Quantity</th>
-                <th className="p-2">Total Emission</th>
-                <th className="p-2">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {materials.map((material, idx) => (
-                <tr key={idx} className="border-b hover:bg-gray-50 dark:hover:bg-gray-700">
-                  <td className="p-2">{material.productName}</td>
-                  <td className="p-2">{material.manufacturerName}</td>
-                  <td className="p-2">{material.supplierName}</td>
-                  <td className="p-2">{`${material.quantity} ${material.reference_impact_unit}`}</td>
-                  <td className="p-2 flex items-center gap-1">
-                    {material.product_sharing_request_status === "Accepted" && (
-                      <>
-                        {material.emission_total} kg
-                        <button
-                          onClick={e => {
-                            e.stopPropagation();
-                            Helpers.handleInfoClick(materials, material.id);
-                          }}
-                          className="hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full p-0.5"
-                        >
-                          <Info className="w-4 h-4 text-gray-400" />
-                        </button>
-                      </>
-                    )}
-                    {material.product_sharing_request_status === "Pending" && (
-                      <>
-                        <Clock className="w-4 h-4 text-yellow-500" />
-                        <span>Pending</span>
-                      </>
-                    )}
-                    {material.product_sharing_request_status === "Rejected" && (
-                      <>
-                        <EyeOff className="w-4 h-4 text-red-500" />
-                        <span>Access denied</span>
-                      </>
-                    )}
-                    {material.product_sharing_request_status === "Not requested" && (
-                      <button
-                        onClick={e => {
-                          e.stopPropagation();
-                          Helpers.handleRequestAccess(
-                            materials,
-                            company_pk,
-                            setMaterials,
-                            material.id
-                          );
-                        }}
-                        className="text-xs bg-red hover:bg-red-800 text-white px-2 py-1 rounded"
-                      >
-                        Request access
-                      </button>
-                    )}
-                  </td>
-                  <td className="p-2">
-                    <div className="flex space-x-2">
-                      <button
-                        onClick={() =>
-                          Helpers.handleEdit(
-                            materials,
-                            setEditingMaterial,
-                            setNewQuantity,
-                            setIsEditModalOpen,
-                            material.id
-                          )
-                        }
-                        className="p-1 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full"
-                      >
-                        <Edit className="w-4 h-4 text-blue-500" />
-                      </button>
-                      <button
-                        onClick={() =>
-                          Helpers.openDeleteModal(setDeleteMaterial, setIsDeleteModalOpen, material)
-                        }
-                        className="p-1 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full"
-                      >
-                        <Trash className="w-4 h-4 text-red-500" />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-              {materials.length === 0 && (
-                <tr>
-                  <td colSpan={6} className="text-center text-gray-500 py-4">
-                    No materials added yet.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
+        {/* ── BOM Table ───────────────────────────────────────── */}
+        {isLoading ? (
+          <div className="text-center py-6">Data loading...</div>
+        ) : materials.length === 0 ? (
+          <div className="text-center py-6">No production energy emissions yet.</div>
+        ) : (
+          <OurTable
+            caption="A table displaying the users of this company."
+            items={materials}
+            columns={columns}
+          />
+        )}
 
         {/* Add Material button */}
         <div className="mt-6">
