@@ -386,21 +386,29 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
         key: "actions",
         label: "Actions",
         render: (_value, emission) => (
-          <div className="flex justify-end items-center gap-4">
-            <button
-              onClick={() => handleOpenModal(emission)}
-              className="p-1 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full"
-              aria-label="Edit emission"
+          <div className="flex items-center justify-end gap-2">
+            <Button
+              size="sm"
+              className="flex items-center gap-1 text-xs !bg-blue-500 !border-blue-500 !text-white hover:cursor-pointer"
+              onClick={e => {
+                e.stopPropagation();
+                handleOpenModal(emission);
+              }}
             >
-              <Edit className="w-4 h-4 text-blue-500" />
-            </button>
-            <button
-              onClick={() => handleConfirmDelete(emission.id)}
-              className="p-1 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full"
-              aria-label="Delete emission"
+              <Edit className="w-4 h-4 text-white" />
+            </Button>
+
+            {/* Delete */}
+            <Button
+              size="sm"
+              className="flex items-center gap-1 text-xs !bg-red-500 !border-red-500 !text-white hover:cursor-pointer"
+              onClick={e => {
+                e.stopPropagation();
+                handleConfirmDelete(emission.id);
+              }}
             >
-              <Trash className="w-4 h-4 text-red-500" />
-            </button>
+              <Trash className="w-4 h-4 text-white" />
+            </Button>
           </div>
         ),
       },

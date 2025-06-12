@@ -43,7 +43,7 @@ export function OurTable<T>({ title, description, caption, cardTitle, items, col
                 {columns.map(({ key, label }, idx) => {
                   const alignmentClass = key === "actions" ? "text-right" : "text-left";
                   return (
-                    <td key={idx} className={`py-3 px-6 ${alignmentClass} whitespace-nowrap`}>
+                    <td key={idx} className={`py-2 px-6 ${alignmentClass} whitespace-nowrap`}>
                       {label}
                     </td>
                   );
@@ -60,7 +60,7 @@ export function OurTable<T>({ title, description, caption, cardTitle, items, col
                     return (
                       <td
                         key={colIndex}
-                        className={`py-3 px-6 ${alignmentClass} whitespace-nowrap min-w-0 w-[1%]`}
+                        className={`py-2 px-6 ${alignmentClass} whitespace-nowrap min-w-0 w-[1%]`}
                       >
                         {render ? render(value, item) : String(value ?? "")}
                       </td>
