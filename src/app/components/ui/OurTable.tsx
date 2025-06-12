@@ -8,18 +8,19 @@ import { TableRow } from "./tableRow";
 export interface Column<T> {
   key: keyof T | "actions"; // Falls back to the "actions" when no key is entered.
   label: string; // Actual header label to be displayed
-  render?: (value: unknown, row: T) => React.ReactNode; // Allows modifications to the rendering of the value.
+  render?: (value: unknown, row: T) => ReactNode; // Allows modifications to the rendering of the value.
 }
 
 interface OurTableProps<T> {
   title?: string;
   description?: string;
   caption: string;
+  cardTitle?: string;
   items: T[];
   columns: Column<T>[];
 }
 
-export function OurTable<T>({ title, description, caption, items, columns }: OurTableProps<T>) {
+export function OurTable<T>({ title, description, caption, cardTitle, items, columns }: OurTableProps<T>) {
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
 
@@ -88,8 +89,8 @@ export function OurTable<T>({ title, description, caption, items, columns }: Our
               return (
                 <MobileTableCard
                   key={rowIndex}
-                  title={fields[0].value?.toString() || `Item #${startIndex + rowIndex + 1}`}
-                  fields={fields.slice(1)}
+                  title={cardTitle ? cardTitle + (rowIndex + 1) : fields[0].value}
+                  fields={cardTitle ? fields : fields.slice(1)}
                   actions={columns.find(col => col.key === "actions")?.render?.(undefined, item)}
                 />
               );

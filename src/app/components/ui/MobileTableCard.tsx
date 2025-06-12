@@ -1,7 +1,7 @@
 import { ReactNode, useState } from "react";
 
 type MobileTableCardProps = {
-  title: string;
+  title: ReactNode;
   fields: { label: string; value: ReactNode }[];
   onClick?: () => void;
   actions?: ReactNode;
