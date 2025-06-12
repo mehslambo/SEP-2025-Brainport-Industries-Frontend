@@ -1,5 +1,4 @@
 import React, { ReactNode, useState } from "react";
-import AccessibleTable from "./AccessibleTable";
 import Button from "./Button";
 import { MobileTableCard } from "./MobileTableCard";
 import { TableRow } from "./tableRow";
@@ -29,46 +28,49 @@ export function OurTable<T>({ title, description, caption, cardTitle, items, col
   const totalPages = Math.ceil(items.length / itemsPerPage);
 
   return (
-    <div className="w-full">
+    <div className="min-w-full">
       {title && <h2 className="text-xl font-semibold">{title}</h2>}
       {description && <h3 className="text-md mb-4 dark:text-gray-400"> {description} </h3>}
 
       {paginatedItems.length > 0 ? (
         <>
           {/* Desktop Table */}
-          <AccessibleTable caption={caption} className="hidden md:block w-full">
-            <thead className="border-b font-bold text-l">
-              <tr>
-                {columns.map(({ key, label }, idx) => {
-                  const alignmentClass = key === "actions" ? "text-right" : "text-left";
-                  return (
-                    <td key={idx} className={`py-2 px-6 ${alignmentClass} whitespace-nowrap`}>
-                      {label}
-                    </td>
-                  );
-                })}
-              </tr>
-            </thead>
-            <tbody className="text-sm">
-              {paginatedItems.map((item, rowIndex) => (
-                <TableRow key={rowIndex}>
-                  {columns.map(({ key, render }, colIndex) => {
-                    const value = key === "actions" ? undefined : item[key as keyof T];
+          <div className="hidden md:block">
+            <table className="min-w-full">
+              <caption className="sr-only">{caption}</caption>
+              <thead className="border-b font-bold text-md">
+                <tr>
+                  {columns.map(({ key, label }, idx) => {
                     const alignmentClass = key === "actions" ? "text-right" : "text-left";
-
                     return (
-                      <td
-                        key={colIndex}
-                        className={`py-2 px-6 ${alignmentClass} whitespace-nowrap min-w-0 w-[1%]`}
-                      >
-                        {render ? render(value, item) : String(value ?? "")}
-                      </td>
+                      <th key={idx} className={`py-2 px-6 ${alignmentClass}`}>
+                        {label}
+                      </th>
                     );
                   })}
-                </TableRow>
-              ))}
-            </tbody>
-          </AccessibleTable>
+                </tr>
+              </thead>
+              <tbody className="text-sm">
+                {paginatedItems.map((item, rowIndex) => (
+                  <TableRow key={rowIndex}>
+                    {columns.map(({ key, render }, colIndex) => {
+                      const value = key === "actions" ? undefined : item[key as keyof T];
+                      const alignmentClass = key === "actions" ? "text-right" : "text-left";
+
+                      return (
+                        <td
+                          key={colIndex}
+                          className={`py-2 px-6 ${alignmentClass}`}
+                        >
+                          {render ? render(value, item) : String(value ?? "")}
+                        </td>
+                      );
+                    })}
+                  </TableRow>
+                ))}
+              </tbody>
+            </table>
+          </div>
 
           {/* Mobile Cards */}
           <div className="md:hidden space-y-2">
