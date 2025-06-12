@@ -215,10 +215,10 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
         {isLoading ? (
           <div className="text-center py-6">Data loading...</div>
         ) : emissions.length === 0 ? (
-          <div className="text-center py-6">No production energy emissions yet.</div>
+          <div className="text-center py-6">No user energy emissions yet.</div>
         ) : (
           <OurTable
-            caption="A table displaying the users of this company."
+            caption="A table displaying the user energy emissions of this product."
             cardTitle="Emission #"
             items={emissions}
             columns={columns}

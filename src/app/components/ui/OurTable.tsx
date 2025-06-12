@@ -4,8 +4,8 @@ import { MobileTableCard } from "./MobileTableCard";
 import { TableRow } from "./tableRow";
 
 export interface Column<T> {
-  key: keyof T | "actions"; // Falls back to the "actions" when no key is entered.
-  label: string; // Actual header label to be displayed
+  key: keyof T | string; // "actions" is a special value for buttons.
+  label: string; 
   render?: (value: unknown, row: T) => ReactNode; // Allows modifications to the rendering of the value.
 }
 
@@ -26,6 +26,10 @@ export function OurTable<T>({ title, description, caption, cardTitle, items, col
   const endIndex = startIndex + itemsPerPage;
   const paginatedItems = items.slice(startIndex, endIndex);
   const totalPages = Math.ceil(items.length / itemsPerPage);
+
+  function isKnownKey<T>(item: T, key: string): key is Extract<keyof T, string> {
+    return Object.prototype.hasOwnProperty.call(item, key);
+  }
 
   return (
     <div className="min-w-full">
@@ -54,7 +58,12 @@ export function OurTable<T>({ title, description, caption, cardTitle, items, col
                 {paginatedItems.map((item, rowIndex) => (
                   <TableRow key={rowIndex}>
                     {columns.map(({ key, render }, colIndex) => {
-                      const value = key === "actions" ? undefined : item[key as keyof T];
+                      let value: unknown = undefined;
+
+                      if (key !== "actions" && typeof key === "string" && isKnownKey(item, key)) {
+                        value = item[key];
+                      }
+
                       const alignmentClass = key === "actions" ? "text-right" : "text-left";
 
                       return (
@@ -78,7 +87,12 @@ export function OurTable<T>({ title, description, caption, cardTitle, items, col
               const fields = columns
                 .filter(col => col.key !== "actions")
                 .map(col => {
-                  const rawValue = item[col.key as keyof T];
+                  let rawValue: unknown = undefined;
+
+                  if (typeof col.key === "string" && isKnownKey(item, col.key)) {
+                    rawValue = item[col.key];
+                  }
+
                   const rendered = col.render ? col.render(rawValue, item) : rawValue;
 
                   return {

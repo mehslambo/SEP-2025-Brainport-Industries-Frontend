@@ -428,7 +428,7 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
           <div className="text-center py-6">No production energy emissions yet.</div>
         ) : (
           <OurTable
-            caption="A table displaying the users of this company."
+            caption="A table displaying the production energy emissions of this product."
             cardTitle="Emission #"
             items={emissions}
             columns={columns}

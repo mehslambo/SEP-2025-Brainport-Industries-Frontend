@@ -24,6 +24,7 @@ import {
 } from "@headlessui/react";
 import { Tooltip } from "./components/ToolTip";
 import { useRouter } from "next/navigation";
+import { Column, OurTable } from "@/app/components/ui/OurTable";
 
 const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
   ({ productId: productIdString, onFieldChange }, ref) => {
@@ -408,6 +409,111 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
           isNaN(Number(f.co_2_emission_factor_non_biogenic))
       );
 
+    // Define columns of table. 
+    const columns: Column<TransportEmission>[] = [
+      { 
+        key: "reference", 
+        label: "Reference",
+        render: (_value, emission) => (
+          emission.reference
+            ? references.find(ref => ref.id === emission.reference)?.name ||
+              emission.reference
+            : "—"
+        ),
+      },
+      { 
+        key: "distance", label: "Distance", 
+        render: (distance) => (
+          distance + " km"
+        ), 
+      },
+      { 
+        key: "weight", label: "Weight", 
+        render: (weight) => (
+          weight + " kg"
+        ), 
+      },
+      {
+        key: "custom emission factor",
+        label: "Emission Factor",
+        render: (_, emission) => (
+          sumBioAndNonBioEmissions(emission).toFixed(3)
+        )
+      },
+      {
+        key: "total co2",
+        label: "Total Transport Emission",
+        render: (_: unknown, emission: TransportEmission) => {
+          const total = computeTotalEmissions(emission);
+          return Number.isFinite(total) ? total.toFixed(3) + " kg CO₂e" : "—";
+        }
+      },
+      { 
+        key: "override_factors", 
+        label: "Overrides", 
+        render: (_value, emission) => (
+          emission.override_factors && emission.override_factors.length > 0 ? (
+            <button
+              onClick={() => setShowOverridesForEmission(emission)}
+              className="underline hover:cursor-pointer"
+            >
+              View override{emission.override_factors.length !== 1 ? "s" : ""} (
+              {emission.override_factors.length})
+            </button>
+          ) : (
+            "-"
+          )
+        ),
+      },
+      { 
+        key: "line_items", 
+        label: "BOM items",
+        render: (_value, emission) => (
+          emission.line_items && emission.line_items.length > 0 ? (
+            <button
+              onClick={e => {
+                e.stopPropagation();
+                setShowBomItemsForEmission(emission);
+              }}
+              className="underline hover:cursor-pointer"
+            >
+              View item{emission.line_items.length !== 1 ? "s" : ""} ({emission.line_items.length})
+            </button>
+          ) : (
+            "-"
+          )
+        ),
+      },
+      {
+        key: "actions",
+        label: "Actions",
+        render: (_value, emission) => (
+          <div className="flex items-center justify-end gap-2">
+            <Button
+              size="sm"
+              className="flex items-center gap-1 text-xs !bg-blue-500 !border-blue-500 !text-white hover:cursor-pointer"
+              onClick={e => {
+                e.stopPropagation();
+                handleOpenModal(emission);
+              }}
+            >
+              <Edit className="w-4 h-4 text-white" />
+            </Button>
+            <Button
+              size="sm"
+              className="flex items-center gap-1 text-xs !bg-red-500 !border-red-500 !text-white hover:cursor-pointer"
+              onClick={e => {
+                e.stopPropagation();
+                handleConfirmDelete(emission.id);
+              }}
+            >
+              <Trash className="w-4 h-4 text-white" />
+            </Button>
+          </div>
+        ),
+      },
+    ];
+
     return (
       <>
         {/* Header */}
@@ -416,194 +522,19 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
           <p className="mb-4">Add or manage transportation emissions.</p>
         </div>
 
-        {/* Mobile View */}
-        <div className="md:hidden">
-          {isLoading ? (
-            <div className="text-center py-4">Loading…</div>
-          ) : emissions.length === 0 ? (
-            <div className="text-center text-gray-500 py-4">No transport emissions added yet.</div>
-          ) : (
-            emissions.map(emission => (
-              <div key={emission.id} className="border rounded-lg p-4 mb-4 shadow-sm">
-                <div className="flex justify-between items-center mb-2">
-                  <h3 className="font-medium">
-                    {emission.reference
-                      ? (emission.reference_details?.name ?? emission.reference)
-                      : "Free Input"}
-                  </h3>
-                  <div className="flex space-x-2">
-                    <button
-                      onClick={() => handleOpenModal(emission)}
-                      className="p-1 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full"
-                      aria-label="Edit emission"
-                    >
-                      <Edit className="w-4 h-4 text-blue-500" />
-                    </button>
-                    <button
-                      onClick={() => handleConfirmDelete(emission.id)}
-                      className="p-1 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full"
-                      aria-label="Delete emission"
-                    >
-                      <Trash className="w-4 h-4 text-red-500" />
-                    </button>
-                  </div>
-                </div>
-                <div className="grid grid-cols-2 gap-2 text-sm">
-                  <div className="text-gray-500">Distance:</div>
-                  <div>{emission.distance} km</div>
-
-                  <div className="text-gray-500">Weight:</div>
-                  <div>{emission.weight} kg</div>
-
-                  <div className="text-gray-500">Reference:</div>
-                  <div>{emission.reference_details?.name ?? emission.reference}</div>
-
-                  <div className="text-gray-500">Emission Factor:</div>
-                  <div>{sumBioAndNonBioEmissions(emission).toFixed(3)}</div>
-
-                  <div className="text-gray-500">Total kg CO₂e:</div>
-                  <div>
-                    {(() => {
-                      const total = computeTotalEmissions(emission);
-                      return Number.isFinite(total) ? total.toFixed(3) : "—";
-                    })()}
-                  </div>
-
-                  {emission.override_factors && emission.override_factors.length > 0 ? (
-                    <>
-                      <div className="text-gray-500">Overrides:</div>
-                      <div>
-                        <button
-                          onClick={() => setShowOverridesForEmission(emission)}
-                          className="underline"
-                        >
-                          View ({emission.override_factors.length})
-                        </button>
-                      </div>
-                    </>
-                  ) : null}
-
-                  {emission.line_items && emission.line_items.length > 0 ? (
-                    <>
-                      <div className="text-gray-500">BOM Items:</div>
-                      <div>
-                        <button
-                          onClick={e => {
-                            e.stopPropagation();
-                            setShowBomItemsForEmission(emission);
-                          }}
-                          className="underline"
-                        >
-                          View ({emission.line_items.length})
-                        </button>
-                      </div>
-                    </>
-                  ) : null}
-                </div>
-              </div>
-            ))
-          )}
-        </div>
-
-        {/* Desktop View */}
-        <div className="hidden md:block overflow-x-auto">
-          <table className="min-w-full text-sm">
-            <thead>
-              <tr className="text-left border-b">
-                <th className="p-2">Reference</th>
-                <th className="p-2">Distance (km)</th>
-                <th className="p-2">Weight (kg)</th>
-                <th className="p-2">Emission Factor</th>
-                <th className="p-2">Total kg CO₂e</th>
-                <th className="p-2">Overrides</th>
-                <th className="p-2">BOM Items</th>
-                <th className="p-2">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {isLoading ? (
-                <tr>
-                  <td colSpan={9} className="text-center py-4 text-gray-500">
-                    Loading…
-                  </td>
-                </tr>
-              ) : emissions.length === 0 ? (
-                <tr>
-                  <td colSpan={9} className="text-center py-4 text-gray-500">
-                    No transport emissions added yet.
-                  </td>
-                </tr>
-              ) : (
-                emissions.map(emission => (
-                  <tr
-                    key={emission.id}
-                    className="border-b hover:bg-gray-50 dark:hover:bg-gray-700"
-                  >
-                    <td className="p-2">
-                      {emission.reference
-                        ? (emission.reference_details?.name ?? emission.reference)
-                        : "Free Input"}
-                    </td>
-                    <td className="p-2">{emission.distance}</td>
-                    <td className="p-2">{emission.weight}</td>
-                    <td className="p-2">{sumBioAndNonBioEmissions(emission).toFixed(3)}</td>
-                    <td className="p-2">
-                      {(() => {
-                        const total = computeTotalEmissions(emission);
-                        return Number.isFinite(total) ? total.toFixed(3) : "—";
-                      })()}
-                    </td>
-                    <td className="p-2">
-                      {emission.override_factors && emission.override_factors.length > 0 ? (
-                        <button
-                          onClick={() => setShowOverridesForEmission(emission)}
-                          className="underline hover:underline text-sm"
-                        >
-                          View ({emission.override_factors.length})
-                        </button>
-                      ) : (
-                        "—"
-                      )}
-                    </td>
-                    <td className="p-2">
-                      {emission.line_items && emission.line_items.length > 0 ? (
-                        <button
-                          onClick={e => {
-                            e.stopPropagation();
-                            setShowBomItemsForEmission(emission);
-                          }}
-                          className="underline hover:underline text-sm"
-                        >
-                          View ({emission.line_items.length})
-                        </button>
-                      ) : (
-                        "—"
-                      )}
-                    </td>
-                    <td className="p-2">
-                      <div className="flex space-x-2">
-                        <button
-                          onClick={() => handleOpenModal(emission)}
-                          className="p-1 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full"
-                          aria-label="Edit emission"
-                        >
-                          <Edit className="w-4 h-4 text-blue-500" />
-                        </button>
-                        <button
-                          onClick={() => handleConfirmDelete(emission.id)}
-                          className="p-1 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full"
-                          aria-label="Delete emission"
-                        >
-                          <Trash className="w-4 h-4 text-red-500" />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
+        {/* Emission List */}
+        {isLoading ? (
+          <div className="text-center py-6">Data loading...</div>
+        ) : emissions.length === 0 ? (
+          <div className="text-center py-6">No transport emissions yet.</div>
+        ) : (
+          <OurTable
+            caption="A table displaying the transport emissions of this product."
+            cardTitle="Emission #"
+            items={emissions}
+            columns={columns}
+          />
+        )}
 
         {/* Add Emission Button */}
         <div className="mt-6">

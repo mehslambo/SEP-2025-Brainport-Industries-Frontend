@@ -244,7 +244,7 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
           <div className="text-center py-6">No BOM items yet.</div>
         ) : (
           <OurTable
-            caption="A table displaying the users of this company."
+            caption="A table displaying the BOM items of this product."
             items={materials}
             columns={columns}
           />
