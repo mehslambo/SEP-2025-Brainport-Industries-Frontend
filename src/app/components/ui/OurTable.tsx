@@ -1,6 +1,5 @@
 import React, { ReactNode, useState } from "react";
 import AccessibleTable from "./AccessibleTable";
-import Card from "./Card";
 import Button from "./Button";
 import { MobileTableCard } from "./MobileTableCard";
 import { TableRow } from "./tableRow";
