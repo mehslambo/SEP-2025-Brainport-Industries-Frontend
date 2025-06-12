@@ -2,12 +2,12 @@
 
 // ── Imports ────────────────────────────────────────────────────────────────
 import React, { forwardRef, useImperativeHandle, useState, useEffect } from "react";
-import { DataPassedToTabs, TabHandle } from "../page";
-import { userEnergyEmissionApi, UserEnergyEmission } from "@/lib/api/userEnergyEmissionApi";
+import { DataPassedToTabs, TabHandle } from "../../page";
+import { UserEnergyEmission } from "@/lib/api/userEnergyEmissionApi";
 import { EmissionReference, emissionReferenceApi } from "@/lib/api/emissionReferenceApi";
-import { bomApi, LineItem } from "@/lib/api/bomApi";
+import { LineItem } from "@/lib/api/bomApi";
 import Button from "@/app/components/ui/Button";
-import { Plus, Trash, Edit, X, AlertCircle, ChevronDown } from "lucide-react";
+import { Info, Plus, Trash, Edit, X, AlertCircle, ChevronDown } from "lucide-react";
 import {
   Combobox,
   ComboboxButton,
@@ -18,7 +18,10 @@ import {
   DialogPanel,
   DialogTitle,
 } from "@headlessui/react";
-import { LifecycleStage, lifecycleStages, OverrideFactor } from "@/lib/api";
+import { Tooltip } from "../components/ToolTip";
+import * as apiCalls from "./api-calls";
+import * as Helpers from "./helpers";
+import { lifecycleOptions, FormData } from "./types";
 
 // ── UserEnergy Tab: Handles adding, viewing, editing, and deleting user energy emissions ──────────
 const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
@@ -29,12 +32,7 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [currentEmission, setCurrentEmission] = useState<UserEnergyEmission | null>(null);
-    const [formData, setFormData] = useState<{
-      energy_consumption: string;
-      reference: string;
-      override_factors: OverrideFactor[];
-      line_items: number[];
-    }>({
+    const [formData, setFormData] = useState<FormData>({
       energy_consumption: "",
       reference: "",
       override_factors: [],
@@ -88,227 +86,13 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
     // ── Fetch emissions and BOM items on mount ──────────────────
     useEffect(() => {
       if (productIdString) {
-        fetchEmissions();
-        fetchBomLineItems();
+        apiCalls.fetchEmissions(setIsLoading, company_pk, productId, setEmissions);
+        apiCalls.fetchBomLineItems(company_pk, productId, setBomLineItems);
       }
     }, [productIdString]);
 
-    // ── Fetch all user energy emissions ─────────────────────────
-    const fetchEmissions = async () => {
-      setIsLoading(true);
-      try {
-        const data = await userEnergyEmissionApi.getAllUserEnergyEmissions(company_pk, productId());
-        setEmissions(data);
-      } catch (error) {
-        console.error("Error fetching emissions:", error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    // ── Open modal for add/edit emission ────────────────────────
-    const handleOpenModal = (emission: UserEnergyEmission | null = null) => {
-      if (emission) {
-        setCurrentEmission(emission);
-        setFormData({
-          energy_consumption: emission.energy_consumption.toString(),
-          reference: emission.reference?.toString() || "",
-          override_factors: emission.override_factors || [],
-          line_items: emission.line_items || [],
-        });
-      } else {
-        setCurrentEmission(null);
-        setFormData({
-          energy_consumption: "",
-          reference: "",
-          override_factors: [],
-          line_items: [],
-        });
-      }
-      fetchBomLineItems();
-      setIsModalOpen(true);
-    };
-
-    // ── Close add/edit modal ─────────────────────────────────────
-    const handleCloseModal = () => {
-      setIsModalOpen(false);
-      setCurrentEmission(null);
-    };
-
-    // ── Handle submit for add/edit emission ──────────────────────
-    const handleSubmit = async () => {
-      const energyConsumption = parseFloat(formData.energy_consumption);
-      if (isNaN(energyConsumption) || energyConsumption < 1) {
-        alert("Please enter a valid energy consumption value (must be 1 or greater)");
-        return;
-      }
-      if (
-        formData.override_factors.some(
-          factor =>
-            typeof factor.lifecycle_stage !== "string" ||
-            factor.lifecycle_stage.trim() === "" ||
-            typeof factor.co_2_emission_factor_biogenic !== "number" ||
-            isNaN(factor.co_2_emission_factor_biogenic) ||
-            typeof factor.co_2_emission_factor_non_biogenic !== "number" ||
-            isNaN(factor.co_2_emission_factor_non_biogenic)
-        )
-      ) {
-        alert("Please fill in all override factor fields correctly.");
-        return;
-      }
-
-      setIsSubmitting(true);
-      try {
-        const reference = formData.reference ? parseInt(formData.reference) : null;
-
-        const data = {
-          energy_consumption: energyConsumption,
-          reference,
-          override_factors:
-            formData.override_factors.length > 0 ? formData.override_factors : undefined,
-          line_items: formData.line_items.length > 0 ? formData.line_items : undefined,
-        };
-
-        if (currentEmission) {
-          // Update existing emission
-          await userEnergyEmissionApi.updateUserEnergyEmission(
-            company_pk,
-            productId(),
-            currentEmission.id,
-            data
-          );
-        } else {
-          // Create new emission
-          await userEnergyEmissionApi.createUserEnergyEmission(company_pk, productId(), data);
-        }
-
-        // Refresh the list of emissions
-        await fetchEmissions();
-        setIsModalOpen(false);
-        onFieldChange(); // Notify parent component of changes
-      } catch (error) {
-        console.error("Error saving emission:", error);
-      } finally {
-        setIsSubmitting(false);
-      }
-    };
-
-    // ── Confirm delete modal ─────────────────────────────────────
-    const handleConfirmDelete = (emissionId: number) => {
-      setDeletingEmissionId(emissionId);
-      setIsDeleteModalOpen(true);
-    };
-
-    // ── Delete emission ──────────────────────────────────────────
-    const handleDelete = async () => {
-      if (deletingEmissionId === null) return;
-
-      try {
-        await userEnergyEmissionApi.deleteUserEnergyEmission(
-          company_pk,
-          productId(),
-          deletingEmissionId
-        );
-        setEmissions(emissions.filter(emission => emission.id !== deletingEmissionId));
-        setIsDeleteModalOpen(false);
-        setDeletingEmissionId(null);
-        onFieldChange(); // Notify parent component of changes
-      } catch (error) {
-        console.error("Error deleting emission:", error);
-      }
-    };
-
-    // ── Add an override factor field ─────────────────────────────
-    const handleAddOverrideFactor = () => {
-      setFormData({
-        ...formData,
-        override_factors: [
-          ...formData.override_factors,
-          {
-            lifecycle_stage: undefined,
-            co_2_emission_factor_biogenic: 1,
-            co_2_emission_factor_non_biogenic: 1,
-          },
-        ],
-      });
-    };
-
-    // ── Update an override factor ────────────────────────────────
-    const handleOverrideFactorChange = (
-      index: number,
-      field: "name" | "biogenic" | "non_biogenic",
-      value: string
-    ) => {
-      const updatedFactors = [...formData.override_factors];
-      if (field === "name") {
-        if (lifecycleStages.includes(value)) {
-          updatedFactors[index].lifecycle_stage = value as LifecycleStage;
-        } else {
-          updatedFactors[index].lifecycle_stage = undefined;
-        }
-      } else if (field === "biogenic") {
-        updatedFactors[index].co_2_emission_factor_biogenic = parseFloat(value);
-      } else {
-        updatedFactors[index].co_2_emission_factor_non_biogenic = parseFloat(value);
-      }
-
-      setFormData({
-        ...formData,
-        override_factors: updatedFactors,
-      });
-    };
-
-    // ── Remove an override factor ────────────────────────────────
-    const handleRemoveOverrideFactor = (index: number) => {
-      const updatedFactors = [...formData.override_factors];
-      updatedFactors.splice(index, 1);
-      setFormData({
-        ...formData,
-        override_factors: updatedFactors,
-      });
-    };
-
-    // ── Fetch BOM line items ─────────────────────────────────────
-    const fetchBomLineItems = async () => {
-      try {
-        const data = await bomApi.getAllLineItems(company_pk, productId());
-        setBomLineItems(data);
-      } catch (error) {
-        console.error("Error fetching BOM items:", error);
-      }
-    };
-
-    // ── Lifecycle options for override factors ───────────────────
-    const lifecycleOptions = [
-      "A1 - Raw material supply (and upstream production)",
-      "A2 - Cradle-to-gate transport to factory",
-      "A3 - A3 - Production",
-      "A4 - Transport to final destination",
-      "A5 - Installation",
-      "A1-A3 - Raw material supply and production",
-      "A4-A5 - Transport to final destination and installation",
-      "B1 - Usage phase",
-      "B2 - Maintenance",
-      "B3 - Repair",
-      "B4 - Replacement",
-      "B5 - Update/upgrade, refurbishing",
-      "B6 - Operational energy use",
-      "B7 - Operational water use",
-      "B1-B7 - Entire usage phase",
-      "C1 - Reassembly",
-      "C2 - Transport to recycler",
-      "C3 - Recycling, waste treatment",
-      "C4 - Landfill",
-      "C1-C4 - Decommissioning",
-      "C2-C4 - Transport to recycler and landfill",
-      "D - Reuse",
-      "Other",
-    ];
-
-    // ── Helper to get enum value from display string ─────────────
-    const getLifecycleEnumValue = (displayString: string | null): string => {
-      if (!displayString) return "";
-      return displayString.split(" - ")[0];
+    const fetchBomLineItems = () => {
+      apiCalls.fetchBomLineItems(company_pk, productId, setBomLineItems);
     };
 
     // ── Fetch emission references on mount ───────────────────────
@@ -345,16 +129,35 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
             emissions.map(emission => (
               <div key={emission.id} className="border rounded-lg p-4 mb-4 shadow-sm">
                 <div className="flex justify-between items-center mb-2">
-                  <h3 className="font-medium">Emission #{emission.id}</h3>
+                  <h3 className="font-medium">
+                    {emission.reference
+                      ? references.find(ref => ref.id === emission.reference)?.name ||
+                        emission.reference
+                      : "Free Input"}
+                  </h3>
                   <div className="flex space-x-2">
                     <button
-                      onClick={() => handleOpenModal(emission)}
+                      onClick={() =>
+                        Helpers.handleOpenModal(
+                          setCurrentEmission,
+                          setFormData,
+                          fetchBomLineItems,
+                          setIsModalOpen,
+                          emission
+                        )
+                      }
                       className="p-1 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full"
                     >
                       <Edit className="w-4 h-4 text-blue-500" />
                     </button>
                     <button
-                      onClick={() => handleConfirmDelete(emission.id)}
+                      onClick={() =>
+                        Helpers.handleConfirmDelete(
+                          setDeletingEmissionId,
+                          setIsDeleteModalOpen,
+                          emission.id
+                        )
+                      }
                       className="p-1 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full"
                     >
                       <Trash className="w-4 h-4 text-red-500" />
@@ -364,15 +167,6 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                 <div className="grid grid-cols-2 gap-2 text-sm">
                   <div className="text-gray-500">Energy Consumption:</div>
                   <div>{emission.energy_consumption} kWh</div>
-                  {emission.reference && (
-                    <>
-                      <div className="text-gray-500">Reference:</div>
-                      <div>
-                        {references.find(ref => ref.id === emission.reference)?.name ||
-                          emission.reference}
-                      </div>
-                    </>
-                  )}
                   {emission.override_factors && emission.override_factors.length > 0 && (
                     <>
                       <div className="text-gray-500">Override Factors:</div>
@@ -413,7 +207,6 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
           <table className="min-w-full text-sm">
             <thead>
               <tr className="text-left border-b">
-                <th className="p-2">ID</th>
                 <th className="p-2">Reference</th>
                 <th className="p-2">Energy Consumption (kWh)</th>
                 <th className="p-2">Overrides</th>
@@ -440,12 +233,11 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                     key={emission.id}
                     className="border-b hover:bg-gray-50 dark:hover:bg-gray-700"
                   >
-                    <td className="p-2">{emission.id}</td>
                     <td className="p-2">
                       {emission.reference
                         ? references.find(ref => ref.id === emission.reference)?.name ||
                           emission.reference
-                        : "—"}
+                        : "Free Input"}
                     </td>
                     <td className="p-2">{emission.energy_consumption}</td>
                     <td className="p-2">
@@ -480,14 +272,27 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                     <td className="p-2">
                       <div className="flex space-x-2">
                         <button
-                          onClick={() => handleOpenModal(emission)}
+                          onClick={() =>
+                            Helpers.handleOpenModal(
+                              setCurrentEmission,
+                              setFormData,
+                              fetchBomLineItems,
+                              setIsModalOpen
+                            )
+                          }
                           className="p-1 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full"
                           aria-label="Edit emission"
                         >
                           <Edit className="w-4 h-4 text-blue-500" />
                         </button>
                         <button
-                          onClick={() => handleConfirmDelete(emission.id)}
+                          onClick={() =>
+                            Helpers.handleConfirmDelete(
+                              setDeletingEmissionId,
+                              setIsDeleteModalOpen,
+                              emission.id
+                            )
+                          }
                           className="p-1 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full"
                           aria-label="Delete emission"
                         >
@@ -505,7 +310,14 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
         {/* Add the Emission button */}
         <div className="mt-6">
           <Button
-            onClick={() => handleOpenModal()}
+            onClick={() =>
+              Helpers.handleOpenModal(
+                setCurrentEmission,
+                setFormData,
+                fetchBomLineItems,
+                setIsModalOpen
+              )
+            }
             className="flex items-center gap-2"
             variant="primary"
           >
@@ -518,7 +330,7 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
           open={isModalOpen}
           as="div"
           className="fixed inset-0 z-20 pt-12 overflow-y-auto"
-          onClose={handleCloseModal}
+          onClose={() => Helpers.handleCloseModal(setIsModalOpen, setCurrentEmission)}
         >
           <div className="min-h-screen px-4 text-center">
             {/* Static backdrop */}
@@ -538,7 +350,7 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                   {currentEmission ? "Edit" : "Add"} User Energy
                 </DialogTitle>
                 <button
-                  onClick={handleCloseModal}
+                  onClick={() => Helpers.handleCloseModal(setIsModalOpen, setCurrentEmission)}
                   className="p-1 rounded-full hover:bg-gray-100 dark:hover:bg-gray-900"
                 >
                   <X className="w-5 h-5" />
@@ -572,7 +384,7 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                     htmlFor="reference"
                     className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
                   >
-                    Reference
+                    Reference Emission Factor
                   </label>
                   <div className="relative">
                     <Combobox
@@ -736,14 +548,14 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                 <div>
                   <div className="flex justify-between items-center mb-2">
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                      Overrides
+                      Override Reference Emissions
                     </label>
                     <button
                       type="button"
-                      onClick={handleAddOverrideFactor}
+                      onClick={() => Helpers.handleAddOverrideFactor(setFormData, formData)}
                       className="text-sm text-red hover:text-red-800"
                     >
-                      + Add Factor
+                      + Add override
                     </button>
                   </div>
 
@@ -754,7 +566,9 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                     >
                       <button
                         type="button"
-                        onClick={() => handleRemoveOverrideFactor(index)}
+                        onClick={() =>
+                          Helpers.handleRemoveOverrideFactor(formData, setFormData, index)
+                        }
                         className="absolute top-2 right-2 p-1 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded"
                       >
                         <X className="w-4 h-4" />
@@ -773,8 +587,14 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                               : "") ?? ""
                           }
                           onChange={value => {
-                            const enumValue = getLifecycleEnumValue(value);
-                            handleOverrideFactorChange(index, "name", enumValue);
+                            const enumValue = Helpers.getLifecycleEnumValue(value);
+                            Helpers.handleOverrideFactorChange(
+                              formData,
+                              setFormData,
+                              index,
+                              "name",
+                              enumValue
+                            );
                           }}
                         >
                           <div className="relative w-full cursor-default overflow-hidden rounded-lg bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-left">
@@ -821,13 +641,30 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                       <div className="grid grid-cols-2 gap-3">
                         <div>
                           <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
-                            Biogenic CO₂ Emission
+                            Impact (biogenic) kg CO₂-eq
+                            <Tooltip
+                              content={
+                                <div className="text-sm text-gray-900 dark:text-white">
+                                  <div>LCIA method: IPCC 2021 (incl. biogenic CO2)</div>
+                                  <div>Impact category: climate change: biogenic (incl. CO2)</div>
+                                  <div>Indicator: GWP100</div>
+                                </div>
+                              }
+                            >
+                              <Info className="w-4 h-4 text-gray-400" />
+                            </Tooltip>
                           </label>
                           <input
                             type="number"
                             value={factor.co_2_emission_factor_biogenic}
                             onChange={e =>
-                              handleOverrideFactorChange(index, "biogenic", e.target.value)
+                              Helpers.handleOverrideFactorChange(
+                                formData,
+                                setFormData,
+                                index,
+                                "biogenic",
+                                e.target.value
+                              )
                             }
                             min={0}
                             className="w-full p-2 border rounded-lg dark:bg-gray-700 dark:border-gray-600 dark:text-white"
@@ -835,13 +672,33 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                         </div>
                         <div>
                           <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
-                            Non-Biogenic CO₂ Emission
+                            Impact (non-biogenic) kg CO₂-eq
+                            <Tooltip
+                              content={
+                                <div className="text-sm text-gray-900 dark:text-white">
+                                  <div>LCIA method: IPCC 2021</div>
+                                  <div>
+                                    Impact category: climate change: total (excl. biogenic CO2,
+                                    incl. SLCFs)
+                                  </div>
+                                  <div>Indicator: GWP100</div>
+                                </div>
+                              }
+                            >
+                              <Info className="w-4 h-4 text-gray-400" />
+                            </Tooltip>
                           </label>
                           <input
                             type="number"
                             value={factor.co_2_emission_factor_non_biogenic}
                             onChange={e =>
-                              handleOverrideFactorChange(index, "non_biogenic", e.target.value)
+                              Helpers.handleOverrideFactorChange(
+                                formData,
+                                setFormData,
+                                index,
+                                "non_biogenic",
+                                e.target.value
+                              )
                             }
                             min={0}
                             className="w-full p-2 border rounded-lg dark:bg-gray-700 dark:border-gray-600 dark:text-white"
@@ -854,11 +711,26 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
               </div>
 
               <div className="flex justify-end gap-2 mt-6 pt-4 border-t dark:border-t-gray-700">
-                <Button onClick={handleCloseModal} variant="outline">
+                <Button
+                  onClick={() => Helpers.handleCloseModal(setIsModalOpen, setCurrentEmission)}
+                  variant="outline"
+                >
                   Cancel
                 </Button>
                 <Button
-                  onClick={handleSubmit}
+                  onClick={() =>
+                    apiCalls.handleSubmit(
+                      formData,
+                      setIsSubmitting,
+                      currentEmission,
+                      company_pk,
+                      productId,
+                      setIsLoading,
+                      setEmissions,
+                      setIsModalOpen,
+                      onFieldChange
+                    )
+                  }
                   variant="primary"
                   disabled={isSubmitting || !formData.energy_consumption}
                 >
@@ -902,7 +774,18 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                     Cancel
                   </Button>
                   <Button
-                    onClick={handleDelete}
+                    onClick={() =>
+                      apiCalls.handleDelete(
+                        deletingEmissionId,
+                        company_pk,
+                        productId,
+                        setEmissions,
+                        emissions,
+                        setIsDeleteModalOpen,
+                        setDeletingEmissionId,
+                        onFieldChange
+                      )
+                    }
                     variant="primary"
                     className="bg-red hover:bg-red-800 text-white"
                   >

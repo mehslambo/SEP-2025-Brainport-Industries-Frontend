@@ -11,7 +11,7 @@ import { bomApi, LineItem } from "@/lib/api/bomApi";
 import { emissionReferenceApi, EmissionReference } from "@/lib/api/emissionReferenceApi";
 import { LifecycleStage, lifecycleStages, OverrideFactor } from "@/lib/api";
 import Button from "@/app/components/ui/Button";
-import { Plus, Trash, Edit, X, AlertCircle, ChevronDown } from "lucide-react";
+import { Info, Plus, Trash, Edit, X, AlertCircle, ChevronDown } from "lucide-react";
 import {
   Combobox,
   ComboboxButton,
@@ -22,6 +22,7 @@ import {
   DialogPanel,
   DialogTitle,
 } from "@headlessui/react";
+import { Tooltip } from "./components/ToolTip";
 import { useRouter } from "next/navigation";
 
 const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
@@ -425,7 +426,11 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
             emissions.map(emission => (
               <div key={emission.id} className="border rounded-lg p-4 mb-4 shadow-sm">
                 <div className="flex justify-between items-center mb-2">
-                  <h3 className="font-medium">Emission #{emission.id}</h3>
+                  <h3 className="font-medium">
+                    {emission.reference
+                      ? (emission.reference_details?.name ?? emission.reference)
+                      : "Free Input"}
+                  </h3>
                   <div className="flex space-x-2">
                     <button
                       onClick={() => handleOpenModal(emission)}
@@ -505,10 +510,9 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
           <table className="min-w-full text-sm">
             <thead>
               <tr className="text-left border-b">
-                <th className="p-2">ID</th>
+                <th className="p-2">Reference</th>
                 <th className="p-2">Distance (km)</th>
                 <th className="p-2">Weight (kg)</th>
-                <th className="p-2">Reference</th>
                 <th className="p-2">Emission Factor</th>
                 <th className="p-2">Total kg CO₂e</th>
                 <th className="p-2">Overrides</th>
@@ -535,12 +539,13 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
                     key={emission.id}
                     className="border-b hover:bg-gray-50 dark:hover:bg-gray-700"
                   >
-                    <td className="p-2">{emission.id}</td>
+                    <td className="p-2">
+                      {emission.reference
+                        ? (emission.reference_details?.name ?? emission.reference)
+                        : "Free Input"}
+                    </td>
                     <td className="p-2">{emission.distance}</td>
                     <td className="p-2">{emission.weight}</td>
-                    <td className="p-2">
-                      {emission.reference_details?.name ?? emission.reference}
-                    </td>
                     <td className="p-2">{sumBioAndNonBioEmissions(emission).toFixed(3)}</td>
                     <td className="p-2">
                       {(() => {
@@ -952,47 +957,73 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
                           </div>
                         </Combobox>
                       </div>
+                      <div className="grid grid-cols-2 gap-3">
+                        {/* Biogenic CO2 Field */}
+                        <div>
+                          <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+                            Impact (biogenic) kg CO₂-eq
+                            <Tooltip
+                              content={
+                                <div className="text-sm text-gray-900 dark:text-white">
+                                  <div>LCIA method: IPCC 2021 (incl. biogenic CO2)</div>
+                                  <div>Impact category: climate change: biogenic (incl. CO2)</div>
+                                  <div>Indicator: GWP100</div>
+                                </div>
+                              }
+                            >
+                              <Info className="w-4 h-4 text-gray-400" />
+                            </Tooltip>
+                          </label>
+                          <input
+                            type="number"
+                            min="0"
+                            value={
+                              Number.isFinite(factor.co_2_emission_factor_biogenic)
+                                ? factor.co_2_emission_factor_biogenic
+                                : ""
+                            }
+                            onChange={e =>
+                              handleOverrideFactorChange(index, "biogenic", e.target.value)
+                            }
+                            className="w-full p-2 border rounded-lg dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                            required
+                          />
+                        </div>
 
-                      {/* Biogenic CO2 Field */}
-                      <div>
-                        <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
-                          Biogenic CO₂ Emission (kg CO₂e) *
-                        </label>
-                        <input
-                          type="number"
-                          min="0"
-                          value={
-                            Number.isFinite(factor.co_2_emission_factor_biogenic)
-                              ? factor.co_2_emission_factor_biogenic
-                              : ""
-                          }
-                          onChange={e =>
-                            handleOverrideFactorChange(index, "biogenic", e.target.value)
-                          }
-                          className="w-full p-2 border rounded-lg dark:bg-gray-700 dark:border-gray-600 dark:text-white"
-                          required
-                        />
-                      </div>
-
-                      {/* Non-Biogenic CO2 Field */}
-                      <div className="mt-3">
-                        <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
-                          Non-Biogenic CO₂ Emission (kg CO₂e) *
-                        </label>
-                        <input
-                          type="number"
-                          min="0"
-                          value={
-                            Number.isFinite(factor.co_2_emission_factor_non_biogenic)
-                              ? factor.co_2_emission_factor_non_biogenic
-                              : ""
-                          }
-                          onChange={e =>
-                            handleOverrideFactorChange(index, "non_biogenic", e.target.value)
-                          }
-                          className="w-full p-2 border rounded-lg dark:bg-gray-700 dark:border-gray-600 dark:text-white"
-                          required
-                        />
+                        {/* Non-Biogenic CO2 Field */}
+                        <div>
+                          <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+                            Impact (non-biogenic) kg CO₂-eq
+                            <Tooltip
+                              content={
+                                <div className="text-sm text-gray-900 dark:text-white">
+                                  <div>LCIA method: IPCC 2021</div>
+                                  <div>
+                                    Impact category: climate change: total (excl. biogenic CO2,
+                                    incl. SLCFs)
+                                  </div>
+                                  <div>Indicator: GWP100</div>
+                                </div>
+                              }
+                            >
+                              <Info className="w-4 h-4 text-gray-400" />
+                            </Tooltip>
+                          </label>
+                          <input
+                            type="number"
+                            min="0"
+                            value={
+                              Number.isFinite(factor.co_2_emission_factor_non_biogenic)
+                                ? factor.co_2_emission_factor_non_biogenic
+                                : ""
+                            }
+                            onChange={e =>
+                              handleOverrideFactorChange(index, "non_biogenic", e.target.value)
+                            }
+                            className="w-full p-2 border rounded-lg dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                            required
+                          />
+                        </div>
                       </div>
                     </div>
                   ))}
