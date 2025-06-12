@@ -397,8 +397,6 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
             >
               <Edit className="w-4 h-4 text-white" />
             </Button>
-
-            {/* Delete */}
             <Button
               size="sm"
               className="flex items-center gap-1 text-xs !bg-red-500 !border-red-500 !text-white hover:cursor-pointer"
