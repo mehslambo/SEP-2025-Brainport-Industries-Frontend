@@ -331,25 +331,23 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
 
     // ── Define columns of table. ─────────────────────────────────
     const columns: Column<ProductionEnergyEmission>[] = [
-      { 
-        key: "reference", 
+      {
+        key: "reference",
         label: "Reference",
-        render: (_value, emission) => (
+        render: (_value, emission) =>
           emission.reference
-            ? references.find(ref => ref.id === emission.reference)?.name ||
-              emission.reference
-            : "—"
-        ),
+            ? references.find(ref => ref.id === emission.reference)?.name || emission.reference
+            : "—",
       },
-      { key: "energy_consumption", label: "Energy Consumption", 
-        render: (_value, emission) => (
-          emission.energy_consumption + " kWh"
-        ), 
+      {
+        key: "energy_consumption",
+        label: "Energy Consumption",
+        render: (_value, emission) => emission.energy_consumption + " kWh",
       },
-      { 
-        key: "override_factors", 
-        label: "Overrides", 
-        render: (_value, emission) => (
+      {
+        key: "override_factors",
+        label: "Overrides",
+        render: (_value, emission) =>
           emission.override_factors && emission.override_factors.length > 0 ? (
             <button
               onClick={() => setShowFactorsForEmission(emission)}
@@ -360,13 +358,12 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
             </button>
           ) : (
             "-"
-          )
-        ),
+          ),
       },
-      { 
-        key: "line_items", 
+      {
+        key: "line_items",
         label: "BOM items",
-        render: (_value, emission) => (
+        render: (_value, emission) =>
           emission.line_items && emission.line_items.length > 0 ? (
             <button
               onClick={e => {
@@ -379,8 +376,7 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
             </button>
           ) : (
             "-"
-          )
-        ),
+          ),
       },
       {
         key: "actions",
@@ -420,7 +416,7 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
           <h2 className="text-xl font-semibold mb-4">Production Energy</h2>
           <p className="mb-4">Track energy consumption during manufacturing process.</p>
         </div>
-        
+
         {/* ── Emission List ───────────────────────────────────────── */}
         {isLoading ? (
           <div className="text-center py-6">Data loading...</div>

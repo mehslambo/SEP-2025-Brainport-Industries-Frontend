@@ -409,36 +409,30 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
           isNaN(Number(f.co_2_emission_factor_non_biogenic))
       );
 
-    // Define columns of table. 
+    // Define columns of table.
     const columns: Column<TransportEmission>[] = [
-      { 
-        key: "reference", 
+      {
+        key: "reference",
         label: "Reference",
-        render: (_value, emission) => (
+        render: (_value, emission) =>
           emission.reference
-            ? references.find(ref => ref.id === emission.reference)?.name ||
-              emission.reference
-            : "—"
-        ),
+            ? references.find(ref => ref.id === emission.reference)?.name || emission.reference
+            : "—",
       },
-      { 
-        key: "distance", label: "Distance", 
-        render: (distance) => (
-          distance + " km"
-        ), 
+      {
+        key: "distance",
+        label: "Distance",
+        render: distance => distance + " km",
       },
-      { 
-        key: "weight", label: "Weight", 
-        render: (weight) => (
-          weight + " kg"
-        ), 
+      {
+        key: "weight",
+        label: "Weight",
+        render: weight => weight + " kg",
       },
       {
         key: "custom emission factor",
         label: "Emission Factor",
-        render: (_, emission) => (
-          sumBioAndNonBioEmissions(emission).toFixed(3)
-        )
+        render: (_, emission) => sumBioAndNonBioEmissions(emission).toFixed(3),
       },
       {
         key: "total co2",
@@ -446,12 +440,12 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
         render: (_: unknown, emission: TransportEmission) => {
           const total = computeTotalEmissions(emission);
           return Number.isFinite(total) ? total.toFixed(3) + " kg CO₂e" : "—";
-        }
+        },
       },
-      { 
-        key: "override_factors", 
-        label: "Overrides", 
-        render: (_value, emission) => (
+      {
+        key: "override_factors",
+        label: "Overrides",
+        render: (_value, emission) =>
           emission.override_factors && emission.override_factors.length > 0 ? (
             <button
               onClick={() => setShowOverridesForEmission(emission)}
@@ -462,13 +456,12 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
             </button>
           ) : (
             "-"
-          )
-        ),
+          ),
       },
-      { 
-        key: "line_items", 
+      {
+        key: "line_items",
         label: "BOM items",
-        render: (_value, emission) => (
+        render: (_value, emission) =>
           emission.line_items && emission.line_items.length > 0 ? (
             <button
               onClick={e => {
@@ -481,8 +474,7 @@ const Transportation = forwardRef<TabHandle, DataPassedToTabs>(
             </button>
           ) : (
             "-"
-          )
-        ),
+          ),
       },
       {
         key: "actions",

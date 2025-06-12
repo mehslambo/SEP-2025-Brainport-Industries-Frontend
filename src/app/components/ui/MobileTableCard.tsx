@@ -28,7 +28,8 @@ export const MobileTableCard = ({ title, fields, onClick, actions }: MobileTable
       <div className="text-sm text-gray-600 dark:text-gray-300 space-y-1">
         {fields.map((field, idx) => (
           <p key={idx} className={expanded ? "" : "truncate"}>
-            <span className="font-medium">{field.label}: </span>{field.value}
+            <span className="font-medium">{field.label}: </span>
+            {field.value}
           </p>
         ))}
       </div>

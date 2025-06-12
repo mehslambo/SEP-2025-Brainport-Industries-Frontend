@@ -1,4 +1,4 @@
-import { FC, ReactNode} from "react";
+import { FC, ReactNode } from "react";
 import * as RadixTooltip from "@radix-ui/react-tooltip";
 
 interface TooltipProps {

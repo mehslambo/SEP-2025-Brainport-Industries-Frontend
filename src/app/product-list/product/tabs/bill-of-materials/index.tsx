@@ -120,24 +120,22 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
 
     // ── Define columns of table. ─────────────────────────────────
     const columns: Column<Material>[] = [
-      { 
-        key: "productName", 
-        label: "Product Name"
+      {
+        key: "productName",
+        label: "Product Name",
       },
-      { 
-        key: "manufacturerName", 
-        label: "Manufacturer"
+      {
+        key: "manufacturerName",
+        label: "Manufacturer",
       },
-      { 
-        key: "supplierName", 
-        label: "Supplier"
+      {
+        key: "supplierName",
+        label: "Supplier",
       },
-      { 
-        key: "quantity", 
+      {
+        key: "quantity",
         label: "Quantity",
-        render: (_value, material) => (
-          material.quantity + " " + material.reference_impact_unit
-        ),
+        render: (_value, material) => material.quantity + " " + material.reference_impact_unit,
       },
       {
         key: "product_sharing_request_status",
@@ -178,12 +176,7 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
                 <button
                   onClick={e => {
                     e.stopPropagation();
-                    Helpers.handleRequestAccess(
-                      materials,
-                      company_pk,
-                      setMaterials,
-                      material.id
-                    );
+                    Helpers.handleRequestAccess(materials, company_pk, setMaterials, material.id);
                   }}
                   className="text-xs bg-red hover:bg-red-800 text-white px-2 py-1 rounded hover:cursor-pointer"
                 >
@@ -191,7 +184,7 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
                 </button>
               );
           }
-        }
+        },
       },
       {
         key: "actions",
@@ -209,7 +202,7 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
                   setNewQuantity,
                   setIsEditModalOpen,
                   material.id
-                )
+                );
               }}
             >
               <Edit className="w-4 h-4 text-white" />
@@ -219,7 +212,7 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
               className="flex items-center gap-1 text-xs !bg-red-500 !border-red-500 !text-white hover:cursor-pointer"
               onClick={e => {
                 e.stopPropagation();
-                Helpers.openDeleteModal(setDeleteMaterial, setIsDeleteModalOpen, material)
+                Helpers.openDeleteModal(setDeleteMaterial, setIsDeleteModalOpen, material);
               }}
             >
               <Trash className="w-4 h-4 text-white" />
@@ -544,13 +537,17 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
                   <p className="text-sm text-gray-500 dark:text-gray-300 font-medium">Product:</p>
                   <p className="font-medium">{editingMaterial.productName}</p>
 
-                  <p className="text-sm text-gray-500 mt-2 dark:text-gray-300 font-medium">Supplier:</p>
+                  <p className="text-sm text-gray-500 mt-2 dark:text-gray-300 font-medium">
+                    Supplier:
+                  </p>
                   <p className="font-medium">{editingMaterial.manufacturerName}</p>
                 </div>
 
                 {/* Quantity Input */}
                 <div className="mb-4">
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 font-medium mb-1">Quantity</label>
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 font-medium mb-1">
+                    Quantity
+                  </label>
                   <input
                     type="number"
                     min="0"

@@ -112,25 +112,23 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
 
     // ── Define columns of table. ─────────────────────────────────
     const columns: Column<UserEnergyEmission>[] = [
-      { 
-        key: "reference", 
+      {
+        key: "reference",
         label: "Reference",
-        render: (_value, emission) => (
+        render: (_value, emission) =>
           emission.reference
-            ? references.find(ref => ref.id === emission.reference)?.name ||
-              emission.reference
-            : "—"
-        ),
+            ? references.find(ref => ref.id === emission.reference)?.name || emission.reference
+            : "—",
       },
-      { key: "energy_consumption", label: "Energy Consumption", 
-        render: (_value, emission) => (
-          emission.energy_consumption + " kWh"
-        ), 
+      {
+        key: "energy_consumption",
+        label: "Energy Consumption",
+        render: (_value, emission) => emission.energy_consumption + " kWh",
       },
-      { 
-        key: "override_factors", 
-        label: "Overrides", 
-        render: (_value, emission) => (
+      {
+        key: "override_factors",
+        label: "Overrides",
+        render: (_value, emission) =>
           emission.override_factors && emission.override_factors.length > 0 ? (
             <button
               onClick={() => setShowFactorsForEmission(emission)}
@@ -141,13 +139,12 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
             </button>
           ) : (
             "-"
-          )
-        ),
+          ),
       },
-      { 
-        key: "line_items", 
+      {
+        key: "line_items",
         label: "BOM items",
-        render: (_value, emission) => (
+        render: (_value, emission) =>
           emission.line_items && emission.line_items.length > 0 ? (
             <button
               onClick={e => {
@@ -160,8 +157,7 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
             </button>
           ) : (
             "-"
-          )
-        ),
+          ),
       },
       {
         key: "actions",
@@ -179,7 +175,7 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                   fetchBomLineItems,
                   setIsModalOpen,
                   emission
-                )
+                );
               }}
             >
               <Edit className="w-4 h-4 text-white" />
@@ -193,7 +189,7 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                   setDeletingEmissionId,
                   setIsDeleteModalOpen,
                   emission.id
-                )
+                );
               }}
             >
               <Trash className="w-4 h-4 text-white" />

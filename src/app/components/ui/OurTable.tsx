@@ -5,7 +5,7 @@ import { TableRow } from "./tableRow";
 
 export interface Column<T> {
   key: keyof T | string; // "actions" is a special value for buttons.
-  label: string; 
+  label: string;
   render?: (value: unknown, row: T) => ReactNode; // Allows modifications to the rendering of the value.
 }
 
@@ -18,7 +18,14 @@ interface OurTableProps<T> {
   columns: Column<T>[];
 }
 
-export function OurTable<T>({ title, description, caption, cardTitle, items, columns }: OurTableProps<T>) {
+export function OurTable<T>({
+  title,
+  description,
+  caption,
+  cardTitle,
+  items,
+  columns,
+}: OurTableProps<T>) {
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
 
@@ -67,10 +74,7 @@ export function OurTable<T>({ title, description, caption, cardTitle, items, col
                       const alignmentClass = key === "actions" ? "text-right" : "text-left";
 
                       return (
-                        <td
-                          key={colIndex}
-                          className={`p-2 ${alignmentClass}`}
-                        >
+                        <td key={colIndex} className={`p-2 ${alignmentClass}`}>
                           {render ? render(value, item) : String(value ?? "")}
                         </td>
                       );
