@@ -104,6 +104,7 @@ export function OurTable<T>({ title, description, caption, cardTitle, items, col
               <Button
                 onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
                 disabled={currentPage === 1}
+                className="hover:cursor-pointer"
               >
                 Previous
               </Button>
@@ -113,6 +114,7 @@ export function OurTable<T>({ title, description, caption, cardTitle, items, col
               <Button
                 onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
                 disabled={currentPage === totalPages}
+                className="hover:cursor-pointer"
               >
                 Next
               </Button>

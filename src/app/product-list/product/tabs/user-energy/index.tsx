@@ -22,6 +22,7 @@ import { Tooltip } from "../components/ToolTip";
 import * as apiCalls from "./api-calls";
 import * as Helpers from "./helpers";
 import { lifecycleOptions, FormData } from "./types";
+import { Column, OurTable } from "@/app/components/ui/OurTable";
 
 // ── UserEnergy Tab: Handles adding, viewing, editing, and deleting user energy emissions ──────────
 const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
@@ -109,6 +110,99 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
       fetchReferences();
     }, []);
 
+    // ── Define columns of table. ─────────────────────────────────
+    const columns: Column<UserEnergyEmission>[] = [
+      { 
+        key: "reference", 
+        label: "Reference",
+        render: (_value, emission) => (
+          emission.reference
+            ? references.find(ref => ref.id === emission.reference)?.name ||
+              emission.reference
+            : "—"
+        ),
+      },
+      { key: "energy_consumption", label: "Energy Consumption", 
+        render: (_value, emission) => (
+          emission.energy_consumption + " kWh"
+        ), 
+      },
+      { 
+        key: "override_factors", 
+        label: "Overrides", 
+        render: (_value, emission) => (
+          emission.override_factors && emission.override_factors.length > 0 ? (
+            <button
+              onClick={() => setShowFactorsForEmission(emission)}
+              className="underline hover:cursor-pointer"
+            >
+              View override{emission.override_factors.length !== 1 ? "s" : ""} (
+              {emission.override_factors.length})
+            </button>
+          ) : (
+            "-"
+          )
+        ),
+      },
+      { 
+        key: "line_items", 
+        label: "BOM items",
+        render: (_value, emission) => (
+          emission.line_items && emission.line_items.length > 0 ? (
+            <button
+              onClick={e => {
+                e.stopPropagation();
+                setShowBomItemsForEmission(emission);
+              }}
+              className="underline hover:cursor-pointer"
+            >
+              View item{emission.line_items.length !== 1 ? "s" : ""} ({emission.line_items.length})
+            </button>
+          ) : (
+            "-"
+          )
+        ),
+      },
+      {
+        key: "actions",
+        label: "Actions",
+        render: (_value, emission) => (
+          <div className="flex items-center justify-end gap-2">
+            <Button
+              size="sm"
+              className="flex items-center gap-1 text-xs !bg-blue-500 !border-blue-500 !text-white hover:cursor-pointer"
+              onClick={e => {
+                e.stopPropagation();
+                Helpers.handleOpenModal(
+                  setCurrentEmission,
+                  setFormData,
+                  fetchBomLineItems,
+                  setIsModalOpen,
+                  emission
+                )
+              }}
+            >
+              <Edit className="w-4 h-4 text-white" />
+            </Button>
+            <Button
+              size="sm"
+              className="flex items-center gap-1 text-xs !bg-red-500 !border-red-500 !text-white hover:cursor-pointer"
+              onClick={e => {
+                e.stopPropagation();
+                Helpers.handleConfirmDelete(
+                  setDeletingEmissionId,
+                  setIsDeleteModalOpen,
+                  emission.id
+                )
+              }}
+            >
+              <Trash className="w-4 h-4 text-white" />
+            </Button>
+          </div>
+        ),
+      },
+    ];
+
     // ── Render ───────────────────────────────────────────────────
     return (
       <>
@@ -117,195 +211,19 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
           <p className="mb-4">Add energy consumption of the product usage phase.</p>
         </div>
 
-        {/* Emissions list - mobile view */}
-        <div className="md:hidden">
-          {isLoading ? (
-            <div className="text-center py-4">Loading...</div>
-          ) : emissions.length === 0 ? (
-            <div className="text-center text-gray-500 py-4">
-              No user energy emissions added yet.
-            </div>
-          ) : (
-            emissions.map(emission => (
-              <div key={emission.id} className="border rounded-lg p-4 mb-4 shadow-sm">
-                <div className="flex justify-between items-center mb-2">
-                  <h3 className="font-medium">
-                    {emission.reference
-                      ? references.find(ref => ref.id === emission.reference)?.name ||
-                        emission.reference
-                      : "Free Input"}
-                  </h3>
-                  <div className="flex space-x-2">
-                    <button
-                      onClick={() =>
-                        Helpers.handleOpenModal(
-                          setCurrentEmission,
-                          setFormData,
-                          fetchBomLineItems,
-                          setIsModalOpen,
-                          emission
-                        )
-                      }
-                      className="p-1 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full"
-                    >
-                      <Edit className="w-4 h-4 text-blue-500" />
-                    </button>
-                    <button
-                      onClick={() =>
-                        Helpers.handleConfirmDelete(
-                          setDeletingEmissionId,
-                          setIsDeleteModalOpen,
-                          emission.id
-                        )
-                      }
-                      className="p-1 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full"
-                    >
-                      <Trash className="w-4 h-4 text-red-500" />
-                    </button>
-                  </div>
-                </div>
-                <div className="grid grid-cols-2 gap-2 text-sm">
-                  <div className="text-gray-500">Energy Consumption:</div>
-                  <div>{emission.energy_consumption} kWh</div>
-                  {emission.override_factors && emission.override_factors.length > 0 && (
-                    <>
-                      <div className="text-gray-500">Override Factors:</div>
-                      <div>
-                        <button
-                          onClick={() => setShowFactorsForEmission(emission)}
-                          className="underline"
-                        >
-                          View override ({emission.override_factors.length})
-                        </button>
-                      </div>
-                    </>
-                  )}
-                  {emission.line_items && emission.line_items.length > 0 && (
-                    <>
-                      <div className="text-gray-500">BOM Items:</div>
-                      <div>
-                        <button
-                          onClick={e => {
-                            e.stopPropagation();
-                            setShowBomItemsForEmission(emission);
-                          }}
-                          className="underline"
-                        >
-                          View items ({emission.line_items.length})
-                        </button>
-                      </div>
-                    </>
-                  )}
-                </div>
-              </div>
-            ))
-          )}
-        </div>
-
-        {/* Emissions list - desktop view */}
-        <div className="hidden md:block overflow-x-auto">
-          <table className="min-w-full text-sm">
-            <thead>
-              <tr className="text-left border-b">
-                <th className="p-2">Reference</th>
-                <th className="p-2">Energy Consumption (kWh)</th>
-                <th className="p-2">Overrides</th>
-                <th className="p-2">BOM Items</th>
-                <th className="p-2">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {isLoading ? (
-                <tr>
-                  <td colSpan={5} className="text-center py-4">
-                    Loading...
-                  </td>
-                </tr>
-              ) : emissions.length === 0 ? (
-                <tr>
-                  <td colSpan={5} className="text-center text-gray-500 py-4">
-                    No user energy emissions added yet.
-                  </td>
-                </tr>
-              ) : (
-                emissions.map(emission => (
-                  <tr
-                    key={emission.id}
-                    className="border-b hover:bg-gray-50 dark:hover:bg-gray-700"
-                  >
-                    <td className="p-2">
-                      {emission.reference
-                        ? references.find(ref => ref.id === emission.reference)?.name ||
-                          emission.reference
-                        : "Free Input"}
-                    </td>
-                    <td className="p-2">{emission.energy_consumption}</td>
-                    <td className="p-2">
-                      {emission.override_factors && emission.override_factors.length > 0 ? (
-                        <button
-                          onClick={() => setShowFactorsForEmission(emission)}
-                          className="underline hover:underline text-sm flex items-center"
-                        >
-                          View override{emission.override_factors.length !== 1 ? "s" : ""} (
-                          {emission.override_factors.length})
-                        </button>
-                      ) : (
-                        "-"
-                      )}
-                    </td>
-                    <td className="p-2">
-                      {emission.line_items && emission.line_items.length > 0 ? (
-                        <button
-                          onClick={e => {
-                            e.stopPropagation();
-                            setShowBomItemsForEmission(emission);
-                          }}
-                          className="underline"
-                        >
-                          View item{emission.line_items.length !== 1 ? "s" : ""} (
-                          {emission.line_items.length})
-                        </button>
-                      ) : (
-                        "-"
-                      )}
-                    </td>
-                    <td className="p-2">
-                      <div className="flex space-x-2">
-                        <button
-                          onClick={() =>
-                            Helpers.handleOpenModal(
-                              setCurrentEmission,
-                              setFormData,
-                              fetchBomLineItems,
-                              setIsModalOpen
-                            )
-                          }
-                          className="p-1 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full"
-                          aria-label="Edit emission"
-                        >
-                          <Edit className="w-4 h-4 text-blue-500" />
-                        </button>
-                        <button
-                          onClick={() =>
-                            Helpers.handleConfirmDelete(
-                              setDeletingEmissionId,
-                              setIsDeleteModalOpen,
-                              emission.id
-                            )
-                          }
-                          className="p-1 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full"
-                          aria-label="Delete emission"
-                        >
-                          <Trash className="w-4 h-4 text-red-500" />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
+        {/* ── Emission List ───────────────────────────────────────── */}
+        {isLoading ? (
+          <div className="text-center py-6">Data loading...</div>
+        ) : emissions.length === 0 ? (
+          <div className="text-center py-6">No production energy emissions yet.</div>
+        ) : (
+          <OurTable
+            caption="A table displaying the users of this company."
+            cardTitle="Emission #"
+            items={emissions}
+            columns={columns}
+          />
+        )}
 
         {/* Add the Emission button */}
         <div className="mt-6">

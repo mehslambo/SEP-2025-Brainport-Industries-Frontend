@@ -241,7 +241,7 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
         {isLoading ? (
           <div className="text-center py-6">Data loading...</div>
         ) : materials.length === 0 ? (
-          <div className="text-center py-6">No production energy emissions yet.</div>
+          <div className="text-center py-6">No BOM items yet.</div>
         ) : (
           <OurTable
             caption="A table displaying the users of this company."
