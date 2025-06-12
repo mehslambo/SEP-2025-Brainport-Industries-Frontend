@@ -101,7 +101,6 @@ const Index = forwardRef<TabHandle, DataPassedToTabs>(
       setIsModalOpen,
       setDeletingEmissionId,
       setIsDeleteModalOpen,
-      lifecycleChoices
     );
 
     return (
