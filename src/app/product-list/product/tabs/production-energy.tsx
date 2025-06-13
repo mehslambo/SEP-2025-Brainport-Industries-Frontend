@@ -11,7 +11,7 @@ import {
 import { EmissionReference, emissionReferenceApi } from "@/lib/api/emissionReferenceApi";
 import { bomApi, LineItem } from "@/lib/api/bomApi";
 import Button from "@/app/components/ui/Button";
-import { Plus, Trash, Edit, X, AlertCircle, ChevronDown } from "lucide-react";
+import { Info, Plus, Trash, Edit, X, AlertCircle, ChevronDown } from "lucide-react";
 import {
   Combobox,
   ComboboxButton,
@@ -22,7 +22,9 @@ import {
   DialogPanel,
   DialogTitle,
 } from "@headlessui/react";
+import { Tooltip } from "./components/ToolTip";
 import { LifecycleStage, OverrideFactor } from "@/lib/api";
+import { Column, OurTable } from "@/app/components/ui/OurTable";
 
 // ── ProductionEnergy Tab: Handles production energy emissions CRUD ──────────
 const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
@@ -328,6 +330,85 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
       fetchReferences();
     }, []);
 
+    // ── Define columns of table. ─────────────────────────────────
+    const columns: Column<ProductionEnergyEmission>[] = [
+      {
+        key: "reference",
+        label: "Reference",
+        render: (_value, emission) =>
+          emission.reference
+            ? references.find(ref => ref.id === emission.reference)?.name || emission.reference
+            : "—",
+      },
+      {
+        key: "energy_consumption",
+        label: "Energy Consumption",
+        render: (_value, emission) => emission.energy_consumption + " kWh",
+      },
+      {
+        key: "override_factors",
+        label: "Overrides",
+        render: (_value, emission) =>
+          emission.override_factors && emission.override_factors.length > 0 ? (
+            <button
+              onClick={() => setShowFactorsForEmission(emission)}
+              className="underline hover:cursor-pointer"
+            >
+              View override{emission.override_factors.length !== 1 ? "s" : ""} (
+              {emission.override_factors.length})
+            </button>
+          ) : (
+            "-"
+          ),
+      },
+      {
+        key: "line_items",
+        label: "BOM items",
+        render: (_value, emission) =>
+          emission.line_items && emission.line_items.length > 0 ? (
+            <button
+              onClick={e => {
+                e.stopPropagation();
+                setShowBomItemsForEmission(emission);
+              }}
+              className="underline hover:cursor-pointer"
+            >
+              View item{emission.line_items.length !== 1 ? "s" : ""} ({emission.line_items.length})
+            </button>
+          ) : (
+            "-"
+          ),
+      },
+      {
+        key: "actions",
+        label: "Actions",
+        render: (_value, emission) => (
+          <div className="flex items-center justify-end gap-2">
+            <Button
+              size="sm"
+              className="flex items-center gap-1 text-xs !bg-blue-500 !border-blue-500 !text-white hover:cursor-pointer"
+              onClick={e => {
+                e.stopPropagation();
+                handleOpenModal(emission);
+              }}
+            >
+              <Edit className="w-4 h-4 text-white" />
+            </Button>
+            <Button
+              size="sm"
+              className="flex items-center gap-1 text-xs !bg-red-500 !border-red-500 !text-white hover:cursor-pointer"
+              onClick={e => {
+                e.stopPropagation();
+                handleConfirmDelete(emission.id);
+              }}
+            >
+              <Trash className="w-4 h-4 text-white" />
+            </Button>
+          </div>
+        ),
+      },
+    ];
+
     // ── Render ───────────────────────────────────────────────────
     return (
       <>
@@ -337,190 +418,19 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
           <p className="mb-4">Track energy consumption during manufacturing process.</p>
         </div>
 
-        {/* ── Emissions list - mobile view ───────────────────────── */}
-        <div className="md:hidden" role="region" aria-label="Production energy emissions for mobile">
-          {isLoading ? (
-            <div className="text-center py-4" role="status" aria-live="polite">Loading...</div>
-          ) : emissions.length === 0 ? (
-            <div className="text-center text-gray-500 py-4">
-              No production energy emissions added yet.
-            </div>
-          ) : (
-            emissions.map(emission => (
-              <div key={emission.id} className="border rounded-lg p-4 mb-4 shadow-sm">
-                {/* ── Emission header and actions ── */}
-                <div className="flex justify-between items-center mb-2">
-                  <h3 className="font-medium">Emission #{emission.id}</h3>
-                  <div className="flex space-x-2">
-                    <button
-                      onClick={() => handleOpenModal(emission)}
-                      className="p-1 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full"
-                      aria-label={`Edit emission ${emission.id}`}
-                    >
-                      <Edit className="w-4 h-4 text-blue-500" aria-hidden="true" />
-                    </button>
-                    <button
-                      onClick={() => handleConfirmDelete(emission.id)}
-                      className="p-1 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full"
-                      aria-label={`Delete emission ${emission.id}`}
-                    >
-                      <Trash className="w-4 h-4 text-red-500" aria-hidden="true" />
-                    </button>
-                  </div>
-                </div>
-                {/* ── Emission details ── */}
-                <div className="grid grid-cols-2 gap-2 text-sm">
-                  <div className="text-gray-500">Energy Consumption:</div>
-                  <div aria-label={`${emission.energy_consumption} kilowatt hours`}>
-                    {emission.energy_consumption} kWh
-                  </div>
-                  {emission.reference && (
-                    <>
-                      <div className="text-gray-500">Reference:</div>
-                      <div>
-                        {references.find(ref => ref.id === emission.reference)?.name ||
-                          emission.reference}
-                      </div>
-                    </>
-                  )}
-                  {emission.override_factors && emission.override_factors.length > 0 && (
-                    <>
-                      <div className="text-gray-500">Overrides:</div>
-                      <div>
-                        <button
-                          onClick={() => setShowFactorsForEmission(emission)}
-                          className="underline hover:no-underline focus:outline-none focus:ring-2 focus:ring-blue-500 rounded"
-                          aria-label={`View ${emission.override_factors.length} override factor${emission.override_factors.length !== 1 ? 's' : ''} for emission ${emission.id}`}
-                        >
-                          View override ({emission.override_factors.length})
-                        </button>
-                      </div>
-                    </>
-                  )}
-                  {emission.line_items && emission.line_items.length > 0 && (
-                    <>
-                      <div className="text-gray-500">BOM Items:</div>
-                      <div>
-                        <button
-                          onClick={e => {
-                            e.stopPropagation();
-                            setShowBomItemsForEmission(emission);
-                          }}
-                          className="underline hover:no-underline focus:outline-none focus:ring-2 focus:ring-blue-500 rounded"
-                          aria-label={`View ${emission.line_items.length} associated BOM item${emission.line_items.length !== 1 ? 's' : ''} for emission ${emission.id}`}
-                        >
-                          View items ({emission.line_items.length})
-                        </button>
-                      </div>
-                    </>
-                  )}
-                </div>
-              </div>
-            ))
-          )}
-        </div>
-
-        {/* ── Emissions list - desktop view ──────────────────────── */}
-        <div className="hidden md:block overflow-x-auto" role="region" aria-label="Production energy emissions table">
-          <table className="min-w-full text-sm" role="table">
-            <caption className="sr-only">
-              Production energy emissions showing {emissions.length} emissions
-            </caption>
-            <thead>
-              <tr className="text-left border-b" role="row">
-                <th scope="col" className="p-2">ID</th>
-                <th scope="col" className="p-2">Reference</th>
-                <th scope="col" className="p-2">Energy Consumption (kWh)</th>
-                <th scope="col" className="p-2">Overrides</th>
-                <th scope="col" className="p-2">BOM Items</th>
-                <th scope="col" className="p-2">Actions</th>
-              </tr>
-            </thead>
-            <tbody role="rowgroup">
-              {isLoading ? (
-                <tr role="row">
-                  <td colSpan={6} className="text-center py-4" role="cell">
-                    <span role="status" aria-live="polite">Loading...</span>
-                  </td>
-                </tr>
-              ) : emissions.length === 0 ? (
-                <tr role="row">
-                  <td colSpan={6} className="text-center text-gray-500 py-4" role="cell">
-                    No production energy emissions added yet.
-                  </td>
-                </tr>
-              ) : (
-                emissions.map(emission => (
-                  <tr
-                    key={emission.id}
-                    className="border-b hover:bg-gray-50 dark:hover:bg-gray-700"
-                    role="row"
-                  >
-                    <td className="p-2" role="cell">{emission.id}</td>
-                    <td className="p-2" role="cell">
-                      {emission.reference
-                        ? references.find(ref => ref.id === emission.reference)?.name ||
-                          emission.reference
-                        : "—"}
-                    </td>
-                    <td className="p-2" role="cell" aria-label={`${emission.energy_consumption} kilowatt hours`}>
-                      {emission.energy_consumption}
-                    </td>
-                    <td className="p-2" role="cell">
-                      {emission.override_factors && emission.override_factors.length > 0 ? (
-                        <button
-                          onClick={() => setShowFactorsForEmission(emission)}
-                          className="underline hover:no-underline text-sm flex items-center focus:outline-none focus:ring-2 focus:ring-blue-500 rounded"
-                          aria-label={`View ${emission.override_factors.length} override factor${emission.override_factors.length !== 1 ? 's' : ''} for emission ${emission.id}`}
-                        >
-                          View override{emission.override_factors.length !== 1 ? "s" : ""} (
-                          {emission.override_factors.length})
-                        </button>
-                      ) : (
-                        "-"
-                      )}
-                    </td>
-                    <td className="p-2" role="cell">
-                      {emission.line_items && emission.line_items.length > 0 ? (
-                        <button
-                          onClick={e => {
-                            e.stopPropagation();
-                            setShowBomItemsForEmission(emission);
-                          }}
-                          className="underline hover:no-underline focus:outline-none focus:ring-2 focus:ring-blue-500 rounded"
-                          aria-label={`View ${emission.line_items.length} associated BOM item${emission.line_items.length !== 1 ? 's' : ''} for emission ${emission.id}`}
-                        >
-                          View item{emission.line_items.length !== 1 ? "s" : ""} (
-                          {emission.line_items.length})
-                        </button>
-                      ) : (
-                        "-"
-                      )}
-                    </td>
-                    <td className="p-2" role="cell">
-                      <div className="flex space-x-2">
-                        <button
-                          onClick={() => handleOpenModal(emission)}
-                          className="p-1 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500"
-                          aria-label={`Edit emission ${emission.id}`}
-                        >
-                          <Edit className="w-4 h-4 text-blue-500" aria-hidden="true" />
-                        </button>
-                        <button
-                          onClick={() => handleConfirmDelete(emission.id)}
-                          className="p-1 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full focus:outline-none focus:ring-2 focus:ring-red-500"
-                          aria-label={`Delete emission ${emission.id}`}
-                        >
-                          <Trash className="w-4 h-4 text-red-500" aria-hidden="true" />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
+        {/* ── Emission List ───────────────────────────────────────── */}
+        {isLoading ? (
+          <div className="text-center py-6">Data loading...</div>
+        ) : emissions.length === 0 ? (
+          <div className="text-center py-6">No production energy emissions yet.</div>
+        ) : (
+          <OurTable
+            caption="A table displaying the production energy emissions of this product."
+            cardTitle="Emission #"
+            items={emissions}
+            columns={columns}
+          />
+        )}
 
         {/* ── Add the Emission button ────────────────────────────── */}
         <div className="mt-6">
@@ -775,14 +685,14 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                 <div>
                   <div className="flex justify-between items-center mb-2">
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                      Overrides
+                      Override Reference Emissions
                     </label>
                     <button
                       type="button"
                       onClick={handleAddOverrideFactor}
                       className="text-sm text-red hover:text-red-800 focus:outline-none focus:ring-2 focus:ring-red-500 rounded px-2 py-1"
                     >
-                      + Add Factor
+                      + Add Override
                     </button>
                   </div>
 
@@ -861,8 +771,19 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                       </div>
                       <div className="grid grid-cols-2 gap-3">
                         <div>
-                          <label htmlFor={`biogenic-factor-${index}`} className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
-                            Biogenic CO₂ Factor
+                          <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+                            Impact (biogenic) kg CO₂-eq
+                            <Tooltip
+                              content={
+                                <div className="text-sm text-gray-900 dark:text-white">
+                                  <div>LCIA method: IPCC 2021 (incl. biogenic CO2)</div>
+                                  <div>Impact category: climate change: biogenic (incl. CO2)</div>
+                                  <div>Indicator: GWP100</div>
+                                </div>
+                              }
+                            >
+                              <Info className="w-4 h-4 text-gray-400" />
+                            </Tooltip>
                           </label>
                           <input
                             id={`biogenic-factor-${index}`}
@@ -877,8 +798,22 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                           />
                         </div>
                         <div>
-                          <label htmlFor={`non-biogenic-factor-${index}`} className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
-                            Non-Biogenic CO₂ Factor
+                          <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
+                            Impact (non-biogenic) kg CO₂-eq
+                            <Tooltip
+                              content={
+                                <div className="text-sm text-gray-900 dark:text-white">
+                                  <div>LCIA method: IPCC 2021</div>
+                                  <div>
+                                    Impact category: climate change: total (excl. biogenic CO2,
+                                    incl. SLCFs)
+                                  </div>
+                                  <div>Indicator: GWP100</div>
+                                </div>
+                              }
+                            >
+                              <Info className="w-4 h-4 text-gray-400" />
+                            </Tooltip>
                           </label>
                           <input
                             id={`non-biogenic-factor-${index}`}

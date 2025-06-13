@@ -308,13 +308,6 @@ export default function ProductListPage() {
       <div className="mb-4">
         <h1 className="text-3xl font-bold mb-2">Products</h1>
 
-        {dataLoading && (
-          <div className="flex items-center text-sm text-gray-500 mb-2" role="status" aria-live="polite">
-            <div className="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-gray-500 mr-2" aria-hidden="true"></div>
-            <span>Loading product data...</span>
-          </div>
-        )}
-
         <p className="text-gray-500 dark:text-gray-400">
           Manage your products and calculate their carbon footprint
         </p>
@@ -451,7 +444,6 @@ export default function ProductListPage() {
                           >
                             <Trash className="w-4 h-4" aria-hidden="true" />
                           </Button>
-
                         </div>
                       </td>
                     </TableRow>
@@ -713,7 +705,7 @@ export default function ProductListPage() {
                       await handleRequestProductAdvice(
                         pendingProductId,
                         userPromptInput ||
-                        "Please analyze this product and suggest solutions to reduce carbon footprint. (in 150 words)"
+                          "Please analyze this product and suggest solutions to reduce carbon footprint. (in 150 words)"
                       );
                     }
                   }}
