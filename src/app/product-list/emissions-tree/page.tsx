@@ -55,7 +55,7 @@ function EmissionsTreePageContent() {
             setEmissions(emissionData);
           } catch (err) {
             console.error("Error fetching emission traces:", err);
-            setError("Failed to emission traces");
+            setError("Failed to load emission traces");
           }
         }
 
@@ -95,7 +95,7 @@ function EmissionsTreePageContent() {
     if (!isLoading) {
       fetchPageData();
     }
-  }, [API_URL, router, isLoading]);
+  }, [API_URL, router, isLoading, searchParams, productId]);
 
   if (isLoading || dataLoading) {
     return (
@@ -107,75 +107,119 @@ function EmissionsTreePageContent() {
 
   if (error) {
     return (
-      <div className="text-center py-6">
-        <p className="text-gray-500 dark:text-gray-400 mb-4">Failed to fetch product.</p>
+      <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center py-6" role="alert" aria-live="assertive">
+          <p className="text-red-600 dark:text-red-400 mb-4 font-semibold">
+            Error: {error}
+          </p>
+          <p className="text-gray-500 dark:text-gray-400 mb-4">
+            Failed to load product information.
+          </p>
+          <button
+            onClick={() => router.back()}
+            className="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+          >
+            Go Back
+          </button>
+        </div>
       </div>
     );
   }
 
   return (
     <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div className="mb-8">
+      {/* Page Header */}
+      <header className="mb-8">
         <h1 className="text-3xl font-extrabold tracking-tight text-gray-900 dark:text-white">
-          {product?.name}
+          {product?.name || "Product Emissions"}
         </h1>
-        <p className="mt-2 text-lg text-gray-500 dark:text-gray-400">Product overview</p>
-      </div>
+        <p className="mt-2 text-lg text-gray-500 dark:text-gray-400">
+          Detailed carbon footprint analysis and emission breakdown
+        </p>
+      </header>
+
+      {/* Product Details Card */}
       {product && (
-        <Card className="mb-6">
+        <Card className="mb-6" as="section" aria-labelledby="product-details-heading">
           <div className="flex justify-between items-center mb-4">
-            <h2 className="text-xl font-semibold">Product details</h2>
+            <h2 id="product-details-heading" className="text-xl font-semibold">
+              Product Details
+            </h2>
           </div>
           <div className="grid md:grid-rows-4 md:grid-flow-col gap-y-2 gap-x-8">
             <div>
-              <span className="font-semibold">SKU:</span> {product.sku || "—"}
+              <span className="font-semibold">SKU:</span> 
+              <span className="ml-1">{product.sku || "—"}</span>
             </div>
             <div>
-              <span className="font-semibold">Manufacturer:</span>{" "}
-              {product.manufacturer_name || "—"}
+              <span className="font-semibold">Manufacturer:</span> 
+              <span className="ml-1">{product.manufacturer_name || "—"}</span>
             </div>
             <div>
-              <span className="font-semibold">Supplier:</span> {product.supplier_name || "—"}
+              <span className="font-semibold">Supplier:</span> 
+              <span className="ml-1">{product.supplier_name || "—"}</span>
             </div>
             <div>
-              <span className="font-semibold">Total emissions:</span>{" "}
-              {product.emission_total || "—"} kg CO₂-eq
+              <span className="font-semibold">Total emissions:</span> 
+              <span className="ml-1" aria-label={`${product.emission_total} kilograms CO2 equivalent`}>
+                {product.emission_total || "—"} kg CO₂e
+              </span>
             </div>
             <div>
-              <span className="font-semibold">Biogenic emissions:</span>{" "}
-              {product.emission_total_biogenic} kg CO₂-eq
+              <span className="font-semibold">Biogenic emissions:</span> 
+              <span className="ml-1" aria-label={`${product.emission_total_biogenic} kilograms CO2 equivalent biogenic`}>
+                {product.emission_total_biogenic} kg CO₂e
+              </span>
             </div>
             <div>
-              <span className="font-semibold">Non-biogenic emissions:</span>{" "}
-              {product.emission_total_non_biogenic} kg CO₂-eq
+              <span className="font-semibold">Non-biogenic emissions:</span> 
+              <span className="ml-1" aria-label={`${product.emission_total_non_biogenic} kilograms CO2 equivalent non-biogenic`}>
+                {product.emission_total_non_biogenic} kg CO₂e
+              </span>
             </div>
             <div>
-              <span className="font-semibold">Public:</span> {product.is_public ? "Yes" : "No"}
+              <span className="font-semibold">Public:</span> 
+              <span className="ml-1">{product.is_public ? "Yes" : "No"}</span>
             </div>
             <div className="md:col-span-2">
-              <span className="font-semibold">Description:</span> {product.description}
+              <span className="font-semibold">Description:</span> 
+              <span className="ml-1">{product.description}</span>
             </div>
           </div>
         </Card>
       )}
-      <Card className="mb-6">
+
+      {/* Emissions Breakdown Card */}
+      <Card className="mb-6" as="section" aria-labelledby="emissions-breakdown-heading">
         <div className="flex justify-between items-center mb-4">
-          <h2 className="text-xl font-semibold">Emissions Breakdown</h2>
+          <h2 id="emissions-breakdown-heading" className="text-xl font-semibold">
+            Emissions Breakdown
+          </h2>
         </div>
 
         {emissions && emissions.children.length > 0 ? (
-          <EmissionsTable emissions={emissions} />
+          <div role="region" aria-label="Interactive emissions breakdown table">
+            <EmissionsTable emissions={emissions} />
+          </div>
         ) : (
-          <div className="text-center py-6">
+          <div className="text-center py-6" role="status">
             <p className="text-gray-500 dark:text-gray-400 mb-4">
               No detailed emission data available.
+            </p>
+            <p className="text-sm text-gray-400 dark:text-gray-500">
+              Emission data may still be processing or unavailable for this product.
             </p>
           </div>
         )}
       </Card>
 
-      {/* Audit log of company */}
-      <AuditLog caption="A table displayingthe auditlog of a product." logItems={logItems} />
+      {/* Audit Log Section */}
+      <section aria-labelledby="audit-log-heading">
+        <AuditLog 
+          caption="Audit log displaying all changes and access events for this product" 
+          logItems={logItems} 
+        />
+      </section>
     </div>
   );
 }
@@ -185,7 +229,10 @@ export default function EmissionsTreePage() {
     <Suspense
       fallback={
         <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <LoadingSkeleton />
+          <div className="text-center" role="status" aria-live="polite">
+            <LoadingSkeleton />
+            <span className="sr-only">Loading emissions data...</span>
+          </div>
         </div>
       }
     >
