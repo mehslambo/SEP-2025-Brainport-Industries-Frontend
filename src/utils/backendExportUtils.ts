@@ -156,15 +156,29 @@ export async function exportProductPDFReport(companyId: string, product: Product
 
 // Generate HTML for PDF report
 function generatePDFReportHTML(product: Product, emissionTrace: any): string {
-  const formatEmissionsSubtotal = (subtotal: Record<string, number>): string => {
+  const formatEmissionsSubtotal = (subtotal: Record<string, { biogenic: number, non_biogenic: number }>): string => {
     return Object.entries(subtotal)
-      .map(([stage, value]) => `<li>${stage}: ${value.toFixed(2)} kg CO₂e</li>`)
+      .map(([stage, value]) => {
+        const total = (value.biogenic + value.non_biogenic).toFixed(2);
+        const biogenic = value.biogenic.toFixed(2);
+        const non_biogenic = value.non_biogenic.toFixed(2);
+        return `<li>
+                  ${stage}: ${total} kg CO₂-eq<br />
+                  <span style="color: #666; font-size: 0.9em;">
+                    • Biogenic: ${biogenic} kg CO₂-eq <br/>
+                    • Non-biogenic: ${non_biogenic} kg CO₂-eq
+                  </span>
+                </li>`;
+      })
       .join("");
   };
 
   const renderEmissionTrace = (trace: any, depth: number = 0): string => {
-    const indent = "  ".repeat(depth);
     const marginLeft = depth * 20;
+
+    const subtotal: { biogenic: number, non_biogenic: number }[] = Object.values(trace.emissions_subtotal);
+    const totalBiogenic = subtotal.reduce((sum, vals) =>  sum + vals.biogenic, 0).toFixed(2);
+    const totalNonBiogenic = subtotal.reduce((sum, vals) => sum + vals.non_biogenic, 0).toFixed(2);
 
     let html = `
       <div style="margin-left: ${marginLeft}px; margin-bottom: 15px; border-left: ${depth > 0 ? "2px solid #e5e5e5" : "none"}; padding-left: ${depth > 0 ? "15px" : "0"};">
@@ -174,7 +188,11 @@ function generatePDFReportHTML(product: Product, emissionTrace: any): string {
         ${trace.source ? `<p><strong>Source:</strong> ${trace.source}</p>` : ""}
         
         <p style="color: #2d5a27; font-weight: bold; font-size: 1.1em;">
-          Total: ${trace.total} kg CO₂e
+          Total: ${trace.total} kg CO₂-eq <br/>
+          <span style="color:rgb(71, 97, 68); font-size: 0.9em;">
+            • Biogenic: ${totalBiogenic} kg CO₂-eq <br/>
+            • Non-biogenic: ${totalNonBiogenic} kg CO₂-eq
+          </span>
         </p>
         
         ${
@@ -218,6 +236,18 @@ function generatePDFReportHTML(product: Product, emissionTrace: any): string {
 
     return html;
   };
+
+  // Calculate total Biogenic and Non-biogenic emissions.
+  type EmissionEntry = { biogenic: number; non_biogenic: number };
+  const values = Object.values(emissionTrace.emissions_subtotal) as EmissionEntry[];
+  let totalBiogenic = 0;
+  let totalNonBiogenic = 0;
+  values.forEach((entry) => {
+    totalBiogenic += entry.biogenic;
+    totalNonBiogenic += entry.non_biogenic;
+  });
+  totalBiogenic.toFixed(2);
+  totalNonBiogenic.toFixed(2);
 
   return `
     <!DOCTYPE html>
@@ -283,11 +313,21 @@ function generatePDFReportHTML(product: Product, emissionTrace: any): string {
           background: #e8f5e8;
           padding: 15px;
           border-radius: 8px;
-          text-align: center;
           font-size: 1.3em;
           font-weight: bold;
           color: #2d5a27;
           margin: 20px 0;
+          display: flex;
+          justify-content: center;
+        }
+        .emissions-text {
+          text-align: left;
+          width: fit-content;    
+        }
+        .emissions-subtext {
+          color: #666;
+          font-size: 0.9em;
+          font-weight: normal;
         }
         .footer {
           text-align: center;
@@ -324,14 +364,20 @@ function generatePDFReportHTML(product: Product, emissionTrace: any): string {
             <tr><td>SKU:</td><td>${product.sku}</td></tr>
             <tr><td>Description:</td><td>${product.description}</td></tr>
             <tr><td>Manufacturer:</td><td>${product.manufacturer_name}</td></tr>
-            <tr><td>Total Emissions:</td><td>${product.emission_total} kg CO₂e</td></tr>
+            <tr><td>Total Emissions:</td><td>${product.emission_total} kg CO₂-eq</td></tr>
             <tr><td>PCF Calculation Method:</td><td>${emissionTrace.pcf_calculation_method || "ISO 14040/14044"}</td></tr>
             <tr><td>Reference Impact Unit:</td><td>${emissionTrace.reference_impact_unit || "piece"}</td></tr>
           </table>
         </div>
         
         <div class="total-emissions">
-          Total Carbon Footprint: ${emissionTrace.total} kg CO₂e
+          <div class="emissions-text">
+            Total Carbon Footprint: ${emissionTrace.total} kg CO₂-eq <br/>
+            <span class="emissions-subtext">
+              • Biogenic: ${totalBiogenic} kg CO₂-eq <br/>
+              • Non-biogenic: ${totalNonBiogenic} kg CO₂-eq
+            </span>
+          </div>
         </div>
 
         <div class="standards-note">
