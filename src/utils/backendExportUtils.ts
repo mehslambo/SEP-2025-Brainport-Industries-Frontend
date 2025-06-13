@@ -162,7 +162,7 @@ function generatePDFReportHTML(product: Product, emissionTrace: any): string {
     return Object.entries(subtotal)
       .map(([stage, value]) => {
         const total = (value.biogenic + value.non_biogenic).toFixed(2);
-        return `<li>${stage}: ${total} kg CO₂e</li>`;
+        return `<li>${stage}: ${total} kg CO₂-eq</li>`;
       })
       .join("");
   };
@@ -178,7 +178,7 @@ function generatePDFReportHTML(product: Product, emissionTrace: any): string {
         ${trace.source ? `<p><strong>Source:</strong> ${trace.source}</p>` : ""}
         
         <p style="color: #2d5a27; font-weight: bold; font-size: 1.1em;">
-          Total: ${trace.total} kg CO₂e
+          Total: ${trace.total} kg CO₂-eq
         </p>
         
         ${
@@ -328,14 +328,14 @@ function generatePDFReportHTML(product: Product, emissionTrace: any): string {
             <tr><td>SKU:</td><td>${product.sku}</td></tr>
             <tr><td>Description:</td><td>${product.description}</td></tr>
             <tr><td>Manufacturer:</td><td>${product.manufacturer_name}</td></tr>
-            <tr><td>Total Emissions:</td><td>${product.emission_total} kg CO₂e</td></tr>
+            <tr><td>Total Emissions:</td><td>${product.emission_total} kg CO₂-eq</td></tr>
             <tr><td>PCF Calculation Method:</td><td>${emissionTrace.pcf_calculation_method || "ISO 14040/14044"}</td></tr>
             <tr><td>Reference Impact Unit:</td><td>${emissionTrace.reference_impact_unit || "piece"}</td></tr>
           </table>
         </div>
         
         <div class="total-emissions">
-          Total Carbon Footprint: ${emissionTrace.total} kg CO₂e
+          Total Carbon Footprint: ${emissionTrace.total} kg CO₂-eq
         </div>
 
         <div class="standards-note">
