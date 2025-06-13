@@ -4,6 +4,10 @@
 import React, { forwardRef, useImperativeHandle, useState, useEffect } from "react";
 import { DataPassedToTabs, TabHandle } from "../../page";
 import { UserEnergyEmission } from "@/lib/api/userEnergyEmissionApi";
+import {
+  lifecycleStages,
+  OverrideFactor,
+} from "@/lib/api/productionEmissionApi";
 import { EmissionReference, emissionReferenceApi } from "@/lib/api/emissionReferenceApi";
 import { LineItem } from "@/lib/api/bomApi";
 import Button from "@/app/components/ui/Button";
@@ -24,7 +28,7 @@ import * as Helpers from "./helpers";
 import { lifecycleOptions, FormData, getUserEnergyColumns } from "./types";
 import { OurTable } from "@/app/components/ui/OurTable";
 
-// ── UserEnergy Tab: Handles adding, viewing, editing, and deleting user energy emissions ──────────
+// ── UserEnergy Tab: Handles user energy emissions CRUD ──────────────────────
 const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
   ({ productId: productIdString, onFieldChange }, ref) => {
     // ── State variables ─────────────────────────────────────────────
@@ -44,9 +48,8 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
     const [references, setReferences] = useState<EmissionReference[]>([]);
     const [referenceQuery, setReferenceQuery] = useState("");
     const [query, setQuery] = useState("");
-    const [showFactorsForEmission, setShowFactorsForEmission] = useState<UserEnergyEmission | null>(
-      null
-    );
+    const [showFactorsForEmission, setShowFactorsForEmission] =
+      useState<UserEnergyEmission | null>(null);
     const [bomLineItems, setBomLineItems] = useState<LineItem[]>([]);
     const [bomLineItemQuery, setBomLineItemQuery] = useState("");
     const [showBomItemsForEmission, setShowBomItemsForEmission] =
@@ -100,10 +103,10 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
     useEffect(() => {
       const fetchReferences = async () => {
         try {
-          const data = await emissionReferenceApi.getAllProductionEnergyReferences();
+          const data = await emissionReferenceApi.getAllUserEnergyReferences();
           setReferences(data);
         } catch (error) {
-          console.error("Error fetching references:", error);
+          console.error("Error fetching user energy references:", error);
         }
       };
 
@@ -128,7 +131,7 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
       <>
         <div>
           <h2 className="text-xl font-semibold mb-4">User Energy</h2>
-          <p className="mb-4">Add energy consumption of the product usage phase.</p>
+          <p className="mb-4">Track energy consumption during product usage phase.</p>
         </div>
 
         {/* ── Emission List ───────────────────────────────────────── */}
@@ -159,7 +162,7 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
             className="flex items-center gap-2"
             variant="primary"
           >
-            <Plus className="w-4 h-4" /> Add User Energy
+            <Plus className="w-4 h-4" aria-hidden="true" /> Add User Energy
           </Button>
         </div>
 
@@ -169,6 +172,7 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
           as="div"
           className="fixed inset-0 z-20 pt-12 overflow-y-auto"
           onClose={() => Helpers.handleCloseModal(setIsModalOpen, setCurrentEmission)}
+          aria-labelledby="user-energy-modal-title"
         >
           <div className="min-h-screen px-4 text-center">
             {/* Static backdrop */}
@@ -182,6 +186,7 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
             <DialogPanel className="relative inline-block w-full max-w-lg p-6 my-8 overflow-visible text-left align-middle bg-white dark:bg-gray-800 shadow-xl rounded-lg z-30">
               <div className="flex justify-between items-center mb-4">
                 <DialogTitle
+                  id="user-energy-modal-title"
                   as="h3"
                   className="text-lg font-semibold text-gray-900 dark:text-white"
                 >
@@ -189,37 +194,42 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                 </DialogTitle>
                 <button
                   onClick={() => Helpers.handleCloseModal(setIsModalOpen, setCurrentEmission)}
-                  className="p-1 rounded-full hover:bg-gray-100 dark:hover:bg-gray-900"
+                  className="p-1 rounded-full hover:bg-gray-100 dark:hover:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  aria-label="Close user energy dialog"
                 >
-                  <X className="w-5 h-5" />
+                  <X className="w-5 h-5" aria-hidden="true" />
                 </button>
               </div>
 
               <div className="space-y-4">
-                {/* Energy Consumption Section */}
+                {/* ── Energy Consumption Section ── */}
                 <div>
                   <label
-                    htmlFor="energy_consumption"
+                    htmlFor="user_energy_consumption"
                     className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
                   >
                     Energy Consumption (kWh) *
                   </label>
                   <input
                     type="number"
-                    id="energy_consumption"
+                    id="user_energy_consumption"
                     min="0"
                     step="0.01"
                     value={formData.energy_consumption}
                     onChange={e => setFormData({ ...formData, energy_consumption: e.target.value })}
-                    className="w-full p-2 border rounded-lg dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                    className="w-full p-2 border rounded-lg dark:bg-gray-700 dark:border-gray-600 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                     required
+                    aria-describedby="user-energy-consumption-help"
                   />
+                  <span id="user-energy-consumption-help" className="sr-only">
+                    Enter the energy consumption during product usage in kilowatt hours
+                  </span>
                 </div>
 
-                {/* Reference Section */}
+                {/* ── Reference Section ── */}
                 <div>
                   <label
-                    htmlFor="reference"
+                    htmlFor="user-energy-reference-select"
                     className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
                   >
                     Reference Emission Factor
@@ -246,15 +256,20 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                     >
                       <div className="relative w-full cursor-default overflow-hidden rounded-lg bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-left">
                         <ComboboxInput
+                          id="user-energy-reference-select"
                           className="w-full border-none py-2 pl-3 pr-10 text-sm leading-5 text-gray-900 dark:text-white focus:ring-0 bg-white dark:bg-gray-700"
                           displayValue={(value: string) => value}
                           onChange={event => setReferenceQuery(event.target.value)}
                           placeholder="Select a reference"
+                          aria-describedby="user-energy-reference-help"
                         />
                         <ComboboxButton className="absolute inset-y-0 right-0 flex items-center pr-2">
                           <ChevronDown className="h-5 w-5 text-gray-400" aria-hidden="true" />
                         </ComboboxButton>
                       </div>
+                      <span id="user-energy-reference-help" className="sr-only">
+                        Select an emission reference database for user energy calculations
+                      </span>
                       <div className="relative w-full">
                         <ComboboxOptions className="absolute z-[200] max-h-60 w-full overflow-auto rounded-md bg-white dark:bg-gray-700 py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
                           {references
@@ -278,7 +293,7 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                   </div>
                 </div>
 
-                {/* BOM Line Items Section */}
+                {/* ── BOM Line Items Section ── */}
                 <div>
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                     Associated Bill of Materials Items
@@ -286,13 +301,14 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
 
                   {/* Display selected BOM items as tags */}
                   {formData.line_items.length > 0 && (
-                    <div className="flex flex-wrap gap-2 mb-2">
+                    <div className="flex flex-wrap gap-2 mb-2" role="list" aria-label="Selected BOM items">
                       {formData.line_items.map(itemId => {
                         const item = bomLineItems.find(i => i.id === itemId);
                         return (
                           <div
                             key={itemId}
                             className="bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded-md text-sm flex items-center gap-1"
+                            role="listitem"
                           >
                             <span>{item ? item.line_item_product.name : `Item #${itemId}`}</span>
                             <button
@@ -303,9 +319,10 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                                   line_items: formData.line_items.filter(id => id !== itemId),
                                 });
                               }}
-                              className="text-gray-500 hover:text-red-500"
+                              className="text-gray-500 hover:text-red-500 focus:outline-none focus:ring-2 focus:ring-red-500 rounded"
+                              aria-label={`Remove ${item ? item.line_item_product.name : `Item ${itemId}`} from selection`}
                             >
-                              <X className="w-3 h-3" />
+                              <X className="w-3 h-3" aria-hidden="true" />
                             </button>
                           </div>
                         );
@@ -332,11 +349,15 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                           displayValue={() => bomLineItemQuery}
                           onChange={event => setBomLineItemQuery(event.target.value)}
                           placeholder="Select BOM items to associate"
+                          aria-describedby="user-energy-bom-items-help"
                         />
                         <ComboboxButton className="absolute inset-y-0 right-0 flex items-center pr-2">
                           <ChevronDown className="h-5 w-5 text-gray-400" aria-hidden="true" />
                         </ComboboxButton>
                       </div>
+                      <span id="user-energy-bom-items-help" className="sr-only">
+                        Select bill of materials items to associate with this user energy emission
+                      </span>
                       <div className="relative w-full">
                         <ComboboxOptions className="absolute z-[200] max-h-60 w-full overflow-auto rounded-md bg-white dark:bg-gray-700 py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
                           {bomLineItems.length === 0 ? (
@@ -391,7 +412,7 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                     <button
                       type="button"
                       onClick={() => Helpers.handleAddOverrideFactor(setFormData, formData)}
-                      className="text-sm text-red hover:text-red-800"
+                      className="text-sm text-red hover:text-red-800 focus:outline-none focus:ring-2 focus:ring-red-500 rounded px-2 py-1"
                     >
                       + Add override
                     </button>
@@ -407,9 +428,10 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                         onClick={() =>
                           Helpers.handleRemoveOverrideFactor(formData, setFormData, index)
                         }
-                        className="absolute top-2 right-2 p-1 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded"
+                        className="absolute top-2 right-2 p-1 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded focus:outline-none focus:ring-2 focus:ring-red-500"
+                        aria-label={`Remove override factor ${index + 1}`}
                       >
-                        <X className="w-4 h-4" />
+                        <X className="w-4 h-4" aria-hidden="true" />
                       </button>
 
                       <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
@@ -441,6 +463,7 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                               displayValue={(value: string | null) => value || ""}
                               onChange={event => setQuery(event.target.value)}
                               placeholder="Select lifecycle stage"
+                              aria-label={`Lifecycle stage for override factor ${index + 1}`}
                             />
                             <ComboboxButton className="absolute inset-y-0 right-0 flex items-center pr-2">
                               <ChevronDown className="h-5 w-5 text-gray-400" aria-hidden="true" />
@@ -493,6 +516,7 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                             </Tooltip>
                           </label>
                           <input
+                            id={`user-energy-biogenic-factor-${index}`}
                             type="number"
                             value={factor.co_2_emission_factor_biogenic}
                             onChange={e =>
@@ -505,7 +529,8 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                               )
                             }
                             min={0}
-                            className="w-full p-2 border rounded-lg dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                            className="w-full p-2 border rounded-lg dark:bg-gray-700 dark:border-gray-600 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            aria-label={`Biogenic CO2 emission factor for user energy override ${index + 1}`}
                           />
                         </div>
                         <div>
@@ -527,6 +552,7 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                             </Tooltip>
                           </label>
                           <input
+                            id={`user-energy-non-biogenic-factor-${index}`}
                             type="number"
                             value={factor.co_2_emission_factor_non_biogenic}
                             onChange={e =>
@@ -539,7 +565,8 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                               )
                             }
                             min={0}
-                            className="w-full p-2 border rounded-lg dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                            className="w-full p-2 border rounded-lg dark:bg-gray-700 dark:border-gray-600 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            aria-label={`Non-biogenic CO2 emission factor for user energy override ${index + 1}`}
                           />
                         </div>
                       </div>
@@ -571,6 +598,7 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                   }
                   variant="primary"
                   disabled={isSubmitting || !formData.energy_consumption}
+                  aria-busy={isSubmitting}
                 >
                   {isSubmitting ? "Saving..." : "Save"}
                 </Button>
@@ -586,6 +614,7 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
             as="div"
             className="fixed inset-0 z-20 overflow-y-auto"
             onClose={() => setIsDeleteModalOpen(false)}
+            aria-labelledby="delete-user-energy-modal-title"
           >
             <div className="min-h-screen px-4 text-center">
               {/* Static backdrop */}
@@ -597,8 +626,8 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
               </span>
 
               <DialogPanel className="relative inline-block w-full max-w-md p-6 my-8 overflow-hidden text-left align-middle bg-white dark:bg-gray-800 shadow-xl rounded-lg z-30">
-                <DialogTitle as="h3" className="flex items-center gap-3 mb-4 text-red">
-                  <AlertCircle className="w-6 h-6" />
+                <DialogTitle id="delete-user-energy-modal-title" as="h3" className="flex items-center gap-3 mb-4 text-red">
+                  <AlertCircle className="w-6 h-6" aria-hidden="true" />
                   <span className="text-lg font-semibold">Confirm Deletion</span>
                 </DialogTitle>
 
@@ -641,6 +670,7 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
           as="div"
           className="fixed inset-0 z-20 overflow-y-auto"
           onClose={() => setShowFactorsForEmission(null)}
+          aria-labelledby="user-energy-factors-modal-title"
         >
           <div className="min-h-screen px-4 text-center">
             {/* Static backdrop */}
@@ -653,6 +683,7 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
 
             <DialogPanel className="relative inline-block w-full max-w-md p-6 my-8 overflow-hidden text-left align-middle bg-white dark:bg-gray-800 shadow-xl rounded-lg z-30">
               <DialogTitle
+                id="user-energy-factors-modal-title"
                 as="h3"
                 className="text-lg font-medium leading-6 text-gray-900 dark:text-white"
               >
@@ -662,26 +693,29 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
               <div className="mt-4">
                 {showFactorsForEmission?.override_factors &&
                 showFactorsForEmission.override_factors.length > 0 ? (
-                  <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-                    <thead>
-                      <tr>
-                        <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                  <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700" role="table">
+                    <caption className="sr-only">
+                      Override factors for user energy emission {showFactorsForEmission.id}
+                    </caption>
+                    <thead role="rowgroup">
+                      <tr role="row">
+                        <th scope="col" className="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
                           Lifecycle Stage
                         </th>
-                        <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                          CO₂ Emissions
+                        <th scope="col" className="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                          CO₂ Emission Factor
                         </th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
+                    <tbody className="divide-y divide-gray-200 dark:divide-gray-700" role="rowgroup">
                       {showFactorsForEmission.override_factors.map((factor, index) => (
-                        <tr key={index}>
-                          <td className="px-4 py-2 text-sm text-gray-900 dark:text-white">
+                        <tr key={index} role="row">
+                          <td className="px-4 py-2 text-sm text-gray-900 dark:text-white" role="cell">
                             {lifecycleOptions.find(opt =>
                               opt.startsWith(factor.lifecycle_stage ?? "")
                             ) || factor.lifecycle_stage}
                           </td>
-                          <td className="px-4 py-2 text-sm text-gray-900 dark:text-white">
+                          <td className="px-4 py-2 text-sm text-gray-900 dark:text-white" role="cell">
                             <div>Bio: {factor.co_2_emission_factor_biogenic}</div>
                             <div>Non-bio: {factor.co_2_emission_factor_non_biogenic}</div>
                           </td>
@@ -713,6 +747,7 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
           as="div"
           className="fixed inset-0 z-20 overflow-y-auto"
           onClose={() => setShowBomItemsForEmission(null)}
+          aria-labelledby="user-energy-bom-items-modal-title"
         >
           <div className="min-h-screen px-4 text-center">
             <div className="fixed inset-0 bg-black/50" />
@@ -721,6 +756,7 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
             </span>
             <DialogPanel className="relative inline-block w-full max-w-md p-6 my-8 overflow-hidden text-left align-middle bg-white dark:bg-gray-800 shadow-xl rounded-lg z-30">
               <DialogTitle
+                id="user-energy-bom-items-modal-title"
                 as="h3"
                 className="text-lg font-medium leading-6 text-gray-900 dark:text-white"
               >
@@ -730,30 +766,33 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
               <div className="mt-4">
                 {showBomItemsForEmission?.line_items && bomLineItems.length > 0 ? (
                   <div className="overflow-y-auto max-h-96">
-                    <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-                      <thead>
-                        <tr>
-                          <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                    <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700" role="table">
+                      <caption className="sr-only">
+                        BOM items associated with user energy emission {showBomItemsForEmission.id}
+                      </caption>
+                      <thead role="rowgroup">
+                        <tr role="row">
+                          <th scope="col" className="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
                             ID
                           </th>
-                          <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                          <th scope="col" className="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
                             Product Name
                           </th>
-                          <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                          <th scope="col" className="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
                             Quantity
                           </th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
+                      <tbody className="divide-y divide-gray-200 dark:divide-gray-700" role="rowgroup">
                         {showBomItemsForEmission.line_items.map(itemId => {
                           const item = bomLineItems.find(i => i.id === itemId);
                           return (
-                            <tr key={itemId}>
-                              <td className="px-4 py-2">{itemId}</td>
-                              <td className="px-4 py-2">
+                            <tr key={itemId} role="row">
+                              <td className="px-4 py-2" role="cell">{itemId}</td>
+                              <td className="px-4 py-2" role="cell">
                                 {item ? item.line_item_product.name : "Unknown Item"}
                               </td>
-                              <td className="px-4 py-2">{item ? item.quantity : "-"}</td>
+                              <td className="px-4 py-2" role="cell">{item ? item.quantity : "-"}</td>
                             </tr>
                           );
                         })}
