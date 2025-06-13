@@ -138,6 +138,7 @@ export async function exportProductPDFReport(companyId: string, product: Product
     }
 
     printWindow.document.write(reportHtml);
+    printWindow.document.close();
 
     // Auto-trigger print dialog after content loads
     printWindow.onload = () => {
