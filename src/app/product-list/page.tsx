@@ -376,7 +376,7 @@ export default function ProductListPage() {
                           <Button
                             variant="outline"
                             size="sm"
-                            className="flex items-center gap-1 text-xs"
+                            className="flex items-center gap-1 text-xs hover:cursor-pointer"
                             onClick={e => handleExportClick(product, e)}
                           >
                             <FileDown className="w-3 h-3" />
@@ -387,7 +387,7 @@ export default function ProductListPage() {
                           <Button
                             variant="outline"
                             size="sm"
-                            className="group flex items-center gap-1 text-xs hover:bg-gradient-to-r from-purple-500 to-blue-500 hover:text-white"
+                            className="group flex items-center gap-1 text-xs hover:bg-gradient-to-r from-purple-500 to-blue-500 hover:text-white hover:cursor-pointer"
                             onClick={e => {
                               e.stopPropagation();
                               handleAIButtonClick(product.id);
@@ -400,7 +400,7 @@ export default function ProductListPage() {
                           {/* Edit */}
                           <Button
                             size="sm"
-                            className="flex items-center gap-1 text-xs !bg-blue-500 !border-blue-500 !text-white"
+                            className="flex items-center gap-1 text-xs !bg-blue-500 !border-blue-500 !text-white hover:cursor-pointer"
                             onClick={e => {
                               e.stopPropagation();
                               handleEdit(product.id);
@@ -412,7 +412,7 @@ export default function ProductListPage() {
                           {/* Delete */}
                           <Button
                             size="sm"
-                            className="flex items-center gap-1 text-xs !bg-red-500 !border-red-500 !text-white"
+                            className="flex items-center gap-1 text-xs !bg-red-500 !border-red-500 !text-white hover:cursor-pointer"
                             onClick={e => {
                               e.stopPropagation();
                               handleDelete(product.id);
