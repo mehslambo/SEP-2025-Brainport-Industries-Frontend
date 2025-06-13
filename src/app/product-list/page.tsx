@@ -521,7 +521,7 @@ export default function ProductListPage() {
                       size="sm"
                       className="group flex items-center gap-1 text-xs transition-colors
                       motion-safe:hover:animate-hue
-                      motion-safe:active:animate-hue-fast"
+                      motion-safe:active:animate-hue-fast hover:cursor-pointer"
                       onClick={e => handleExportClick(product, e)}
                       aria-label={`Export data for ${product.name}`}
                     >
@@ -535,7 +535,7 @@ export default function ProductListPage() {
                       size="sm"
                       className="group flex items-center gap-1 text-xs transition-colors
                       motion-safe:hover:animate-hue
-                      motion-safe:active:animate-hue-fast"
+                      motion-safe:active:animate-hue-fast hover:cursor-pointer"
                       onClick={e => {
                         e.stopPropagation();
                         handleAIButtonClick(product.id);
@@ -546,27 +546,32 @@ export default function ProductListPage() {
                       <span>Ask&nbsp;AI</span>
                     </Button>
 
-                    <button
+                    {/* Edit */}
+                    <Button
+                      size="sm"
+                      className="flex items-center gap-1 text-xs !bg-blue-500 !border-blue-500 !text-white hover:cursor-pointer"
                       onClick={e => {
                         e.stopPropagation();
                         handleEdit(product.id);
                       }}
-                      className="p-1 hover:bg-gray-100 dark:hover:bg-gray-600 rounded-full"
                       aria-label={`Edit ${product.name}`}
                     >
-                      <Edit className="w-4 h-4 text-blue-500" aria-hidden="true" />
-                    </button>
-                    <button
+                      <Edit className="w-4 h-4 text-white" />
+                    </Button>
+
+                    {/* Delete */}
+                    <Button
+                      size="sm"
+                      className="flex items-center gap-1 text-xs !bg-red-500 !border-red-500 !text-white hover:cursor-pointer"
                       onClick={e => {
                         e.stopPropagation();
                         handleDelete(product.id);
                       }}
                       disabled={isDeleting}
-                      className="p-1 hover:bg-gray-100 dark:hover:bg-gray-600 rounded-full disabled:opacity-50"
                       aria-label={`Delete ${product.name}`}
                     >
-                      <Trash className="w-4 h-4 text-red-500" aria-hidden="true" />
-                    </button>
+                      <Trash className="w-4 h-4 text-white" />
+                    </Button>
                   </div>
                 </div>
               ))}
