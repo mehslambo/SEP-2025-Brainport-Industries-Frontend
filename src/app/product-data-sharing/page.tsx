@@ -9,7 +9,6 @@ import { productApi, ProductSharingRequest } from "@/lib/api/productApi";
 import { companyApi } from "@/lib/api/companyApi";
 import { useAuth } from "../context/AuthContext";
 import LoadingSkeleton from "../components/ui/LoadingSkeleton";
-import { TableRow } from "../components/ui/tableRow";
 import { Column, OurTable } from "../components/ui/OurTable";
 
 interface DataSharingRequestDisplay {
