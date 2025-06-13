@@ -138,7 +138,6 @@ export async function exportProductPDFReport(companyId: string, product: Product
     }
 
     printWindow.document.write(reportHtml);
-    printWindow.document.close();
 
     // Auto-trigger print dialog after content loads
     printWindow.onload = () => {
@@ -160,13 +159,25 @@ function generatePDFReportHTML(product: Product, emissionTrace: any): string {
     return Object.entries(subtotal)
       .map(([stage, value]) => {
         const total = (value.biogenic + value.non_biogenic).toFixed(2);
-        return `<li>${stage}: ${total} kg CO₂-eq</li>`;
+        const biogenic = value.biogenic.toFixed(2);
+        const non_biogenic = value.non_biogenic.toFixed(2);
+        return `<li>
+                  ${stage}: ${total} kg CO₂-eq<br />
+                  <span style="color: #666; font-size: 0.9em;">
+                    • Biogenic: ${biogenic} kg CO₂-eq <br/>
+                    • Non-biogenic: ${non_biogenic} kg CO₂-eq
+                  </span>
+                </li>`;
       })
       .join("");
   };
 
   const renderEmissionTrace = (trace: any, depth: number = 0): string => {
     const marginLeft = depth * 20;
+
+    const subtotal: { biogenic: number, non_biogenic: number }[] = Object.values(trace.emissions_subtotal);
+    const totalBiogenic = subtotal.reduce((sum, vals) =>  sum + vals.biogenic, 0).toFixed(2);
+    const totalNonBiogenic = subtotal.reduce((sum, vals) => sum + vals.non_biogenic, 0).toFixed(2);
 
     let html = `
       <div style="margin-left: ${marginLeft}px; margin-bottom: 15px; border-left: ${depth > 0 ? "2px solid #e5e5e5" : "none"}; padding-left: ${depth > 0 ? "15px" : "0"};">
@@ -176,7 +187,11 @@ function generatePDFReportHTML(product: Product, emissionTrace: any): string {
         ${trace.source ? `<p><strong>Source:</strong> ${trace.source}</p>` : ""}
         
         <p style="color: #2d5a27; font-weight: bold; font-size: 1.1em;">
-          Total: ${trace.total} kg CO₂-eq
+          Total: ${trace.total} kg CO₂-eq <br/>
+          <span style="color:rgb(71, 97, 68); font-size: 0.9em;">
+            • Biogenic: ${totalBiogenic} kg CO₂-eq <br/>
+            • Non-biogenic: ${totalNonBiogenic} kg CO₂-eq
+          </span>
         </p>
         
         ${
@@ -220,6 +235,18 @@ function generatePDFReportHTML(product: Product, emissionTrace: any): string {
 
     return html;
   };
+
+  // Calculate total Biogenic and Non-biogenic emissions.
+  type EmissionEntry = { biogenic: number; non_biogenic: number };
+  const values = Object.values(emissionTrace.emissions_subtotal) as EmissionEntry[];
+  let totalBiogenic = 0;
+  let totalNonBiogenic = 0;
+  values.forEach((entry) => {
+    totalBiogenic += entry.biogenic;
+    totalNonBiogenic += entry.non_biogenic;
+  });
+  totalBiogenic.toFixed(2);
+  totalNonBiogenic.toFixed(2);
 
   return `
     <!DOCTYPE html>
@@ -333,7 +360,11 @@ function generatePDFReportHTML(product: Product, emissionTrace: any): string {
         </div>
         
         <div class="total-emissions">
-          Total Carbon Footprint: ${emissionTrace.total} kg CO₂-eq
+          Total Carbon Footprint: ${emissionTrace.total} kg CO₂-eq <br/>
+            <span style="color: #666; font-size: 0.9em;">
+              • Biogenic: ${totalBiogenic} kg CO₂-eq <br/>
+              • Non-biogenic: ${totalNonBiogenic} kg CO₂-eq
+            </span>
         </div>
 
         <div class="standards-note">
