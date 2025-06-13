@@ -421,7 +421,6 @@ export default function ProductListPage() {
                           >
                             <Trash className="w-4 h-4 text-white" />
                           </Button>
-
                         </div>
                       </td>
                     </TableRow>
@@ -491,7 +490,7 @@ export default function ProductListPage() {
                       /* group = lets icons & label inherit the hover state if you want */
                       className="group flex items-center gap-1 text-xs transition-colors
                       motion-safe:hover:animate-hue
-                      motion-safe:active:animate-hue-fast"
+                      motion-safe:active:animate-hue-fast hover:cursor-pointer"
                       onClick={e => handleExportClick(product, e)}
                     >
                       <FileDown className="w-3 h-3" />
@@ -504,7 +503,7 @@ export default function ProductListPage() {
                       size="sm"
                       className="group flex items-center gap-1 text-xs transition-colors
                       motion-safe:hover:animate-hue
-                      motion-safe:active:animate-hue-fast"
+                      motion-safe:active:animate-hue-fast hover:cursor-pointer"
                       onClick={e => {
                         e.stopPropagation();
                         handleAIButtonClick(product.id);
@@ -514,25 +513,30 @@ export default function ProductListPage() {
                       <span>Ask&nbsp;AI</span>
                     </Button>
 
-                    <button
+                    {/* Edit */}
+                    <Button
+                      size="sm"
+                      className="flex items-center gap-1 text-xs !bg-blue-500 !border-blue-500 !text-white hover:cursor-pointer"
                       onClick={e => {
                         e.stopPropagation();
                         handleEdit(product.id);
                       }}
-                      className="p-1 hover:bg-gray-100 dark:hover:bg-gray-600 rounded-full"
                     >
-                      <Edit className="w-4 h-4 text-blue-500" />
-                    </button>
-                    <button
+                      <Edit className="w-4 h-4 text-white" />
+                    </Button>
+
+                    {/* Delete */}
+                    <Button
+                      size="sm"
+                      className="flex items-center gap-1 text-xs !bg-red-500 !border-red-500 !text-white hover:cursor-pointer"
                       onClick={e => {
                         e.stopPropagation();
                         handleDelete(product.id);
                       }}
                       disabled={isDeleting}
-                      className="p-1 hover:bg-gray-100 dark:hover:bg-gray-600 rounded-full"
                     >
-                      <Trash className="w-4 h-4 text-red-500" />
-                    </button>
+                      <Trash className="w-4 h-4 text-white" />
+                    </Button>
                   </div>
                 </div>
               ))}
