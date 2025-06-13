@@ -77,7 +77,7 @@ export default function DropdownField({
           htmlFor={name}
           className="block text-sm font-medium text-gray-700 dark:text-gray-300"
         >
-          {label} {required && <span className="text-red-500">*</span>}
+          {label} {required && <span className="text-gray-700">*</span>}
         </label>
         {tooltip && (
           <div className="relative group ml-2">
