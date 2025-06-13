@@ -456,7 +456,7 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
         </div>
 
         {/* Mobile view (card layout) */}
-        <div className="md:hidden">
+        <div className="md:hidden" role="region" aria-label="Materials list for mobile">
           {materials.length === 0 ? (
             <div className="text-center text-gray-500 py-4">No materials added yet.</div>
           ) : (
@@ -468,14 +468,16 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
                     <button
                       onClick={() => handleEdit(material.id)}
                       className="p-1 hover:bg-gray-100 rounded-full"
+                      aria-label={`Edit ${material.productName}`}
                     >
-                      <Edit className="w-4 h-4 text-blue-500" />
+                      <Edit className="w-4 h-4 text-blue-500" aria-hidden="true" />
                     </button>
                     <button
                       onClick={() => openDeleteModal(material)}
                       className="p-1 hover:bg-gray-100 rounded-full"
+                      aria-label={`Delete ${material.productName}`}
                     >
-                      <Trash className="w-4 h-4 text-red-500" />
+                      <Trash className="w-4 h-4 text-red-500" aria-hidden="true" />
                     </button>
                   </div>
                 </div>
@@ -490,27 +492,30 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
                   <div className="flex items-center gap-1">
                     {material.product_sharing_request_status === "Accepted" && (
                       <>
-                        {material.emission_total} kg
+                        <span aria-label={`${material.emission_total} kilograms CO2 equivalent`}>
+                          {material.emission_total} kg
+                        </span>
                         <button
                           onClick={e => {
                             e.stopPropagation();
                             handleInfoClick(material.id);
                           }}
                           className="hover:bg-gray-100 rounded-full p-0.5"
+                          aria-label={`View detailed emissions for ${material.productName}`}
                         >
-                          <Info className="w-4 h-4 text-gray-400" />
+                          <Info className="w-4 h-4 text-gray-400" aria-hidden="true" />
                         </button>
                       </>
                     )}
                     {material.product_sharing_request_status === "Pending" && (
                       <>
-                        <Clock className="w-4 h-4 text-yellow-500" />
+                        <Clock className="w-4 h-4 text-yellow-500" aria-hidden="true" />
                         <span className="text-xs">Pending</span>
                       </>
                     )}
                     {material.product_sharing_request_status === "Rejected" && (
                       <>
-                        <EyeOff className="w-4 h-4 text-red-500"></EyeOff>
+                        <EyeOff className="w-4 h-4 text-red-500" aria-hidden="true" />
                         <span className="text-xs">Access denied</span>
                       </>
                     )}
@@ -521,6 +526,7 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
                           handleRequestAccess(material.id);
                         }}
                         className="text-xs bg-red hover:bg-red-800 text-white px-2 py-1 rounded"
+                        aria-label={`Request access to emissions data for ${material.productName}`}
                       >
                         Request access
                       </button>
@@ -533,49 +539,55 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
         </div>
 
         {/* Desktop view (table layout) */}
-        <div className="hidden md:block overflow-x-auto">
-          <table className="min-w-full text-sm">
+        <div className="hidden md:block overflow-x-auto" role="region" aria-label="Materials table">
+          <table className="min-w-full text-sm" role="table">
+            <caption className="sr-only">
+              Bill of materials showing {materials.length} materials
+            </caption>
             <thead>
-              <tr className="text-left border-b">
-                <th className="p-2">Product ID</th>
-                <th className="p-2">Product Name</th>
-                <th className="p-2">Supplier</th>
-                <th className="p-2">Quantity</th>
-                <th className="p-2">Total Emission</th>
-                <th className="p-2">Actions</th>
+              <tr className="text-left border-b" role="row">
+                <th scope="col" className="p-2">Product ID</th>
+                <th scope="col" className="p-2">Product Name</th>
+                <th scope="col" className="p-2">Supplier</th>
+                <th scope="col" className="p-2">Quantity</th>
+                <th scope="col" className="p-2">Total Emission</th>
+                <th scope="col" className="p-2">Actions</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody role="rowgroup">
               {materials.map((material, idx) => (
-                <tr key={idx} className="border-b hover:bg-gray-50 dark:hover:bg-gray-700">
-                  <td className="p-2">{material.id}</td>
-                  <td className="p-2">{material.productName}</td>
-                  <td className="p-2">{material.supplierName}</td>
-                  <td className="p-2">{`${material.quantity} ${material.reference_impact_unit}`}</td>
-                  <td className="p-2 flex items-center gap-1">
+                <tr key={idx} className="border-b hover:bg-gray-50 dark:hover:bg-gray-700" role="row">
+                  <td className="p-2" role="cell">{material.id}</td>
+                  <td className="p-2" role="cell">{material.productName}</td>
+                  <td className="p-2" role="cell">{material.supplierName}</td>
+                  <td className="p-2" role="cell">{`${material.quantity} ${material.reference_impact_unit}`}</td>
+                  <td className="p-2 flex items-center gap-1" role="cell">
                     {material.product_sharing_request_status === "Accepted" && (
                       <>
-                        {material.emission_total} kg
+                        <span aria-label={`${material.emission_total} kilograms CO2 equivalent`}>
+                          {material.emission_total} kg
+                        </span>
                         <button
                           onClick={e => {
                             e.stopPropagation();
                             handleInfoClick(material.id);
                           }}
                           className="hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full p-0.5"
+                          aria-label={`View detailed emissions for ${material.productName}`}
                         >
-                          <Info className="w-4 h-4 text-gray-400" />
+                          <Info className="w-4 h-4 text-gray-400" aria-hidden="true" />
                         </button>
                       </>
                     )}
                     {material.product_sharing_request_status === "Pending" && (
                       <>
-                        <Clock className="w-4 h-4 text-yellow-500" />
+                        <Clock className="w-4 h-4 text-yellow-500" aria-hidden="true" />
                         <span>Pending</span>
                       </>
                     )}
                     {material.product_sharing_request_status === "Rejected" && (
                       <>
-                        <EyeOff className="w-4 h-4 text-red-500" />
+                        <EyeOff className="w-4 h-4 text-red-500" aria-hidden="true" />
                         <span>Access denied</span>
                       </>
                     )}
@@ -586,32 +598,35 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
                           handleRequestAccess(material.id);
                         }}
                         className="text-xs bg-red hover:bg-red-800 text-white px-2 py-1 rounded"
+                        aria-label={`Request access to emissions data for ${material.productName}`}
                       >
                         Request access
                       </button>
                     )}
                   </td>
-                  <td className="p-2">
+                  <td className="p-2" role="cell">
                     <div className="flex space-x-2">
                       <button
                         onClick={() => handleEdit(material.id)}
                         className="p-1 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full"
+                        aria-label={`Edit ${material.productName}`}
                       >
-                        <Edit className="w-4 h-4 text-blue-500" />
+                        <Edit className="w-4 h-4 text-blue-500" aria-hidden="true" />
                       </button>
                       <button
                         onClick={() => openDeleteModal(material)}
                         className="p-1 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full"
+                        aria-label={`Delete ${material.productName}`}
                       >
-                        <Trash className="w-4 h-4 text-red-500" />
+                        <Trash className="w-4 h-4 text-red-500" aria-hidden="true" />
                       </button>
                     </div>
                   </td>
                 </tr>
               ))}
               {materials.length === 0 && (
-                <tr>
-                  <td colSpan={6} className="text-center text-gray-500 py-4">
+                <tr role="row">
+                  <td colSpan={6} className="text-center text-gray-500 py-4" role="cell">
                     No materials added yet.
                   </td>
                 </tr>
@@ -623,40 +638,43 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
         {/* Add Material button */}
         <div className="mt-6">
           <Button onClick={handleAddMaterial} className="flex items-center gap-2" variant="primary">
-            <Plus className="w-4 h-4" /> Add a material
+            <Plus className="w-4 h-4" aria-hidden="true" /> Add a material
           </Button>
         </div>
 
         {/* Add Material Modal */}
         {isModalOpen && (
-          <div className="fixed inset-0 bg-black/50 z-60 overflow-y-auto py-8">
+          <div className="fixed inset-0 bg-black/50 z-60 overflow-y-auto py-8" role="dialog" aria-modal="true" aria-labelledby="add-material-title">
             <div className="min-h-full flex items-center justify-center p-4">
               <Card className="w-full max-w-2xl my-auto">
                 <div className="p-3 sm:p-5">
                   {/* Header with title and close button */}
                   <div className="flex justify-between items-center mb-4">
-                    <h3 className="text-lg font-semibold truncate pr-2">
+                    <h3 id="add-material-title" className="text-lg font-semibold truncate pr-2">
                       {currentStep === 1 ? "Step 1: Select a Company" : "Step 2: Select a Product"}
                     </h3>
                     <button
                       onClick={closeModal}
                       className="p-1 rounded-full hover:bg-gray-100 dark:hover:bg-gray-900 flex-shrink-0"
+                      aria-label="Close add material dialog"
                     >
-                      <X className="w-5 h-5" />
+                      <X className="w-5 h-5" aria-hidden="true" />
                     </button>
                   </div>
 
                   {/* Stepper UI */}
-                  <div className="flex items-center justify-center mb-6">
+                  <div className="flex items-center justify-center mb-6" role="progressbar" aria-valuenow={currentStep} aria-valuemin={1} aria-valuemax={2} aria-label="Add material progress">
                     <div className="flex items-center">
                       <div
                         className={`w-8 h-8 rounded-full flex items-center justify-center ${currentStep === 1 ? "bg-gray-100 dark:bg-gray-600" : "bg-red text-white"}`}
+                        aria-label={currentStep === 1 ? "Current step" : "Completed step"}
                       >
                         1
                       </div>
-                      <div className="mx-2 w-16 h-0.5 bg-gray-300"></div>
+                      <div className="mx-2 w-16 h-0.5 bg-gray-300" aria-hidden="true"></div>
                       <div
                         className={`w-8 h-8 rounded-full flex items-center justify-center bg-gray-100 dark:bg-gray-600`}
+                        aria-label={currentStep === 2 ? "Current step" : "Future step"}
                       >
                         2
                       </div>
@@ -667,20 +685,28 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
                   {currentStep === 1 && (
                     <>
                       <div>
+                        <label htmlFor="company-search" className="sr-only">
+                          Search for companies
+                        </label>
                         <div className="relative mb-4">
                           <input
+                            id="company-search"
                             type="text"
                             placeholder="Search companies..."
                             value={searchCompany}
                             onChange={e => setSearchCompany(e.target.value)}
-                            className="w-full p-2 pl-10 border rounded-lg"
+                            className="w-full p-2 pl-10 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            aria-describedby="company-search-help"
                           />
-                          <Search className="w-5 h-5 absolute left-2 top-2.5 text-gray-400" />
+                          <Search className="w-5 h-5 absolute left-2 top-2.5 text-gray-400" aria-hidden="true" />
+                          <span id="company-search-help" className="sr-only">
+                            Enter at least 4 characters to search for companies
+                          </span>
                         </div>
 
-                        <div className="max-h-[40vh] sm:max-h-80 overflow-y-auto">
+                        <div className="max-h-[40vh] sm:max-h-80 overflow-y-auto" role="listbox" aria-label="Company options">
                           {isLoading ? (
-                            <div className="text-center py-4">Loading...</div>
+                            <div className="text-center py-4" role="status" aria-live="polite">Loading...</div>
                           ) : companies.length > 0 ? (
                             companies.map(company => (
                               <button
@@ -694,6 +720,7 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
                                 }}
                                 className="w-full p-3 border-b hover:bg-gray-50 dark:hover:bg-gray-900 focus:bg-gray-50 dark:focus:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-inset cursor-pointer flex justify-between items-center text-left transition-colors"
                                 type="button"
+                                role="option"
                                 aria-label={`Select company ${company.name}${company.business_registration_number ? `, registration: ${company.business_registration_number}` : ""}`}
                               >
                                 <div className="overflow-hidden">
@@ -738,31 +765,53 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
                       <div>
                         {/* Error message display */}
                         {addMaterialError && (
-                          <div className="mb-4 p-3 text-sm bg-red-100 border border-red-200 text-red-800 rounded-lg">
+                          <div 
+                            className="mb-4 p-3 text-sm bg-red-100 border border-red-200 text-red-800 rounded-lg"
+                            role="alert"
+                            aria-live="assertive"
+                          >
                             <p>{addMaterialError}</p>
                           </div>
                         )}
 
+                        <label htmlFor="product-search" className="sr-only">
+                          Search for products
+                        </label>
                         <div className="relative mb-4">
                           <input
+                            id="product-search"
                             type="text"
                             placeholder="Search products..."
                             value={searchProduct}
                             onChange={e => setSearchProduct(e.target.value)}
-                            className="w-full p-2 pl-10 border rounded-lg"
+                            className="w-full p-2 pl-10 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            aria-describedby="product-search-help"
                           />
-                          <Search className="w-5 h-5 absolute left-2 top-2.5 text-gray-400" />
+                          <Search className="w-5 h-5 absolute left-2 top-2.5 text-gray-400" aria-hidden="true" />
+                          <span id="product-search-help" className="sr-only">
+                            Enter at least 2 characters to search for products
+                          </span>
                         </div>
 
-                        <div className="max-h-60 overflow-y-auto mb-4">
+                        <div className="max-h-60 overflow-y-auto mb-4" role="listbox" aria-label="Product options">
                           {isLoading ? (
-                            <div className="text-center py-4">Loading products...</div>
+                            <div className="text-center py-4" role="status" aria-live="polite">Loading products...</div>
                           ) : products.length > 0 ? (
                             products.map(product => (
                               <div
                                 key={product.id}
                                 onClick={() => setSelectedProduct(product)}
-                                className={`p-3 border rounded-lg mb-2 cursor-pointer ${selectedProduct?.id === product.id ? "bg-grey-50 dark:bg-gray-700" : "hover:bg-gray-50 dark:hover:bg-gray-900"}`}
+                                onKeyDown={e => {
+                                  if (e.key === "Enter" || e.key === " ") {
+                                    e.preventDefault();
+                                    setSelectedProduct(product);
+                                  }
+                                }}
+                                className={`p-3 border rounded-lg mb-2 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 ${selectedProduct?.id === product.id ? "bg-grey-50 dark:bg-gray-700" : "hover:bg-gray-50 dark:hover:bg-gray-900"}`}
+                                role="option"
+                                tabIndex={0}
+                                aria-selected={selectedProduct?.id === product.id}
+                                aria-label={`${product.name}, SKU: ${product.sku || "N/A"}`}
                               >
                                 <p className="font-medium">{product.name}</p>
                                 <div className="flex justify-between text-sm text-gray-500 mt-1">
@@ -777,16 +826,21 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
 
                         {selectedProduct && (
                           <div className="mb-4">
-                            <label className="block text-sm font-medium text-gray-500 mb-1">
+                            <label htmlFor="material-quantity" className="block text-sm font-medium text-gray-500 mb-1">
                               Quantity ({selectedProduct.reference_impact_unit})
                             </label>
                             <input
+                              id="material-quantity"
                               type="number"
                               min="0"
                               value={quantity}
                               onChange={e => setQuantity(e.target.value)}
-                              className="w-full p-2 border rounded-lg"
+                              className="w-full p-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                              aria-describedby="quantity-help"
                             />
+                            <span id="quantity-help" className="sr-only">
+                              Enter the quantity of this material needed
+                            </span>
                           </div>
                         )}
                       </div>
@@ -830,17 +884,18 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
 
         {/* Edit Material Modal */}
         {isEditModalOpen && editingMaterial && (
-          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-20">
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-20" role="dialog" aria-modal="true" aria-labelledby="edit-material-title">
             <Card className="w-11/12 max-w-md">
               <div>
                 {/* Header with title and close button */}
                 <div className="flex justify-between items-center mb-4">
-                  <h3 className="text-lg font-semibold">Edit Material Quantity</h3>
+                  <h3 id="edit-material-title" className="text-lg font-semibold">Edit Material Quantity</h3>
                   <button
                     onClick={() => setIsEditModalOpen(false)}
                     className="p-1 rounded-full hover:bg-gray-100 dark:hover:bg-gray-900"
+                    aria-label="Close edit material dialog"
                   >
-                    <X className="w-5 h-5" />
+                    <X className="w-5 h-5" aria-hidden="true" />
                   </button>
                 </div>
 
@@ -855,14 +910,19 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
 
                 {/* Quantity Input */}
                 <div className="mb-4">
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Quantity</label>
+                  <label htmlFor="edit-quantity" className="block text-sm font-medium text-gray-700 mb-1">Quantity</label>
                   <input
+                    id="edit-quantity"
                     type="number"
                     min="0"
                     value={newQuantity}
                     onChange={e => setNewQuantity(e.target.value)}
-                    className="w-full p-2 border rounded-lg"
+                    className="w-full p-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    aria-describedby="edit-quantity-help"
                   />
+                  <span id="edit-quantity-help" className="sr-only">
+                    Enter the new quantity for this material
+                  </span>
                 </div>
 
                 {/* Footer with buttons */}
@@ -888,6 +948,7 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
           as="div"
           className="fixed inset-0 z-20 overflow-y-auto"
           onClose={closeDeleteModal}
+          aria-labelledby="delete-material-title"
         >
           <div className="min-h-screen px-4 text-center">
             {/* Static backdrop */}
@@ -899,8 +960,8 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
             </span>
 
             <DialogPanel className="relative inline-block w-full max-w-md p-6 my-8 overflow-hidden text-left align-middle bg-white dark:bg-gray-800 shadow-xl rounded-lg z-30">
-              <DialogTitle as="h3" className="flex items-center gap-3 mb-4 text-red">
-                <AlertCircle className="w-6 h-6" />
+              <DialogTitle id="delete-material-title" as="h3" className="flex items-center gap-3 mb-4 text-red">
+                <AlertCircle className="w-6 h-6" aria-hidden="true" />
                 <span className="text-lg font-semibold">Confirm Deletion</span>
               </DialogTitle>
 

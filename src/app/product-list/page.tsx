@@ -308,6 +308,13 @@ export default function ProductListPage() {
       <div className="mb-4">
         <h1 className="text-3xl font-bold mb-2">Products</h1>
 
+        {dataLoading && (
+          <div className="flex items-center text-sm text-gray-500 mb-2" role="status" aria-live="polite">
+            <div className="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-gray-500 mr-2" aria-hidden="true"></div>
+            <span>Loading product data...</span>
+          </div>
+        )}
+
         <p className="text-gray-500 dark:text-gray-400">
           Manage your products and calculate their carbon footprint
         </p>
@@ -315,13 +322,23 @@ export default function ProductListPage() {
 
       {/* Search + Add Product */}
       <div className="mb-6 flex items-center gap-2">
-        <input
-          type="text"
-          placeholder="Search by product, SKU or manufacturer name..."
-          value={searchQuery}
-          onChange={e => setSearchQuery(e.target.value)}
-          className="flex-grow border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-        />
+        <div className="flex-grow">
+          <label htmlFor="product-search" className="sr-only">
+            Search products by name, SKU, or manufacturer
+          </label>
+          <input
+            id="product-search"
+            type="text"
+            placeholder="Search by product, SKU or manufacturer name..."
+            value={searchQuery}
+            onChange={e => setSearchQuery(e.target.value)}
+            aria-describedby="search-help"
+            className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+          <span id="search-help" className="sr-only">
+            Enter at least 4 characters to search
+          </span>
+        </div>
         <Button
           onClick={() => router.push(`/product-list/product`)}
           className="bg-black text-white rounded-md px-4 py-2 text-md"
@@ -330,29 +347,38 @@ export default function ProductListPage() {
         </Button>
       </div>
 
-      {error && <div className="mb-4 p-3 bg-red-100 text-red-800 rounded-md">{error}</div>}
+      {error && (
+        <div className="mb-4 p-3 bg-red-100 text-red-800 rounded-md" role="alert" aria-live="assertive">
+          {error}
+        </div>
+      )}
 
       {/* Table card */}
       <Card className="p-4">
         {dataLoading ? (
-          <div className="flex justify-center items-center py-8">
-            <div className="animate-spin rounded-full h-6 w-6 border-t-2 border-b-2 border-gray-400"></div>
+          <div className="flex justify-center items-center py-8" role="status" aria-live="polite">
+            <div className="animate-spin rounded-full h-6 w-6 border-t-2 border-b-2 border-gray-400" aria-hidden="true"></div>
             <span className="ml-3 text-gray-500">Loading products...</span>
           </div>
         ) : error ? (
-          <p className="text-red-500">{error}</p>
+          <p className="text-red-500" role="alert">{error}</p>
         ) : (
           <>
             {/* Desktop and tablet table */}
             <div className="hidden sm:block overflow-x-auto">
-              <table className="min-w-full table-auto text-base">
+              <table className="min-w-full table-auto text-base" role="table">
+                <caption className="sr-only">
+                  Product list showing {paginatedProducts.length} of {products.length} products
+                </caption>
                 <thead>
                   <tr className="text-left border-b">
-                    <th className="p-2">Manufacturer</th>
-                    <th className="p-2">Product name</th>
-                    <th className="p-2">SKU</th>
-                    <th className="p-2">PCF</th>
-                    <th className="p-2 text-right">Actions</th>
+                    <th scope="col" className="p-2">Manufacturer</th>
+                    <th scope="col" className="p-2">Product name</th>
+                    <th scope="col" className="p-2">SKU</th>
+                    <th scope="col" className="p-2">
+                      <abbr title="Product Carbon Footprint">PCF</abbr>
+                    </th>
+                    <th scope="col" className="p-2 text-right">Actions</th>
                   </tr>
                 </thead>
 
@@ -368,7 +394,7 @@ export default function ProductListPage() {
                       <td className="p-2">{product.sku}</td>
                       <td className="p-2 flex items-center gap-1">
                         {product.emission_total} kg
-                        <Info className="w-4 h-4 text-gray-400" />
+                        <Info className="w-4 h-4 text-gray-400" aria-hidden="true"/>
                       </td>
                       <td className="p-2">
                         <div className="flex items-center justify-end gap-2">
@@ -378,8 +404,9 @@ export default function ProductListPage() {
                             size="sm"
                             className="flex items-center gap-1 text-xs hover:cursor-pointer"
                             onClick={e => handleExportClick(product, e)}
+                            aria-label={`Export data for ${product.name}`}
                           >
-                            <FileDown className="w-3 h-3" />
+                            <FileDown className="w-3 h-3" aria-hidden="true" />
                             <span>Export</span>
                           </Button>
 
@@ -392,8 +419,9 @@ export default function ProductListPage() {
                               e.stopPropagation();
                               handleAIButtonClick(product.id);
                             }}
+                            aria-label={`Get AI recommendations for ${product.name}`}
                           >
-                            <Sparkles className="w-3 h-3 text-purple-500 group-hover:text-white" />
+                            <Sparkles className="w-3 h-3 text-purple-500 group-hover:text-white" aria-hidden="true" />
                             Ask AI
                           </Button>
 
@@ -405,8 +433,9 @@ export default function ProductListPage() {
                               e.stopPropagation();
                               handleEdit(product.id);
                             }}
+                            aria-label={`Edit ${product.name}`}
                           >
-                            <Edit className="w-4 h-4 text-white" />
+                            <Edit className="w-4 h-4" aria-hidden="true" />
                           </Button>
 
                           {/* Delete */}
@@ -418,8 +447,9 @@ export default function ProductListPage() {
                               handleDelete(product.id);
                             }}
                             disabled={isDeleting}
+                            aria-label={`Delete ${product.name}`}
                           >
-                            <Trash className="w-4 h-4 text-white" />
+                            <Trash className="w-4 h-4" aria-hidden="true" />
                           </Button>
 
                         </div>
@@ -441,7 +471,7 @@ export default function ProductListPage() {
                           </div>
                         ) : (
                           <div className="space-y-4">
-                            <Boxes className="mx-auto h-12 w-12 text-gray-400" />
+                            <Boxes className="mx-auto h-12 w-12 text-gray-400" aria-hidden="true" />
                             <div className="text-gray-500">
                               <p className="text-lg font-medium">No products yet</p>
                               <p className="text-sm mt-1">
@@ -468,6 +498,15 @@ export default function ProductListPage() {
                   key={product.id}
                   className="border rounded-md p-4 shadow-sm hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer"
                   onClick={() => handleProductClick(product.id)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={e => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      handleProductClick(product.id);
+                    }
+                  }}
+                  aria-label={`View details for ${product.name}`}
                 >
                   <div className="mb-2">
                     <span className="font-medium text-gray-900 dark:text-gray-100">
@@ -479,8 +518,8 @@ export default function ProductListPage() {
                     <p>SKU: {product.sku}</p>
                     <p>Method: {product.pcf_calculation_method}</p>
                     <p className="flex items-center gap-1">
-                      PCF: {product.emission_total}
-                      <Info className="w-3 h-3 text-gray-400" />
+                      <abbr title="Product Carbon Footprint">PCF</abbr>: {product.emission_total}
+                      <Info className="w-3 h-3 text-gray-400" aria-hidden="true" />
                     </p>
                   </div>
                   <div className="flex justify-end gap-2 mt-3">
@@ -488,13 +527,13 @@ export default function ProductListPage() {
                     <Button
                       variant="outline"
                       size="sm"
-                      /* group = lets icons & label inherit the hover state if you want */
                       className="group flex items-center gap-1 text-xs transition-colors
                       motion-safe:hover:animate-hue
                       motion-safe:active:animate-hue-fast"
                       onClick={e => handleExportClick(product, e)}
+                      aria-label={`Export data for ${product.name}`}
                     >
-                      <FileDown className="w-3 h-3" />
+                      <FileDown className="w-3 h-3" aria-hidden="true" />
                       <span>Export</span>
                     </Button>
 
@@ -509,8 +548,9 @@ export default function ProductListPage() {
                         e.stopPropagation();
                         handleAIButtonClick(product.id);
                       }}
+                      aria-label={`Get AI recommendations for ${product.name}`}
                     >
-                      <Sparkles className="w-3 h-3 text-purple-500" />
+                      <Sparkles className="w-3 h-3 text-purple-500" aria-hidden="true" />
                       <span>Ask&nbsp;AI</span>
                     </Button>
 
@@ -520,8 +560,9 @@ export default function ProductListPage() {
                         handleEdit(product.id);
                       }}
                       className="p-1 hover:bg-gray-100 dark:hover:bg-gray-600 rounded-full"
+                      aria-label={`Edit ${product.name}`}
                     >
-                      <Edit className="w-4 h-4 text-blue-500" />
+                      <Edit className="w-4 h-4 text-blue-500" aria-hidden="true" />
                     </button>
                     <button
                       onClick={e => {
@@ -529,9 +570,10 @@ export default function ProductListPage() {
                         handleDelete(product.id);
                       }}
                       disabled={isDeleting}
-                      className="p-1 hover:bg-gray-100 dark:hover:bg-gray-600 rounded-full"
+                      className="p-1 hover:bg-gray-100 dark:hover:bg-gray-600 rounded-full disabled:opacity-50"
+                      aria-label={`Delete ${product.name}`}
                     >
-                      <Trash className="w-4 h-4 text-red-500" />
+                      <Trash className="w-4 h-4 text-red-500" aria-hidden="true" />
                     </button>
                   </div>
                 </div>
@@ -546,7 +588,7 @@ export default function ProductListPage() {
                     <p className="text-gray-500">No products found matching "{searchQuery}".</p>
                   ) : (
                     <div className="space-y-4">
-                      <Boxes className="mx-auto h-12 w-12 text-gray-400" />
+                      <Boxes className="mx-auto h-12 w-12 text-gray-400" aria-hidden="true" />
                       <div className="text-gray-500">
                         <p className="text-lg font-medium">No products yet</p>
                         <p className="text-sm mt-1">
@@ -564,22 +606,24 @@ export default function ProductListPage() {
 
             {/* Pagination */}
             {products.length > 0 && (
-              <nav className="flex justify-between items-center mt-4" aria-label="Pagination">
+              <nav className="flex justify-between items-center mt-4" aria-label="Product list pagination">
                 <div className="flex items-center gap-2">
                   <Button
                     className="px-2 py-1 rounded hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors"
                     onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
                     disabled={currentPage === 1}
+                    aria-label="Go to previous page"
                   >
                     Previous
                   </Button>
-                  <span className="text-sm" aria-current="page">
+                  <span className="text-sm" aria-current="page" aria-live="polite">
                     Page {currentPage} of {Math.ceil(products.length / rowsPerPage)}
                   </span>
                   <Button
                     className="px-2 py-1 rounded hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors"
                     onClick={() => setCurrentPage(p => p + 1)}
                     disabled={currentPage * rowsPerPage >= products.length}
+                    aria-label="Go to next page"
                   >
                     Next
                   </Button>
@@ -596,6 +640,7 @@ export default function ProductListPage() {
                       setRowsPerPage(Number(e.target.value));
                       setCurrentPage(1);
                     }}
+                    aria-label="Select number of rows per page"
                   >
                     <option value={15}>15</option>
                     <option value={30}>30</option>
@@ -645,13 +690,21 @@ export default function ProductListPage() {
                 <strong>No personal or sensitive data will be stored.</strong>
               </p>
 
+              <label htmlFor="ai-prompt-input" className="sr-only">
+                Enter your specific question for AI analysis
+              </label>
               <textarea
+                id="ai-prompt-input"
                 value={userPromptInput}
                 onChange={e => setUserPromptInput(e.target.value)}
                 placeholder="Ask a specific question about this product..."
                 className="w-full border rounded px-3 py-2 text-sm mb-4 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 rows={4}
+                aria-describedby="ai-prompt-help"
               />
+              <span id="ai-prompt-help" className="sr-only">
+                Optional: Enter a specific question to guide the AI response
+              </span>
 
               <div className="flex justify-end gap-2">
                 <Button
@@ -672,14 +725,15 @@ export default function ProductListPage() {
           )}
 
           {aiModalStep === "loading" && (
-            <div className="flex flex-col items-center justify-center py-8" role="status">
-              <div className="animate-spin h-8 w-8 border-4 border-blue-500 border-t-transparent rounded-full mb-4" />
+            <div className="flex flex-col items-center justify-center py-8" role="status" aria-live="polite">
+              <div className="animate-spin h-8 w-8 border-4 border-blue-500 border-t-transparent rounded-full mb-4" aria-hidden="true" />
               <p className="text-sm text-gray-600">AI is thinking, please wait...</p>
             </div>
           )}
 
           {aiModalStep === "result" && aiAdvice && (
-            <div className="prose prose-sm max-w-none text-gray-800 dark:text-gray-100">
+            <div className="prose prose-sm max-w-none text-gray-800 dark:text-gray-100" role="main" aria-labelledby="ai-advice-heading">
+              <h3 id="ai-advice-heading" className="sr-only">AI Recommendations</h3>
               <ReactMarkdown>{aiAdvice}</ReactMarkdown>
             </div>
           )}
