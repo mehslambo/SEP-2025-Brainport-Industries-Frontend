@@ -156,14 +156,18 @@ export async function exportProductPDFReport(companyId: string, product: Product
 
 // Generate HTML for PDF report
 function generatePDFReportHTML(product: Product, emissionTrace: any): string {
-  const formatEmissionsSubtotal = (subtotal: Record<string, number>): string => {
+  const formatEmissionsSubtotal = (subtotal: Record<string, { biogenic: number, non_biogenic: number }>): string => {
+    console.log("emissions_subtotal:", subtotal);
+
     return Object.entries(subtotal)
-      .map(([stage, value]) => `<li>${stage}: ${value.toFixed(2)} kg CO₂e</li>`)
+      .map(([stage, value]) => {
+        const total = (value.biogenic + value.non_biogenic).toFixed(2);
+        return `<li>${stage}: ${total} kg CO₂e</li>`;
+      })
       .join("");
   };
 
   const renderEmissionTrace = (trace: any, depth: number = 0): string => {
-    const indent = "  ".repeat(depth);
     const marginLeft = depth * 20;
 
     let html = `
