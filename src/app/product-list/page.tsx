@@ -561,6 +561,7 @@ export default function ProductListPage() {
                         e.stopPropagation();
                         handleEdit(product.id);
                       }}
+                      aria-label={`Edit ${product.name}`}
                     >
                       <Edit className="w-4 h-4 text-white" />
                     </Button>
@@ -574,6 +575,7 @@ export default function ProductListPage() {
                         handleDelete(product.id);
                       }}
                       disabled={isDeleting}
+                      aria-label={`Delete ${product.name}`}
                     >
                       <Trash className="w-4 h-4 text-white" />
                     </Button>
