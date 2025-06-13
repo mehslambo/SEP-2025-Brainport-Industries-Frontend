@@ -308,13 +308,6 @@ export default function ProductListPage() {
       <div className="mb-4">
         <h1 className="text-3xl font-bold mb-2">Products</h1>
 
-        {dataLoading && (
-          <div className="flex items-center text-sm text-gray-500 mb-2">
-            <div className="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-gray-500 mr-2"></div>
-            Loading product data...
-          </div>
-        )}
-
         <p className="text-gray-500 dark:text-gray-400">
           Manage your products and calculate their carbon footprint
         </p>
@@ -383,7 +376,7 @@ export default function ProductListPage() {
                           <Button
                             variant="outline"
                             size="sm"
-                            className="flex items-center gap-1 text-xs"
+                            className="flex items-center gap-1 text-xs hover:cursor-pointer"
                             onClick={e => handleExportClick(product, e)}
                           >
                             <FileDown className="w-3 h-3" />
@@ -394,7 +387,7 @@ export default function ProductListPage() {
                           <Button
                             variant="outline"
                             size="sm"
-                            className="group flex items-center gap-1 text-xs hover:bg-gradient-to-r from-purple-500 to-blue-500 hover:text-white"
+                            className="group flex items-center gap-1 text-xs hover:bg-gradient-to-r from-purple-500 to-blue-500 hover:text-white hover:cursor-pointer"
                             onClick={e => {
                               e.stopPropagation();
                               handleAIButtonClick(product.id);
@@ -407,7 +400,7 @@ export default function ProductListPage() {
                           {/* Edit */}
                           <Button
                             size="sm"
-                            className="flex items-center gap-1 text-xs !bg-blue-500 !border-blue-500 !text-white"
+                            className="flex items-center gap-1 text-xs !bg-blue-500 !border-blue-500 !text-white hover:cursor-pointer"
                             onClick={e => {
                               e.stopPropagation();
                               handleEdit(product.id);
@@ -419,7 +412,7 @@ export default function ProductListPage() {
                           {/* Delete */}
                           <Button
                             size="sm"
-                            className="flex items-center gap-1 text-xs !bg-red-500 !border-red-500 !text-white"
+                            className="flex items-center gap-1 text-xs !bg-red-500 !border-red-500 !text-white hover:cursor-pointer"
                             onClick={e => {
                               e.stopPropagation();
                               handleDelete(product.id);
