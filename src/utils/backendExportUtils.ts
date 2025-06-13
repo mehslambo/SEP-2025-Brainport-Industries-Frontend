@@ -312,11 +312,21 @@ function generatePDFReportHTML(product: Product, emissionTrace: any): string {
           background: #e8f5e8;
           padding: 15px;
           border-radius: 8px;
-          text-align: center;
           font-size: 1.3em;
           font-weight: bold;
           color: #2d5a27;
           margin: 20px 0;
+          display: flex;
+          justify-content: center;
+        }
+        .emissions-text {
+          text-align: left;
+          width: fit-content;    
+        }
+        .emissions-subtext {
+          color: #666;
+          font-size: 0.9em;
+          font-weight: normal;
         }
         .footer {
           text-align: center;
@@ -360,11 +370,13 @@ function generatePDFReportHTML(product: Product, emissionTrace: any): string {
         </div>
         
         <div class="total-emissions">
-          Total Carbon Footprint: ${emissionTrace.total} kg CO₂-eq <br/>
-            <span style="color: #666; font-size: 0.9em;">
+          <div class="emissions-text">
+            Total Carbon Footprint: ${emissionTrace.total} kg CO₂-eq <br/>
+            <span class="emissions-subtext">
               • Biogenic: ${totalBiogenic} kg CO₂-eq <br/>
               • Non-biogenic: ${totalNonBiogenic} kg CO₂-eq
             </span>
+          </div>
         </div>
 
         <div class="standards-note">
