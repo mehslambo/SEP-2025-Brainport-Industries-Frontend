@@ -11,7 +11,7 @@ import {
 import { EmissionReference, emissionReferenceApi } from "@/lib/api/emissionReferenceApi";
 import { bomApi, LineItem } from "@/lib/api/bomApi";
 import Button from "@/app/components/ui/Button";
-import { Plus, Trash, Edit, X, AlertCircle, ChevronDown } from "lucide-react";
+import { Info, Plus, Trash, Edit, X, AlertCircle, ChevronDown } from "lucide-react";
 import {
   Combobox,
   ComboboxButton,
@@ -22,6 +22,7 @@ import {
   DialogPanel,
   DialogTitle,
 } from "@headlessui/react";
+import { Tooltip } from "./components/ToolTip";
 import { LifecycleStage, OverrideFactor } from "@/lib/api";
 import { Column, OurTable } from "@/app/components/ui/OurTable";
 
@@ -666,14 +667,14 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                 <div>
                   <div className="flex justify-between items-center mb-2">
                     <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                      Overrides
+                      Override Reference Emissions
                     </label>
                     <button
                       type="button"
                       onClick={handleAddOverrideFactor}
                       className="text-sm text-red hover:text-red-800"
                     >
-                      + Add Factor
+                      + Add Override
                     </button>
                   </div>
 
@@ -751,7 +752,18 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                       <div className="grid grid-cols-2 gap-3">
                         <div>
                           <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
-                            Biogenic CO₂ Factor
+                            Impact (biogenic) kg CO₂-eq
+                            <Tooltip
+                              content={
+                                <div className="text-sm text-gray-900 dark:text-white">
+                                  <div>LCIA method: IPCC 2021 (incl. biogenic CO2)</div>
+                                  <div>Impact category: climate change: biogenic (incl. CO2)</div>
+                                  <div>Indicator: GWP100</div>
+                                </div>
+                              }
+                            >
+                              <Info className="w-4 h-4 text-gray-400" />
+                            </Tooltip>
                           </label>
                           <input
                             type="number"
@@ -765,7 +777,21 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                         </div>
                         <div>
                           <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">
-                            Non-Biogenic CO₂ Factor
+                            Impact (non-biogenic) kg CO₂-eq
+                            <Tooltip
+                              content={
+                                <div className="text-sm text-gray-900 dark:text-white">
+                                  <div>LCIA method: IPCC 2021</div>
+                                  <div>
+                                    Impact category: climate change: total (excl. biogenic CO2,
+                                    incl. SLCFs)
+                                  </div>
+                                  <div>Indicator: GWP100</div>
+                                </div>
+                              }
+                            >
+                              <Info className="w-4 h-4 text-gray-400" />
+                            </Tooltip>
                           </label>
                           <input
                             type="number"
