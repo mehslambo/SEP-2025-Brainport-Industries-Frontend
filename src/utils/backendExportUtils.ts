@@ -246,8 +246,6 @@ function generatePDFReportHTML(product: Product, emissionTrace: any): string {
     totalBiogenic += entry.biogenic;
     totalNonBiogenic += entry.non_biogenic;
   });
-  totalBiogenic.toFixed(2);
-  totalNonBiogenic.toFixed(2);
 
   return `
     <!DOCTYPE html>
@@ -374,8 +372,8 @@ function generatePDFReportHTML(product: Product, emissionTrace: any): string {
           <div class="emissions-text">
             Total Carbon Footprint: ${emissionTrace.total} kg CO₂-eq <br/>
             <span class="emissions-subtext">
-              • Biogenic: ${totalBiogenic} kg CO₂-eq <br/>
-              • Non-biogenic: ${totalNonBiogenic} kg CO₂-eq
+              • Biogenic: ${totalBiogenic.toFixed(2)} kg CO₂-eq <br/>
+              • Non-biogenic: ${totalNonBiogenic.toFixed(2)} kg CO₂-eq
             </span>
           </div>
         </div>
