@@ -7,7 +7,7 @@ import { UserEnergyEmission } from "@/lib/api/userEnergyEmissionApi";
 import { EmissionReference, emissionReferenceApi } from "@/lib/api/emissionReferenceApi";
 import { LineItem } from "@/lib/api/bomApi";
 import Button from "@/app/components/ui/Button";
-import { Info, Plus, Trash, Edit, X, AlertCircle, ChevronDown } from "lucide-react";
+import { Info, Plus, X, AlertCircle, ChevronDown } from "lucide-react";
 import {
   Combobox,
   ComboboxButton,
@@ -21,8 +21,8 @@ import {
 import { Tooltip } from "../components/ToolTip";
 import * as apiCalls from "./api-calls";
 import * as Helpers from "./helpers";
-import { lifecycleOptions, FormData } from "./types";
-import { Column, OurTable } from "@/app/components/ui/OurTable";
+import { lifecycleOptions, FormData, getUserEnergyColumns } from "./types";
+import { OurTable } from "@/app/components/ui/OurTable";
 
 // ── UserEnergy Tab: Handles adding, viewing, editing, and deleting user energy emissions ──────────
 const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
@@ -111,93 +111,17 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
     }, []);
 
     // ── Define columns of table. ─────────────────────────────────
-    const columns: Column<UserEnergyEmission>[] = [
-      {
-        key: "reference",
-        label: "Reference",
-        render: (_value, emission) =>
-          emission.reference
-            ? references.find(ref => ref.id === emission.reference)?.name || emission.reference
-            : "—",
-      },
-      {
-        key: "energy_consumption",
-        label: "Energy Consumption",
-        render: (_value, emission) => emission.energy_consumption + " kWh",
-      },
-      {
-        key: "override_factors",
-        label: "Overrides",
-        render: (_value, emission) =>
-          emission.override_factors && emission.override_factors.length > 0 ? (
-            <button
-              onClick={() => setShowFactorsForEmission(emission)}
-              className="underline hover:cursor-pointer"
-            >
-              View override{emission.override_factors.length !== 1 ? "s" : ""} (
-              {emission.override_factors.length})
-            </button>
-          ) : (
-            "-"
-          ),
-      },
-      {
-        key: "line_items",
-        label: "BOM items",
-        render: (_value, emission) =>
-          emission.line_items && emission.line_items.length > 0 ? (
-            <button
-              onClick={e => {
-                e.stopPropagation();
-                setShowBomItemsForEmission(emission);
-              }}
-              className="underline hover:cursor-pointer"
-            >
-              View item{emission.line_items.length !== 1 ? "s" : ""} ({emission.line_items.length})
-            </button>
-          ) : (
-            "-"
-          ),
-      },
-      {
-        key: "actions",
-        label: "Actions",
-        render: (_value, emission) => (
-          <div className="flex items-center justify-end gap-2">
-            <Button
-              size="sm"
-              className="flex items-center gap-1 text-xs !bg-blue-500 !border-blue-500 !text-white hover:cursor-pointer"
-              onClick={e => {
-                e.stopPropagation();
-                Helpers.handleOpenModal(
-                  setCurrentEmission,
-                  setFormData,
-                  fetchBomLineItems,
-                  setIsModalOpen,
-                  emission
-                );
-              }}
-            >
-              <Edit className="w-4 h-4 text-white" />
-            </Button>
-            <Button
-              size="sm"
-              className="flex items-center gap-1 text-xs !bg-red-500 !border-red-500 !text-white hover:cursor-pointer"
-              onClick={e => {
-                e.stopPropagation();
-                Helpers.handleConfirmDelete(
-                  setDeletingEmissionId,
-                  setIsDeleteModalOpen,
-                  emission.id
-                );
-              }}
-            >
-              <Trash className="w-4 h-4 text-white" />
-            </Button>
-          </div>
-        ),
-      },
-    ];
+    const columns = getUserEnergyColumns(
+      references,
+      setShowFactorsForEmission,
+      setShowBomItemsForEmission,
+      setCurrentEmission,
+      setFormData,
+      fetchBomLineItems,
+      setIsModalOpen,
+      setDeletingEmissionId,
+      setIsDeleteModalOpen
+    );
 
     // ── Render ───────────────────────────────────────────────────
     return (
