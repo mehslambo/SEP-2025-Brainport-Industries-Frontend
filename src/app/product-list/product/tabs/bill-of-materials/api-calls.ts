@@ -1,7 +1,7 @@
 import { bomApi, LineItem } from "@/lib/api/bomApi";
 import { companyApi, Company } from "@/lib/api/companyApi";
 import { productApi, Product } from "@/lib/api/productApi";
-import { Material } from "@/app/product-list/product/tabs/bill-of-materials/index";
+import { Material } from "./types";
 import { closeDeleteModal } from "@/app/product-list/product/tabs/bill-of-materials/helpers";
 
 // ── Fetch all BoM items from API ────────────────────────────

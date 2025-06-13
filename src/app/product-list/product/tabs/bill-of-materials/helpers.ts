@@ -1,6 +1,6 @@
 import { Company } from "@/lib/api/companyApi";
 import { Product, productApi } from "@/lib/api/productApi";
-import { Material } from "./index";
+import { Material } from "./types";
 
 // ── Add material (open modal) ────────────────
 export const handleAddMaterial = (
