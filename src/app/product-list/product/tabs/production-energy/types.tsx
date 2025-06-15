@@ -5,7 +5,6 @@ import Button from "@/app/components/ui/Button";
 import { Edit, Trash } from "lucide-react";
 import * as Helpers from "./helpers";
 import { EmissionReference } from "@/lib/api/emissionReferenceApi";
-import { FormData } from "./types";
 import { LineItem } from "@/lib/api/bomApi";
 
 export type FormData = {
