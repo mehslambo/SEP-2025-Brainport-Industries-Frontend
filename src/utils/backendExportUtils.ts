@@ -177,7 +177,6 @@ function generatePDFReportHTML(product: Product, emissionTrace: any): string {
         <h${Math.min(depth + 3, 6)} style="color: #c20016; margin-bottom: 8px;">${trace.label}</h${Math.min(depth + 3, 6)}>
         
         ${trace.methodology ? `<p><strong>Method:</strong> ${trace.methodology}</p>` : ""}
-        ${trace.source ? `<p><strong>Source:</strong> ${trace.source}</p>` : ""}
         
         <p style="color: #2d5a27; font-weight: bold; font-size: 1.1em;">
           Total: ${trace.total} kg CO₂-eq <br/>
@@ -327,13 +326,6 @@ function generatePDFReportHTML(product: Product, emissionTrace: any): string {
           color: #666;
           font-size: 0.9em;
         }
-        .standards-note {
-          background: #f0f9ff;
-          border: 1px solid #0ea5e9;
-          border-radius: 8px;
-          padding: 15px;
-          margin: 20px 0;
-        }
         ul {
           list-style-type: disc;
           margin-left: 20px;
@@ -367,11 +359,6 @@ function generatePDFReportHTML(product: Product, emissionTrace: any): string {
               • Non-biogenic: ${totalNonBiogenic.toFixed(2)} kg CO₂-eq
             </span>
           </div>
-        </div>
-
-        <div class="standards-note">
-          <strong>Standards Compliance:</strong> This Carbon Footprint Report is generated in compliance with 
-          Asset Administration Shell (AAS) standards and is compatible with the Smart Connected Supplier Network (SCSN).
         </div>
       </div>
 
