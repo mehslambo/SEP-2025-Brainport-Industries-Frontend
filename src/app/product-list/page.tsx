@@ -419,7 +419,7 @@ export default function ProductListPage() {
                 {/* Upload Dropdown */}
                 <button
                     onClick={() => setShowImportDropdown(prev => !prev)}
-                    className="inline-flex justify-center items-center px-3 py-2 border border-gray-300 bg-gray-100 text-sm font-medium rounded-md shadow-sm hover:bg-gray-200"
+                    className="inline-flex justify-center items-center px-4 py-3 border border-gray-300 bg-gray-100 text-sm font-medium rounded-md shadow-sm hover:bg-gray-200"
                     aria-haspopup="true"
                     aria-expanded={showImportDropdown}
                     aria-label="Import product data"
