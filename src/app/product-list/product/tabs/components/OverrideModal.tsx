@@ -77,7 +77,7 @@ export default function OverrideModal({
             </>
           ) : (
             <>
-              <Plus className="w-4 h-4" /> Edit {formData.override_factors.length} emissions
+              Edit {formData.override_factors.length} emissions
             </>
           )}
         </Button>
