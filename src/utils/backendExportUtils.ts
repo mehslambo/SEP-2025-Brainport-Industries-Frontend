@@ -173,6 +173,14 @@ function generatePDFReportHTML(product: Product, emissionTrace: any): string {
       .join("");
   };
 
+  const traceIsAnEmission = (trace: any): boolean => {
+    return (
+      trace.label === "Transport Emission" ||
+      trace.label === "Production energy consumption emission" ||
+      trace.label === "User energy consumption emission"
+    );
+  }
+
   const renderEmissionTrace = (trace: any, depth: number = 0, quantity?: number): string => {
     const marginLeft = depth * 20;
 
@@ -182,7 +190,17 @@ function generatePDFReportHTML(product: Product, emissionTrace: any): string {
 
     let html = `
       <div style="margin-left: ${marginLeft}px; margin-bottom: 15px; border-left: ${depth > 0 ? "2px solid #e5e5e5" : "none"}; padding-left: ${depth > 0 ? "15px" : "0"};">
-        <h${Math.min(depth + 3, 6)} style="color: #c20016; margin-bottom: 8px;">${quantity !== undefined ? `${quantity}x ` : ""} ${trace.label}</h${Math.min(depth + 3, 6)}>
+        <h${Math.min(depth + 3, 6)} 
+          style="color: #c20016; margin-bottom: 8px;">
+          ${
+            !traceIsAnEmission(trace)
+              ? quantity !== undefined
+                ? `${quantity} ${trace.reference_impact_unit} `
+                : ""
+              : ""
+          }
+          ${trace.label}
+        </h${Math.min(depth + 3, 6)}>
 
         ${trace.methodology ? `<p><strong>Method:</strong> ${trace.methodology}</p>` : ""}
         
