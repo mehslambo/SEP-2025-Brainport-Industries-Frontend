@@ -6,11 +6,7 @@ import { Edit, Trash } from "lucide-react";
 import Button from "@/app/components/ui/Button";
 import * as Helpers from "./helpers";
 import { LineItem } from "@/lib/api/bomApi";
-
-export type LifecycleChoices = {
-  value: string;
-  display_name: string;
-};
+import { LifecycleStageChoice } from "@/lib/api";
 
 export type FormData = {
   distance: string;
@@ -30,7 +26,7 @@ export const getTransportColumns = (
   company_pk: number,
   productId: () => number,
   setBomLineItems: (items: LineItem[]) => void,
-  setLifecycleChoices: (choices: LifecycleChoices[]) => void,
+  setLifecycleChoices: (choices: LifecycleStageChoice[]) => void,
   setReferences: (refs: EmissionReference[]) => void,
   setIsModalOpen: (isOpen: boolean) => void,
   setDeletingEmissionId: (id: number | null) => void,

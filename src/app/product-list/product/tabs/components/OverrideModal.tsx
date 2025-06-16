@@ -20,12 +20,38 @@ import {
 import { Tooltip } from "../components/ToolTip";
 import { OurTable } from "@/app/components/ui/OurTable";
 import * as Helpers from "./OverrideHelpers";
-import { LifecycleChoice, FormData } from "./types";
+import { LifecycleStageChoice } from "@/lib/api";
 import DropdownFieldGeneric from "./DropDownFieldGeneric";
+import { OverrideFactor } from "@/lib/api";
 
+// type OverrideModalProps<T extends { override_factors: OverrideFactor[] }> = {
+//     formData: T;
+//     setFormData: (a: T) => void
+//     lifecycleChoices: LifecycleChoice[];
+// };
 
-// ── DropdownField component ────────────────────────────────────────────────
-export default function OverrideModal(formData: FormData, setFormData: React.Dispatch<React.SetStateAction<FormData>>, lifecycleChoices: LifecycleChoice[]) {
+export type FormDataWithOverrideFactors = { 
+  override_factors: OverrideFactor[];
+  [key: string]: any; // allows any other fields
+};
+
+type OverrideModalProps = {
+  formData: FormDataWithOverrideFactors;
+  setFormData: (data: FormDataWithOverrideFactors) => void;
+  lifecycleChoices: LifecycleStageChoice[];
+};
+
+// export default function OverrideModal<T extends { override_factors: OverrideFactor[] }>({
+//     formData,
+//     setFormData,
+//     lifecycleChoices,
+// }: OverrideModalProps<T>) {
+
+export default function OverrideModal({
+  formData,
+  setFormData,
+  lifecycleChoices,
+}: OverrideModalProps) {
 
     // ── Filter options based on query ──────────────────────────────
 
@@ -57,6 +83,7 @@ export default function OverrideModal(formData: FormData, setFormData: React.Dis
                 }
                 className="absolute top-2 right-2 p-1 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded"
                 aria-label="Remove override"
+                style={{  zIndex: 10 }}
                 >
                 <X className="w-4 h-4" />
                 </button>
