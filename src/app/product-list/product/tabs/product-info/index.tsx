@@ -178,6 +178,8 @@ const Index = forwardRef<TabHandle, DataPassedToTabs>(
               onFieldChange={(val: OverrideFactor[]) =>
                 Helpers.handleFieldChange(fieldKey, val as FieldValues[typeof fieldKey], setFieldValues, setFieldErrors, onFieldChange)
               }
+              renderField={renderField}
+
             />
           );
         default:
@@ -203,7 +205,7 @@ const Index = forwardRef<TabHandle, DataPassedToTabs>(
         {/* Left Column */}
         <div className="space-y-8 md:border-r md:border-gray-200 dark:md:border-gray-700 md:pr-8 md:mr-0">
           <Fieldset className="space-y-6">
-            <Legend className="text-lg font-medium text-gray-700 dark:text-gray-300 border-b border-gray-200 dark:border-gray-700 pb-2 w-full mb-4">
+            <Legend className="pt-6 text-lg font-medium text-gray-700 dark:text-gray-300 border-b border-gray-200 dark:border-gray-700 pb-2 w-full mb-4">
               Product Details
             </Legend>
             {renderField("name")}
@@ -218,14 +220,14 @@ const Index = forwardRef<TabHandle, DataPassedToTabs>(
               Technical Specifications
             </Legend>
             {renderField("reference_impact_unit")}
-            {renderField("pcf_calculation_method")}
+            {renderField("override_factors")}
           </Fieldset>
         </div>
 
         {/* Right Column */}
         <div>
           <Fieldset className="space-y-6">
-            <Legend className="text-lg font-medium text-gray-700 dark:text-gray-300 border-b border-gray-200 dark:border-gray-700 pb-2 w-full mb-4">
+            <Legend className="pt-6 text-lg font-medium text-gray-700 dark:text-gray-300 border-b border-gray-200 dark:border-gray-700 pb-2 w-full mb-4">
               Manufacturer Information
             </Legend>
             {renderField("manufacturer_name")}
@@ -234,13 +236,6 @@ const Index = forwardRef<TabHandle, DataPassedToTabs>(
             {renderField("manufacturer_street")}
             {renderField("manufacturer_zip_code")}
             {renderField("year_of_construction")}
-          </Fieldset>
-
-          <Fieldset className="space-y-6">
-            <Legend className="text-lg font-medium text-gray-700 dark:text-gray-300 border-b border-gray-200 dark:border-gray-700 pb-2 w-full mb-4">
-              Custom Impact Override
-            </Legend>
-            {renderField("override_factors")}
           </Fieldset>
         </div>
       </div>

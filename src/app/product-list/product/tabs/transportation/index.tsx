@@ -402,6 +402,7 @@ const Index = forwardRef<TabHandle, DataPassedToTabs>(
                 //setFormData={Helpers.setFormDataWrapper(setFormData)}
                 lifecycleChoices={lifecycleChoices}
                 onFieldChange={onFieldChange}
+                renderField = {(fieldKey: string) => <></>}
               />
               </div>
 
