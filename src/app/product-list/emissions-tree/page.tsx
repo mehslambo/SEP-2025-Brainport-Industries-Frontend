@@ -2,12 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import ReactMarkdown from "react-markdown";
 import Card from "../../components/ui/Card";
 import Button from "../../components/ui/Button";
 import ExportModal from "../../components/ui/ExportModal";
-import Modal from "../../components/ui/PopupModal";
-import { Edit, Info, Trash, FileDown, Boxes, Sparkles } from "lucide-react";
+import { Edit, Trash, FileDown, Sparkles } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { EmissionsTable } from "./EmissionsTable";
 import LoadingSkeleton from "../../components/ui/LoadingSkeleton";
@@ -16,7 +14,8 @@ import AuditLog from "@/app/components/ui/AuditLog";
 import { auditLogApi, LogItem } from "@/lib/api/auditLogApi";
 import { productApi, EmissionTrace, Product } from "@/lib/api/productApi";
 import * as Helpers from "./helpers";
-import AIAdviceModal from "../../components/ui/AIAdviceModal";
+import AIAdviceModal from "../components/AIAdviceModal";
+import DeleteProductModal from "../components/DeleteProductModal";
 
 function EmissionsTreePageContent() {
   const { isLoading, requireAuth } = useAuth();
@@ -339,70 +338,18 @@ function EmissionsTreePageContent() {
       />
 
       {/* Delete Confirmation Modal */}
-      {toDeleteProduct && (
-        <Modal
-          title={deleteSuccess ? "Product Deleted" : "Confirm Delete Product"}
-          confirmationRequiredText={!deleteSuccess ? toDeleteProduct.name : undefined}
-          confirmLabel={!deleteSuccess ? "Delete Product" : undefined}
-          onConfirm={
-            !deleteSuccess 
-              ? () => Helpers.confirmDelete({
-                  toDeleteProduct,
-                  setIsDeleting,
-                  setDeleteSuccess,
-                  setDeleteError, 
-                  router
-                })
-              : undefined
-          }
-          onClose={() => {
-            if (deleteSuccess) {
-              router.push("/product-list");
-            } else {
-              setToDeleteProduct(null);
-              setConfirmInput("");
-              setDeleteError("");
-            }
-          }}
-        >
-          {deleteSuccess ? (
-            <div className="text-center py-4" role="alert" aria-live="assertive">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-green-100 mb-4">
-                <svg className="h-6 w-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
-                </svg>
-              </div>
-              <p className="text-lg font-medium text-gray-900 mb-2">Successfully deleted</p>
-              <p className="text-sm text-gray-500">
-                <strong>{toDeleteProduct.name}</strong> has been permanently deleted.
-              </p>
-              <p className="text-xs text-gray-400 mt-4">
-                Redirecting to product list...
-              </p>
-            </div>
-          ) : (
-            <div className="space-y-4">
-              <p className="text-sm text-gray-600 dark:text-gray-400">
-                Are you sure you want to delete this product? This action will:
-              </p>
-              <ul className="list-disc list-inside text-sm text-gray-600 dark:text-gray-400 space-y-1">
-                <li>
-                  Permanently delete <strong>{toDeleteProduct.name}</strong> and remove it from your
-                  company.
-                </li>
-              </ul>
-              <p className="text-sm font-medium text-red-600 dark:text-red-400">
-                This action cannot be undone.
-              </p>
-              {deleteError && (
-                <p className="text-sm font-medium text-red-600 mt-2" role="alert">
-                  {deleteError}
-                </p>
-              )}
-            </div>
-          )}
-        </Modal>
-      )}
+      <DeleteProductModal
+        isOpen={!!toDeleteProduct}
+        toDeleteProduct={toDeleteProduct}
+        deleteSuccess={deleteSuccess}
+        deleteError={deleteError}
+        isDeleting={isDeleting}
+        setIsDeleting={setIsDeleting}
+        setDeleteSuccess={setDeleteSuccess}
+        setDeleteError={setDeleteError}
+        setToDeleteProduct={setToDeleteProduct}
+        setConfirmInput={setConfirmInput}
+      />
 
       {/* Emissions Breakdown Card */}
       <Card className="mb-6" as="section" aria-labelledby="emissions-breakdown-heading">
