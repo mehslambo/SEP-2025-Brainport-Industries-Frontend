@@ -182,9 +182,7 @@ function generatePDFReportHTML(product: Product, emissionTrace: any): string {
 
     let html = `
       <div style="margin-left: ${marginLeft}px; margin-bottom: 15px; border-left: ${depth > 0 ? "2px solid #e5e5e5" : "none"}; padding-left: ${depth > 0 ? "15px" : "0"};">
-        <h${Math.min(depth + 3, 6)} style="color: #c20016; margin-bottom: 8px;">${trace.label}</h${Math.min(depth + 3, 6)}>
-        
-        ${quantity !== undefined ? `<strong>Quantity:</strong> ${quantity}x</p>` : ""}
+        <h${Math.min(depth + 3, 6)} style="color: #c20016; margin-bottom: 8px;">${quantity !== undefined ? `${quantity}x ` : ""} ${trace.label}</h${Math.min(depth + 3, 6)}>
 
         ${trace.methodology ? `<p><strong>Method:</strong> ${trace.methodology}</p>` : ""}
         
