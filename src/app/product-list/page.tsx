@@ -12,24 +12,12 @@ import Modal from "../components/ui/PopupModal";
 import ReactMarkdown from "react-markdown";
 import ExportModal from "../components/ui/ExportModal";
 import { TableRow } from "../components/ui/tableRow";
+import { Product } from "@/lib/api/productApi";
 
 // Set page title
 if (typeof document !== "undefined") {
   document.title = "Products - CarbonInsight";
 }
-
-// Types
-type Product = {
-  id: string;
-  supplier: string;
-  emission_total: string;
-  name: string;
-  description: string;
-  manufacturer_name: string;
-  sku: string;
-  is_public: true;
-  pcf_calculation_method: string;
-};
 
 // Component
 export default function ProductListPage() {

@@ -1,4 +1,5 @@
 import { apiRequest } from "@/lib/api/apiClient";
+import { Product } from "@/lib/api/productApi";
 
 // Export formats
 export type ExportFormat =
@@ -12,15 +13,6 @@ export type ExportFormat =
   | "xlsx" // Excel export
   | "zip"; // ZIP export
 
-interface Product {
-  id: string;
-  name: string;
-  description: string;
-  manufacturer_name: string;
-  sku: string;
-  supplier: string;
-  emission_total: string;
-}
 
 // Downloads a file from a blob response
 function downloadFile(blob: Blob, filename: string, mimeType: string) {
