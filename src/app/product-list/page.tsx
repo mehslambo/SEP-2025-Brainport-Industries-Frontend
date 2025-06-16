@@ -649,64 +649,66 @@ export default function ProductListPage() {
                                             <Info className="w-3 h-3 text-gray-400" aria-hidden="true"/>
                                         </p>
                                     </div>
-                                    <div className="flex justify-end gap-2 mt-3">
-                                        {/* Export */}
-                                        <Button
-                                            variant="outline"
-                                            size="sm"
-                                            className="group flex items-center gap-1 text-xs transition-colors
-                      motion-safe:hover:animate-hue
-                      motion-safe:active:animate-hue-fast hover:cursor-pointer"
-                                            onClick={e => handleExportClick(product, e)}
-                                            aria-label={`Export data for ${product.name}`}
-                                        >
-                                            <FileDown className="w-3 h-3" aria-hidden="true"/>
-                                            <span>Export</span>
-                                        </Button>
+                                    <div className="flex justify-end">
+                                        <div className="grid grid-cols-2 [@media(min-width:480px)]:grid-cols-4 gap-2 mt-3">
+                                            {/* Export */}
+                                            <Button
+                                                variant="outline"
+                                                size="sm"
+                                                className="group flex items-center gap-1 text-xs transition-colors
+                                                            motion-safe:hover:animate-hue
+                                                            motion-safe:active:animate-hue-fast hover:cursor-pointer"
+                                                onClick={e => handleExportClick(product, e)}
+                                                aria-label={`Export data for ${product.name}`}
+                                            >
+                                                <FileDown className="w-3 h-3" aria-hidden="true"/>
+                                                <span>Export</span>
+                                            </Button>
 
-                                        {/* Ask AI */}
-                                        <Button
-                                            variant="outline"
-                                            size="sm"
-                                            className="group flex items-center gap-1 text-xs transition-colors
-                      motion-safe:hover:animate-hue
-                      motion-safe:active:animate-hue-fast hover:cursor-pointer"
-                                            onClick={e => {
-                                                e.stopPropagation();
-                                                handleAIButtonClick(product.id);
-                                            }}
-                                            aria-label={`Get AI recommendations for ${product.name}`}
-                                        >
-                                            <Sparkles className="w-3 h-3 text-purple-500" aria-hidden="true"/>
-                                            <span>Ask&nbsp;AI</span>
-                                        </Button>
+                                            {/* Ask AI */}
+                                            <Button
+                                                variant="outline"
+                                                size="sm"
+                                                className="group flex items-center gap-1 text-xs transition-colors
+                                                            motion-safe:hover:animate-hue
+                                                            motion-safe:active:animate-hue-fast hover:cursor-pointer"
+                                                onClick={e => {
+                                                    e.stopPropagation();
+                                                    handleAIButtonClick(product.id);
+                                                }}
+                                                aria-label={`Get AI recommendations for ${product.name}`}
+                                            >
+                                                <Sparkles className="w-3 h-3 text-purple-500" aria-hidden="true"/>
+                                                <span>Ask&nbsp;AI</span>
+                                            </Button>
 
-                                        {/* Edit */}
-                                        <Button
-                                            size="sm"
-                                            className="flex items-center gap-1 text-xs !bg-blue-500 !border-blue-500 !text-white hover:cursor-pointer"
-                                            onClick={e => {
-                                                e.stopPropagation();
-                                                handleEdit(product.id);
-                                            }}
-                                            aria-label={`Edit ${product.name}`}
-                                        >
-                                            <Edit className="w-4 h-4 text-white"/>
-                                        </Button>
+                                            {/* Edit */}
+                                            <Button
+                                                size="sm"
+                                                className="flex items-center gap-1 text-xs !bg-blue-500 !border-blue-500 !text-white hover:cursor-pointer"
+                                                onClick={e => {
+                                                    e.stopPropagation();
+                                                    handleEdit(product.id);
+                                                }}
+                                                aria-label={`Edit ${product.name}`}
+                                            >
+                                                <Edit className="w-4 h-4 text-white"/>
+                                            </Button>
 
-                                        {/* Delete */}
-                                        <Button
-                                            size="sm"
-                                            className="flex items-center gap-1 text-xs !bg-red-500 !border-red-500 !text-white hover:cursor-pointer"
-                                            onClick={e => {
-                                                e.stopPropagation();
-                                                handleDelete(product.id);
-                                            }}
-                                            disabled={isDeleting}
-                                            aria-label={`Delete ${product.name}`}
-                                        >
-                                            <Trash className="w-4 h-4 text-white"/>
-                                        </Button>
+                                            {/* Delete */}
+                                            <Button
+                                                size="sm"
+                                                className="flex items-center gap-1 text-xs !bg-red-500 !border-red-500 !text-white hover:cursor-pointer"
+                                                onClick={e => {
+                                                    e.stopPropagation();
+                                                    handleDelete(product.id);
+                                                }}
+                                                disabled={isDeleting}
+                                                aria-label={`Delete ${product.name}`}
+                                            >
+                                                <Trash className="w-4 h-4 text-white"/>
+                                            </Button>
+                                        </div>
                                     </div>
                                 </div>
                             ))}
