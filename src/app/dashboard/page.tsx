@@ -278,7 +278,7 @@ export default function DashboardPage() {
           <Card className="bg-gradient-to-r from-purple-50 to-white dark:from-purple-900/20 dark:to-gray-800">
             <div className="flex items-center">
               <div className="p-3 rounded-full bg-purple-100 dark:bg-purple-800">
-                <Network className="h-6 w-6 text-purple-600 dark:text-purple-200" />
+                <Factory className="h-6 w-6 text-purple-600 dark:text-purple-200" />
               </div>
               <div className="ml-4 flex-grow">
                 <h3 className="text-lg font-medium text-gray-900 dark:text-white flex items-center gap-2">
@@ -300,7 +300,7 @@ export default function DashboardPage() {
           <Card className="bg-gradient-to-r from-orange-50 to-white dark:from-orange-900/20 dark:to-gray-800">
             <div className="flex items-center">
               <div className="p-3 rounded-full bg-orange-100 dark:bg-orange-800">
-                <Factory className="h-6 w-6 text-orange-600 dark:text-orange-200" />
+                <Network className="h-6 w-6 text-orange-600 dark:text-orange-200" />
               </div>
               <div className="ml-4 flex-grow">
                 <h3 className="text-lg font-medium text-gray-900 dark:text-white flex items-center gap-2">
@@ -337,7 +337,7 @@ export default function DashboardPage() {
                   </Tooltip>
                 </h3>
                 <p className="text-2xl font-semibold">
-                  {companyStats.total_emissions_across_products.toFixed(2)} kg
+                  {companyStats.total_emissions_across_products.toFixed(0)} kg CO₂-eq
                 </p>
               </div>
             </div>
