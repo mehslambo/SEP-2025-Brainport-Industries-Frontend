@@ -187,11 +187,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       console.error("Registration failed:", error);
       if (error instanceof ApiError) {
-        // Extract field-specific errors if available
-        if (typeof error.data === "object" && error.data !== null) {
+        // Handle the specific validation error format
+        if (error.data?.type === "validation_error" && Array.isArray(error.data.errors)) {
+          const errorMessages = error.data.errors.map(err => err.detail).filter(Boolean);
+          if (errorMessages.length > 0) {
+            throw new Error(errorMessages.join(". "));
+          }
+        }
+        // Handle other object error formats as before
+        else if (typeof error.data === "object" && error.data !== null) {
           const fieldErrors = Object.entries(error.data)
             .map(([field, errors]) => {
-              // Handle both string and array error messages
               const errorMsg = Array.isArray(errors) ? errors[0] : errors;
               return `${field}: ${errorMsg}`;
             })
