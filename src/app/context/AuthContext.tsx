@@ -27,6 +27,12 @@ interface ValidationErrorResponse {
   errors: ValidationErrorItem[];
 }
 
+const errorDataTypes: string[] = [
+  "validation_error",
+  "client_error",
+  "server_error",
+]
+
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -201,7 +207,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // Handle the specific validation error format
         if (error.data) {
           const errorData = error.data as ValidationErrorResponse;
-          if (errorData.type === "validation_error" && Array.isArray(errorData.errors)) {
+          if (errorDataTypes.includes(errorData.type) && Array.isArray(errorData.errors)) {
             const errorMessages = errorData.errors.map((err: ValidationErrorItem) => err.detail).filter(Boolean);
             if (errorMessages.length > 0) {
               throw new Error(errorMessages.join(". "));
