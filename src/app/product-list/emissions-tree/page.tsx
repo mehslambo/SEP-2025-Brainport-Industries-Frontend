@@ -15,6 +15,7 @@ import { Suspense } from "react";
 import AuditLog from "@/app/components/ui/AuditLog";
 import { auditLogApi, LogItem } from "@/lib/api/auditLogApi";
 import { productApi, EmissionTrace, Product } from "@/lib/api/productApi";
+import * as Helpers from "./helpers";
 
 function EmissionsTreePageContent() {
   const { isLoading, requireAuth } = useAuth();
@@ -51,113 +52,8 @@ function EmissionsTreePageContent() {
   const [deleteSuccess, setDeleteSuccess] = useState(false);
   const [deleteError, setDeleteError] = useState("");
 
-  // Actually calls DELETE once confirmed
-  const confirmDelete = async () => {
-    if (!toDeleteProduct) return;
-    setIsDeleting(true);
-    try {
-      const token = typeof window !== "undefined" ? localStorage.getItem("access_token") : null;
-      const company_pk =
-        typeof window !== "undefined" ? localStorage.getItem("selected_company_id") : null;
-      if (!token || !company_pk) {
-        router.push("/login");
-        return;
-      }
-      const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/companies/${company_pk}/products/${toDeleteProduct.id}/`,
-        { method: "DELETE", headers: { Authorization: `Bearer ${token}` } }
-      );
-      if (!res.ok) {
-        const errData = await res.json().catch(() => null);
-        throw new Error(errData?.detail || "Failed to delete product");
-      }
-
-      // Show success message
-      setDeleteSuccess(true);
-      
-      // Redirect after a short delay
-      setTimeout(() => {
-        router.push("/product-list");
-      }, 1500);
-
-    } catch (e) {
-      console.error("Error deleting product:", e);
-      setDeleteError("Failed to delete product. Please try again.");
-    } finally {
-      if (!deleteSuccess) {
-        setIsDeleting(false);
-      }
-    }
-  };
-
   // API URL from environment variables with fallback
   const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
-
-  // Export workflow with announcement
-  const handleExportClick = (product: Product, e: React.MouseEvent) => {
-    e.stopPropagation();
-    setSelectedProductForExport(product);
-    setShowExportModal(true);
-  };
-
-  const handleExportModalClose = () => {
-    setShowExportModal(false);
-    setSelectedProductForExport(null);
-  };
-
-  // --- NEW helper: per-row AI button click ---
-  const handleAIButtonClick = (productId: string) => {
-    setPendingProductId(productId);
-    setPendingProductName(product?.name ?? "");
-    setAiModalStep("confirm");
-  };
-
-  const handleEdit = (id: string) => {
-    router.push(`/product-list/product?product_id=${id}`);
-  };
-
-  // Opens the "type-to-confirm" modal
-  const handleDelete = () => {
-    setToDeleteProduct(product);
-    setConfirmInput("");
-  };
-
-  // AI advice workflow
-  const handleRequestProductAdvice = async (productId: string, prompt: string) => {
-    const API_URL = process.env.NEXT_PUBLIC_API_URL;
-    const token = typeof window !== "undefined" ? localStorage.getItem("access_token") : null;
-    const company =
-      typeof window !== "undefined" ? localStorage.getItem("selected_company_id") : null;
-
-    if (!API_URL || !token || !company) return;
-
-    try {
-      setAiModalStep("loading");
-
-      const res = await fetch(`${API_URL}/companies/${company}/products/${productId}/ai/`, {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          product_id: productId,
-          user_prompt: prompt,
-        }),
-      });
-
-      const data = await res.json();
-
-      setAiAdvice(data.response);
-      setPendingProductName(product?.name ?? "this product");
-      setAiModalStep("result");
-    } catch (err) {
-      console.error("Failed to request AI advice", err);
-      setAiModalStep(null);
-      setAiAdvice(null);
-    }
-  };
-
 
   useEffect(() => {
     const fetchPageData = async () => {
@@ -327,7 +223,12 @@ function EmissionsTreePageContent() {
                 variant="outline"
                 size="sm"
                 className="flex items-center gap-1 text-xs hover:cursor-pointer w-full"
-                onClick={e => handleExportClick(product, e)}
+                onClick={e => Helpers.handleProductExport({
+                  product,
+                  event: e,
+                  setSelectedProductForExport,
+                  setShowExportModal
+                })}
                 aria-label={`Export data for ${product.name}`}
               >
                 <FileDown className="w-3 h-3" aria-hidden="true" />
@@ -341,7 +242,13 @@ function EmissionsTreePageContent() {
                 className="group flex items-center gap-1 text-xs hover:bg-gradient-to-r from-purple-500 to-blue-500 hover:text-white hover:cursor-pointer w-full"
                 onClick={e => {
                   e.stopPropagation();
-                  handleAIButtonClick(product.id);
+                  Helpers.initiateAIAdvice({
+                    productId: product.id,
+                    productName: product?.name ?? "",
+                    setPendingProductId,
+                    setPendingProductName,
+                    setAiModalStep
+                  });
                 }}
                 aria-label={`Get AI recommendations for ${product.name}`}
               >
@@ -355,7 +262,10 @@ function EmissionsTreePageContent() {
                 className="flex items-center gap-1 text-xs !bg-blue-500 !border-blue-500 !text-white hover:cursor-pointer w-full"
                 onClick={e => {
                   e.stopPropagation();
-                  handleEdit(product.id);
+                  Helpers.navigateToProductEdit({
+                    id: product.id,
+                    router
+                  });
                 }}
                 aria-label={`Edit ${product.name}`}
               >
@@ -369,7 +279,11 @@ function EmissionsTreePageContent() {
                 className="flex items-center gap-1 text-xs !bg-red-500 !border-red-500 !text-white hover:cursor-pointer w-full"
                 onClick={e => {
                   e.stopPropagation();
-                  handleDelete();
+                  Helpers.setupProductDeletion({
+                    product,
+                    setToDeleteProduct,
+                    setConfirmInput
+                  });
                 }}
                 disabled={isDeleting}
                 aria-label={`Delete ${product.name}`}
@@ -386,7 +300,10 @@ function EmissionsTreePageContent() {
       {showExportModal && selectedProductForExport && companyId && (
         <ExportModal
           isOpen={showExportModal}
-          onClose={handleExportModalClose}
+          onClose={() => Helpers.closeExportModal({
+            setShowExportModal,
+            setSelectedProductForExport
+          })}
           product={selectedProductForExport}
           companyId={companyId}
         />
@@ -439,11 +356,15 @@ function EmissionsTreePageContent() {
                 <Button
                   onClick={async () => {
                     if (pendingProductId !== null) {
-                      await handleRequestProductAdvice(
-                        pendingProductId,
-                        userPromptInput ||
-                        "Please analyze this product and suggest solutions to reduce carbon footprint. (in 150 words)"
-                      );
+                      await Helpers.requestProductAdvice({
+                        productId: pendingProductId,
+                        prompt: userPromptInput ||
+                        "Please analyze this product and suggest solutions to reduce carbon footprint. (in 150 words)",
+                        product,
+                        setAiModalStep,
+                        setAiAdvice,
+                        setPendingProductName
+                      });
                     }
                   }}
                 >
@@ -475,7 +396,17 @@ function EmissionsTreePageContent() {
           title={deleteSuccess ? "Product Deleted" : "Confirm Delete Product"}
           confirmationRequiredText={!deleteSuccess ? toDeleteProduct.name : undefined}
           confirmLabel={!deleteSuccess ? "Delete Product" : undefined}
-          onConfirm={!deleteSuccess ? confirmDelete : undefined}
+          onConfirm={
+            !deleteSuccess 
+              ? () => Helpers.confirmDelete({
+                  toDeleteProduct,
+                  setIsDeleting,
+                  setDeleteSuccess,
+                  setDeleteError, 
+                  router
+                })
+              : undefined
+          }
           onClose={() => {
             if (deleteSuccess) {
               router.push("/product-list");
