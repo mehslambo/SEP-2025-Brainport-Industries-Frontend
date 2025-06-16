@@ -1,10 +1,10 @@
 # Carbon Footprint Calculator
 
-A web-based tool for SMEs to calculate their product carbon footprint and create Digital Product Passports.
+A web-based tool for SMEs to calculate their product carbon footprint and create Carbon Footprint Reports.
 
 ## Project Overview
 
-This application helps manufacturing SMEs calculate their Product Carbon Footprint (PCF) and create Digital Product Passports (DPPs) in a format compliant with Asset Administration Shell (AAS) standards. The tool is designed to be user-friendly and requires no technical knowledge.
+This application helps manufacturing SMEs calculate their Product Carbon Footprint (PCF) and create Carbon Footprint Reports in a format compliant with Asset Administration Shell (AAS) standards. The tool is designed to be user-friendly and requires no technical knowledge.
 
 ## Getting Started
 

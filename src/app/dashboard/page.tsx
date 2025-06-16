@@ -376,7 +376,7 @@ export default function DashboardPage() {
           <h2 className="text-xl font-semibold mb-4">Manage Products</h2>
           <p className="text-gray-500 dark:text-gray-400 mb-4">
             Add products and calculate their carbon footprint using our step-by-step process to
-            generate Digital Product Passports.
+            generate Carbon Footprint Reports.
           </p>
           <div className="space-y-3">
             <Link href="/product-list" className="block">

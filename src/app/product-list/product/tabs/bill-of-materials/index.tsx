@@ -259,7 +259,15 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
                           )}
                         </div>
                       </div>
-                      <Button onClick={() => apiCalls.handleEstimationButton} className="mt-4">
+                      <Button 
+                        onClick={() => 
+                          apiCalls.handleEstimationButton(
+                            setIsEstimationMode, 
+                            setSelectedCompany, 
+                            setCurrentStep, 
+                            setSearchProduct)} 
+                        className="mt-4"
+                      >
                         Add by estimation
                       </Button>
                     </>

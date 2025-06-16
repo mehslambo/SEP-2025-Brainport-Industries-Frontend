@@ -1,9 +1,10 @@
 import { apiRequest } from "@/lib/api/apiClient";
+import { Product } from "@/lib/api/productApi";
 
 // Export formats
 export type ExportFormat =
-  | "pdf" // Digital Product Passport report (frontend generated)
-  | "aasx" // AAS package (primary DPP format)
+  | "pdf" // Carbon Footprint Report report (frontend generated)
+  | "aasx" // AAS package (primary Carbon Footprint Report format)
   | "aas_xml" // AAS XML format
   | "aas_json" // AAS JSON format
   | "scsn_pcf_xml" // SCSN PCF XML (partial)
@@ -12,15 +13,6 @@ export type ExportFormat =
   | "xlsx" // Excel export
   | "zip"; // ZIP export
 
-interface Product {
-  id: string;
-  name: string;
-  description: string;
-  manufacturer_name: string;
-  sku: string;
-  supplier: string;
-  emission_total: string;
-}
 
 // Downloads a file from a blob response
 function downloadFile(blob: Blob, filename: string, mimeType: string) {
@@ -189,7 +181,6 @@ function generatePDFReportHTML(product: Product, emissionTrace: any): string {
         <h${Math.min(depth + 3, 6)} style="color: #c20016; margin-bottom: 8px;">${trace.label}</h${Math.min(depth + 3, 6)}>
         
         ${trace.methodology ? `<p><strong>Method:</strong> ${trace.methodology}</p>` : ""}
-        ${trace.source ? `<p><strong>Source:</strong> ${trace.source}</p>` : ""}
         
         <p style="color: #2d5a27; font-weight: bold; font-size: 1.1em;">
           Total: ${trace.total} kg CO₂-eq <br/>
@@ -255,7 +246,7 @@ function generatePDFReportHTML(product: Product, emissionTrace: any): string {
     <!DOCTYPE html>
     <html>
     <head>
-      <title>Digital Product Passport - ${product.name}</title>
+      <title>Carbon Footprint Report - ${product.name}</title>
       <style>
         @media print {
           body { margin: 0; }
@@ -339,13 +330,6 @@ function generatePDFReportHTML(product: Product, emissionTrace: any): string {
           color: #666;
           font-size: 0.9em;
         }
-        .standards-note {
-          background: #f0f9ff;
-          border: 1px solid #0ea5e9;
-          border-radius: 8px;
-          padding: 15px;
-          margin: 20px 0;
-        }
         ul {
           list-style-type: disc;
           margin-left: 20px;
@@ -354,8 +338,7 @@ function generatePDFReportHTML(product: Product, emissionTrace: any): string {
     </head>
     <body>
       <div class="header">
-        <h1>Digital Product Passport</h1>
-        <h2>Carbon Footprint Report</h2>
+        <h1>Carbon Footprint Report</h1>
       </div>
 
       <div class="section">
@@ -380,11 +363,6 @@ function generatePDFReportHTML(product: Product, emissionTrace: any): string {
               • Non-biogenic: ${totalNonBiogenic.toFixed(2)} kg CO₂-eq
             </span>
           </div>
-        </div>
-
-        <div class="standards-note">
-          <strong>Standards Compliance:</strong> This Digital Product Passport is generated in compliance with 
-          Asset Administration Shell (AAS) standards and is compatible with the Smart Connected Supplier Network (SCSN).
         </div>
       </div>
 
@@ -431,7 +409,7 @@ function generatePDFReportHTML(product: Product, emissionTrace: any): string {
 
       <div class="footer">
         <p>Generated on: ${new Date().toLocaleString()}</p>
-        <p>CarbonInsight - Digital Product Passport</p>
+        <p>CarbonInsight - Carbon Footprint Report</p>
         <p>This report contains confidential carbon footprint data calculated according to ${emissionTrace.pcf_calculation_method || "ISO 14040/14044"} standards.</p>
         <p>Compatible with Asset Administration Shell (AAS) and Smart Connected Supplier Network (SCSN) specifications.</p>
       </div>
@@ -455,12 +433,12 @@ export function getExportFormats(): Array<{
     {
       value: "pdf",
       label: "PDF Report",
-      description: "Complete Digital Product Passport report (opens print dialog)",
+      description: "Complete Carbon Footprint Report report (opens print dialog)",
     },
     {
       value: "aasx",
       label: "AASX Package",
-      description: "Asset Administration Shell package (primary DPP format)",
+      description: "Asset Administration Shell package (primary Carbon Footprint Report format)",
     },
     {
       value: "csv",
