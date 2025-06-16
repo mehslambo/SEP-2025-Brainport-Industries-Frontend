@@ -484,7 +484,7 @@ export default function ProductListPage() {
                     <div className="flex justify-center items-center py-8" role="status" aria-live="polite">
                         <div className="animate-spin rounded-full h-6 w-6 border-t-2 border-b-2 border-gray-400"
                              aria-hidden="true"></div>
-                        <span className="ml-3 text-gray-500">Loading products...</span>
+                        <span className="ml-3">Loading products...</span>
                     </div>
                 ) : error ? (
                     <p className="text-red-500" role="alert">{error}</p>
@@ -864,7 +864,7 @@ export default function ProductListPage() {
                             <div
                                 className="animate-spin h-8 w-8 border-4 border-blue-500 border-t-transparent rounded-full mb-4"
                                 aria-hidden="true"/>
-                            <p className="text-sm text-gray-600">AI is thinking, please wait...</p>
+                            <p className="text-sm text-gray-800 dark:text-gray-100">AI is thinking, please wait...</p>
                         </div>
                     )}
 
