@@ -57,7 +57,7 @@ export default function ListCompaniesPage() {
       window.dispatchEvent(new CustomEvent("companyChanged"));
     }
 
-    router.push("/dashboard");
+    window.location.href = "/dashboard";
   };
 
   if (authLoading || loading || !mounted) {
