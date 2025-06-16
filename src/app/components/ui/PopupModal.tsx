@@ -120,7 +120,7 @@ export default function PopupModal({
 
       {/* Modal */}
       <div
-        className="fixed inset-0 z-50 flex items-center justify-center p-4"
+        className="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4"
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId.current}
@@ -128,7 +128,7 @@ export default function PopupModal({
       >
         <div
           ref={modalRef}
-          className="bg-white dark:bg-gray-800 rounded-lg w-full max-w-md p-6 relative"
+          className="bg-white dark:bg-gray-800 rounded-lg w-full overflow-y-auto max-h-[90vh] max-w-xl p-6 relative"
           tabIndex={-1}
         >
           <header className="flex justify-between items-center mb-4">
