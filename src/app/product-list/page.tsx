@@ -392,7 +392,7 @@ export default function ProductListPage() {
 
             {/* Search + Add Product */}
             <div className="mb-6 flex items-center gap-2 relative" ref={dropdownRef}>
-                <div className="flex-grow">
+                <div className="flex-grow min-h-[44px] max-h-[44px] h-[44px]"> {/* This is the same height as the button class */}
                     <label htmlFor="product-search" className="sr-only">
                         Search products by name, SKU, or manufacturer
                     </label>
@@ -403,23 +403,23 @@ export default function ProductListPage() {
                         value={searchQuery}
                         onChange={e => setSearchQuery(e.target.value)}
                         aria-describedby="search-help"
-                        className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="w-full h-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                     />
                     <span id="search-help" className="sr-only">
-            Enter at least 4 characters to search
-          </span>
+                        Enter at least 4 characters to search
+                    </span>
                 </div>
                 {/* Add Product Button */}
                 <Button
                     onClick={() => router.push(`/product-list/product`)}
-                    className="bg-black text-white rounded-md px-4 py-2 text-md"
+                    className="text-md truncate"
                 >
                     Add Product
                 </Button>
                 {/* Upload Dropdown */}
                 <Button
                     onClick={() => setShowImportDropdown(prev => !prev)}
-                    className="inline-flex justify-center items-center px-4 py-3 border text-sm font-medium rounded-md shadow-sm"
+                    className="text-md"
                     aria-haspopup="true"
                     aria-expanded={showImportDropdown}
                     aria-label="Import product data"
@@ -450,7 +450,7 @@ export default function ProductListPage() {
                 {/* Dropdown Menu */}
                 {showImportDropdown && (
                     <Card
-                        className="absolute right-0 top-full z-10 mt-2 w-64 bg-white dark:bg- rounded-md shadow-lg"
+                        className="absolute right-0 top-full z-10 mt-2 w-64 bg-white rounded-md shadow-lg"
                     >
                         <div className="space-y-2">
                             <button
