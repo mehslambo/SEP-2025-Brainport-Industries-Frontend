@@ -2,8 +2,8 @@ import { apiRequest } from "@/lib/api/apiClient";
 
 // Export formats
 export type ExportFormat =
-  | "pdf" // Digital Product Passport report (frontend generated)
-  | "aasx" // AAS package (primary DPP format)
+  | "pdf" // Carbon Footprint Report report (frontend generated)
+  | "aasx" // AAS package (primary Carbon Footprint Report format)
   | "aas_xml" // AAS XML format
   | "aas_json" // AAS JSON format
   | "scsn_pcf_xml" // SCSN PCF XML (partial)
@@ -251,7 +251,7 @@ function generatePDFReportHTML(product: Product, emissionTrace: any): string {
     <!DOCTYPE html>
     <html>
     <head>
-      <title>Digital Product Passport - ${product.name}</title>
+      <title>Carbon Footprint Report - ${product.name}</title>
       <style>
         @media print {
           body { margin: 0; }
@@ -350,8 +350,7 @@ function generatePDFReportHTML(product: Product, emissionTrace: any): string {
     </head>
     <body>
       <div class="header">
-        <h1>Digital Product Passport</h1>
-        <h2>Carbon Footprint Report</h2>
+        <h1>Carbon Footprint Report</h1>
       </div>
 
       <div class="section">
@@ -379,7 +378,7 @@ function generatePDFReportHTML(product: Product, emissionTrace: any): string {
         </div>
 
         <div class="standards-note">
-          <strong>Standards Compliance:</strong> This Digital Product Passport is generated in compliance with 
+          <strong>Standards Compliance:</strong> This Carbon Footprint Report is generated in compliance with 
           Asset Administration Shell (AAS) standards and is compatible with the Smart Connected Supplier Network (SCSN).
         </div>
       </div>
@@ -427,7 +426,7 @@ function generatePDFReportHTML(product: Product, emissionTrace: any): string {
 
       <div class="footer">
         <p>Generated on: ${new Date().toLocaleString()}</p>
-        <p>CarbonInsight - Digital Product Passport</p>
+        <p>CarbonInsight - Carbon Footprint Report</p>
         <p>This report contains confidential carbon footprint data calculated according to ${emissionTrace.pcf_calculation_method || "ISO 14040/14044"} standards.</p>
         <p>Compatible with Asset Administration Shell (AAS) and Smart Connected Supplier Network (SCSN) specifications.</p>
       </div>
@@ -451,12 +450,12 @@ export function getExportFormats(): Array<{
     {
       value: "pdf",
       label: "PDF Report",
-      description: "Complete Digital Product Passport report (opens print dialog)",
+      description: "Complete Carbon Footprint Report report (opens print dialog)",
     },
     {
       value: "aasx",
       label: "AASX Package",
-      description: "Asset Administration Shell package (primary DPP format)",
+      description: "Asset Administration Shell package (primary Carbon Footprint Report format)",
     },
     {
       value: "csv",

@@ -128,7 +128,7 @@ export default function Home() {
             </div>
             <h3 className="text-lg font-semibold mb-2">Regulatory Compliance</h3>
             <p className="text-gray-600 dark:text-gray-400">
-              Generate DPPs that meet EU regulations and industry standards including AAS and SCSN
+              Generate Carbon Footprint Reports that meet EU regulations and industry standards including AAS and SCSN
             </p>
           </Card>
 
@@ -248,7 +248,7 @@ export default function Home() {
                   <FileText className="h-8 w-8 text-gray-400" />
                 </div>
                 <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">
-                  Export DPP
+                  Export Carbon Footprint Report
                 </h3>
                 <p className="text-sm text-gray-500 dark:text-gray-400">
                   Generate your Carbon Footprint Report
