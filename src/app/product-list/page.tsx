@@ -392,7 +392,7 @@ export default function ProductListPage() {
 
             {/* Search + Add Product */}
             <div className="mb-6 flex items-center gap-2 relative" ref={dropdownRef}>
-                <div className="flex-grow">
+                <div className="flex-grow min-h-[44px] max-h-[44px] h-[44px]"> {/* This is the same height as the button class */}
                     <label htmlFor="product-search" className="sr-only">
                         Search products by name, SKU, or manufacturer
                     </label>
@@ -403,23 +403,23 @@ export default function ProductListPage() {
                         value={searchQuery}
                         onChange={e => setSearchQuery(e.target.value)}
                         aria-describedby="search-help"
-                        className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="w-full h-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                     />
                     <span id="search-help" className="sr-only">
-            Enter at least 4 characters to search
-          </span>
+                        Enter at least 4 characters to search
+                    </span>
                 </div>
                 {/* Add Product Button */}
                 <Button
                     onClick={() => router.push(`/product-list/product`)}
-                    className="bg-black text-white rounded-md px-4 py-2 text-md"
+                    className="text-md truncate"
                 >
                     Add Product
                 </Button>
                 {/* Upload Dropdown */}
                 <Button
                     onClick={() => setShowImportDropdown(prev => !prev)}
-                    className="inline-flex justify-center items-center px-4 py-3 border text-sm font-medium rounded-md shadow-sm"
+                    className="text-md"
                     aria-haspopup="true"
                     aria-expanded={showImportDropdown}
                     aria-label="Import product data"
@@ -450,7 +450,7 @@ export default function ProductListPage() {
                 {/* Dropdown Menu */}
                 {showImportDropdown && (
                     <Card
-                        className="absolute right-0 top-full z-10 mt-2 w-64 bg-white dark:bg- rounded-md shadow-lg"
+                        className="absolute right-0 top-full z-10 mt-2 w-64 bg-white rounded-md shadow-lg"
                     >
                         <div className="space-y-2">
                             <button
@@ -484,7 +484,7 @@ export default function ProductListPage() {
                     <div className="flex justify-center items-center py-8" role="status" aria-live="polite">
                         <div className="animate-spin rounded-full h-6 w-6 border-t-2 border-b-2 border-gray-400"
                              aria-hidden="true"></div>
-                        <span className="ml-3 text-gray-500">Loading products...</span>
+                        <span className="ml-3">Loading products...</span>
                     </div>
                 ) : error ? (
                     <p className="text-red-500" role="alert">{error}</p>
@@ -649,64 +649,66 @@ export default function ProductListPage() {
                                             <Info className="w-3 h-3 text-gray-400" aria-hidden="true"/>
                                         </p>
                                     </div>
-                                    <div className="flex justify-end gap-2 mt-3">
-                                        {/* Export */}
-                                        <Button
-                                            variant="outline"
-                                            size="sm"
-                                            className="group flex items-center gap-1 text-xs transition-colors
-                      motion-safe:hover:animate-hue
-                      motion-safe:active:animate-hue-fast hover:cursor-pointer"
-                                            onClick={e => handleExportClick(product, e)}
-                                            aria-label={`Export data for ${product.name}`}
-                                        >
-                                            <FileDown className="w-3 h-3" aria-hidden="true"/>
-                                            <span>Export</span>
-                                        </Button>
+                                    <div className="flex justify-end">
+                                        <div className="grid grid-cols-2 [@media(min-width:480px)]:grid-cols-4 gap-2 mt-3">
+                                            {/* Export */}
+                                            <Button
+                                                variant="outline"
+                                                size="sm"
+                                                className="group flex items-center gap-1 text-xs transition-colors
+                                                            motion-safe:hover:animate-hue
+                                                            motion-safe:active:animate-hue-fast hover:cursor-pointer"
+                                                onClick={e => handleExportClick(product, e)}
+                                                aria-label={`Export data for ${product.name}`}
+                                            >
+                                                <FileDown className="w-3 h-3" aria-hidden="true"/>
+                                                <span>Export</span>
+                                            </Button>
 
-                                        {/* Ask AI */}
-                                        <Button
-                                            variant="outline"
-                                            size="sm"
-                                            className="group flex items-center gap-1 text-xs transition-colors
-                      motion-safe:hover:animate-hue
-                      motion-safe:active:animate-hue-fast hover:cursor-pointer"
-                                            onClick={e => {
-                                                e.stopPropagation();
-                                                handleAIButtonClick(product.id);
-                                            }}
-                                            aria-label={`Get AI recommendations for ${product.name}`}
-                                        >
-                                            <Sparkles className="w-3 h-3 text-purple-500" aria-hidden="true"/>
-                                            <span>Ask&nbsp;AI</span>
-                                        </Button>
+                                            {/* Ask AI */}
+                                            <Button
+                                                variant="outline"
+                                                size="sm"
+                                                className="group flex items-center gap-1 text-xs transition-colors
+                                                            motion-safe:hover:animate-hue
+                                                            motion-safe:active:animate-hue-fast hover:cursor-pointer"
+                                                onClick={e => {
+                                                    e.stopPropagation();
+                                                    handleAIButtonClick(product.id);
+                                                }}
+                                                aria-label={`Get AI recommendations for ${product.name}`}
+                                            >
+                                                <Sparkles className="w-3 h-3 text-purple-500" aria-hidden="true"/>
+                                                <span>Ask&nbsp;AI</span>
+                                            </Button>
 
-                                        {/* Edit */}
-                                        <Button
-                                            size="sm"
-                                            className="flex items-center gap-1 text-xs !bg-blue-500 !border-blue-500 !text-white hover:cursor-pointer"
-                                            onClick={e => {
-                                                e.stopPropagation();
-                                                handleEdit(product.id);
-                                            }}
-                                            aria-label={`Edit ${product.name}`}
-                                        >
-                                            <Edit className="w-4 h-4 text-white"/>
-                                        </Button>
+                                            {/* Edit */}
+                                            <Button
+                                                size="sm"
+                                                className="flex items-center gap-1 text-xs !bg-blue-500 !border-blue-500 !text-white hover:cursor-pointer"
+                                                onClick={e => {
+                                                    e.stopPropagation();
+                                                    handleEdit(product.id);
+                                                }}
+                                                aria-label={`Edit ${product.name}`}
+                                            >
+                                                <Edit className="w-4 h-4 text-white"/>
+                                            </Button>
 
-                                        {/* Delete */}
-                                        <Button
-                                            size="sm"
-                                            className="flex items-center gap-1 text-xs !bg-red-500 !border-red-500 !text-white hover:cursor-pointer"
-                                            onClick={e => {
-                                                e.stopPropagation();
-                                                handleDelete(product.id);
-                                            }}
-                                            disabled={isDeleting}
-                                            aria-label={`Delete ${product.name}`}
-                                        >
-                                            <Trash className="w-4 h-4 text-white"/>
-                                        </Button>
+                                            {/* Delete */}
+                                            <Button
+                                                size="sm"
+                                                className="flex items-center gap-1 text-xs !bg-red-500 !border-red-500 !text-white hover:cursor-pointer"
+                                                onClick={e => {
+                                                    e.stopPropagation();
+                                                    handleDelete(product.id);
+                                                }}
+                                                disabled={isDeleting}
+                                                aria-label={`Delete ${product.name}`}
+                                            >
+                                                <Trash className="w-4 h-4 text-white"/>
+                                            </Button>
+                                        </div>
                                     </div>
                                 </div>
                             ))}
@@ -864,7 +866,7 @@ export default function ProductListPage() {
                             <div
                                 className="animate-spin h-8 w-8 border-4 border-blue-500 border-t-transparent rounded-full mb-4"
                                 aria-hidden="true"/>
-                            <p className="text-sm text-gray-600">AI is thinking, please wait...</p>
+                            <p className="text-sm text-gray-800 dark:text-gray-100">AI is thinking, please wait...</p>
                         </div>
                     )}
 
