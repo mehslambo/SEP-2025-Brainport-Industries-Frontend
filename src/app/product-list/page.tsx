@@ -417,15 +417,15 @@ export default function ProductListPage() {
                     Add Product
                 </Button>
                 {/* Upload Dropdown */}
-                <button
+                <Button
                     onClick={() => setShowImportDropdown(prev => !prev)}
-                    className="inline-flex justify-center items-center px-4 py-3 border border-gray-300 bg-gray-100 text-sm font-medium rounded-md shadow-sm hover:bg-gray-200"
+                    className="inline-flex justify-center items-center px-4 py-3 border text-sm font-medium rounded-md shadow-sm"
                     aria-haspopup="true"
                     aria-expanded={showImportDropdown}
                     aria-label="Import product data"
                 >
                     <ChevronDown className="w-4 h-4"/>
-                </button>
+                </Button>
 
 
                 <input
@@ -449,26 +449,26 @@ export default function ProductListPage() {
                 />
                 {/* Dropdown Menu */}
                 {showImportDropdown && (
-                    <div
-                        className="absolute right-0 top-full z-10 mt-2 w-64 bg-white border border-gray-200 rounded-md shadow-lg"
+                    <Card
+                        className="absolute right-0 top-full z-10 mt-2 w-64 bg-white dark:bg- rounded-md shadow-lg"
                     >
-                        <div className="py-2 px-3 space-y-2">
+                        <div className="space-y-2">
                             <button
                                 onClick={() => aasxInputRef.current?.click()}
-                                className="text-left w-full px-4 py-2 hover:bg-gray-100 rounded"
+                                className="text-left w-full hover:bg-gray-100 dark:hover:bg-gray-700 rounded"
                             >
                                 Import from AAS AASX/JSON/XML
                                 <span className="block text-gray-400 text-xs mt-1">Max file size: 25MB</span>
                             </button>
                             <button
                                 onClick={() => csvInputRef.current?.click()}
-                                className="text-left w-full px-4 py-2 hover:bg-gray-100 rounded"
+                                className="text-left w-full hover:bg-gray-100 dark:hover:bg-gray-700 rounded"
                             >
                                 Import from CSV/XLSX
                                 <span className="block text-gray-400 text-xs mt-1">Max file size: 25MB</span>
                             </button>
                         </div>
-                    </div>
+                    </Card>
                 )}
             </div>
 
