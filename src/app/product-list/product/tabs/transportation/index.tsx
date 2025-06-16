@@ -401,6 +401,7 @@ const Index = forwardRef<TabHandle, DataPassedToTabs>(
                 setFormData={setFormData as (a: FormDataWithOverrideFactors) => void}
                 //setFormData={Helpers.setFormDataWrapper(setFormData)}
                 lifecycleChoices={lifecycleChoices}
+                onFieldChange={onFieldChange}
               />
               </div>
 

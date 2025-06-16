@@ -5,6 +5,7 @@ type FieldTooltips = FieldErrors;
 type FieldTypes = FieldErrors;
 type FieldTitles = FieldErrors;
 type requiredFields = Record<FieldKey, boolean>;
+import { OverrideFactor } from "@/lib/api";
 
 // ── Field definitions and types ──
 export interface FieldValues {
@@ -21,6 +22,7 @@ export interface FieldValues {
   reference_impact_unit: string;
   pcf_calculation_method: string;
   is_public: boolean;
+  override_factors:  OverrideFactor[] // Optional, for product overrides
 }
 
 // ── Field rendering helpers (placeholders, tooltips, etc.) ──
@@ -53,6 +55,7 @@ export const tooltipTexts: FieldTooltips = {
   reference_impact_unit: "Unit for impact reference, e.g. g (required).",
   pcf_calculation_method: "Calculation method, e.g. EN 15804 (required).",
   is_public: "Is this product publicly listed?",
+  override_factors: "Override factors for emissions (optional).",
 };
 
 export const fieldTypes: FieldTypes = {
@@ -69,6 +72,7 @@ export const fieldTypes: FieldTypes = {
   reference_impact_unit: "dropdown",
   pcf_calculation_method: "dropdown",
   is_public: "radio",
+  override_factors: "override-factors-modal", // Custom type for override factors
 };
 
 export const fieldTitles: FieldTitles = {
@@ -85,6 +89,7 @@ export const fieldTitles: FieldTitles = {
   reference_impact_unit: "Reference Impact Unit",
   pcf_calculation_method: "PCF Calculation Method",
   is_public: "Publicly Listed?",
+  override_factors: "Override Factors",
 };
 
 export const requiredFields: requiredFields = {
@@ -101,4 +106,5 @@ export const requiredFields: requiredFields = {
   reference_impact_unit: true,
   pcf_calculation_method: true,
   is_public: true,
+  override_factors: false, // Optional for product overrides
 };

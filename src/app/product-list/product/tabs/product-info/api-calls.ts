@@ -10,6 +10,7 @@ import {
 } from "./types";
 import RadioField from "@/app/product-list/product/tabs/components/RadioField";
 import DropdownField from "@/app/product-list/product/tabs/components/DropdownField";
+import { LifecycleStageChoice } from "@/lib/api";
 
 // ── Fetch product data from API ──
 export const fetchProductData = async (
@@ -141,5 +142,43 @@ export const saveTab = async (
   } catch (err) {
     console.error("Network error", err);
     return "A network error occurred. Please try again.";
+  }
+};
+
+export const fetchLifecycleStageOptions = async (
+  apiUrl: string,
+  companyId: string
+): Promise<LifecycleStageChoice[]> => {
+  try {
+    const access_token = localStorage.getItem("access_token");
+    if (!access_token) {
+      throw new Error("No access token found");
+    }
+    // Fetch OPTIONS for the products endpoint to get choices for the field
+    const res = await fetch(`${apiUrl}/companies/${companyId}/products/`, {
+      method: "OPTIONS",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${access_token}`,
+      },
+    });
+    if (!res.ok) {
+      throw new Error(`HTTP error! Status: ${res.status}`);
+    }
+    const data = await res.json();
+    console.log("Lifecycle stage options data:", data.actions?.POST?.override_factors.child?.children?.lifecycle_stage?.choices);
+    const choices = data.actions?.POST?.override_factors.child?.children?.lifecycle_stage?.choices;
+    if (Array.isArray(choices)) {
+      return choices.map(
+      (choice: any): LifecycleStageChoice => ({
+        value: choice.value,
+        display_name: choice.display_name ?? choice.display ?? String(choice.value),
+      })
+      );
+    }
+    return [];
+  } catch (err) {
+    console.error("Error fetching options:", err);
+    return [];
   }
 };

@@ -39,6 +39,7 @@ type OverrideModalProps = {
   formData: FormDataWithOverrideFactors;
   setFormData: (data: FormDataWithOverrideFactors) => void;
   lifecycleChoices: LifecycleStageChoice[];
+  onFieldChange: (data: OverrideFactor[]) => void; // Optional callback for field changes
 };
 
 // export default function OverrideModal<T extends { override_factors: OverrideFactor[] }>({
@@ -51,6 +52,7 @@ export default function OverrideModal({
   formData,
   setFormData,
   lifecycleChoices,
+  onFieldChange,
 }: OverrideModalProps) {
 
     // ── Filter options based on query ──────────────────────────────
@@ -103,6 +105,7 @@ export default function OverrideModal({
                             "lifecycle_stage",
                             value
                         );
+                        onFieldChange(formData.override_factors);
                     }}
                     placeholder="Select lifecycle stage"
                     required={true}></DropdownFieldGeneric>
@@ -133,13 +136,16 @@ export default function OverrideModal({
                         : ""
                     }
                     onChange={e =>
-                        Helpers.handleOverrideFactorChange(
-                        formData,
-                        setFormData,
-                        index,
-                        "biogenic",
-                        e.target.value
-                        )
+                        {
+                            Helpers.handleOverrideFactorChange(
+                            formData,
+                            setFormData,
+                            index,
+                            "biogenic",
+                            e.target.value
+                            )
+                            onFieldChange(formData.override_factors);
+                        }
                     }
                     className="w-full p-2 border rounded-lg dark:bg-gray-700 dark:border-gray-600 dark:text-white"
                     required
@@ -174,13 +180,16 @@ export default function OverrideModal({
                         : ""
                     }
                     onChange={e =>
-                        Helpers.handleOverrideFactorChange(
-                        formData,
-                        setFormData,
-                        index,
-                        "non_biogenic",
-                        e.target.value
-                        )
+                        {
+                            Helpers.handleOverrideFactorChange(
+                            formData,
+                            setFormData,
+                            index,
+                            "non_biogenic",
+                            e.target.value
+                            )
+                            onFieldChange(formData.override_factors);
+                        }
                     }
                     className="w-full p-2 border rounded-lg dark:bg-gray-700 dark:border-gray-600 dark:text-white"
                     required

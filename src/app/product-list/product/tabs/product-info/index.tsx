@@ -19,10 +19,14 @@ import {
   placeholderTexts,
   tooltipTexts,
 } from "./types";
+import OverrideModal, { FormDataWithOverrideFactors } from "../components/OverrideModal";
+import { LifecycleStageChoice, OverrideFactor } from "@/lib/api";
 
 // ── ProductInfo Tab: Handles product details form and API integration ──
 const Index = forwardRef<TabHandle, DataPassedToTabs>(
   ({ productId, tabKey, mode, setProductId, onFieldChange }, ref) => {
+    const [lifecycleChoices, setLifecycleChoices] = useState<LifecycleStageChoice[]>([]);
+
     // Define updateTab function
     const updateTab = async (): Promise<string> => {
       return apiCalls.updateTab(
@@ -72,6 +76,7 @@ const Index = forwardRef<TabHandle, DataPassedToTabs>(
       reference_impact_unit: "",
       pcf_calculation_method: "",
       is_public: false,
+      override_factors: [],
     });
 
     // Errors from server: fieldName → error message
@@ -89,7 +94,14 @@ const Index = forwardRef<TabHandle, DataPassedToTabs>(
       reference_impact_unit: "",
       pcf_calculation_method: "",
       is_public: "",
+      override_factors: "",
     });
+
+    useEffect(() => {
+      apiCalls.fetchLifecycleStageOptions(API_URL, company_pk)
+        .then(data => setLifecycleChoices(data))
+        .catch(() => setLifecycleChoices([])); // handle errors if needed
+    }, []);
 
     // ── Fetch product data if editing ──
     useEffect(() => {
@@ -157,7 +169,17 @@ const Index = forwardRef<TabHandle, DataPassedToTabs>(
               }
             />
           );
-
+        case "override-factors-modal":
+          return (
+            <OverrideModal
+              formData={fieldValues}
+              setFormData={setFieldValues as (a: FormDataWithOverrideFactors) => void}
+              lifecycleChoices={lifecycleChoices}
+              onFieldChange={(val: OverrideFactor[]) =>
+                Helpers.handleFieldChange(fieldKey, val as FieldValues[typeof fieldKey], setFieldValues, setFieldErrors, onFieldChange)
+              }
+            />
+          );
         default:
           return (
             <TextField
@@ -212,6 +234,13 @@ const Index = forwardRef<TabHandle, DataPassedToTabs>(
             {renderField("manufacturer_street")}
             {renderField("manufacturer_zip_code")}
             {renderField("year_of_construction")}
+          </Fieldset>
+
+          <Fieldset className="space-y-6">
+            <Legend className="text-lg font-medium text-gray-700 dark:text-gray-300 border-b border-gray-200 dark:border-gray-700 pb-2 w-full mb-4">
+              Custom Impact Override
+            </Legend>
+            {renderField("override_factors")}
           </Fieldset>
         </div>
       </div>
