@@ -98,7 +98,8 @@ const Index = forwardRef<TabHandle, DataPassedToTabs>(
     });
 
     useEffect(() => {
-      apiCalls.fetchLifecycleStageOptions(API_URL, company_pk)
+      apiCalls
+        .fetchLifecycleStageOptions(API_URL, company_pk)
         .then(data => setLifecycleChoices(data))
         .catch(() => setLifecycleChoices([])); // handle errors if needed
     }, []);
@@ -139,7 +140,13 @@ const Index = forwardRef<TabHandle, DataPassedToTabs>(
                 { label: "No", value: false },
               ]}
               onFieldChange={(val: boolean) =>
-                Helpers.handleFieldChange(fieldKey, val as FieldValues[typeof fieldKey], setFieldValues, setFieldErrors, onFieldChange)
+                Helpers.handleFieldChange(
+                  fieldKey,
+                  val as FieldValues[typeof fieldKey],
+                  setFieldValues,
+                  setFieldErrors,
+                  onFieldChange
+                )
               }
             />
           );
@@ -153,7 +160,13 @@ const Index = forwardRef<TabHandle, DataPassedToTabs>(
               apiUrl={API_URL}
               companyId={company_pk}
               onFieldChange={(val: string) =>
-                Helpers.handleFieldChange(fieldKey, val as FieldValues[typeof fieldKey], setFieldValues, setFieldErrors, onFieldChange)
+                Helpers.handleFieldChange(
+                  fieldKey,
+                  val as FieldValues[typeof fieldKey],
+                  setFieldValues,
+                  setFieldErrors,
+                  onFieldChange
+                )
               }
             />
           );
@@ -165,7 +178,13 @@ const Index = forwardRef<TabHandle, DataPassedToTabs>(
               value={fieldValues[fieldKey] as string}
               placeholder={placeholderTexts[fieldKey] ?? ""}
               onFieldChange={(val: string) =>
-                Helpers.handleFieldChange(fieldKey, val as FieldValues[typeof fieldKey], setFieldValues, setFieldErrors, onFieldChange)
+                Helpers.handleFieldChange(
+                  fieldKey,
+                  val as FieldValues[typeof fieldKey],
+                  setFieldValues,
+                  setFieldErrors,
+                  onFieldChange
+                )
               }
             />
           );
@@ -176,10 +195,15 @@ const Index = forwardRef<TabHandle, DataPassedToTabs>(
               setFormData={setFieldValues as (a: FormDataWithOverrideFactors) => void}
               lifecycleChoices={lifecycleChoices}
               onFieldChange={(val: OverrideFactor[]) =>
-                Helpers.handleFieldChange(fieldKey, val as FieldValues[typeof fieldKey], setFieldValues, setFieldErrors, onFieldChange)
+                Helpers.handleFieldChange(
+                  fieldKey,
+                  val as FieldValues[typeof fieldKey],
+                  setFieldValues,
+                  setFieldErrors,
+                  onFieldChange
+                )
               }
               renderField={renderField}
-
             />
           );
         default:
@@ -192,7 +216,13 @@ const Index = forwardRef<TabHandle, DataPassedToTabs>(
               placeholder={placeholderTexts[fieldKey] ?? ""}
               tooltip={tooltipTexts[fieldKey] ?? ""}
               onFieldChange={(val: string) =>
-                Helpers.handleFieldChange(fieldKey, val as FieldValues[typeof fieldKey], setFieldValues, setFieldErrors, onFieldChange)
+                Helpers.handleFieldChange(
+                  fieldKey,
+                  val as FieldValues[typeof fieldKey],
+                  setFieldValues,
+                  setFieldErrors,
+                  onFieldChange
+                )
               }
             />
           );

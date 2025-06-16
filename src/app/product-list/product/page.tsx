@@ -181,8 +181,9 @@ export default function ProductClientPage() {
   /* ----------------------------------------------------- */
 
   // ── finish handler: require first tab saved ───────────────────────────────
-  const handleAddProduct = () => {
-    if (!productInfoSavedOnce) {
+  const handleAddProduct = async () => {
+    const error = await onSaveProductInfoTab();
+    if (error) {
       setTabConfig(cfg =>
         cfg.map((t, i) =>
           i === activeTab
@@ -211,45 +212,19 @@ export default function ProductClientPage() {
   };
 
   // ── delegate save/update to active tab via refs ─────────────────────────
-  const onSaveTab = async () => {
+  const onSaveProductInfoTab = async () => {
     let errorMessage: string = "Failed to save. Please try again.";
-    switch (tabConfig[activeTab].key) {
-      case "productInfo":
-        errorMessage =
-          (await (mode === Mode.ADD && !productInfoSavedOnce
-            ? productInfoRef.current?.saveTab()
-            : productInfoRef.current?.updateTab())) ?? errorMessage;
-        break;
-      case "billOfMaterials":
-        errorMessage =
-          (await (mode === Mode.ADD
-            ? billOfMaterialsRef.current?.saveTab()
-            : billOfMaterialsRef.current?.updateTab())) ?? errorMessage;
-        break;
-      case "productionEnergy":
-        errorMessage =
-          (await (mode === Mode.ADD
-            ? productionEnergyRef.current?.saveTab()
-            : productionEnergyRef.current?.updateTab())) ?? errorMessage;
-        break;
-      case "userEnergy":
-        errorMessage =
-          (await (mode === Mode.ADD
-            ? userEnergyRef.current?.saveTab()
-            : userEnergyRef.current?.updateTab())) ?? errorMessage;
-        break;
-      case "transportation":
-        errorMessage =
-          (await (mode === Mode.ADD
-            ? transportationRef.current?.saveTab()
-            : transportationRef.current?.updateTab())) ?? errorMessage;
-        break;
-    }
+    errorMessage =
+      (await (mode === Mode.ADD && !productInfoSavedOnce
+        ? productInfoRef.current?.saveTab()
+        : productInfoRef.current?.updateTab())) ?? errorMessage;
 
     if (errorMessage) {
       onTabSaveError(errorMessage);
+      return true;
     } else {
-      onTabSaved(tabConfig[activeTab].key);
+      onTabSaved(tabConfig[0].key);
+      return false;
     }
   };
 
@@ -264,19 +239,19 @@ export default function ProductClientPage() {
 
   // Keyboard navigation for tabs
   const handleTabKeyDown = (event: React.KeyboardEvent, tabIndex: number) => {
-    if (event.key === 'ArrowLeft' && tabIndex > 0) {
+    if (event.key === "ArrowLeft" && tabIndex > 0) {
       event.preventDefault();
       setActiveTab(tabIndex - 1);
       tabButtonRefs.current[tabIndex - 1]?.focus();
-    } else if (event.key === 'ArrowRight' && tabIndex < tabConfig.length - 1) {
+    } else if (event.key === "ArrowRight" && tabIndex < tabConfig.length - 1) {
       event.preventDefault();
       setActiveTab(tabIndex + 1);
       tabButtonRefs.current[tabIndex + 1]?.focus();
-    } else if (event.key === 'Home') {
+    } else if (event.key === "Home") {
       event.preventDefault();
       setActiveTab(0);
       tabButtonRefs.current[0]?.focus();
-    } else if (event.key === 'End') {
+    } else if (event.key === "End") {
       event.preventDefault();
       setActiveTab(tabConfig.length - 1);
       tabButtonRefs.current[tabConfig.length - 1]?.focus();
@@ -285,11 +260,13 @@ export default function ProductClientPage() {
 
   // ── render ─────────────────────────────────────────────────────────
   return (
-    <Suspense fallback={
-      <div className="text-center py-10" role="status" aria-live="polite">
-        <span>Loading…</span>
-      </div>
-    }>
+    <Suspense
+      fallback={
+        <div className="text-center py-10" role="status" aria-live="polite">
+          <span>Loading…</span>
+        </div>
+      }
+    >
       <div
         className="
           py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8
@@ -302,10 +279,9 @@ export default function ProductClientPage() {
             {mode === Mode.ADD ? "Add Product" : "Edit Product"}
           </h1>
           <p className="mt-2 text-gray-600 dark:text-gray-400">
-            {mode === Mode.ADD 
-              ? "Create a new product and calculate its carbon footprint" 
-              : "Update product information and emissions data"
-            }
+            {mode === Mode.ADD
+              ? "Create a new product and calculate its carbon footprint"
+              : "Update product information and emissions data"}
           </p>
         </header>
 
@@ -352,8 +328,8 @@ export default function ProductClientPage() {
                               selected
                                 ? "bg-red-600 dark:bg-red-500"
                                 : t.disabled
-                                ? "bg-gray-400 dark:bg-gray-600"
-                                : "bg-gray-600 dark:bg-gray-500"
+                                  ? "bg-gray-400 dark:bg-gray-600"
+                                  : "bg-gray-600 dark:bg-gray-500"
                             }
                             ${t.saved && !selected ? "ring-2 ring-green-500" : ""}
                           `}
@@ -369,18 +345,14 @@ export default function ProductClientPage() {
                               selected
                                 ? "text-red dark:text-red font-semibold"
                                 : t.disabled
-                                ? "text-gray-400 dark:text-gray-500"
-                                : "text-gray-500 dark:text-gray-400 group-hover:text-gray-700 dark:group-hover:text-gray-300"
+                                  ? "text-gray-400 dark:text-gray-500"
+                                  : "text-gray-500 dark:text-gray-400 group-hover:text-gray-700 dark:group-hover:text-gray-300"
                             }
                           `}
                         >
                           {t.label}
-                          {t.saved && (
-                            <span className="sr-only"> (completed)</span>
-                          )}
-                          {t.disabled && (
-                            <span className="sr-only"> (disabled)</span>
-                          )}
+                          {t.saved && <span className="sr-only"> (completed)</span>}
+                          {t.disabled && <span className="sr-only"> (disabled)</span>}
                         </div>
                       </>
                     )}
@@ -424,7 +396,7 @@ export default function ProductClientPage() {
 
           {/* Error Banner */}
           {tabConfig[activeTab].errorBannerText && (
-            <div 
+            <div
               className="mt-4 p-4 bg-red-50 border border-red-200 rounded-md text-red-700 dark:bg-red-900/20 dark:border-red-900 dark:text-red-300"
               role="alert"
               aria-live="assertive"
@@ -448,7 +420,11 @@ export default function ProductClientPage() {
                 disabled={activeTab === 0}
                 variant={activeTab === 0 ? "outline" : "primary"}
                 className="dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-700 w-full sm:w-auto"
-                aria-label={activeTab === 0 ? "Back (disabled, first step)" : `Go back to ${activeTab > 0 ? tabConfig[activeTab - 1].label : "previous step"}`}
+                aria-label={
+                  activeTab === 0
+                    ? "Back (disabled, first step)"
+                    : `Go back to ${activeTab > 0 ? tabConfig[activeTab - 1].label : "previous step"}`
+                }
               >
                 Back
               </Button>
@@ -456,11 +432,13 @@ export default function ProductClientPage() {
 
             {activeTab === 0 && (
               <Button
-                onClick={onSaveTab}
+                onClick={onSaveProductInfoTab}
                 disabled={tabConfig[activeTab].saved}
                 variant={tabConfig[activeTab].saved ? "outline" : "primary"}
                 className="dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-700 w-full sm:w-auto"
-                aria-label={tabConfig[activeTab].saved ? "Save (already saved)" : "Save current step"}
+                aria-label={
+                  tabConfig[activeTab].saved ? "Save (already saved)" : "Save current step"
+                }
               >
                 {tabConfig[activeTab].saved ? "Saved" : "Save"}
               </Button>
@@ -478,11 +456,11 @@ export default function ProductClientPage() {
               }
               className="dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-700 w-full sm:w-auto"
               aria-label={
-                activeTab === tabConfig.length - 1 
-                  ? "Next (disabled, last step)" 
+                activeTab === tabConfig.length - 1
+                  ? "Next (disabled, last step)"
                   : !productInfoSavedOnce && mode === Mode.ADD
-                  ? "Next (disabled, save product info first)"
-                  : `Continue to ${activeTab < tabConfig.length - 1 ? tabConfig[activeTab + 1].label : "next step"}`
+                    ? "Next (disabled, save product info first)"
+                    : `Continue to ${activeTab < tabConfig.length - 1 ? tabConfig[activeTab + 1].label : "next step"}`
               }
             >
               Next

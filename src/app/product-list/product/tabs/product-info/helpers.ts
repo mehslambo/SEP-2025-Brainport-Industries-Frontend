@@ -1,4 +1,8 @@
-import { FieldErrors, FieldKey, FieldValues } from "@/app/product-list/product/tabs/product-info/types";
+import {
+  FieldErrors,
+  FieldKey,
+  FieldValues,
+} from "@/app/product-list/product/tabs/product-info/types";
 import React from "react";
 
 // ── Handle field value changes ──
@@ -16,9 +20,7 @@ export const handleFieldChange = <K extends FieldKey>(
   // clear previous error for this field, or set error if field is empty
   setFieldErrors((e: FieldErrors) => ({
     ...e,
-    [name]:
-      value === "" || value === null || value === undefined ? "Please enter the value" : "",
+    [name]: value === "" || value === null || value === undefined ? "Please enter the value" : "",
   }));
   onFieldChange();
 };
-

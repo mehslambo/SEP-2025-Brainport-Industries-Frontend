@@ -45,8 +45,6 @@ export interface TransportEmissionSchema {
   };
 }
 
-
-
 export const transportEmissionApi = {
   getAllTransportEmissions: (company_id: number, product_id: number) =>
     apiRequest<TransportEmission[]>(

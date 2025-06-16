@@ -341,7 +341,11 @@ export default function ProductListPage() {
       </div>
 
       {error && (
-        <div className="mb-4 p-3 bg-red-100 text-red-800 rounded-md" role="alert" aria-live="assertive">
+        <div
+          className="mb-4 p-3 bg-red-100 text-red-800 rounded-md"
+          role="alert"
+          aria-live="assertive"
+        >
           {error}
         </div>
       )}
@@ -350,11 +354,16 @@ export default function ProductListPage() {
       <Card className="p-4">
         {dataLoading ? (
           <div className="flex justify-center items-center py-8" role="status" aria-live="polite">
-            <div className="animate-spin rounded-full h-6 w-6 border-t-2 border-b-2 border-gray-400" aria-hidden="true"></div>
+            <div
+              className="animate-spin rounded-full h-6 w-6 border-t-2 border-b-2 border-gray-400"
+              aria-hidden="true"
+            ></div>
             <span className="ml-3 text-gray-500">Loading products...</span>
           </div>
         ) : error ? (
-          <p className="text-red-500" role="alert">{error}</p>
+          <p className="text-red-500" role="alert">
+            {error}
+          </p>
         ) : (
           <>
             {/* Desktop and tablet table */}
@@ -365,13 +374,21 @@ export default function ProductListPage() {
                 </caption>
                 <thead>
                   <tr className="text-left border-b">
-                    <th scope="col" className="p-2">Manufacturer</th>
-                    <th scope="col" className="p-2">Product name</th>
-                    <th scope="col" className="p-2">SKU</th>
+                    <th scope="col" className="p-2">
+                      Manufacturer
+                    </th>
+                    <th scope="col" className="p-2">
+                      Product name
+                    </th>
+                    <th scope="col" className="p-2">
+                      SKU
+                    </th>
                     <th scope="col" className="p-2">
                       <abbr title="Product Carbon Footprint">PCF</abbr>
                     </th>
-                    <th scope="col" className="p-2 text-right">Actions</th>
+                    <th scope="col" className="p-2 text-right">
+                      Actions
+                    </th>
                   </tr>
                 </thead>
 
@@ -387,7 +404,7 @@ export default function ProductListPage() {
                       <td className="p-2">{product.sku}</td>
                       <td className="p-2 flex items-center gap-1">
                         {product.emission_total} kg
-                        <Info className="w-4 h-4 text-gray-400" aria-hidden="true"/>
+                        <Info className="w-4 h-4 text-gray-400" aria-hidden="true" />
                       </td>
                       <td className="p-2">
                         <div className="flex items-center justify-end gap-2">
@@ -414,7 +431,10 @@ export default function ProductListPage() {
                             }}
                             aria-label={`Get AI recommendations for ${product.name}`}
                           >
-                            <Sparkles className="w-3 h-3 text-purple-500 group-hover:text-white" aria-hidden="true" />
+                            <Sparkles
+                              className="w-3 h-3 text-purple-500 group-hover:text-white"
+                              aria-hidden="true"
+                            />
                             Ask AI
                           </Button>
 
@@ -493,7 +513,7 @@ export default function ProductListPage() {
                   role="button"
                   tabIndex={0}
                   onKeyDown={e => {
-                    if (e.key === 'Enter' || e.key === ' ') {
+                    if (e.key === "Enter" || e.key === " ") {
                       e.preventDefault();
                       handleProductClick(product.id);
                     }
@@ -603,7 +623,10 @@ export default function ProductListPage() {
 
             {/* Pagination */}
             {products.length > 0 && (
-              <nav className="flex justify-between items-center mt-4" aria-label="Product list pagination">
+              <nav
+                className="flex justify-between items-center mt-4"
+                aria-label="Product list pagination"
+              >
                 <div className="flex items-center gap-2">
                   <Button
                     className="px-2 py-1 rounded hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors"
@@ -722,15 +745,28 @@ export default function ProductListPage() {
           )}
 
           {aiModalStep === "loading" && (
-            <div className="flex flex-col items-center justify-center py-8" role="status" aria-live="polite">
-              <div className="animate-spin h-8 w-8 border-4 border-blue-500 border-t-transparent rounded-full mb-4" aria-hidden="true" />
+            <div
+              className="flex flex-col items-center justify-center py-8"
+              role="status"
+              aria-live="polite"
+            >
+              <div
+                className="animate-spin h-8 w-8 border-4 border-blue-500 border-t-transparent rounded-full mb-4"
+                aria-hidden="true"
+              />
               <p className="text-sm text-gray-600">AI is thinking, please wait...</p>
             </div>
           )}
 
           {aiModalStep === "result" && aiAdvice && (
-            <div className="prose prose-sm max-w-none text-gray-800 dark:text-gray-100" role="main" aria-labelledby="ai-advice-heading">
-              <h3 id="ai-advice-heading" className="sr-only">AI Recommendations</h3>
+            <div
+              className="prose prose-sm max-w-none text-gray-800 dark:text-gray-100"
+              role="main"
+              aria-labelledby="ai-advice-heading"
+            >
+              <h3 id="ai-advice-heading" className="sr-only">
+                AI Recommendations
+              </h3>
               <ReactMarkdown>{aiAdvice}</ReactMarkdown>
             </div>
           )}

@@ -103,7 +103,7 @@ const Index = forwardRef<TabHandle, DataPassedToTabs>(
       setReferences,
       setIsModalOpen,
       setDeletingEmissionId,
-      setIsDeleteModalOpen,
+      setIsDeleteModalOpen
     );
 
     return (
@@ -397,13 +397,13 @@ const Index = forwardRef<TabHandle, DataPassedToTabs>(
 
                 {/* Override Factors Section */}
                 <OverrideModal
-                formData={formData}
-                setFormData={setFormData as (a: FormDataWithOverrideFactors) => void}
-                //setFormData={Helpers.setFormDataWrapper(setFormData)}
-                lifecycleChoices={lifecycleChoices}
-                onFieldChange={onFieldChange}
-                renderField = {(fieldKey: string) => <></>}
-              />
+                  formData={formData}
+                  setFormData={setFormData as (a: FormDataWithOverrideFactors) => void}
+                  //setFormData={Helpers.setFormDataWrapper(setFormData)}
+                  lifecycleChoices={lifecycleChoices}
+                  onFieldChange={onFieldChange}
+                  renderField={(fieldKey: string) => <></>}
+                />
               </div>
 
               {/* Modal Footer */}

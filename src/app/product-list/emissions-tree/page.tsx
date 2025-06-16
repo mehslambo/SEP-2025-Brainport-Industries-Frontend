@@ -109,9 +109,7 @@ function EmissionsTreePageContent() {
     return (
       <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center py-6" role="alert" aria-live="assertive">
-          <p className="text-red-600 dark:text-red-400 mb-4 font-semibold">
-            Error: {error}
-          </p>
+          <p className="text-red-600 dark:text-red-400 mb-4 font-semibold">Error: {error}</p>
           <p className="text-gray-500 dark:text-gray-400 mb-4">
             Failed to load product information.
           </p>
@@ -148,41 +146,50 @@ function EmissionsTreePageContent() {
           </div>
           <div className="grid md:grid-rows-4 md:grid-flow-col gap-y-2 gap-x-8">
             <div>
-              <span className="font-semibold">SKU:</span> 
+              <span className="font-semibold">SKU:</span>
               <span className="ml-1">{product.sku || "—"}</span>
             </div>
             <div>
-              <span className="font-semibold">Manufacturer:</span> 
+              <span className="font-semibold">Manufacturer:</span>
               <span className="ml-1">{product.manufacturer_name || "—"}</span>
             </div>
             <div>
-              <span className="font-semibold">Supplier:</span> 
+              <span className="font-semibold">Supplier:</span>
               <span className="ml-1">{product.supplier_name || "—"}</span>
             </div>
             <div>
-              <span className="font-semibold">Total emissions:</span> 
-              <span className="ml-1" aria-label={`${product.emission_total} kilograms CO2 equivalent`}>
+              <span className="font-semibold">Total emissions:</span>
+              <span
+                className="ml-1"
+                aria-label={`${product.emission_total} kilograms CO2 equivalent`}
+              >
                 {product.emission_total || "—"} kg CO₂e
               </span>
             </div>
             <div>
-              <span className="font-semibold">Biogenic emissions:</span> 
-              <span className="ml-1" aria-label={`${product.emission_total_biogenic} kilograms CO2 equivalent biogenic`}>
+              <span className="font-semibold">Biogenic emissions:</span>
+              <span
+                className="ml-1"
+                aria-label={`${product.emission_total_biogenic} kilograms CO2 equivalent biogenic`}
+              >
                 {product.emission_total_biogenic} kg CO₂e
               </span>
             </div>
             <div>
-              <span className="font-semibold">Non-biogenic emissions:</span> 
-              <span className="ml-1" aria-label={`${product.emission_total_non_biogenic} kilograms CO2 equivalent non-biogenic`}>
+              <span className="font-semibold">Non-biogenic emissions:</span>
+              <span
+                className="ml-1"
+                aria-label={`${product.emission_total_non_biogenic} kilograms CO2 equivalent non-biogenic`}
+              >
                 {product.emission_total_non_biogenic} kg CO₂e
               </span>
             </div>
             <div>
-              <span className="font-semibold">Public:</span> 
+              <span className="font-semibold">Public:</span>
               <span className="ml-1">{product.is_public ? "Yes" : "No"}</span>
             </div>
             <div className="md:col-span-2">
-              <span className="font-semibold">Description:</span> 
+              <span className="font-semibold">Description:</span>
               <span className="ml-1">{product.description}</span>
             </div>
           </div>
@@ -215,9 +222,9 @@ function EmissionsTreePageContent() {
 
       {/* Audit Log Section */}
       <section aria-labelledby="audit-log-heading">
-        <AuditLog 
-          caption="Audit log displaying all changes and access events for this product" 
-          logItems={logItems} 
+        <AuditLog
+          caption="Audit log displaying all changes and access events for this product"
+          logItems={logItems}
         />
       </section>
     </div>

@@ -124,11 +124,7 @@ export const getUserEnergyColumns = (
           className="flex items-center gap-1 text-xs !bg-red-500 !border-red-500 !text-white hover:cursor-pointer"
           onClick={e => {
             e.stopPropagation();
-            Helpers.handleConfirmDelete(
-              setDeletingEmissionId,
-              setIsDeleteModalOpen,
-              emission.id
-            );
+            Helpers.handleConfirmDelete(setDeletingEmissionId, setIsDeleteModalOpen, emission.id);
           }}
         >
           <Trash className="w-4 h-4 text-white" />

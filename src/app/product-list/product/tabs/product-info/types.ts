@@ -22,7 +22,7 @@ export interface FieldValues {
   reference_impact_unit: string;
   pcf_calculation_method: string;
   is_public: boolean;
-  override_factors:  OverrideFactor[] // Optional, for product overrides
+  override_factors: OverrideFactor[]; // Optional, for product overrides
 }
 
 // ── Field rendering helpers (placeholders, tooltips, etc.) ──

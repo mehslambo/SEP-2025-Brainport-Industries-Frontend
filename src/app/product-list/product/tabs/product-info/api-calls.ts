@@ -166,14 +166,17 @@ export const fetchLifecycleStageOptions = async (
       throw new Error(`HTTP error! Status: ${res.status}`);
     }
     const data = await res.json();
-    console.log("Lifecycle stage options data:", data.actions?.POST?.override_factors.child?.children?.lifecycle_stage?.choices);
+    console.log(
+      "Lifecycle stage options data:",
+      data.actions?.POST?.override_factors.child?.children?.lifecycle_stage?.choices
+    );
     const choices = data.actions?.POST?.override_factors.child?.children?.lifecycle_stage?.choices;
     if (Array.isArray(choices)) {
       return choices.map(
-      (choice: any): LifecycleStageChoice => ({
-        value: choice.value,
-        display_name: choice.display_name ?? choice.display ?? String(choice.value),
-      })
+        (choice: any): LifecycleStageChoice => ({
+          value: choice.value,
+          display_name: choice.display_name ?? choice.display ?? String(choice.value),
+        })
       );
     }
     return [];

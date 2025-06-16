@@ -1,8 +1,11 @@
 import { LifecycleStage } from "@/lib/api";
-import {FormDataWithOverrideFactors} from "../components/OverrideModal";
+import { FormDataWithOverrideFactors } from "../components/OverrideModal";
 
 // Add override factor
-export const handleAddOverrideFactor = (setFormData: (a: FormDataWithOverrideFactors) => void, formData: FormDataWithOverrideFactors) => {
+export const handleAddOverrideFactor = (
+  setFormData: (a: FormDataWithOverrideFactors) => void,
+  formData: FormDataWithOverrideFactors
+) => {
   setFormData({
     ...formData,
     override_factors: [

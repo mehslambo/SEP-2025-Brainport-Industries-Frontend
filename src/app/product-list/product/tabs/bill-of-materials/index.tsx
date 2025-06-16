@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, forwardRef, useImperativeHandle } from "react";
-import { Plus, X, Search, ChevronRight, AlertCircle} from "lucide-react";
+import { Plus, X, Search, ChevronRight, AlertCircle } from "lucide-react";
 import Card from "@/app/components/ui/Card";
 import Button from "@/app/components/ui/Button";
 import { DataPassedToTabs, TabHandle } from "../../page";
