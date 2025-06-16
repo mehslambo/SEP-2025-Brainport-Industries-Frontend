@@ -156,7 +156,7 @@ function generatePDFReportHTML(product: Product, emissionTrace: any): string {
         const non_biogenic = value.non_biogenic.toFixed(2);
         return `<li>
                   ${stage}: ${total} kg CO₂-eq<br />
-                  <span style="color: #666; font-size: 0.9em;">
+                  <span style="font-size: 0.9em;">
                     • Biogenic: ${biogenic} kg CO₂-eq <br/>
                     • Non-biogenic: ${non_biogenic} kg CO₂-eq
                   </span>
@@ -165,7 +165,15 @@ function generatePDFReportHTML(product: Product, emissionTrace: any): string {
       .join("");
   };
 
-  const renderEmissionTrace = (trace: any, depth: number = 0): string => {
+  const traceIsAnEmission = (trace: any): boolean => {
+    return (
+      trace.label === "Transport Emission" ||
+      trace.label === "Production energy consumption emission" ||
+      trace.label === "User energy consumption emission"
+    );
+  }
+
+  const renderEmissionTrace = (trace: any, depth: number = 0, quantity?: number): string => {
     const marginLeft = depth * 20;
 
     const subtotal: { biogenic: number, non_biogenic: number }[] = Object.values(trace.emissions_subtotal);
@@ -174,13 +182,23 @@ function generatePDFReportHTML(product: Product, emissionTrace: any): string {
 
     let html = `
       <div style="margin-left: ${marginLeft}px; margin-bottom: 15px; border-left: ${depth > 0 ? "2px solid #e5e5e5" : "none"}; padding-left: ${depth > 0 ? "15px" : "0"};">
-        <h${Math.min(depth + 3, 6)} style="color: #c20016; margin-bottom: 8px;">${trace.label}</h${Math.min(depth + 3, 6)}>
-        
+        <h${Math.min(depth + 3, 6)} 
+          style="color: #c20016; margin-bottom: 8px;">
+          ${
+            !traceIsAnEmission(trace)
+              ? quantity !== undefined
+                ? `${quantity} ${trace.reference_impact_unit} `
+                : ""
+              : ""
+          }
+          ${trace.label}
+        </h${Math.min(depth + 3, 6)}>
+
         ${trace.methodology ? `<p><strong>Method:</strong> ${trace.methodology}</p>` : ""}
         
-        <p style="color: #2d5a27; font-weight: bold; font-size: 1.1em;">
+        <p style="font-weight: bold; font-size: 1.1em;">
           Total: ${trace.total} kg CO₂-eq <br/>
-          <span style="color:rgb(71, 97, 68); font-size: 0.9em;">
+          <span style="font-size: 0.9em; font-weight: normal;">
             • Biogenic: ${totalBiogenic} kg CO₂-eq <br/>
             • Non-biogenic: ${totalNonBiogenic} kg CO₂-eq
           </span>
@@ -213,15 +231,14 @@ function generatePDFReportHTML(product: Product, emissionTrace: any): string {
             : ""
         }
       </div>
+
+      <div style="border-top: 3px solid #999; margin: 30px 0;"></div>
     `;
 
     // Render children
     if (trace.children && trace.children.length > 0) {
       trace.children.forEach((child: any) => {
-        html += `<div style="margin-left: ${marginLeft + 20}px; font-size: 0.9em; color: #666;">
-          Quantity: ${child.quantity}x
-        </div>`;
-        html += renderEmissionTrace(child.emission_trace, depth + 1);
+        html += renderEmissionTrace(child.emission_trace, depth + 1, child.quantity);
       });
     }
 

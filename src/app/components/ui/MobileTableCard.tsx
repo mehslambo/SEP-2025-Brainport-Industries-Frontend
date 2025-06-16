@@ -35,7 +35,7 @@ export const MobileTableCard = ({ title, fields, onClick, actions }: MobileTable
       </div>
 
       {actions && (
-        <div className="flex-shrink-0 ml-2" onClick={e => e.stopPropagation()}>
+        <div className="mt-4 flex justify-end" onClick={e => e.stopPropagation()}>
           {actions}
         </div>
       )}
