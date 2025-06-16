@@ -164,7 +164,7 @@ function generatePDFReportHTML(product: Product, emissionTrace: any): string {
         const non_biogenic = value.non_biogenic.toFixed(2);
         return `<li>
                   ${stage}: ${total} kg CO₂-eq<br />
-                  <span style="color: #666; font-size: 0.9em;">
+                  <span style="font-size: 0.9em;">
                     • Biogenic: ${biogenic} kg CO₂-eq <br/>
                     • Non-biogenic: ${non_biogenic} kg CO₂-eq
                   </span>
@@ -186,9 +186,9 @@ function generatePDFReportHTML(product: Product, emissionTrace: any): string {
         
         ${trace.methodology ? `<p><strong>Method:</strong> ${trace.methodology}</p>` : ""}
         
-        <p style="color: #2d5a27; font-weight: bold; font-size: 1.1em;">
+        <p style="font-weight: bold; font-size: 1.1em;">
           Total: ${trace.total} kg CO₂-eq <br/>
-          <span style="color:rgb(71, 97, 68); font-size: 0.9em;">
+          <span style="font-size: 0.9em; font-weight: normal;">
             • Biogenic: ${totalBiogenic} kg CO₂-eq <br/>
             • Non-biogenic: ${totalNonBiogenic} kg CO₂-eq
           </span>
@@ -221,6 +221,8 @@ function generatePDFReportHTML(product: Product, emissionTrace: any): string {
             : ""
         }
       </div>
+
+      <div style="border-top: 3px solid #999; margin: 30px 0;"></div>
     `;
 
     // Render children
