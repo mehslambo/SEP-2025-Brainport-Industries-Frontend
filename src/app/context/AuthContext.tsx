@@ -16,6 +16,17 @@ interface AuthContextType {
   refreshToken: () => Promise<boolean>;
 }
 
+interface ValidationErrorItem {
+  code: string;
+  detail: string;
+  attr: string;
+}
+
+interface ValidationErrorResponse {
+  type: string;
+  errors: ValidationErrorItem[];
+}
+
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -188,10 +199,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       console.error("Registration failed:", error);
       if (error instanceof ApiError) {
         // Handle the specific validation error format
-        if (error.data?.type === "validation_error" && Array.isArray(error.data.errors)) {
-          const errorMessages = error.data.errors.map(err => err.detail).filter(Boolean);
-          if (errorMessages.length > 0) {
-            throw new Error(errorMessages.join(". "));
+        if (error.data) {
+          const errorData = error.data as ValidationErrorResponse;
+          if (errorData.type === "validation_error" && Array.isArray(errorData.errors)) {
+            const errorMessages = errorData.errors.map((err: ValidationErrorItem) => err.detail).filter(Boolean);
+            if (errorMessages.length > 0) {
+              throw new Error(errorMessages.join(". "));
+            }
           }
         }
         // Handle other object error formats as before
