@@ -406,6 +406,13 @@ export default function ProductListPage() {
             <div className="mb-4">
                 <h1 className="text-3xl font-bold mb-2">Products</h1>
 
+                {dataLoading && (
+                    <div className="flex items-center text-sm text-gray-500 mb-2">
+                        <div className="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-gray-500 mr-2"></div>
+                        Loading product data...
+                    </div>
+                )}
+
                 <p className="text-gray-500 dark:text-gray-400">
                     Manage your products and calculate their carbon footprint
                 </p>
@@ -944,27 +951,6 @@ export default function ProductListPage() {
                     </div>
                 </Modal>
             )}
-            <input
-                type="file"
-                accept=".aasx,.json,.xml"
-                onChange={(e) => {
-                    if (e.target.files?.[0]) {
-                        handleFileUpload(e.target.files[0], "aasx");
-                    }
-                }}
-                className="hidden"
-            />
-
-            <input
-                type="file"
-                accept=".csv,.xlsx"
-                onChange={(e) => {
-                    if (e.target.files?.[0]) {
-                        handleFileUpload(e.target.files[0], "csv");
-                    }
-                }}
-                className="hidden"
-            />
         </div>
     );
 }

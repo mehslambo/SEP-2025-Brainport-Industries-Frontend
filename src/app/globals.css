@@ -514,6 +514,55 @@ html.dark .border-gray-200 {
   animation: hue-rotate 5s linear infinite;
 }
 
+/* Tour styles */
+.tour-active {
+  /* Ensure smooth scrolling during tour */
+  scroll-behavior: smooth;
+}
+
+/* Lock body scroll when tour is active */
+body.tour-active {
+  overflow: hidden !important;
+  position: fixed !important;
+  width: 100% !important;
+}
+
+/* Ensure highlighted elements remain interactive */
+.tour-active .company-selector-button {
+  position: relative !important;
+}
+
+/* Ensure dropdowns appear above tour elements */
+.tour-active .company-selector-wrapper > div:last-child {
+  z-index: 10001 !important;
+}
+
+/* Ensure the company dropdown is always above tour overlays */
+.company-selector-wrapper .fixed {
+  z-index: 10001 !important;
+}
+
+/* Navigation stays visible */
+.tour-active nav {
+  z-index: 50 !important;
+}
+
+/* Mobile adjustments */
+@media (max-width: 640px) {
+  .tour-tooltip {
+    max-width: calc(100vw - 2rem);
+    margin: 0 1rem;
+  }
+}
+
+/* Reduced motion support for tour */
+@media (prefers-reduced-motion: reduce) {
+  .tour-tooltip,
+  .tour-backdrop {
+    transition: none !important;
+  }
+}
+
 :root {
   --radius: 0.625rem;
   --background: oklch(1 0 0);

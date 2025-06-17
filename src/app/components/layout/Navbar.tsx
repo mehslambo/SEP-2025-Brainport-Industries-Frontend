@@ -7,6 +7,7 @@ import { useRouter, usePathname } from "next/navigation";
 import { useAuth } from "../../context/AuthContext";
 import Button from "../ui/Button";
 import ThemeSelector from "../ui/ThemeSelector";
+import HelpMenu from "../HelpMenu";
 import {
   ChevronDown,
   SettingsIcon,
@@ -54,8 +55,29 @@ export default function Navbar() {
   };
 
   const toggleCompanyMenu = () => {
-    setIsCompanyMenuOpen(!isCompanyMenuOpen);
-    if (!isCompanyMenuOpen) setIsProfileMenuOpen(false); // Close profile menu when opening company
+    const newState = !isCompanyMenuOpen;
+    setIsCompanyMenuOpen(newState);
+    if (newState) {
+      setIsProfileMenuOpen(false); // Close profile menu when opening company
+
+      // Check if tour is active and expecting this action
+      const activeTour = sessionStorage.getItem("activeTour");
+      if (activeTour === "main-onboarding") {
+        // Dispatch tour action when dropdown opens
+        window.dispatchEvent(
+          new CustomEvent("tourAction", {
+            detail: { action: "click-company-selector" },
+          })
+        );
+      } else if (activeTour === "company-tour") {
+        // Dispatch different action for company tour
+        window.dispatchEvent(
+          new CustomEvent("tourAction", {
+            detail: { action: "click-company-selector-for-tour" },
+          })
+        );
+      }
+    }
   };
 
   // Close dropdowns when clicking outside
@@ -188,6 +210,33 @@ export default function Navbar() {
     }
   };
 
+  const handleCreateCompany = () => {
+    // Check if tour is active
+    const activeTour = sessionStorage.getItem("activeTour");
+    if (activeTour === "main-onboarding") {
+      // During tour, dispatch the action before navigating
+      window.dispatchEvent(
+        new CustomEvent("tourAction", {
+          detail: { action: "navigate-to-create-company" },
+        })
+      );
+    }
+    router.push("/create-company");
+  };
+
+  // Handle navigation clicks during tours
+  const handleNavigation = (path: string, tourAction?: string) => {
+    const activeTour = sessionStorage.getItem("activeTour");
+    if (activeTour && tourAction) {
+      window.dispatchEvent(
+        new CustomEvent("tourAction", {
+          detail: { action: tourAction },
+        })
+      );
+    }
+    router.push(path);
+  };
+
   // Enhanced company selector handlers
   const handleCompanySelect = (selectedCompanyId: string) => {
     console.log("Company selection started:", selectedCompanyId);
@@ -215,10 +264,6 @@ export default function Navbar() {
     if (pathname === "/list-companies" || (!companyId && pathname === "/")) {
       router.push("/dashboard");
     }
-  };
-
-  const handleCreateCompany = () => {
-    router.push("/create-company");
   };
 
   const handleCompanySettings = () => {
@@ -335,8 +380,8 @@ export default function Navbar() {
                       role="navigation"
                       aria-label="Primary navigation"
                     >
-                      <Link
-                        href="/dashboard"
+                      <button
+                        onClick={() => handleNavigation("/dashboard", "navigate-to-dashboard")}
                         className={`flex items-center px-2 lg:px-3 py-2 rounded-md text-sm font-medium min-h-[44px]
                           ${
                             isActive("/dashboard")
@@ -344,13 +389,14 @@ export default function Navbar() {
                               : "text-gray-700 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-300 dark:hover:text-white dark:hover:bg-gray-700"
                           }`}
                         aria-current={isActive("/dashboard") ? "page" : undefined}
+                        data-tour-target="dashboard-nav"
                       >
                         <LayoutDashboardIcon size={16} className="mr-1" aria-hidden="true" />
                         <span className="hidden lg:inline">Dashboard</span>
-                      </Link>
+                      </button>
 
-                      <Link
-                        href="/product-list"
+                      <button
+                        onClick={() => handleNavigation("/product-list", "navigate-to-products")}
                         className={`flex items-center px-2 lg:px-3 py-2 rounded-md text-sm font-medium min-h-[44px]
                           ${
                             isActive("/product-list")
@@ -358,15 +404,16 @@ export default function Navbar() {
                               : "text-gray-700 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-300 dark:hover:text-white dark:hover:bg-gray-700"
                           }`}
                         aria-current={isActive("/product-list") ? "page" : undefined}
+                        data-tour-target="products-nav"
                       >
                         <Boxes size={16} className="mr-1" aria-hidden="true" />
                         <span className="hidden lg:inline">Products</span>
-                      </Link>
+                      </button>
                     </nav>
                   )}
 
                   {/* Company Selector */}
-                  <div className="flex-shrink-0">
+                  <div className="flex-shrink-0 company-selector-wrapper">
                     <CleanCompanySelector
                       companies={allCompanies}
                       currentCompanyId={companyId}
@@ -379,6 +426,11 @@ export default function Navbar() {
                       onToggle={toggleCompanyMenu}
                       onClose={() => setIsCompanyMenuOpen(false)}
                     />
+                  </div>
+
+                  {/* Help Menu - Desktop Only */}
+                  <div className="hidden sm:block">
+                    <HelpMenu />
                   </div>
 
                   {/* Profile Menu */}
@@ -416,7 +468,7 @@ export default function Navbar() {
                         </div>
 
                         {/* Theme Selection */}
-                        <div className="border-b border-gray-200 dark:border-gray-700">
+                        <div className="border-b border-gray-200 dark:border-gray-700 theme-selector">
                           <ThemeSelector />
                         </div>
 
@@ -480,25 +532,29 @@ export default function Navbar() {
                 {/* Only show main nav when company is selected */}
                 {companyId && (
                   <>
-                    <Link
-                      href="/dashboard"
-                      className={`flex items-center px-3 py-2 rounded-md text-base font-medium min-h-[44px]
+                    <button
+                      onClick={() => {
+                        handleNavigation("/dashboard", "navigate-to-dashboard");
+                        setIsMenuOpen(false);
+                      }}
+                      className={`flex items-center px-3 py-2 rounded-md text-base font-medium min-h-[44px] w-full text-left
                         ${isActive("/dashboard") ? "bg-red text-white" : "text-gray-700 hover:text-gray-900 hover:bg-gray-50 dark:text-gray-300 dark:hover:text-white dark:hover:bg-gray-700"}`}
-                      onClick={() => setIsMenuOpen(false)}
                     >
                       <LayoutDashboardIcon size={16} className="mr-2" aria-hidden="true" />
                       Dashboard
-                    </Link>
+                    </button>
 
-                    <Link
-                      href="/product-list"
-                      className={`flex items-center px-3 py-2 rounded-md text-base font-medium min-h-[44px]
+                    <button
+                      onClick={() => {
+                        handleNavigation("/product-list", "navigate-to-products");
+                        setIsMenuOpen(false);
+                      }}
+                      className={`flex items-center px-3 py-2 rounded-md text-base font-medium min-h-[44px] w-full text-left
                         ${isActive("/product-list") ? "bg-red text-white" : "text-gray-700 hover:text-gray-900 hover:bg-gray-50 dark:text-gray-300 dark:hover:text-white dark:hover:bg-gray-700"}`}
-                      onClick={() => setIsMenuOpen(false)}
                     >
                       <Boxes size={16} className="mr-2" aria-hidden="true" />
                       Products
-                    </Link>
+                    </button>
                   </>
                 )}
 
@@ -610,16 +666,11 @@ export default function Navbar() {
                 </div>
 
                 {/* Mobile theme selection */}
-                <div className="border-t border-gray-200 dark:border-gray-700">
+                <div className="border-t border-gray-200 dark:border-gray-700 theme-selector">
                   <ThemeSelector />
                 </div>
 
-                {/* Keyboard shortcuts info for mobile */}
-                <div className="border-t border-gray-200 dark:border-gray-700 pt-2 px-3 py-2">
-                  <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">
-                    Press ? to see keyboard shortcuts
-                  </p>
-                </div>
+                {/* Tours and keyboard shortcuts removed from mobile */}
               </>
             ) : (
               <>
@@ -639,7 +690,7 @@ export default function Navbar() {
                 </Link>
 
                 {/* Mobile theme selection for non-authenticated users */}
-                <div className="border-t border-gray-200 dark:border-gray-700">
+                <div className="border-t border-gray-200 dark:border-gray-700 theme-selector">
                   <ThemeSelector />
                 </div>
               </>

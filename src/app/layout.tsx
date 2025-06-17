@@ -3,15 +3,17 @@ import Navbar from "./components/layout/Navbar";
 import Footer from "./components/layout/Footer";
 import { AuthProvider } from "./context/AuthContext";
 import { ThemeProvider } from "./context/ThemeContext";
+import TourProvider from "./components/TourProvider";
 import GlobalCompanyChangeHandler from "./components/GlobalCompanyChangeHandler";
 import KeyboardShortcutsProvider from "./components/KeyboardShortcutsProvider";
+import TourTrigger from "./components/TourTrigger";
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: "CarbonInsight - Product Carbon Footprint Calculator",
   description:
     "Calculate your product carbon footprint and generate Carbon Footprint Reports compliant with AAS standards",
-  keywords: "carbon footprint, PCF, digital product passport, DPP, sustainability, AAS",
+  keywords: "carbon footprint, PCF, carbon footprint report, sustainability, AAS",
 };
 
 export default function RootLayout({
@@ -32,14 +34,17 @@ export default function RootLayout({
 
         <AuthProvider>
           <ThemeProvider>
-            <KeyboardShortcutsProvider>
-              <GlobalCompanyChangeHandler />
-              <Navbar />
-              <main id="main-content" className="flex-grow" tabIndex={-1}>
-                {children}
-              </main>
-              <Footer />
-            </KeyboardShortcutsProvider>
+            <TourProvider>
+              <KeyboardShortcutsProvider>
+                <TourTrigger />
+                <GlobalCompanyChangeHandler />
+                <Navbar />
+                <main id="main-content" className="flex-grow" tabIndex={-1}>
+                  {children}
+                </main>
+                <Footer />
+              </KeyboardShortcutsProvider>
+            </TourProvider>
           </ThemeProvider>
         </AuthProvider>
 
