@@ -392,7 +392,7 @@ export default function Navbar() {
                       aria-label={`User account menu for ${getUserDisplayName()}`}
                     >
                       <span className="sr-only">Open user menu</span>
-                      <div 
+                      <div
                         className="h-8 w-8 rounded-full bg-gray-200 flex items-center justify-center text-gray-700"
                         aria-hidden="true"
                       >
@@ -539,7 +539,9 @@ export default function Navbar() {
                         <Plus size={14} className="mr-1" aria-hidden="true" />
                         Create New Company
                       </div>
-                      <span className="text-xs text-gray-400" aria-label="Keyboard shortcut">N</span>
+                      <span className="text-xs text-gray-400" aria-label="Keyboard shortcut">
+                        N
+                      </span>
                     </button>
 
                     {companyId && (

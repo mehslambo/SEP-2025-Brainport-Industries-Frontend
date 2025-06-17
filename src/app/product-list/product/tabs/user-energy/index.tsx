@@ -4,10 +4,7 @@
 import React, { forwardRef, useImperativeHandle, useState, useEffect } from "react";
 import { DataPassedToTabs, TabHandle } from "../../page";
 import { UserEnergyEmission } from "@/lib/api/userEnergyEmissionApi";
-import {
-  lifecycleStages,
-  OverrideFactor,
-} from "@/lib/api/productionEmissionApi";
+import { lifecycleStages, OverrideFactor } from "@/lib/api/productionEmissionApi";
 import { EmissionReference, emissionReferenceApi } from "@/lib/api/emissionReferenceApi";
 import { LineItem } from "@/lib/api/bomApi";
 import Button from "@/app/components/ui/Button";
@@ -48,8 +45,9 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
     const [references, setReferences] = useState<EmissionReference[]>([]);
     const [referenceQuery, setReferenceQuery] = useState("");
     const [query, setQuery] = useState("");
-    const [showFactorsForEmission, setShowFactorsForEmission] =
-      useState<UserEnergyEmission | null>(null);
+    const [showFactorsForEmission, setShowFactorsForEmission] = useState<UserEnergyEmission | null>(
+      null
+    );
     const [bomLineItems, setBomLineItems] = useState<LineItem[]>([]);
     const [bomLineItemQuery, setBomLineItemQuery] = useState("");
     const [showBomItemsForEmission, setShowBomItemsForEmission] =
@@ -301,7 +299,11 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
 
                   {/* Display selected BOM items as tags */}
                   {formData.line_items.length > 0 && (
-                    <div className="flex flex-wrap gap-2 mb-2" role="list" aria-label="Selected BOM items">
+                    <div
+                      className="flex flex-wrap gap-2 mb-2"
+                      role="list"
+                      aria-label="Selected BOM items"
+                    >
                       {formData.line_items.map(itemId => {
                         const item = bomLineItems.find(i => i.id === itemId);
                         return (
@@ -626,7 +628,11 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
               </span>
 
               <DialogPanel className="relative inline-block w-full max-w-md p-6 my-8 overflow-hidden text-left align-middle bg-white dark:bg-gray-800 shadow-xl rounded-lg z-30">
-                <DialogTitle id="delete-user-energy-modal-title" as="h3" className="flex items-center gap-3 mb-4 text-red">
+                <DialogTitle
+                  id="delete-user-energy-modal-title"
+                  as="h3"
+                  className="flex items-center gap-3 mb-4 text-red"
+                >
                   <AlertCircle className="w-6 h-6" aria-hidden="true" />
                   <span className="text-lg font-semibold">Confirm Deletion</span>
                 </DialogTitle>
@@ -693,29 +699,47 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
               <div className="mt-4">
                 {showFactorsForEmission?.override_factors &&
                 showFactorsForEmission.override_factors.length > 0 ? (
-                  <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700" role="table">
+                  <table
+                    className="min-w-full divide-y divide-gray-200 dark:divide-gray-700"
+                    role="table"
+                  >
                     <caption className="sr-only">
                       Override factors for user energy emission {showFactorsForEmission.id}
                     </caption>
                     <thead role="rowgroup">
                       <tr role="row">
-                        <th scope="col" className="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                        <th
+                          scope="col"
+                          className="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
+                        >
                           Lifecycle Stage
                         </th>
-                        <th scope="col" className="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                        <th
+                          scope="col"
+                          className="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
+                        >
                           CO₂ Emission Factor
                         </th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-200 dark:divide-gray-700" role="rowgroup">
+                    <tbody
+                      className="divide-y divide-gray-200 dark:divide-gray-700"
+                      role="rowgroup"
+                    >
                       {showFactorsForEmission.override_factors.map((factor, index) => (
                         <tr key={index} role="row">
-                          <td className="px-4 py-2 text-sm text-gray-900 dark:text-white" role="cell">
+                          <td
+                            className="px-4 py-2 text-sm text-gray-900 dark:text-white"
+                            role="cell"
+                          >
                             {lifecycleOptions.find(opt =>
                               opt.startsWith(factor.lifecycle_stage ?? "")
                             ) || factor.lifecycle_stage}
                           </td>
-                          <td className="px-4 py-2 text-sm text-gray-900 dark:text-white" role="cell">
+                          <td
+                            className="px-4 py-2 text-sm text-gray-900 dark:text-white"
+                            role="cell"
+                          >
                             <div>Bio: {factor.co_2_emission_factor_biogenic}</div>
                             <div>Non-bio: {factor.co_2_emission_factor_non_biogenic}</div>
                           </td>
@@ -766,33 +790,52 @@ const UserEnergy = forwardRef<TabHandle, DataPassedToTabs>(
               <div className="mt-4">
                 {showBomItemsForEmission?.line_items && bomLineItems.length > 0 ? (
                   <div className="overflow-y-auto max-h-96">
-                    <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700" role="table">
+                    <table
+                      className="min-w-full divide-y divide-gray-200 dark:divide-gray-700"
+                      role="table"
+                    >
                       <caption className="sr-only">
                         BOM items associated with user energy emission {showBomItemsForEmission.id}
                       </caption>
                       <thead role="rowgroup">
                         <tr role="row">
-                          <th scope="col" className="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                          <th
+                            scope="col"
+                            className="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
+                          >
                             ID
                           </th>
-                          <th scope="col" className="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                          <th
+                            scope="col"
+                            className="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
+                          >
                             Product Name
                           </th>
-                          <th scope="col" className="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                          <th
+                            scope="col"
+                            className="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
+                          >
                             Quantity
                           </th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-gray-200 dark:divide-gray-700" role="rowgroup">
+                      <tbody
+                        className="divide-y divide-gray-200 dark:divide-gray-700"
+                        role="rowgroup"
+                      >
                         {showBomItemsForEmission.line_items.map(itemId => {
                           const item = bomLineItems.find(i => i.id === itemId);
                           return (
                             <tr key={itemId} role="row">
-                              <td className="px-4 py-2" role="cell">{itemId}</td>
+                              <td className="px-4 py-2" role="cell">
+                                {itemId}
+                              </td>
                               <td className="px-4 py-2" role="cell">
                                 {item ? item.line_item_product.name : "Unknown Item"}
                               </td>
-                              <td className="px-4 py-2" role="cell">{item ? item.quantity : "-"}</td>
+                              <td className="px-4 py-2" role="cell">
+                                {item ? item.quantity : "-"}
+                              </td>
                             </tr>
                           );
                         })}

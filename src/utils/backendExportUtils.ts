@@ -148,7 +148,9 @@ export async function exportProductPDFReport(companyId: string, product: Product
 
 // Generate HTML for PDF report
 function generatePDFReportHTML(product: Product, emissionTrace: any): string {
-  const formatEmissionsSubtotal = (subtotal: Record<string, { biogenic: number, non_biogenic: number }>): string => {
+  const formatEmissionsSubtotal = (
+    subtotal: Record<string, { biogenic: number; non_biogenic: number }>
+  ): string => {
     return Object.entries(subtotal)
       .map(([stage, value]) => {
         const total = (value.biogenic + value.non_biogenic).toFixed(2);
@@ -176,8 +178,10 @@ function generatePDFReportHTML(product: Product, emissionTrace: any): string {
   const renderEmissionTrace = (trace: any, depth: number = 0, quantity?: number): string => {
     const marginLeft = depth * 20;
 
-    const subtotal: { biogenic: number, non_biogenic: number }[] = Object.values(trace.emissions_subtotal);
-    const totalBiogenic = subtotal.reduce((sum, vals) =>  sum + vals.biogenic, 0).toFixed(2);
+    const subtotal: { biogenic: number; non_biogenic: number }[] = Object.values(
+      trace.emissions_subtotal
+    );
+    const totalBiogenic = subtotal.reduce((sum, vals) => sum + vals.biogenic, 0).toFixed(2);
     const totalNonBiogenic = subtotal.reduce((sum, vals) => sum + vals.non_biogenic, 0).toFixed(2);
 
     let html = `
@@ -250,7 +254,7 @@ function generatePDFReportHTML(product: Product, emissionTrace: any): string {
   const values = Object.values(emissionTrace.emissions_subtotal) as EmissionEntry[];
   let totalBiogenic = 0;
   let totalNonBiogenic = 0;
-  values.forEach((entry) => {
+  values.forEach(entry => {
     totalBiogenic += entry.biogenic;
     totalNonBiogenic += entry.non_biogenic;
   });

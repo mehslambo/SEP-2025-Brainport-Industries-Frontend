@@ -4,7 +4,7 @@ import {
   transportEmissionApi,
 } from "@/lib/api/transportEmissionApi";
 import { bomApi, LineItem } from "@/lib/api/bomApi";
-import { LifecycleChoices } from "./types";
+import { LifecycleStageChoice } from "@/lib/api";
 import { EmissionReference, emissionReferenceApi } from "@/lib/api/emissionReferenceApi";
 import { FormData } from "./types";
 
@@ -44,7 +44,7 @@ export const fetchBomLineItems = async (
 export const fetchLifecycleChoices = async (
   company_pk: number,
   productId: () => number,
-  setLifecycleChoices: (a: LifecycleChoices[]) => void
+  setLifecycleChoices: (a: LifecycleStageChoice[]) => void
 ) => {
   try {
     const schema = (await transportEmissionApi.getTransportEmissionOptions(

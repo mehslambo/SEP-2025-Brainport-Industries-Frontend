@@ -21,8 +21,10 @@ import { Tooltip } from "../components/ToolTip";
 import { OurTable } from "@/app/components/ui/OurTable";
 import * as apiCalls from "./api-calls";
 import * as Helpers from "./helpers";
-import { LifecycleChoices, FormData, getTransportColumns } from "./types";
+import { FormData, getTransportColumns } from "./types";
+import { LifecycleStageChoice } from "@/lib/api";
 import OverrideModal from "../components/OverrideModal";
+import { FormDataWithOverrideFactors } from "../components/OverrideModal";
 
 const Index = forwardRef<TabHandle, DataPassedToTabs>(
   ({ productId: productIdString, onFieldChange }, ref) => {
@@ -45,7 +47,7 @@ const Index = forwardRef<TabHandle, DataPassedToTabs>(
     const [referenceQuery, setReferenceQuery] = useState("");
     const [bomLineItems, setBomLineItems] = useState<LineItem[]>([]);
     const [bomLineItemQuery, setBomLineItemQuery] = useState("");
-    const [lifecycleChoices, setLifecycleChoices] = useState<LifecycleChoices[]>([]);
+    const [lifecycleChoices, setLifecycleChoices] = useState<LifecycleStageChoice[]>([]);
     const [showOverridesForEmission, setShowOverridesForEmission] =
       useState<TransportEmission | null>(null);
     const [showBomItemsForEmission, setShowBomItemsForEmission] =
@@ -101,7 +103,7 @@ const Index = forwardRef<TabHandle, DataPassedToTabs>(
       setReferences,
       setIsModalOpen,
       setDeletingEmissionId,
-      setIsDeleteModalOpen,
+      setIsDeleteModalOpen
     );
 
     return (
@@ -394,7 +396,14 @@ const Index = forwardRef<TabHandle, DataPassedToTabs>(
                 </div>
 
                 {/* Override Factors Section */}
-                {OverrideModal(formData, setFormData, lifecycleChoices)}
+                <OverrideModal
+                  formData={formData}
+                  setFormData={setFormData as (a: FormDataWithOverrideFactors) => void}
+                  //setFormData={Helpers.setFormDataWrapper(setFormData)}
+                  lifecycleChoices={lifecycleChoices}
+                  onFieldChange={onFieldChange}
+                  renderField={(fieldKey: string) => <></>}
+                />
               </div>
 
               {/* Modal Footer */}

@@ -1,8 +1,11 @@
-import { FormData } from "./types";
 import { LifecycleStage } from "@/lib/api";
+import { FormDataWithOverrideFactors } from "../components/OverrideModal";
 
 // Add override factor
-export const handleAddOverrideFactor = (setFormData: (a: FormData) => void, formData: FormData) => {
+export const handleAddOverrideFactor = (
+  setFormData: (a: FormDataWithOverrideFactors) => void,
+  formData: FormDataWithOverrideFactors
+) => {
   setFormData({
     ...formData,
     override_factors: [
@@ -18,8 +21,8 @@ export const handleAddOverrideFactor = (setFormData: (a: FormData) => void, form
 
 // Update override fields
 export const handleOverrideFactorChange = (
-  formData: FormData,
-  setFormData: (a: FormData) => void,
+  formData: FormDataWithOverrideFactors,
+  setFormData: (a: FormDataWithOverrideFactors) => void,
   index: number,
   field: "lifecycle_stage" | "biogenic" | "non_biogenic",
   raw: string //  the string from the <input>
@@ -46,8 +49,8 @@ export const handleOverrideFactorChange = (
 
 // Remove override factor
 export const handleRemoveOverrideFactor = (
-  formData: FormData,
-  setFormData: (a: FormData) => void,
+  formData: FormDataWithOverrideFactors,
+  setFormData: (a: FormDataWithOverrideFactors) => void,
   index: number
 ) => {
   const updated = [...formData.override_factors];
@@ -57,18 +60,6 @@ export const handleRemoveOverrideFactor = (
     override_factors: updated,
   });
 };
-
-// Computed boolean to disable Save button
-export const formIncomplete = (formData: FormData): boolean =>
-  !formData.distance.trim() ||
-  !formData.weight.trim() ||
-  !formData.reference ||
-  formData.override_factors.some(
-    f =>
-      !f.lifecycle_stage ||
-      isNaN(Number(f.co_2_emission_factor_biogenic)) ||
-      isNaN(Number(f.co_2_emission_factor_non_biogenic))
-  );
 
 // const sumOverrideEmissions = (emission: TransportEmission): number => {
 //   if (!emission.override_factors || emission.override_factors.length === 0) {

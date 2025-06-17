@@ -29,9 +29,7 @@ export default function ReusableFileImport({
         setFileError(null);
       } else {
         setSelectedFile(null);
-        setFileError(
-          `Invalid file format: .${fileExtension}. Please upload a valid file.`
-        );
+        setFileError(`Invalid file format: .${fileExtension}. Please upload a valid file.`);
       }
     }
   };
@@ -118,7 +116,7 @@ export default function ReusableFileImport({
     <>
       <input
         type="file"
-        accept={allowedExtensions.map((ext) => `.${ext}`).join(", ")}
+        accept={allowedExtensions.map(ext => `.${ext}`).join(", ")}
         className="hidden"
         ref={fileInputRef}
         onChange={handleFileChange}
@@ -133,9 +131,7 @@ export default function ReusableFileImport({
             </p>
           )}
 
-          {fileError && (
-            <p className="mt-4 text-sm text-red-600 dark:text-red-500">{fileError}</p>
-          )}
+          {fileError && <p className="mt-4 text-sm text-red-600 dark:text-red-500">{fileError}</p>}
 
           <p className="mt-2 mb-2 text-xs text-gray-500 dark:text-gray-400">
             {acceptedFormatsLabel}

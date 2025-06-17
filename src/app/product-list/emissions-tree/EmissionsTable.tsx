@@ -137,7 +137,7 @@ export const EmissionTreeItem: FC<EmissionTreeItemProps> = ({
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' || e.key === ' ') {
+    if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
       handleClick();
     }
@@ -152,18 +152,19 @@ export const EmissionTreeItem: FC<EmissionTreeItemProps> = ({
         >
           <div className="px-2 flex items-center">
             {hasChildren && (
-              <button 
+              <button
                 onClick={handleClick}
                 onKeyDown={handleKeyDown}
                 className="mr-2 p-1 rounded hover:bg-gray-200 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 aria-expanded={isOpen}
-                aria-label={`${isOpen ? 'Collapse' : 'Expand'} details for ${emission.label}`}
+                aria-label={`${isOpen ? "Collapse" : "Expand"} details for ${emission.label}`}
                 type="button"
               >
-                {isOpen ? 
-                  <SquareMinus size={16} aria-hidden="true" /> : 
+                {isOpen ? (
+                  <SquareMinus size={16} aria-hidden="true" />
+                ) : (
                   <SquarePlus size={16} aria-hidden="true" />
-                }
+                )}
               </button>
             )}
             <span style={{ color: getSourceColor(emission.source) }} aria-hidden="true">
@@ -273,7 +274,8 @@ export const EmissionsTable: FC<EmissionsTableProps> = ({ emissions }) => {
     <div className="overflow-x-auto" role="region" aria-label="Emissions breakdown table">
       <table className="min-w-full divide-y overflow-visible" role="table">
         <caption className="sr-only">
-          Emissions breakdown showing {totalEmissionSources} emission sources with expandable details
+          Emissions breakdown showing {totalEmissionSources} emission sources with expandable
+          details
         </caption>
         <thead className="border-b text-black dark:text-white">
           <tr role="row">
@@ -309,13 +311,12 @@ export const EmissionsTable: FC<EmissionsTableProps> = ({ emissions }) => {
           ))}
         </tbody>
       </table>
-      
+
       {/* Screen reader summary */}
       <div className="sr-only" aria-live="polite" aria-atomic="true">
-        {anyRowOpen ? 
-          "Some emission details are expanded. Use Enter or Space to toggle expansion." :
-          "All emission details are collapsed. Use Enter or Space to expand details."
-        }
+        {anyRowOpen
+          ? "Some emission details are expanded. Use Enter or Space to toggle expansion."
+          : "All emission details are collapsed. Use Enter or Space to expand details."}
       </div>
     </div>
   );

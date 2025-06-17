@@ -247,7 +247,10 @@ export default function ManageUserPage() {
             </h2>
           </div>
           <div className="flex items-end">
-            <Button className="w-3xs mt-6 hover:cursor-pointer" onClick={() => setAddingModal(true)}>
+            <Button
+              className="w-3xs mt-6 hover:cursor-pointer"
+              onClick={() => setAddingModal(true)}
+            >
               Add user
             </Button>
           </div>

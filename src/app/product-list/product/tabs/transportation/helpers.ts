@@ -1,9 +1,10 @@
 import { TransportEmission } from "@/lib/api/transportEmissionApi";
 import { LineItem } from "@/lib/api/bomApi";
-import { FormData, LifecycleChoices } from "./types";
+import { FormData } from "./types";
 import { EmissionReference } from "@/lib/api/emissionReferenceApi";
 import * as apiCalls from "@/app/product-list/product/tabs/transportation/api-calls";
-import { LifecycleStage } from "@/lib/api";
+import { LifecycleStageChoice } from "@/lib/api";
+import { FormDataWithOverrideFactors } from "../components/OverrideModal";
 
 // Handle open modal for add/edit
 export const handleOpenModal = (
@@ -12,7 +13,7 @@ export const handleOpenModal = (
   company_pk: number,
   productId: () => number,
   setBomLineItems: (a: LineItem[]) => void,
-  setLifecycleChoices: (a: LifecycleChoices[]) => void,
+  setLifecycleChoices: (a: LifecycleStageChoice[]) => void,
   setReferences: (a: EmissionReference[]) => void,
   setIsModalOpen: (a: boolean) => void,
   emission?: TransportEmission | null

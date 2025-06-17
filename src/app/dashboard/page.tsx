@@ -11,12 +11,7 @@ import { useRouter } from "next/navigation";
 import AuditLog from "../components/ui/AuditLog";
 import { productApi } from "@/lib/api/productApi";
 import { auditLogApi, LogItem } from "@/lib/api/auditLogApi";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 interface CompanyData {
   id: string;
@@ -50,7 +45,7 @@ export default function DashboardPage() {
   }>({
     total_emissions_across_products: 0,
     products_using_count: 0,
-    companies_using_count: 0
+    companies_using_count: 0,
   });
 
   // API URL from environment variables with fallback
@@ -166,7 +161,7 @@ export default function DashboardPage() {
           setCompanyStats({
             total_emissions_across_products: companyData.total_emissions_across_products || 0,
             products_using_count: companyData.products_using_count || 0,
-            companies_using_count: companyData.companies_using_count || 0
+            companies_using_count: companyData.companies_using_count || 0,
           });
         }
 
@@ -288,7 +283,10 @@ export default function DashboardPage() {
                       <Info className="h-4 w-4 text-gray-400 hover:text-gray-500 cursor-help touch-none" />
                     </TooltipTrigger>
                     <TooltipContent side="bottom" sideOffset={5}>
-                      <p className="w-[200px] text-sm">Number of disctinct companies whose products' BOMs include at least one product supplied by this company.</p>
+                      <p className="w-[200px] text-sm">
+                        Number of disctinct companies whose products' BOMs include at least one
+                        product supplied by this company.
+                      </p>
                     </TooltipContent>
                   </Tooltip>
                 </h3>
@@ -310,7 +308,10 @@ export default function DashboardPage() {
                       <Info className="h-4 w-4 text-gray-400 hover:text-gray-500 cursor-help touch-none" />
                     </TooltipTrigger>
                     <TooltipContent side="bottom" sideOffset={5}>
-                      <p className="w-[200px] text-sm">Number of distinct products, from any company except this one, that include a product supplied by this company in their BOM.</p>
+                      <p className="w-[200px] text-sm">
+                        Number of distinct products, from any company except this one, that include
+                        a product supplied by this company in their BOM.
+                      </p>
                     </TooltipContent>
                   </Tooltip>
                 </h3>
@@ -332,7 +333,11 @@ export default function DashboardPage() {
                       <Info className="h-4 w-4 text-gray-400 hover:text-gray-500 cursor-help touch-none" />
                     </TooltipTrigger>
                     <TooltipContent side="bottom" sideOffset={5}>
-                      <p className="w-[200px] text-sm">For each product this company supplies, the total numner of times it's used in any depth of any BoM, direct or indirect, then multiplying by that product's emissions and summing it all up.</p>
+                      <p className="w-[200px] text-sm">
+                        For each product this company supplies, the total numner of times it's used
+                        in any depth of any BoM, direct or indirect, then multiplying by that
+                        product's emissions and summing it all up.
+                      </p>
                     </TooltipContent>
                   </Tooltip>
                 </h3>

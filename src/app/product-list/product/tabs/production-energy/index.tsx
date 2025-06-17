@@ -2,16 +2,12 @@
 
 // ── Imports ────────────────────────────────────────────────────────────────
 import React, { forwardRef, useImperativeHandle, useState, useEffect } from "react";
-import { DataPassedToTabs, TabHandle } from "../page";
-import {
-  lifecycleStages,
-  productionEnergyApi,
-  ProductionEnergyEmission,
-} from "@/lib/api/productionEmissionApi";
-import { EmissionReference, emissionReferenceApi } from "@/lib/api/emissionReferenceApi";
-import { bomApi, LineItem } from "@/lib/api/bomApi";
+import { DataPassedToTabs, TabHandle } from "../../page";
+import { ProductionEnergyEmission } from "@/lib/api/productionEmissionApi";
+import { EmissionReference } from "@/lib/api/emissionReferenceApi";
+import { LineItem } from "@/lib/api/bomApi";
 import Button from "@/app/components/ui/Button";
-import { Info, Plus, Trash, Edit, X, AlertCircle, ChevronDown } from "lucide-react";
+import { Info, Plus, X, AlertCircle, ChevronDown } from "lucide-react";
 import {
   Combobox,
   ComboboxButton,
@@ -22,9 +18,11 @@ import {
   DialogPanel,
   DialogTitle,
 } from "@headlessui/react";
-import { Tooltip } from "./components/ToolTip";
-import { LifecycleStage, OverrideFactor } from "@/lib/api";
-import { Column, OurTable } from "@/app/components/ui/OurTable";
+import { Tooltip } from "../components/ToolTip";
+import { OurTable } from "@/app/components/ui/OurTable";
+import * as apiCalls from "./api-calls";
+import * as Helpers from "./helpers";
+import { FormData, getProductionEnergyColumns, lifecycleOptions } from "./types";
 
 // ── ProductionEnergy Tab: Handles production energy emissions CRUD ──────────
 const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
@@ -35,12 +33,7 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [currentEmission, setCurrentEmission] = useState<ProductionEnergyEmission | null>(null);
-    const [formData, setFormData] = useState<{
-      energy_consumption: string;
-      reference: string;
-      override_factors: OverrideFactor[];
-      line_items: number[];
-    }>({
+    const [formData, setFormData] = useState<FormData>({
       energy_consumption: "",
       reference: "",
       override_factors: [],
@@ -93,321 +86,30 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
     // ── Fetch emissions and BOM items on mount ──────────────────
     useEffect(() => {
       if (productIdString) {
-        fetchEmissions();
-        fetchBomLineItems();
+        apiCalls.fetchEmissions(setIsLoading, company_pk, productId, setEmissions);
+        apiCalls.fetchBomLineItems(company_pk, productId, setBomLineItems);
       }
     }, [productIdString]);
 
-    // ── Fetch all production energy emissions ────────────────────
-    const fetchEmissions = async () => {
-      setIsLoading(true);
-      try {
-        const data = await productionEnergyApi.getAllProductionEmissions(company_pk, productId());
-        setEmissions(data);
-      } catch (error) {
-        console.error("Error fetching emissions:", error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    // ── Open modal for add/edit emission ────────────────────────
-    const handleOpenModal = (emission: ProductionEnergyEmission | null = null) => {
-      if (emission) {
-        setCurrentEmission(emission);
-        setFormData({
-          energy_consumption: emission.energy_consumption.toString(),
-          reference: emission.reference?.toString() || "",
-          override_factors: emission.override_factors || [],
-          line_items: emission.line_items || [],
-        });
-      } else {
-        setCurrentEmission(null);
-        setFormData({
-          energy_consumption: "",
-          reference: "",
-          override_factors: [],
-          line_items: [],
-        });
-      }
-      fetchBomLineItems();
-      setIsModalOpen(true);
-    };
-
-    // ── Close add/edit modal ─────────────────────────────────────
-    const handleCloseModal = () => {
-      setIsModalOpen(false);
-      setCurrentEmission(null);
-    };
-
-    // ── Handle submit for add/edit emission ──────────────────────
-    const handleSubmit = async () => {
-      const energyConsumption = parseFloat(formData.energy_consumption);
-      if (isNaN(energyConsumption) || energyConsumption < 1) {
-        alert("Please enter a valid energy consumption value (must be 1 or greater)");
-        return;
-      }
-      if (
-        formData.override_factors.some(
-          factor =>
-            typeof factor.lifecycle_stage !== "string" ||
-            factor.lifecycle_stage.trim() === "" ||
-            typeof factor.co_2_emission_factor_biogenic !== "number" ||
-            isNaN(factor.co_2_emission_factor_biogenic) ||
-            typeof factor.co_2_emission_factor_non_biogenic !== "number" ||
-            isNaN(factor.co_2_emission_factor_non_biogenic)
-        )
-      ) {
-        alert("Please fill in all overrides fields correctly.");
-        return;
-      }
-
-      setIsSubmitting(true);
-      try {
-        const reference = formData.reference ? parseInt(formData.reference) : null;
-
-        const data = {
-          energy_consumption: energyConsumption,
-          reference,
-          override_factors:
-            formData.override_factors.length > 0 ? formData.override_factors : undefined,
-          line_items: formData.line_items.length > 0 ? formData.line_items : undefined,
-        };
-
-        if (currentEmission) {
-          // Update existing emission
-          await productionEnergyApi.updateProductionEmission(
-            company_pk,
-            productId(),
-            currentEmission.id,
-            data
-          );
-        } else {
-          // Create new emission
-          await productionEnergyApi.createProductionEmission(company_pk, productId(), data);
-        }
-
-        // Refresh the list of emissions
-        await fetchEmissions();
-        setIsModalOpen(false);
-        onFieldChange(); // Notify parent component of changes
-      } catch (error) {
-        console.error("Error saving emission:", error);
-      } finally {
-        setIsSubmitting(false);
-      }
-    };
-
-    // ── Confirm delete modal ─────────────────────────────────────
-    const handleConfirmDelete = (emissionId: number) => {
-      setDeletingEmissionId(emissionId);
-      setIsDeleteModalOpen(true);
-    };
-
-    // ── Delete emission ──────────────────────────────────────────
-    const handleDelete = async () => {
-      if (deletingEmissionId === null) return;
-
-      try {
-        await productionEnergyApi.deleteProductionEmission(
-          company_pk,
-          productId(),
-          deletingEmissionId
-        );
-        setEmissions(emissions.filter(emission => emission.id !== deletingEmissionId));
-        setIsDeleteModalOpen(false);
-        setDeletingEmissionId(null);
-        onFieldChange(); // Notify parent component of changes
-      } catch (error) {
-        console.error("Error deleting emission:", error);
-      }
-    };
-
-    // ── Add an override factor field ─────────────────────────────
-    const handleAddOverrideFactor = () => {
-      setFormData({
-        ...formData,
-        override_factors: [
-          ...formData.override_factors,
-          {
-            lifecycle_stage: undefined,
-            co_2_emission_factor_biogenic: 1,
-            co_2_emission_factor_non_biogenic: 1,
-          },
-        ],
-      });
-    };
-
-    // ── Update an override factor ────────────────────────────────
-    const handleOverrideFactorChange = (
-      index: number,
-      field: "name" | "biogenic" | "non_biogenic",
-      value: string
-    ) => {
-      const updatedFactors = [...formData.override_factors];
-      if (field === "name") {
-        if (lifecycleStages.includes(value)) {
-          updatedFactors[index].lifecycle_stage = value as LifecycleStage;
-        } else {
-          updatedFactors[index].lifecycle_stage = undefined;
-        }
-      } else if (field === "biogenic") {
-        updatedFactors[index].co_2_emission_factor_biogenic = parseFloat(value);
-      } else {
-        updatedFactors[index].co_2_emission_factor_non_biogenic = parseFloat(value);
-      }
-
-      setFormData({
-        ...formData,
-        override_factors: updatedFactors,
-      });
-    };
-
-    // ── Remove an override factor ────────────────────────────────
-    const handleRemoveOverrideFactor = (index: number) => {
-      const updatedFactors = [...formData.override_factors];
-      updatedFactors.splice(index, 1);
-      setFormData({
-        ...formData,
-        override_factors: updatedFactors,
-      });
-    };
-
-    // ── Fetch BOM line items ─────────────────────────────────────
-    const fetchBomLineItems = async () => {
-      try {
-        const data = await bomApi.getAllLineItems(company_pk, productId());
-        setBomLineItems(data);
-      } catch (error) {
-        console.error("Error fetching BOM items:", error);
-      }
-    };
-
-    // ── Lifecycle options for override factors ───────────────────
-    const lifecycleOptions = [
-      "A1 - Raw material supply (and upstream production)",
-      "A2 - Cradle-to-gate transport to factory",
-      "A3 - A3 - Production",
-      "A4 - Transport to final destination",
-      "A5 - Installation",
-      "A1-A3 - Raw material supply and production",
-      "A4-A5 - Transport to final destination and installation",
-      "B1 - Usage phase",
-      "B2 - Maintenance",
-      "B3 - Repair",
-      "B4 - Replacement",
-      "B5 - Update/upgrade, refurbishing",
-      "B6 - Operational energy use",
-      "B7 - Operational water use",
-      "B1-B7 - Entire usage phase",
-      "C1 - Reassembly",
-      "C2 - Transport to recycler",
-      "C3 - Recycling, waste treatment",
-      "C4 - Landfill",
-      "C1-C4 - Decommissioning",
-      "C2-C4 - Transport to recycler and landfill",
-      "D - Reuse",
-      "Other",
-    ];
-
-    // ── Helper to get enum value from display string ─────────────
-    const getLifecycleEnumValue = (displayString: string | null): string => {
-      if (!displayString) return "";
-      return displayString.split(" - ")[0];
-    };
-
     // ── Fetch emission references on mount ───────────────────────
     useEffect(() => {
-      const fetchReferences = async () => {
-        try {
-          const data = await emissionReferenceApi.getAllProductionEnergyReferences();
-          setReferences(data);
-        } catch (error) {
-          console.error("Error fetching references:", error);
-        }
-      };
-
-      fetchReferences();
+      apiCalls.fetchReferences(setReferences);
     }, []);
 
     // ── Define columns of table. ─────────────────────────────────
-    const columns: Column<ProductionEnergyEmission>[] = [
-      {
-        key: "reference",
-        label: "Reference",
-        render: (_value, emission) =>
-          emission.reference
-            ? references.find(ref => ref.id === emission.reference)?.name || emission.reference
-            : "—",
-      },
-      {
-        key: "energy_consumption",
-        label: "Energy Consumption",
-        render: (_value, emission) => emission.energy_consumption + " kWh",
-      },
-      {
-        key: "override_factors",
-        label: "Overrides",
-        render: (_value, emission) =>
-          emission.override_factors && emission.override_factors.length > 0 ? (
-            <button
-              onClick={() => setShowFactorsForEmission(emission)}
-              className="underline hover:cursor-pointer"
-            >
-              View override{emission.override_factors.length !== 1 ? "s" : ""} (
-              {emission.override_factors.length})
-            </button>
-          ) : (
-            "-"
-          ),
-      },
-      {
-        key: "line_items",
-        label: "BOM items",
-        render: (_value, emission) =>
-          emission.line_items && emission.line_items.length > 0 ? (
-            <button
-              onClick={e => {
-                e.stopPropagation();
-                setShowBomItemsForEmission(emission);
-              }}
-              className="underline hover:cursor-pointer"
-            >
-              View item{emission.line_items.length !== 1 ? "s" : ""} ({emission.line_items.length})
-            </button>
-          ) : (
-            "-"
-          ),
-      },
-      {
-        key: "actions",
-        label: "Actions",
-        render: (_value, emission) => (
-          <div className="flex items-center justify-end gap-2">
-            <Button
-              size="sm"
-              className="flex items-center gap-1 text-xs !bg-blue-500 !border-blue-500 !text-white hover:cursor-pointer"
-              onClick={e => {
-                e.stopPropagation();
-                handleOpenModal(emission);
-              }}
-            >
-              <Edit className="w-4 h-4 text-white" />
-            </Button>
-            <Button
-              size="sm"
-              className="flex items-center gap-1 text-xs !bg-red-500 !border-red-500 !text-white hover:cursor-pointer"
-              onClick={e => {
-                e.stopPropagation();
-                handleConfirmDelete(emission.id);
-              }}
-            >
-              <Trash className="w-4 h-4 text-white" />
-            </Button>
-          </div>
-        ),
-      },
-    ];
+    const columns = getProductionEnergyColumns(
+      references,
+      setShowFactorsForEmission,
+      setShowBomItemsForEmission,
+      setCurrentEmission,
+      setFormData,
+      company_pk,
+      productId,
+      setBomLineItems,
+      setIsModalOpen,
+      setDeletingEmissionId,
+      setIsDeleteModalOpen
+    );
 
     // ── Render ───────────────────────────────────────────────────
     return (
@@ -435,7 +137,16 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
         {/* ── Add the Emission button ────────────────────────────── */}
         <div className="mt-6">
           <Button
-            onClick={() => handleOpenModal()}
+            onClick={() =>
+              Helpers.handleOpenModal(
+                setCurrentEmission,
+                setFormData,
+                company_pk,
+                productId,
+                setBomLineItems,
+                setIsModalOpen
+              )
+            }
             className="flex items-center gap-2"
             variant="primary"
           >
@@ -448,7 +159,7 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
           open={isModalOpen}
           as="div"
           className="fixed inset-0 z-20 pt-12 overflow-y-auto"
-          onClose={handleCloseModal}
+          onClose={() => Helpers.handleCloseModal(setIsModalOpen, setCurrentEmission)}
           aria-labelledby="emission-modal-title"
         >
           <div className="min-h-screen px-4 text-center">
@@ -470,7 +181,7 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                   {currentEmission ? "Edit" : "Add"} Production Energy
                 </DialogTitle>
                 <button
-                  onClick={handleCloseModal}
+                  onClick={() => Helpers.handleCloseModal(setIsModalOpen, setCurrentEmission)}
                   className="p-1 rounded-full hover:bg-gray-100 dark:hover:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   aria-label="Close production energy dialog"
                 >
@@ -579,7 +290,11 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
 
                   {/* Display selected BOM items as tags */}
                   {formData.line_items.length > 0 && (
-                    <div className="flex flex-wrap gap-2 mb-2" role="list" aria-label="Selected BOM items">
+                    <div
+                      className="flex flex-wrap gap-2 mb-2"
+                      role="list"
+                      aria-label="Selected BOM items"
+                    >
                       {formData.line_items.map(itemId => {
                         const item = bomLineItems.find(i => i.id === itemId);
                         return (
@@ -689,7 +404,7 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                     </label>
                     <button
                       type="button"
-                      onClick={handleAddOverrideFactor}
+                      onClick={() => Helpers.handleAddOverrideFactor(setFormData, formData)}
                       className="text-sm text-red hover:text-red-800 focus:outline-none focus:ring-2 focus:ring-red-500 rounded px-2 py-1"
                     >
                       + Add Override
@@ -703,7 +418,9 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                     >
                       <button
                         type="button"
-                        onClick={() => handleRemoveOverrideFactor(index)}
+                        onClick={() =>
+                          Helpers.handleRemoveOverrideFactor(formData, setFormData, index)
+                        }
                         className="absolute top-2 right-2 p-1 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded focus:outline-none focus:ring-2 focus:ring-red-500"
                         aria-label={`Remove override factor ${index + 1}`}
                       >
@@ -723,8 +440,14 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                               : "") ?? ""
                           }
                           onChange={value => {
-                            const enumValue = getLifecycleEnumValue(value);
-                            handleOverrideFactorChange(index, "name", enumValue);
+                            const enumValue = Helpers.getLifecycleEnumValue(value);
+                            Helpers.handleOverrideFactorChange(
+                              formData,
+                              setFormData,
+                              index,
+                              "name",
+                              enumValue
+                            );
                           }}
                         >
                           <div className="relative w-full cursor-default overflow-hidden rounded-lg bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-left">
@@ -790,7 +513,13 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                             type="number"
                             value={factor.co_2_emission_factor_biogenic}
                             onChange={e =>
-                              handleOverrideFactorChange(index, "biogenic", e.target.value)
+                              Helpers.handleOverrideFactorChange(
+                                formData,
+                                setFormData,
+                                index,
+                                "biogenic",
+                                e.target.value
+                              )
                             }
                             min={0}
                             className="w-full p-2 border rounded-lg dark:bg-gray-700 dark:border-gray-600 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -820,7 +549,13 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                             type="number"
                             value={factor.co_2_emission_factor_non_biogenic}
                             onChange={e =>
-                              handleOverrideFactorChange(index, "non_biogenic", e.target.value)
+                              Helpers.handleOverrideFactorChange(
+                                formData,
+                                setFormData,
+                                index,
+                                "non_biogenic",
+                                e.target.value
+                              )
                             }
                             min={0}
                             className="w-full p-2 border rounded-lg dark:bg-gray-700 dark:border-gray-600 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -835,11 +570,26 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
 
               {/* ── Modal Actions ── */}
               <div className="flex justify-end gap-2 mt-6 pt-4 border-t dark:border-t-gray-700">
-                <Button onClick={handleCloseModal} variant="outline">
+                <Button
+                  onClick={() => Helpers.handleCloseModal(setIsModalOpen, setCurrentEmission)}
+                  variant="outline"
+                >
                   Cancel
                 </Button>
                 <Button
-                  onClick={handleSubmit}
+                  onClick={() =>
+                    apiCalls.handleSubmit(
+                      formData,
+                      setIsSubmitting,
+                      currentEmission,
+                      company_pk,
+                      productId,
+                      setIsModalOpen,
+                      onFieldChange,
+                      setIsLoading,
+                      setEmissions
+                    )
+                  }
                   variant="primary"
                   disabled={isSubmitting || !formData.energy_consumption}
                   aria-busy={isSubmitting}
@@ -870,7 +620,11 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
               </span>
 
               <DialogPanel className="relative inline-block w-full max-w-md p-6 my-8 overflow-hidden text-left align-middle bg-white dark:bg-gray-800 shadow-xl rounded-lg z-30">
-                <DialogTitle id="delete-modal-title" as="h3" className="flex items-center gap-3 mb-4 text-red">
+                <DialogTitle
+                  id="delete-modal-title"
+                  as="h3"
+                  className="flex items-center gap-3 mb-4 text-red"
+                >
                   <AlertCircle className="w-6 h-6" aria-hidden="true" />
                   <span className="text-lg font-semibold">Confirm Deletion</span>
                 </DialogTitle>
@@ -885,7 +639,18 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
                     Cancel
                   </Button>
                   <Button
-                    onClick={handleDelete}
+                    onClick={() =>
+                      apiCalls.handleDelete(
+                        deletingEmissionId,
+                        company_pk,
+                        productId,
+                        setEmissions,
+                        emissions,
+                        setIsDeleteModalOpen,
+                        setDeletingEmissionId,
+                        onFieldChange
+                      )
+                    }
                     variant="primary"
                     className="bg-red hover:bg-red-800 text-white"
                   >
@@ -926,29 +691,47 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
               <div className="mt-4">
                 {showFactorsForEmission?.override_factors &&
                 showFactorsForEmission.override_factors.length > 0 ? (
-                  <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700" role="table">
+                  <table
+                    className="min-w-full divide-y divide-gray-200 dark:divide-gray-700"
+                    role="table"
+                  >
                     <caption className="sr-only">
                       Override factors for emission {showFactorsForEmission.id}
                     </caption>
                     <thead role="rowgroup">
                       <tr role="row">
-                        <th scope="col" className="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                        <th
+                          scope="col"
+                          className="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
+                        >
                           Lifecycle Stage
                         </th>
-                        <th scope="col" className="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                        <th
+                          scope="col"
+                          className="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
+                        >
                           CO₂ Emission Factor
                         </th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-200 dark:divide-gray-700" role="rowgroup">
+                    <tbody
+                      className="divide-y divide-gray-200 dark:divide-gray-700"
+                      role="rowgroup"
+                    >
                       {showFactorsForEmission.override_factors.map((factor, index) => (
                         <tr key={index} role="row">
-                          <td className="px-4 py-2 text-sm text-gray-900 dark:text-white" role="cell">
+                          <td
+                            className="px-4 py-2 text-sm text-gray-900 dark:text-white"
+                            role="cell"
+                          >
                             {lifecycleOptions.find(opt =>
                               opt.startsWith(factor.lifecycle_stage ?? "")
                             ) || factor.lifecycle_stage}
                           </td>
-                          <td className="px-4 py-2 text-sm text-gray-900 dark:text-white" role="cell">
+                          <td
+                            className="px-4 py-2 text-sm text-gray-900 dark:text-white"
+                            role="cell"
+                          >
                             <div>Bio: {factor.co_2_emission_factor_biogenic}</div>
                             <div>Non-bio: {factor.co_2_emission_factor_non_biogenic}</div>
                           </td>
@@ -999,33 +782,52 @@ const ProductionEnergy = forwardRef<TabHandle, DataPassedToTabs>(
               <div className="mt-4">
                 {showBomItemsForEmission?.line_items && bomLineItems.length > 0 ? (
                   <div className="overflow-y-auto max-h-96">
-                    <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700" role="table">
+                    <table
+                      className="min-w-full divide-y divide-gray-200 dark:divide-gray-700"
+                      role="table"
+                    >
                       <caption className="sr-only">
                         BOM items associated with emission {showBomItemsForEmission.id}
                       </caption>
                       <thead role="rowgroup">
                         <tr role="row">
-                          <th scope="col" className="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                          <th
+                            scope="col"
+                            className="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
+                          >
                             ID
                           </th>
-                          <th scope="col" className="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                          <th
+                            scope="col"
+                            className="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
+                          >
                             Product Name
                           </th>
-                          <th scope="col" className="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                          <th
+                            scope="col"
+                            className="px-4 py-2 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider"
+                          >
                             Quantity
                           </th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-gray-200 dark:divide-gray-700" role="rowgroup">
+                      <tbody
+                        className="divide-y divide-gray-200 dark:divide-gray-700"
+                        role="rowgroup"
+                      >
                         {showBomItemsForEmission.line_items.map(itemId => {
                           const item = bomLineItems.find(i => i.id === itemId);
                           return (
                             <tr key={itemId} role="row">
-                              <td className="px-4 py-2" role="cell">{itemId}</td>
+                              <td className="px-4 py-2" role="cell">
+                                {itemId}
+                              </td>
                               <td className="px-4 py-2" role="cell">
                                 {item ? item.line_item_product.name : "Unknown Item"}
                               </td>
-                              <td className="px-4 py-2" role="cell">{item ? item.quantity : "-"}</td>
+                              <td className="px-4 py-2" role="cell">
+                                {item ? item.quantity : "-"}
+                              </td>
                             </tr>
                           );
                         })}
