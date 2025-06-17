@@ -1,9 +1,9 @@
 "use client";
 
-import { createContext, useState, useContext, useEffect, ReactNode } from "react";
+import { createContext, ReactNode, useContext, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { authApi, LoginCredentials, RegisterData } from "@/lib/api/authApi";
-import { userApi, User } from "@/lib/api/userApi";
+import { User, userApi } from "@/lib/api/userApi";
 import { ApiError, isTokenExpired } from "@/lib/api/apiClient";
 
 interface AuthContextType {
@@ -15,23 +15,6 @@ interface AuthContextType {
   logout: () => void;
   refreshToken: () => Promise<boolean>;
 }
-
-interface ValidationErrorItem {
-  code: string;
-  detail: string;
-  attr: string;
-}
-
-interface ValidationErrorResponse {
-  type: string;
-  errors: ValidationErrorItem[];
-}
-
-const errorDataTypes: string[] = [
-  "validation_error",
-  "client_error",
-  "server_error",
-]
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
@@ -203,32 +186,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(response.user);
     } catch (error) {
       console.error("Registration failed:", error);
-      if (error instanceof ApiError) {
-        // Handle the specific validation error format
-        if (error.data) {
-          const errorData = error.data as ValidationErrorResponse;
-          if (errorDataTypes.includes(errorData.type) && Array.isArray(errorData.errors)) {
-            const errorMessages = errorData.errors.map((err: ValidationErrorItem) => err.detail).filter(Boolean);
-            if (errorMessages.length > 0) {
-              throw new Error(errorMessages.join(". "));
-            }
-          }
-        }
-        // Handle other object error formats as before
-        else if (typeof error.data === "object" && error.data !== null) {
-          const fieldErrors = Object.entries(error.data)
-            .map(([field, errors]) => {
-              const errorMsg = Array.isArray(errors) ? errors[0] : errors;
-              return `${field}: ${errorMsg}`;
-            })
-            .join(". ");
 
-          if (fieldErrors) {
-            throw new Error(fieldErrors);
-          }
-        }
-        throw new Error(error.message);
+      if (error instanceof ApiError) {
+        // Pass through the ApiError with its original data structure
+        // Create a new error with the original error data as the cause
+        throw new Error("Registration failed", {
+          cause: {
+            status: error.status,
+            data: error.data,
+          },
+        });
       }
+
       throw new Error("Registration failed. Please try again.");
     } finally {
       setIsLoading(false);
