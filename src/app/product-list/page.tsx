@@ -38,6 +38,7 @@ export default function ProductListPage() {
     const [dataLoading, setDataLoading] = useState(false);
     const [initializing, setInitializing] = useState(true);
     const [error, setError] = useState("");
+    const [importErrors, setImportErrors] = useState<{ attr: string; detail: string }[]>([]);
     const [mounted, setMounted] = useState(false);
     const aasxInputRef = useRef<HTMLInputElement>(null);
     const csvInputRef = useRef<HTMLInputElement>(null);
@@ -204,7 +205,7 @@ export default function ProductListPage() {
 
         if (["aasx", "json", "xml"].includes(extension)) {
             if (extension === "aasx") {
-                endpoint = `/companies/${companyId}/products/import/aasx/`;
+                endpoint = `/companies/${companyId}/products/import/aas_aasx/`;
             } else if (extension === "json") {
                 endpoint = `/companies/${companyId}/products/import/aas_json/`;
             } else if (extension === "xml") {
@@ -224,20 +225,40 @@ export default function ProductListPage() {
             });
 
             if (!res.ok) {
-                const err = await res.json().catch(() => null);
-                alert(err?.detail || "Upload failed.");
+                const contentType = res.headers.get("Content-Type");
+
+                if (contentType?.includes("application/json")) {
+                    const err = await res.json().catch(() => null);
+
+                    if (
+                        err &&
+                        Array.isArray(err.errors) &&
+                        typeof err.errors[0] === "object" &&
+                        "attr" in err.errors[0]
+                    ) {
+                        setImportErrors(err.errors);
+                    } else {
+                        setError(err?.detail || "Upload failed.");
+                    }
+                } else {
+                    const html = await res.text();
+                    const match = html.match(/<title>(.*?)<\/title>/i);
+                    const titleMsg = match?.[1] || "Upload failed with HTML error.";
+                    setError(`Import failed: ${titleMsg}`);
+                }
                 return;
             }
 
             if (["aasx", "json", "xml"].includes(extension)) {
                 const data = await res.json();
-                const productId = data?.product_id;
+                const productId = data?.id;
                 if (productId) {
                     router.push(`/product-list/emissions-tree?id=${productId}&cid=${companyId}`);
                 } else {
                     alert("Missing product ID in response.");
                 }
             } else {
+                setImportErrors([]);
                 router.push(redirectPath);
             }
         } catch (err) {
@@ -475,6 +496,21 @@ export default function ProductListPage() {
             {error && (
                 <div className="mb-4 p-3 bg-red-100 text-red-800 rounded-md" role="alert" aria-live="assertive">
                     {error}
+                </div>
+            )}
+
+            {importErrors.length > 0 && (
+                <div className="mb-4 p-4 bg-yellow-50 border border-yellow-300 rounded-md text-sm text-gray-900">
+                    <p className="font-semibold mb-2 text-yellow-800">Import validation errors:</p>
+                    <ul className="list-disc pl-5 space-y-1">
+                        {importErrors.map((err, idx) => (
+                            <li key={idx}>
+                                <span className="font-mono text-gray-700">
+                                    {err.attr === "__all__" ? "General Error" : err.attr.replace(/^row\./, "")}
+                                </span>: {err.detail}
+                            </li>
+                        ))}
+                    </ul>
                 </div>
             )}
 
