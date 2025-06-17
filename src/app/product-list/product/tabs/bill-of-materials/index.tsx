@@ -376,7 +376,7 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
                             );
                           }}
                           variant="primary"
-                          disabled={!selectedProduct || parseInt(quantity) <= 0 || quantity === ""}
+                          disabled={!selectedProduct || parseFloat(quantity) <= 0 || quantity === ""}
                         >
                           Add Material
                         </Button>
