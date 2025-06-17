@@ -416,8 +416,10 @@ export default function Navbar() {
                     />
                   </div>
 
-                  {/* Help Menu */}
-                  <HelpMenu />
+                  {/* Help Menu - Desktop Only */}
+                  <div className="hidden sm:block">
+                    <HelpMenu />
+                  </div>
 
                   {/* Profile Menu */}
                   <div className="relative flex-shrink-0" ref={profileMenuRef}>
@@ -646,17 +648,7 @@ export default function Navbar() {
                   <ThemeSelector />
                 </div>
 
-                {/* Mobile help menu */}
-                <div className="border-t border-gray-200 dark:border-gray-700 pt-2 px-3">
-                  <HelpMenu />
-                </div>
-
-                {/* Keyboard shortcuts info for mobile */}
-                <div className="border-t border-gray-200 dark:border-gray-700 pt-2 px-3 py-2">
-                  <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">
-                    Press ? to see keyboard shortcuts
-                  </p>
-                </div>
+                {/* Tours and keyboard shortcuts removed from mobile */}
               </>
             ) : (
               <>
