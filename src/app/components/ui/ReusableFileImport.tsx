@@ -60,7 +60,7 @@ export default function ReusableFileImport({
 
     switch (fileExtension) {
       case "aasx":
-        endpoint = `/companies/${companyId}/products/import/aasx/`;
+        endpoint = `/companies/${companyId}/products/import/aas_aasx/`;
         redirectPath = "/product-list/product";
         break;
       case "json":
