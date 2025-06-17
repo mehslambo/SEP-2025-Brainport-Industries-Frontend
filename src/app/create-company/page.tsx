@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Card from "../components/ui/Card";
 import Button from "../components/ui/Button";
+import PopupModal from "../components/ui/PopupModal";
 import { useAuth } from "../context/AuthContext";
 import { companyApi, CompanyCreateData } from "@/lib/api/companyApi";
 import { ApiError } from "@/lib/api/apiClient";
@@ -26,6 +27,8 @@ export default function CreateCompanyPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successMessage, setSuccessMessage] = useState("");
   const [fieldErrors, setFieldErrors] = useState<{ [key: string]: string[] }>({});
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
+  const [newCompanyId, setNewCompanyId] = useState<string>("");
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -36,34 +39,26 @@ export default function CreateCompanyPage() {
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
+    console.log("Form submission starting");
     e.preventDefault();
+    console.log("preventDefault called");
     setIsSubmitting(true);
     setError("");
     setFieldErrors({});
     setSuccessMessage("");
 
     try {
-      // Using companyApi instead of direct fetch
+      console.log("About to call API");
       const newCompany = await companyApi.createCompany(formData);
+      console.log("API call successful");
 
       setSuccessMessage("Company successfully created!");
+      setNewCompanyId(newCompany.id);
 
-      // Store the new company ID in localStorage using the helper function
-      setLocalStorageItem("selected_company_id", newCompany.id);
-
-      // Notify navbar that company list changed
-      if (typeof window !== "undefined") {
-        console.log("Company created - dispatching events");
-        window.dispatchEvent(new CustomEvent("companyListChanged"));
-        window.dispatchEvent(new CustomEvent("companyChanged"));
-      }
-
-      // Redirect after a short delay to show the success message
-      setTimeout(() => {
-        router.push("/dashboard");
-      }, 2000);
+      // Show success modal
+      setShowSuccessModal(true);
     } catch (err) {
-      console.error("Error creating company:", err);
+      console.log("Error caught:", err);
 
       // Handle validation errors from API
       if (err instanceof ApiError && err.data && typeof err.data === "object") {
@@ -73,8 +68,24 @@ export default function CreateCompanyPage() {
         setError(err instanceof Error ? err.message : "An unexpected error occurred.");
       }
     } finally {
+      console.log("Submit handling complete");
       setIsSubmitting(false);
     }
+  };
+
+  const handleModalConfirmation = () => {
+    // Store the new company ID in localStorage
+    setLocalStorageItem("selected_company_id", newCompanyId);
+
+    // Notify navbar that company list changed
+    if (typeof window !== "undefined") {
+      console.log("Dispatching company events after modal confirmation");
+      window.dispatchEvent(new CustomEvent("companyListChanged"));
+      window.dispatchEvent(new CustomEvent("companyChanged"));
+    }
+    
+    setShowSuccessModal(false);
+    router.push("/dashboard");
   };
 
   const isDisabled = isSubmitting || !!successMessage;
@@ -183,6 +194,20 @@ export default function CreateCompanyPage() {
             {isSubmitting ? "Creating company..." : "Submit"}
           </Button>
         </form>
+        {/* Success Modal */}
+        {showSuccessModal && (
+          <PopupModal
+            title="Company created successfully!"
+            confirmLabel="Ok"
+            showCancel={false}
+            onConfirm={handleModalConfirmation}
+            onClose={handleModalConfirmation}
+          >
+            <p className="text-gray-800 dark:text-gray-200">
+              Your company has been successfully created. You can now start managing your carbon footprint data.
+            </p>
+          </PopupModal>
+        )}
       </Card>
     </div>
   );
