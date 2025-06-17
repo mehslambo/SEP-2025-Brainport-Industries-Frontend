@@ -278,8 +278,7 @@ export default function RegisterPage() {
             />
             {renderFieldError("password")}
             <p id="password-requirements" className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-              Password must be at least 8 characters long and contain at least one letter and one
-              number.
+              Password must be at least 8 characters long and must not be entirely numeric.
             </p>
           </div>
 
