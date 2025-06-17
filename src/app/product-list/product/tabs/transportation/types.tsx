@@ -48,7 +48,7 @@ export const getTransportColumns = (
   {
     key: "weight",
     label: "Weight",
-    render: weight => weight + " kg",
+    render: weight => weight + " tonnes",
   },
   {
     key: "custom emission factor",

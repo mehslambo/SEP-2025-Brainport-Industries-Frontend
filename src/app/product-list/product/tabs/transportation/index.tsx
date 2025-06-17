@@ -6,7 +6,7 @@ import { TransportEmission } from "@/lib/api/transportEmissionApi";
 import { LineItem } from "@/lib/api/bomApi";
 import { EmissionReference } from "@/lib/api/emissionReferenceApi";
 import Button from "@/app/components/ui/Button";
-import { Info, Plus, X, AlertCircle, ChevronDown } from "lucide-react";
+import { Plus, X, AlertCircle, ChevronDown } from "lucide-react";
 import {
   Combobox,
   ComboboxButton,
@@ -17,7 +17,6 @@ import {
   DialogPanel,
   DialogTitle,
 } from "@headlessui/react";
-import { Tooltip } from "../components/ToolTip";
 import { OurTable } from "@/app/components/ui/OurTable";
 import * as apiCalls from "./api-calls";
 import * as Helpers from "./helpers";
@@ -211,7 +210,7 @@ const Index = forwardRef<TabHandle, DataPassedToTabs>(
                     htmlFor="weight"
                     className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
                   >
-                    Weight (kg) *
+                    Weight (tonnes) *
                   </label>
                   <input
                     type="number"
