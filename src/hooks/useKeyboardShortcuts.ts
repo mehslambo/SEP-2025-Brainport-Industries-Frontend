@@ -16,11 +16,11 @@ export function useKeyboardShortcuts() {
     const checkMobile = () => {
       setIsMobile(window.innerWidth < 768); // md breakpoint
     };
-    
+
     checkMobile();
-    window.addEventListener('resize', checkMobile);
-    
-    return () => window.removeEventListener('resize', checkMobile);
+    window.addEventListener("resize", checkMobile);
+
+    return () => window.removeEventListener("resize", checkMobile);
   }, []);
 
   // Check if we're in an input field, textarea, or contenteditable
@@ -106,8 +106,8 @@ export function useKeyboardShortcuts() {
       }
 
       // Check if tour is active - if so, don't interfere with tour keyboard handling
-      const isTourActive = document.body.classList.contains('tour-active');
-      
+      const isTourActive = document.body.classList.contains("tour-active");
+
       // Always allow Escape to close modals/menus UNLESS tour is active
       if (event.key === "Escape" && !isTourActive) {
         // Find and close any open modals

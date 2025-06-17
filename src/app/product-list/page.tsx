@@ -429,7 +429,6 @@ export default function ProductListPage() {
                           >
                             <Trash className="w-4 h-4 text-white" />
                           </Button>
-
                         </div>
                       </td>
                     </TableRow>
@@ -663,7 +662,7 @@ export default function ProductListPage() {
                       await handleRequestProductAdvice(
                         pendingProductId,
                         userPromptInput ||
-                        "Please analyze this product and suggest solutions to reduce carbon footprint. (in 150 words)"
+                          "Please analyze this product and suggest solutions to reduce carbon footprint. (in 150 words)"
                       );
                     }
                   }}
