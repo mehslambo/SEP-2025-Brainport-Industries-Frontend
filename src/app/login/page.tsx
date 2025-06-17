@@ -77,6 +77,12 @@ export default function LoginPage() {
     } catch (err) {
       console.error("Login error:", err);
 
+      // Clear password while preserving the username
+      setFormData(prev => ({
+        ...prev,
+        password: ""
+      }));
+
       if (err instanceof Error) {
         // Check if this is our custom AuthError with blocking info
         const isBlocked = (err as any).isAccountBlocked === true;
