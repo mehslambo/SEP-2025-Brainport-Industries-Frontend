@@ -8,6 +8,14 @@ import Button from "../components/ui/Button";
 import { useAuth } from "../context/AuthContext";
 import { RegisterData } from "@/lib/api/authApi";
 
+interface FieldErrors {
+  first_name?: string;
+  last_name?: string;
+  email?: string;
+  password?: string;
+  confirm_password?: string;
+}
+
 export default function RegisterPage() {
   const router = useRouter();
   const { register } = useAuth();
@@ -20,13 +28,34 @@ export default function RegisterPage() {
     password: "",
     confirm_password: "",
   });
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+
+  const renderFieldError = (fieldName: keyof FieldErrors) => {
+    if (!fieldErrors[fieldName]) return null;
+
+    return (
+      <p className="mt-1 text-xs text-red-600 dark:text-red-400" role="alert" id={`${fieldName}-error`}>
+        {fieldErrors[fieldName]}
+      </p>
+    );
+  };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
+
+    // Update form data
     setFormData(prev => ({
       ...prev,
       [name]: value,
     }));
+
+    // Clear the error for this specific field when user types
+    if (fieldErrors[name as keyof FieldErrors]) {
+      setFieldErrors(prev => ({
+        ...prev,
+        [name]: undefined
+      }));
+    }
   };
 
   const validatePassword = () => {
@@ -42,22 +71,21 @@ export default function RegisterPage() {
     e.preventDefault();
     setIsLoading(true);
     setError(null);
+    setFieldErrors({}); // Clear any previous field errors
 
     // Validate password
     const passwordError = validatePassword();
     if (passwordError) {
-      setError(passwordError);
+      setFieldErrors({ confirm_password: passwordError });
       setIsLoading(false);
-      // Focus the confirm password field for user convenience
       document.getElementById("confirm_password")?.focus();
       return;
     }
 
     try {
-      // Use the register method from AuthContext which now uses our API client
       await register(formData);
 
-      // Announce success to screen readers before redirect
+      // Success handling (existing code)
       const announcement = document.createElement("div");
       announcement.setAttribute("role", "status");
       announcement.setAttribute("aria-live", "polite");
@@ -65,12 +93,43 @@ export default function RegisterPage() {
       announcement.textContent = "Registration successful. Redirecting to home page...";
       document.body.appendChild(announcement);
 
-      // Small delay to ensure announcement is read
       setTimeout(() => {
         router.push("/");
       }, 100);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "An unknown error occurred");
+      // Handle field-specific validation errors
+      if (err instanceof Error && err.cause) {
+        const errorCause = err.cause as any;
+
+        // Check if we have structured validation errors
+        if (errorCause?.data?.type === 'validation_error' && Array.isArray(errorCause.data.errors)) {
+          const newFieldErrors: FieldErrors = {};
+
+          // Map API errors to form fields
+          errorCause.data.errors.forEach((error: { attr: string; detail: string }) => {
+            if (error.attr && error.detail) {
+              newFieldErrors[error.attr as keyof FieldErrors] = error.detail;
+            }
+          });
+
+          if (Object.keys(newFieldErrors).length > 0) {
+            setFieldErrors(newFieldErrors);
+
+            // Focus the first field with an error
+            const firstErrorField = Object.keys(newFieldErrors)[0];
+            if (firstErrorField) {
+              setTimeout(() => document.getElementById(firstErrorField)?.focus(), 100);
+            }
+            // Don't set general error when we have field errors
+            return;
+          }
+        }
+
+        // Fall back to general error if no field errors were found
+        setError(err.message);
+      } else {
+        setError("An unknown error occurred");
+      }
     } finally {
       setIsLoading(false);
     }
@@ -124,6 +183,7 @@ export default function RegisterPage() {
                 disabled={isLoading}
                 className="p-2 mt-1 block w-full rounded-md border-gray-500 shadow-sm focus:border-red-500 focus:ring-red-500 dark:bg-gray-700 dark:border-gray-600 disabled:opacity-50 disabled:cursor-not-allowed"
               />
+              {renderFieldError("first_name")}
               <span id="first-name-hint" className="sr-only">
                 Enter your first name
               </span>
@@ -153,6 +213,7 @@ export default function RegisterPage() {
                 disabled={isLoading}
                 className="p-2 mt-1 block w-full rounded-md border-gray-500 shadow-sm focus:border-red-500 focus:ring-red-500 dark:bg-gray-700 dark:border-gray-600 disabled:opacity-50 disabled:cursor-not-allowed"
               />
+              {renderFieldError("last_name")}
               <span id="last-name-hint" className="sr-only">
                 Enter your last name
               </span>
@@ -185,6 +246,7 @@ export default function RegisterPage() {
               className="p-2 mt-1 block w-full rounded-md border-gray-500 shadow-sm focus:border-red-500 focus:ring-red-500 dark:bg-gray-700 dark:border-gray-600 disabled:opacity-50 disabled:cursor-not-allowed"
               placeholder="your@email.com"
             />
+            {renderFieldError("email")}
             <span id="email-hint" className="sr-only">
               Enter your email address
             </span>
@@ -214,9 +276,9 @@ export default function RegisterPage() {
               disabled={isLoading}
               className="p-2 mt-1 block w-full rounded-md border-gray-500 shadow-sm focus:border-red-500 focus:ring-red-500 dark:bg-gray-700 dark:border-gray-600 disabled:opacity-50 disabled:cursor-not-allowed"
             />
+            {renderFieldError("password")}
             <p id="password-requirements" className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-              Password must be at least 8 characters long and contain at least one letter and one
-              number.
+              Password must be at least 8 characters long and must not be entirely numeric.
             </p>
           </div>
 
@@ -248,6 +310,7 @@ export default function RegisterPage() {
               disabled={isLoading}
               className="p-2 mt-1 block w-full rounded-md border-gray-500 shadow-sm focus:border-red-500 focus:ring-red-500 dark:bg-gray-700 dark:border-gray-600 disabled:opacity-50 disabled:cursor-not-allowed"
             />
+            {renderFieldError("confirm_password")}
             <span id="confirm-password-hint" className="sr-only">
               Re-enter your password
             </span>
