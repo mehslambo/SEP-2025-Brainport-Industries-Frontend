@@ -61,6 +61,18 @@ export default function CleanCompanySelector({
     setSearchQuery("");
   };
 
+  // Handle navigation with tour support
+  const handleNavigation = (path: string, tourAction?: string) => {
+    const activeTour = sessionStorage.getItem('activeTour');
+    if (activeTour && tourAction) {
+      window.dispatchEvent(new CustomEvent('tourAction', { 
+        detail: { action: tourAction } 
+      }));
+    }
+    // The navigation will be handled by the parent component's onClose and navigation
+    onClose();
+  };
+
   // Smart truncation for company names
   const truncateCompanyName = (name: string, maxLength: number = 20) => {
     if (name.length <= maxLength) return name;
@@ -74,9 +86,18 @@ export default function CleanCompanySelector({
     }
   }, [isOpen, shouldShowSearch]);
 
-  // Close dropdown when clicking outside
+  // Close dropdown when clicking outside (but not during tour)
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
+      // Check if tour is active
+      const isTourActive = document.body.classList.contains('tour-active');
+      const activeTour = sessionStorage.getItem('activeTour');
+      
+      // Don't auto-close during tour
+      if (isTourActive && activeTour === 'main-onboarding') {
+        return;
+      }
+      
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
         onClose();
         setSearchQuery("");
@@ -95,7 +116,7 @@ export default function CleanCompanySelector({
       {/* Company Selector Button */}
       <button
         onClick={() => onToggle()}
-        className={`flex items-center px-3 py-2 rounded-md text-sm font-medium h-[44px] transition-all duration-200 min-w-0 max-w-full border
+        className={`company-selector-button flex items-center px-3 py-2 rounded-md text-sm font-medium h-[44px] transition-all duration-200 min-w-0 max-w-full border
           ${
             currentCompany
               ? "bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100 dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700"
@@ -154,7 +175,7 @@ export default function CleanCompanySelector({
 
       {/* Dropdown */}
       {isOpen && (
-        <div className="absolute right-0 sm:left-0 mt-2 w-80 max-w-[calc(100vw-1rem)] bg-white dark:bg-gray-800 rounded-lg shadow-xl ring-1 ring-black ring-opacity-5 focus:outline-none z-50 border border-gray-200 dark:border-gray-700">
+        <div className="absolute right-0 sm:left-0 mt-2 w-80 max-w-[calc(100vw-1rem)] bg-white dark:bg-gray-800 rounded-lg shadow-xl ring-1 ring-black ring-opacity-5 focus:outline-none z-[10001] border border-gray-200 dark:border-gray-700">
           {/* Clear Header Section */}
           <div className="p-4 border-b border-gray-100 dark:border-gray-700 bg-gray-50 dark:bg-gray-700/50 rounded-t-lg">
             <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-3">
@@ -172,7 +193,7 @@ export default function CleanCompanySelector({
                   }
                 }}
                 disabled={!currentCompanyId}
-                className="flex flex-col items-center p-2 text-xs text-gray-600 hover:text-gray-900 hover:bg-white dark:text-gray-400 dark:hover:text-white dark:hover:bg-gray-600 rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed border border-transparent hover:border-gray-200 dark:hover:border-gray-600"
+                className="company-settings-button flex flex-col items-center p-2 text-xs text-gray-600 hover:text-gray-900 hover:bg-white dark:text-gray-400 dark:hover:text-white dark:hover:bg-gray-600 rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed border border-transparent hover:border-gray-200 dark:hover:border-gray-600"
                 title="Company Settings"
               >
                 <Settings size={14} className="mb-1" />
@@ -222,6 +243,7 @@ export default function CleanCompanySelector({
                 }}
                 className="flex flex-col items-center p-2 text-xs text-green-700 hover:text-green-800 hover:bg-green-50 dark:text-green-400 dark:hover:text-green-300 dark:hover:bg-green-900/30 rounded-md transition-colors border border-transparent hover:border-green-200 dark:hover:border-green-800"
                 title="Create New Company"
+                data-tour-target="create-company"
               >
                 <Plus size={14} className="mb-1" />
                 <span className="hidden sm:inline">Create</span>
