@@ -15,6 +15,7 @@ import {TableRow} from "../components/ui/tableRow";
 import {Product} from "@/lib/api/productApi";
 import {useRef} from "react";
 import {ChevronDown} from "lucide-react";
+import ImportErrorCard from "../components/ui/ImportErrorCard";
 
 // Set page title
 if (typeof document !== "undefined") {
@@ -230,24 +231,28 @@ export default function ProductListPage() {
                 if (contentType?.includes("application/json")) {
                     const err = await res.json().catch(() => null);
 
-                    if (
-                        err &&
-                        Array.isArray(err.errors) &&
-                        typeof err.errors[0] === "object" &&
-                        "attr" in err.errors[0]
-                    ) {
-                        setImportErrors(err.errors);
+                    if (err?.errors && Array.isArray(err.errors)) {
+                        const isValidationError = err.type === "validation_error";
+
+                        if (isValidationError) {
+                            setImportErrors(err.errors);
+                        } else {
+                            setError(err.detail || "Upload failed due to an unknown issue.");
+                        }
                     } else {
-                        setError(err?.detail || "Upload failed.");
+                        setError(err?.detail || "Unexpected JSON error format.");
                     }
                 } else {
-                    const html = await res.text();
-                    const match = html.match(/<title>(.*?)<\/title>/i);
-                    const titleMsg = match?.[1] || "Upload failed with HTML error.";
-                    setError(`Import failed: ${titleMsg}`);
+                    // fallback: HTML error (e.g., 500, 403)
+                    const rawText = await res.text();
+                    const titleMatch = rawText.match(/<title>(.*?)<\/title>/i);
+                    const title = titleMatch?.[1] ?? "Unexpected server error";
+                    setError(`Import failed: ${title}`);
                 }
+
                 return;
             }
+
 
             if (["aasx", "json", "xml"].includes(extension)) {
                 const data = await res.json();
@@ -408,7 +413,8 @@ export default function ProductListPage() {
 
                 {dataLoading && (
                     <div className="flex items-center text-sm text-gray-500 mb-2">
-                        <div className="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-gray-500 mr-2"></div>
+                        <div
+                            className="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-gray-500 mr-2"></div>
                         Loading product data...
                     </div>
                 )}
@@ -420,7 +426,8 @@ export default function ProductListPage() {
 
             {/* Search + Add Product */}
             <div className="mb-6 flex items-center gap-2 relative" ref={dropdownRef}>
-                <div className="flex-grow min-h-[44px] max-h-[44px] h-[44px]"> {/* This is the same height as the button class */}
+                <div
+                    className="flex-grow min-h-[44px] max-h-[44px] h-[44px]"> {/* This is the same height as the button class */}
                     <label htmlFor="product-search" className="sr-only">
                         Search products by name, SKU, or manufacturer
                     </label>
@@ -507,19 +514,20 @@ export default function ProductListPage() {
             )}
 
             {importErrors.length > 0 && (
-                <div className="mb-4 p-4 bg-yellow-50 border border-yellow-300 rounded-md text-sm text-gray-900">
-                    <p className="font-semibold mb-2 text-yellow-800">Import validation errors:</p>
-                    <ul className="list-disc pl-5 space-y-1">
-                        {importErrors.map((err, idx) => (
-                            <li key={idx}>
-                                <span className="font-mono text-gray-700">
-                                    {err.attr === "__all__" ? "General Error" : err.attr.replace(/^row\./, "")}
-                                </span>: {err.detail}
-                            </li>
-                        ))}
-                    </ul>
+                <div className="mb-6 space-y-4">
+                    {Object.entries(
+                        importErrors.reduce((acc, err) => {
+                            const row = err.attr.match(/^(\d+)/)?.[1] ?? "unknown";
+                            if (!acc[row]) acc[row] = [];
+                            acc[row].push(err);
+                            return acc;
+                        }, {} as Record<string, { attr: string; detail: string }[]>)
+                    ).map(([row, errors]) => (
+                        <ImportErrorCard key={row} row={row} errors={errors}/>
+                    ))}
                 </div>
             )}
+
 
             {/* Table card */}
             <Card className="p-4">
@@ -693,7 +701,8 @@ export default function ProductListPage() {
                                         </p>
                                     </div>
                                     <div className="flex justify-end">
-                                        <div className="grid grid-cols-2 [@media(min-width:480px)]:grid-cols-4 gap-2 mt-3">
+                                        <div
+                                            className="grid grid-cols-2 [@media(min-width:480px)]:grid-cols-4 gap-2 mt-3">
                                             {/* Export */}
                                             <Button
                                                 variant="outline"
