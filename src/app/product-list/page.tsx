@@ -207,7 +207,7 @@ export default function ProductListPage() {
         const formData = new FormData();
         formData.append("file", file);
 
-        // Common empty file check
+        // Empty file check
         if (["csv", "json", "xml", "aasx"].includes(extension)) {
             const rawText = await file.text();
             const cleaned = rawText.replace(/\s+/g, "");
