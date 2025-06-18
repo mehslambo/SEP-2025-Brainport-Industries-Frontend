@@ -271,15 +271,15 @@ export default function ProductListPage() {
                 const data = await res.json();
 
                 if (Array.isArray(data) && data.length === 1 && data[0]?.id) {
-                    // Only one product: redirect to emissions-tree
                     const productId = data[0].id;
                     router.push(`/product-list/emissions-tree?id=${productId}&cid=${companyId}`);
                 } else {
-                    // Multiple products: reload list
+                    alert(`Successfully imported ${data.length} product(s). Any duplicates were skipped.`);
                     setImportErrors([]);
                     await fetchProducts();
                 }
             }
+
 
         } catch (err) {
             console.error("Upload failed:", err);
