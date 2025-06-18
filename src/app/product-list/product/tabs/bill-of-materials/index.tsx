@@ -238,7 +238,7 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
                         <div className="relative mb-4">
                           <input
                             type="text"
-                            placeholder="Search companies..."
+                            placeholder="Search companies... (At least 4 characters)"
                             value={searchCompany}
                             onChange={e => setSearchCompany(e.target.value)}
                             className="w-full p-2 pl-10 border rounded-lg"
@@ -338,7 +338,7 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
                         <div className="relative mb-4">
                           <input
                             type="text"
-                            placeholder="Search products..."
+                            placeholder="Search products... (At least 4 characters)"
                             value={searchProduct}
                             onChange={e => setSearchProduct(e.target.value)}
                             className="w-full p-2 pl-10 border rounded-lg"

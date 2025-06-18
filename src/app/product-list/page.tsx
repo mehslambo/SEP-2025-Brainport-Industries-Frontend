@@ -489,7 +489,7 @@ export default function ProductListPage() {
                     <input
                         id="product-search"
                         type="text"
-                        placeholder="Search by product, SKU or manufacturer name..."
+                        placeholder="Search by product, SKU or manufacturer name... (At least 4 characters)"
                         value={searchQuery}
                         onChange={e => setSearchQuery(e.target.value)}
                         aria-describedby="search-help"
