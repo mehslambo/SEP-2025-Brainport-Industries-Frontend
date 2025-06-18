@@ -25,7 +25,6 @@ export default function CreateCompanyPage() {
   });
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [successMessage, setSuccessMessage] = useState("");
   const [fieldErrors, setFieldErrors] = useState<{ [key: string]: string[] }>({});
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [newCompanyId, setNewCompanyId] = useState<string>("");
@@ -45,14 +44,12 @@ export default function CreateCompanyPage() {
     setIsSubmitting(true);
     setError("");
     setFieldErrors({});
-    setSuccessMessage("");
 
     try {
       console.log("About to call API");
       const newCompany = await companyApi.createCompany(formData);
       console.log("API call successful");
 
-      setSuccessMessage("Company successfully created!");
       setNewCompanyId(newCompany.id);
 
       // Show success modal
@@ -62,8 +59,33 @@ export default function CreateCompanyPage() {
 
       // Handle validation errors from API
       if (err instanceof ApiError && err.data && typeof err.data === "object") {
-        setFieldErrors(err.data as { [key: string]: string[] });
-        setError("Please check company details.");
+        const errorResponse = err.data as { type: string, errors: Array<{ attr: string, code: string, detail: string }> };
+        
+        if (errorResponse.errors && Array.isArray(errorResponse.errors)) {
+          // Process field-specific errors
+          const newFieldErrors: { [key: string]: string[] } = {};
+          
+          // Group error messages by field
+          errorResponse.errors.forEach(error => {
+            if (!newFieldErrors[error.attr]) {
+              newFieldErrors[error.attr] = [];
+            }
+            newFieldErrors[error.attr].push(error.detail);
+          });
+          
+          setFieldErrors(newFieldErrors);
+          
+          // Only display non-field errors at the top
+          const nonFieldErrors = newFieldErrors['non_field_errors'] || [];
+          if (nonFieldErrors.length > 0) {
+            setError(nonFieldErrors.join('. '));
+          } else {
+            // Don't show any general error if there are no non-field errors
+            setError("");
+          }
+        } else {
+          setError("Invalid response format from server");
+        }
       } else {
         setError(err instanceof Error ? err.message : "An unexpected error occurred.");
       }
@@ -88,7 +110,7 @@ export default function CreateCompanyPage() {
     router.push("/dashboard");
   };
 
-  const isDisabled = isSubmitting || !!successMessage;
+  const isDisabled = isSubmitting;
 
   if (isLoading) {
     return (
@@ -111,10 +133,6 @@ export default function CreateCompanyPage() {
 
       <Card className="max-w-md mx-auto">
         {error && <div className="mb-4 p-3 bg-red-100 text-red-800 rounded-md">{error}</div>}
-
-        {successMessage && (
-          <div className="mb-4 p-3 bg-green-100 text-green-800 rounded-md">{successMessage}</div>
-        )}
 
         <form onSubmit={handleSubmit} className="space-y-6">
           <div>
