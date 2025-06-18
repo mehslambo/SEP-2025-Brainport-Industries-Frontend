@@ -322,7 +322,7 @@ export default function ProductClientPage() {
                         {/* step circle */}
                         <div
                           className={`
-                            z-10 w-8 h-8 rounded-full flex items-center justify-center mb-1
+                            z-10 w-8 h-8 rounded-full flex items-center justify-center mt-1 mb-1
                             text-white text-sm font-medium
                             ${
                               selected
