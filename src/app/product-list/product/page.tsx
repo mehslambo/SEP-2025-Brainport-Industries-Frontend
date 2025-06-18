@@ -382,11 +382,17 @@ export default function ProductClientPage() {
                       tabKey={t.key}
                       mode={mode}
                       setProductId={setProductId}
-                      onFieldChange={() =>
-                        setTabConfig(cfg =>
-                          cfg.map((tab, i) => (i === activeTab ? { ...tab, saved: false } : tab))
-                        )
-                      }
+                      onFieldChange={() => {
+                        if (t.key === "productInfo") {
+                          setTabConfig(cfg =>
+                            cfg.map((tab, i) => (i === activeTab  ? { ...tab, saved: false } : tab))
+                          );
+                        } else {
+                          setTabConfig(cfg =>
+                            cfg.map((tab, i) => (i === activeTab  ? { ...tab, saved: true } : tab))
+                          )
+                        }
+                      }}
                     />
                   </div>
                 </TabPanel>
