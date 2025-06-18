@@ -175,14 +175,6 @@ function EmissionsTreePageContent() {
             {/* Product information */}
             <div className="flex-grow grid grid-cols-1 md:grid-cols-2 gap-y-2 gap-x-8">
               <div>
-                <span className="font-semibold">SKU:</span>
-                <span className="ml-1">{product.sku || "—"}</span>
-              </div>
-              <div>
-                <span className="font-semibold">Manufacturer:</span>
-                <span className="ml-1">{product.manufacturer_name || "—"}</span>
-              </div>
-              <div>
                 <span className="font-semibold">Supplier:</span>
                 <span className="ml-1">{product.supplier_name || "—"}</span>
               </div>
@@ -193,10 +185,18 @@ function EmissionsTreePageContent() {
                 </span>
               </div>
               <div>
+                <span className="font-semibold">Manufacturer:</span>
+                <span className="ml-1">{product.manufacturer_name || "—"}</span>
+              </div>
+              <div>
                 <span className="font-semibold">Biogenic emissions:</span>
                 <span className="ml-1" aria-label={`${product.emission_total_biogenic} kilograms CO2 equivalent biogenic`}>
                   {product.emission_total_biogenic} kg CO₂-eq
                 </span>
+              </div>
+              <div>
+                <span className="font-semibold">SKU:</span>
+                <span className="ml-1">{product.sku || "—"}</span>
               </div>
               <div>
                 <span className="font-semibold">Non-biogenic emissions:</span>
