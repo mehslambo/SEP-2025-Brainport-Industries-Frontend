@@ -478,8 +478,8 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
 
                 {/* Quantity Input */}
                 <div className="mb-4">
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 font-medium mb-1">
-                    Quantity
+                  <label className="block text-sm text-gray-700 dark:text-gray-300 font-medium mb-1">
+                    Quantity ({editingMaterial.reference_impact_unit})
                   </label>
                   <input
                     type="number"
