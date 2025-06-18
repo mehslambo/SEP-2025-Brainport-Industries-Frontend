@@ -110,7 +110,7 @@ export default function CreateCompanyPage() {
         window.dispatchEvent(new CustomEvent("companyListChanged"));
         window.dispatchEvent(new CustomEvent("companyChanged"));
       }
-    }, 50); // Small delay gives navigation time to start
+    }, 200); // Small delay gives navigation time to start
   };
 
   const isDisabled = isSubmitting;
