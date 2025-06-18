@@ -96,18 +96,21 @@ export default function CreateCompanyPage() {
   };
 
   const handleModalConfirmation = () => {
-    // Store the new company ID in localStorage
-    setLocalStorageItem("selected_company_id", newCompanyId);
-
-    // Notify navbar that company list changed
-    if (typeof window !== "undefined") {
-      console.log("Dispatching company events after modal confirmation");
-      window.dispatchEvent(new CustomEvent("companyListChanged"));
-      window.dispatchEvent(new CustomEvent("companyChanged"));
-    }
-    
     setShowSuccessModal(false);
+    
+    // Navigate first
     router.push("/dashboard");
+    
+    // Set localStorage after navigation starts
+    setTimeout(() => {
+      setLocalStorageItem("selected_company_id", newCompanyId);
+      
+      // Dispatch them events after a short delay
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("companyListChanged"));
+        window.dispatchEvent(new CustomEvent("companyChanged"));
+      }
+    }, 50); // Small delay gives navigation time to start
   };
 
   const isDisabled = isSubmitting;
