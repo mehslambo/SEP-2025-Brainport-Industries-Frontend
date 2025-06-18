@@ -368,7 +368,7 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
                               >
                                 <p className="font-medium">{product.name}</p>
                                 <div className="flex justify-between text-sm text-gray-500 mt-1">
-                                  <span>SKU: {product.sku || "N/A"}</span>
+                                  <span><abbr title="Stock Keeping Unit">SKU:</abbr> {product.sku || "N/A"}</span>
                                 </div>
                               </div>
                             ))
