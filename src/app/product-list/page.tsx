@@ -63,6 +63,7 @@ export default function ProductListPage() {
     const [toDeleteProduct, setToDeleteProduct] = useState<Product | null>(null);
     const [confirmInput, setConfirmInput] = useState("");
     const [isDeleting, setIsDeleting] = useState(false);
+    const [successMessage, setSuccessMessage] = useState<string>("");
 
     // Ensure component is mounted
     useEffect(() => {
@@ -337,40 +338,45 @@ export default function ProductListPage() {
     };
 
     // Actually calls DELETE once confirmed
-    const confirmDelete = async () => {
-        if (!toDeleteProduct) return;
-        setIsDeleting(true);
-        try {
-            const token = typeof window !== "undefined" ? localStorage.getItem("access_token") : null;
-            const company_pk =
-                typeof window !== "undefined" ? localStorage.getItem("selected_company_id") : null;
-            if (!token || !company_pk) {
-                router.push("/login");
-                return;
-            }
-            const res = await fetch(
-                `${process.env.NEXT_PUBLIC_API_URL}/companies/${company_pk}/products/${toDeleteProduct.id}/`,
-                {method: "DELETE", headers: {Authorization: `Bearer ${token}`}}
-            );
-            if (!res.ok) {
-                const errData = await res.json().catch(() => null);
-                throw new Error(errData?.detail || "Failed to delete product");
-            }
-            setProducts(prev => prev.filter(p => p.id !== toDeleteProduct.id));
+  const confirmDelete = async () => {
+    if (!toDeleteProduct) return;
+    setIsDeleting(true);
+    try {
+      const token = typeof window !== "undefined" ? localStorage.getItem("access_token") : null;
+      const company_pk = typeof window !== "undefined" ? localStorage.getItem("selected_company_id") : null;
+      if (!token || !company_pk) {
+        router.push("/login");
+        return;
+      }
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/companies/${company_pk}/products/${toDeleteProduct.id}/`,
+        {method: "DELETE", headers: {Authorization: `Bearer ${token}`}}
+      );
+      if (!res.ok) {
+        const errData = await res.json().catch(() => null);
+        throw new Error(errData?.detail || "Failed to delete product");
+      }
+      setProducts(prev => prev.filter(p => p.id !== toDeleteProduct.id));
 
-            // Announce deletion
-            const liveRegion = document.getElementById("status-announcements");
-            if (liveRegion) {
-                liveRegion.textContent = `Product ${toDeleteProduct.name} deleted`;
-            }
-        } catch (e) {
-            console.error("Error deleting product:", e);
-        } finally {
-            setIsDeleting(false);
-            setToDeleteProduct(null);
-            setConfirmInput("");
-        }
-    };
+      // Set success message
+      setSuccessMessage(`Product "${toDeleteProduct.name}" has been successfully deleted`);
+
+      // Clear success message after 5 seconds
+      setTimeout(() => setSuccessMessage(""), 5000);
+
+      // Announce deletion (for screen readers)
+      const liveRegion = document.getElementById("status-announcements");
+      if (liveRegion) {
+        liveRegion.textContent = `Product ${toDeleteProduct.name} deleted`;
+      }
+    } catch (e) {
+      console.error("Error deleting product:", e);
+    } finally {
+      setIsDeleting(false);
+      setToDeleteProduct(null);
+      setConfirmInput("");
+    }
+  };
 
     const handleEdit = (id: string) => {
         router.push(`/product-list/product?product_id=${id}`);
@@ -576,8 +582,15 @@ export default function ProductListPage() {
                 )}
             </div>
 
+            {/* Success message */}
+            {successMessage && (
+              <div className="mb-4 p-3 bg-green-100 text-green-800 rounded-md" role="alert" aria-live="polite">
+                {successMessage}
+              </div>
+            )}
+
             {error && (
-                <div className="mb-4 p-3 bg-red-100 text-red-800 rounded-md" role="alert" aria-live="assertive">
+                <div classN ame="mb-4 p-3 bg-red-100 text-red-800 rounded-md" role="alert" aria-live="assertive">
                     {error}
                 </div>
             )}
