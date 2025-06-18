@@ -203,6 +203,13 @@ export const EmissionTreeItem: FC<EmissionTreeItemProps> = ({
             </Tooltip>
           )}
         </td>
+        <td className="px-2 py-2 whitespace-nowrap text-sm text-gray-900 dark:text-white">
+          <span aria-label={`Total: ${((emissionValue || 0) * quantity).toFixed(3)} kilograms CO2 equivalent`}>
+            {emissionValue !== undefined && Number.isFinite(emissionValue) && quantity
+              ? `${(emissionValue * quantity).toFixed(3)} kg CO₂e`
+              : "0"}
+          </span>
+        </td>
       </tr>
       {isOpen &&
         emission.children?.map((child, idx) => (
@@ -284,7 +291,10 @@ export const EmissionsTable: FC<EmissionsTableProps> = ({ emissions }) => {
               Quantity
             </th>
             <th scope="col" className="p-2 text-left text-sm font-medium">
-              Emissions (kg CO₂e)
+              Emissions
+            </th>
+            <th scope="col" className="p-2 text-left text-sm font-medium">
+              Total
             </th>
           </tr>
         </thead>
