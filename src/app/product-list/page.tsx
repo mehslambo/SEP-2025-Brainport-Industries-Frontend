@@ -207,6 +207,32 @@ export default function ProductListPage() {
         const formData = new FormData();
         formData.append("file", file);
 
+        // Common empty file check
+        if (["csv", "json", "xml", "aasx"].includes(extension)) {
+            const rawText = await file.text();
+            const cleaned = rawText.replace(/\s+/g, "");
+            if (cleaned.length === 0) {
+                setImportNotice("The uploaded file appears to be empty. Nothing was imported.");
+                return;
+            }
+
+            if (extension === "csv") {
+                const nonEmptyLines = rawText
+                    .split("\n")
+                    .map(line => line.trim())
+                    .filter(line => line.length > 0);
+                if (nonEmptyLines.length <= 1) {
+                    setImportNotice("The uploaded file was empty or contained only headers. Nothing was imported.");
+                    return;
+                }
+            }
+        } else if (extension === "xlsx") {
+            if (file.size < 500) {
+                setImportNotice("The uploaded XLSX file appears to be empty or invalid.");
+                return;
+            }
+        }
+
         let endpoint = "";
         let redirectPath = "";
 
