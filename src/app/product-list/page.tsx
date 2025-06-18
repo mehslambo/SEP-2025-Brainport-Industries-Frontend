@@ -240,8 +240,13 @@ export default function ProductListPage() {
                             setError(err.detail || "Upload failed due to an unknown issue.");
                         }
                     } else {
-                        setError(err?.detail || "Unexpected JSON error format.");
+                        const fallbackMessage =
+                            typeof err?.detail === "string" && err.detail.trim().length > 0
+                                ? err.detail
+                                : "Unexpected error occurred while uploading.";
+                        setError(fallbackMessage);
                     }
+
                 } else {
                     // fallback: HTML error (e.g., 500, 403)
                     const rawText = await res.text();
@@ -263,9 +268,19 @@ export default function ProductListPage() {
                     alert("Missing product ID in response.");
                 }
             } else {
-                setImportErrors([]);
-                router.push(redirectPath);
+                const data = await res.json();
+
+                if (Array.isArray(data) && data.length === 1 && data[0]?.id) {
+                    // Only one product: redirect to emissions-tree
+                    const productId = data[0].id;
+                    router.push(`/product-list/emissions-tree?id=${productId}&cid=${companyId}`);
+                } else {
+                    // Multiple products: reload list
+                    setImportErrors([]);
+                    await fetchProducts();
+                }
             }
+
         } catch (err) {
             console.error("Upload failed:", err);
             alert("Unexpected upload error.");
