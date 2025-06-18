@@ -185,11 +185,11 @@ export const EmissionTreeItem: FC<EmissionTreeItemProps> = ({
             <Tooltip
               content={
                 <div role="tooltip">
-                  <h4 className="font-semibold text-gray-100 mb-1">Emissions by Stage:</h4>
+                  <h4 className="font-semibold dark:text-gray-100 text-black mb-1">Emissions by Stage:</h4>
                   {Object.entries(emission.emissions_subtotal).map(([stage, factor]) => (
                     <div key={stage} className="mb-1">
-                      <p className="font-semibold text-gray-100">{stage}</p>
-                      <p className="text-sm text-gray-200">
+                      <p className="font-semibold dark:text-gray-100 text-black">{stage}</p>
+                      <p className="text-sm dark:text-gray-200 text-black">
                         Bio: {factor.biogenic.toFixed(2)}
                         <br />
                         Non-bio: {factor.non_biogenic.toFixed(2)}
@@ -202,6 +202,13 @@ export const EmissionTreeItem: FC<EmissionTreeItemProps> = ({
               <Info className="w-4 h-4 text-gray-400 ml-1 inline" />
             </Tooltip>
           )}
+        </td>
+        <td className="px-2 py-2 whitespace-nowrap text-sm text-gray-900 dark:text-white">
+          <span aria-label={`Total: ${((emissionValue || 0) * quantity).toFixed(3)} kilograms CO2 equivalent`}>
+            {emissionValue !== undefined && Number.isFinite(emissionValue) && quantity
+              ? `${(emissionValue * quantity).toFixed(3)} kg CO₂e`
+              : "0"}
+          </span>
         </td>
       </tr>
       {isOpen &&
@@ -284,7 +291,10 @@ export const EmissionsTable: FC<EmissionsTableProps> = ({ emissions }) => {
               Quantity
             </th>
             <th scope="col" className="p-2 text-left text-sm font-medium">
-              Emissions (kg CO₂e)
+              Emissions
+            </th>
+            <th scope="col" className="p-2 text-left text-sm font-medium">
+              Total
             </th>
           </tr>
         </thead>
