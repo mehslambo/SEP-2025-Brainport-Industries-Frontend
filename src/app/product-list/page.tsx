@@ -487,7 +487,7 @@ export default function ProductListPage() {
             </div>
 
             {/* Search + Add Product */}
-            <div className="mb-6 flex items-center gap-2 relative" ref={dropdownRef}>
+            <div className="mb-4 flex items-center gap-2 relative" ref={dropdownRef}>
                 <div className="flex-grow min-h-[44px] max-h-[44px] h-[44px]"> {/* This is the same height as the button class */}
                     <label htmlFor="product-search" className="sr-only">
                         Search products by name, SKU, or manufacturer
