@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Card from "../components/ui/Card";
 import Button from "../components/ui/Button";
@@ -28,6 +28,13 @@ export default function CreateCompanyPage() {
   const [fieldErrors, setFieldErrors] = useState<{ [key: string]: string[] }>({});
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [newCompanyId, setNewCompanyId] = useState<string>("");
+
+  useEffect(() => {
+    // Check if modal was showing but is now closed (navigation should happen)
+    if (newCompanyId && !showSuccessModal) {
+      router.push("/dashboard");
+    }
+  }, [showSuccessModal, newCompanyId, router]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -106,8 +113,8 @@ export default function CreateCompanyPage() {
       window.dispatchEvent(new CustomEvent("companyChanged"));
     }
     
+    // Just close the modal - the useEffect will handle navigation
     setShowSuccessModal(false);
-    router.push("/dashboard");
   };
 
   const isDisabled = isSubmitting;
