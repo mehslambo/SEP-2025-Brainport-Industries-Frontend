@@ -175,7 +175,7 @@ function EmissionsTreePageContent() {
             {/* Product information */}
             <div className="flex-grow grid grid-cols-1 md:grid-cols-2 gap-y-2 gap-x-8">
               <div>
-                <span className="font-semibold">SKU:</span>
+                <span className="font-semibold"><abbr title="Stock Keeping Unit">SKU</abbr>:</span>
                 <span className="ml-1">{product.sku || "—"}</span>
               </div>
               <div>

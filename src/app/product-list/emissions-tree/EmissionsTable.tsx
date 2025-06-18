@@ -206,7 +206,7 @@ export const EmissionTreeItem: FC<EmissionTreeItemProps> = ({
         <td className="px-2 py-2 whitespace-nowrap text-sm text-gray-900 dark:text-white">
           <span aria-label={`Total: ${((emissionValue || 0) * quantity).toFixed(3)} kilograms CO2 equivalent`}>
             {emissionValue !== undefined && Number.isFinite(emissionValue) && quantity
-              ? `${(emissionValue * quantity).toFixed(3)} kg CO₂e`
+              ? `${(emissionValue * quantity).toFixed(3)} kg CO₂-eq`
               : "0"}
           </span>
         </td>
