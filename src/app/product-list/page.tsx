@@ -590,7 +590,7 @@ export default function ProductListPage() {
             )}
 
             {error && (
-                <div classN ame="mb-4 p-3 bg-red-100 text-red-800 rounded-md" role="alert" aria-live="assertive">
+                <div className="mb-4 p-3 bg-red-100 text-red-800 rounded-md" role="alert" aria-live="assertive">
                     {error}
                 </div>
             )}
