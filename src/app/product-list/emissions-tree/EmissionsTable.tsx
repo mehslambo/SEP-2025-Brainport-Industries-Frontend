@@ -185,11 +185,11 @@ export const EmissionTreeItem: FC<EmissionTreeItemProps> = ({
             <Tooltip
               content={
                 <div role="tooltip">
-                  <h4 className="font-semibold text-gray-100 mb-1">Emissions by Stage:</h4>
+                  <h4 className="font-semibold dark:text-gray-100 text-black mb-1">Emissions by Stage:</h4>
                   {Object.entries(emission.emissions_subtotal).map(([stage, factor]) => (
                     <div key={stage} className="mb-1">
-                      <p className="font-semibold text-gray-100">{stage}</p>
-                      <p className="text-sm text-gray-200">
+                      <p className="font-semibold dark:text-gray-100 text-black">{stage}</p>
+                      <p className="text-sm dark:text-gray-200 text-black">
                         Bio: {factor.biogenic.toFixed(2)}
                         <br />
                         Non-bio: {factor.non_biogenic.toFixed(2)}
