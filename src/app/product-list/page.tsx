@@ -16,6 +16,8 @@ import {Product} from "@/lib/api/productApi";
 import {useRef} from "react";
 import {ChevronDown} from "lucide-react";
 import ImportErrorCard from "../components/ui/ImportErrorCard";
+import {translateImportError} from "@/utils/translateImportError";
+
 
 // Set page title
 if (typeof document !== "undefined") {
@@ -41,10 +43,6 @@ export default function ProductListPage() {
     const [error, setError] = useState("");
     const [importErrors, setImportErrors] = useState<{ attr: string; detail: string }[]>([]);
     const [mounted, setMounted] = useState(false);
-    const aasxInputRef = useRef<HTMLInputElement>(null);
-    const csvInputRef = useRef<HTMLInputElement>(null);
-    const [showImportDropdown, setShowImportDropdown] = useState(false);
-    const dropdownRef = useRef<HTMLDivElement>(null);
 
     // UI modes
     const [editMode, setEditMode] = useState(false); // AI-selection toggle
@@ -52,6 +50,14 @@ export default function ProductListPage() {
     // Export
     const [showExportModal, setShowExportModal] = useState(false);
     const [selectedProductForExport, setSelectedProductForExport] = useState<Product | null>(null);
+
+    // Import
+    const [importNotice, setImportNotice] = useState<string | null>(null);
+    const aasxInputRef = useRef<HTMLInputElement>(null);
+    const csvInputRef = useRef<HTMLInputElement>(null);
+    const [showImportDropdown, setShowImportDropdown] = useState(false);
+    const dropdownRef = useRef<HTMLDivElement>(null);
+
 
     // AI advice flow
     const [pendingProductId, setPendingProductId] = useState<string | null>(null);
@@ -274,7 +280,12 @@ export default function ProductListPage() {
                     const productId = data[0].id;
                     router.push(`/product-list/emissions-tree?id=${productId}&cid=${companyId}`);
                 } else {
-                    alert(`Successfully imported ${data.length} product(s). Any duplicates were skipped.`);
+                    const importedCount = Array.isArray(data) ? data.length : 0;
+
+                    const rawMsg = `Successfully imported ${importedCount} product(s). Any duplicates were skipped.`;
+                    const userFriendlyMsg = translateImportError(rawMsg);
+
+                    setImportNotice(userFriendlyMsg);
                     setImportErrors([]);
                     await fetchProducts();
                 }
@@ -525,6 +536,13 @@ export default function ProductListPage() {
             {error && (
                 <div className="mb-4 p-3 bg-red-100 text-red-800 rounded-md" role="alert" aria-live="assertive">
                     {error}
+                </div>
+            )}
+
+            {importNotice && (
+                <div className="mb-4 p-3 bg-blue-50 border-l-4 border-blue-500 text-sm text-blue-900 rounded-md">
+                    <p className="font-bold text-blue-700 mb-1">ℹ️ Import Notice</p>
+                    <p>{importNotice}</p>
                 </div>
             )}
 
