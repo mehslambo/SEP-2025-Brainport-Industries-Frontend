@@ -7,11 +7,10 @@ import {
   SquareMinus,
   Building2,
   Truck,
-  Box,
   Users,
-  BarChart,
   Edit,
   Info,
+  Cog,
 } from "lucide-react";
 import { EmissionTrace } from "@/lib/api/productApi";
 
@@ -67,15 +66,12 @@ function getSourceIcon(source: string) {
     case "TransportEmission":
     case "TransportEmissionReference":
       return <Truck size={16} aria-hidden="true" />;
-    case "Material":
-    case "MaterialReference":
-      return <Box size={16} aria-hidden="true" />;
-    case "UserEnergy":
-    case "UserEnergyReference":
+    case "UserEnergyEmission":
+    case "UserEnergyEmissionReference":
       return <Users size={16} aria-hidden="true" />;
-    case "ProductionEnergy":
-    case "ProductionEnergyReference":
-      return <BarChart size={16} aria-hidden="true" />;
+    case "ProductionEnergyEmission":
+    case "ProductionEnergyEmissionReference":
+      return <Cog size={16} aria-hidden="true" />;
     default:
       return <Edit size={16} aria-hidden="true" />;
   }
@@ -89,15 +85,12 @@ function getSourceColor(source: string) {
     case "TransportEmission":
     case "TransportEmissionReference":
       return "#f59e42"; // orange-400
-    case "Material":
-    case "MaterialReference":
-      return "#10b981"; // green-500
-    case "UserEnergy":
-    case "UserEnergyReference":
-      return "#a21caf"; // purple-700
-    case "ProductionEnergy":
-    case "ProductionEnergyReference":
-      return "#eab308"; // yellow-400
+    case "UserEnergyEmission":
+    case "UserEnergyEmissionReference":
+      return "#047857"; // green-700
+    case "ProductionEnergyEmission":
+    case "ProductionEnergyEmissionReference":
+      return "#ef4444" // red-500	
     default:
       return "#6b7280"; // gray-500
   }
