@@ -11,7 +11,6 @@ interface ProductTableProps {
   error: string | null;
   currentPage: number;
   rowsPerPage: number;
-  editMode: boolean;
   isDeleting: boolean;
   searchQuery: string;
   // Event handlers
@@ -31,7 +30,6 @@ export default function ProductTable({
   error,
   currentPage,
   rowsPerPage,
-  editMode,
   isDeleting,
   searchQuery,
   onProductClick,
@@ -88,7 +86,6 @@ export default function ProductTable({
                 {paginatedProducts.map(product => (
                   <TableRow
                     key={product.id}
-                    editMode={editMode}
                     onClick={() => onProductClick(product.id)}
                   >
                     <td className="p-2">{product.manufacturer_name}</td>

@@ -42,9 +42,6 @@ export default function ProductListPage() {
   const [mounted, setMounted] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
-  // UI modes
-  const [editMode, setEditMode] = useState(false); // AI-selection toggle
-
   // Export
   const [showExportModal, setShowExportModal] = useState(false);
   const [selectedProductForExport, setSelectedProductForExport] = useState<Product | null>(null);
@@ -127,7 +124,7 @@ export default function ProductListPage() {
 
   // Debounced search
   useEffect(() => {
-    if (!mounted) return;
+    if (!mounted) return; 
 
     const t = setTimeout(() => {
       if (!companyId) return;
@@ -191,14 +188,7 @@ export default function ProductListPage() {
 
   // Row click
   const handleProductClick = (id: string) => {
-    if (editMode) {
-      const product = products.find(p => p.id === id);
-      setPendingProductId(id);
-      setPendingProductName(product?.name ?? "");
-      setAiModalStep("confirm");
-    } else {
       router.push(`/product-list/emissions-tree/?id=${id}`);
-    }
   };
 
   // Pagination & slicing
@@ -391,7 +381,6 @@ export default function ProductListPage() {
           error={error}
           currentPage={currentPage}
           rowsPerPage={rowsPerPage}
-          editMode={editMode}
           isDeleting={isDeleting}
           searchQuery={searchQuery}
           onProductClick={handleProductClick}
