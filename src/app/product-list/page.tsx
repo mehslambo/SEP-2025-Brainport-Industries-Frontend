@@ -15,6 +15,9 @@ import {TableRow} from "../components/ui/tableRow";
 import {Product} from "@/lib/api/productApi";
 import {useRef} from "react";
 import {ChevronDown} from "lucide-react";
+import ImportErrorCard from "../components/ui/ImportErrorCard";
+import {translateImportError} from "@/utils/translateImportError";
+
 
 // Set page title
 if (typeof document !== "undefined") {
@@ -40,10 +43,6 @@ export default function ProductListPage() {
     const [error, setError] = useState("");
     const [importErrors, setImportErrors] = useState<{ attr: string; detail: string }[]>([]);
     const [mounted, setMounted] = useState(false);
-    const aasxInputRef = useRef<HTMLInputElement>(null);
-    const csvInputRef = useRef<HTMLInputElement>(null);
-    const [showImportDropdown, setShowImportDropdown] = useState(false);
-    const dropdownRef = useRef<HTMLDivElement>(null);
 
     // UI modes
     const [editMode, setEditMode] = useState(false); // AI-selection toggle
@@ -51,6 +50,14 @@ export default function ProductListPage() {
     // Export
     const [showExportModal, setShowExportModal] = useState(false);
     const [selectedProductForExport, setSelectedProductForExport] = useState<Product | null>(null);
+
+    // Import
+    const [importNotice, setImportNotice] = useState<string | null>(null);
+    const aasxInputRef = useRef<HTMLInputElement>(null);
+    const csvInputRef = useRef<HTMLInputElement>(null);
+    const [showImportDropdown, setShowImportDropdown] = useState(false);
+    const dropdownRef = useRef<HTMLDivElement>(null);
+
 
     // AI advice flow
     const [pendingProductId, setPendingProductId] = useState<string | null>(null);
@@ -63,6 +70,7 @@ export default function ProductListPage() {
     const [toDeleteProduct, setToDeleteProduct] = useState<Product | null>(null);
     const [confirmInput, setConfirmInput] = useState("");
     const [isDeleting, setIsDeleting] = useState(false);
+    const [successMessage, setSuccessMessage] = useState<string>("");
 
     // Ensure component is mounted
     useEffect(() => {
@@ -262,6 +270,32 @@ export default function ProductListPage() {
         const formData = new FormData();
         formData.append("file", file);
 
+        // Empty file check
+        if (["csv", "json", "xml", "aasx"].includes(extension)) {
+            const rawText = await file.text();
+            const cleaned = rawText.replace(/\s+/g, "");
+            if (cleaned.length === 0) {
+                setImportNotice("The uploaded file appears to be empty. Nothing was imported.");
+                return;
+            }
+
+            if (extension === "csv") {
+                const nonEmptyLines = rawText
+                    .split("\n")
+                    .map(line => line.trim())
+                    .filter(line => line.length > 0);
+                if (nonEmptyLines.length <= 1) {
+                    setImportNotice("The uploaded file was empty or contained only headers. Nothing was imported.");
+                    return;
+                }
+            }
+        } else if (extension === "xlsx") {
+            if (file.size < 500) {
+                setImportNotice("The uploaded XLSX file appears to be empty or invalid.");
+                return;
+            }
+        }
+
         let endpoint = "";
         let redirectPath = "";
 
@@ -292,24 +326,33 @@ export default function ProductListPage() {
                 if (contentType?.includes("application/json")) {
                     const err = await res.json().catch(() => null);
 
-                    if (
-                        err &&
-                        Array.isArray(err.errors) &&
-                        typeof err.errors[0] === "object" &&
-                        "attr" in err.errors[0]
-                    ) {
-                        setImportErrors(err.errors);
+                    if (err?.errors && Array.isArray(err.errors)) {
+                        const isValidationError = err.type === "validation_error";
+
+                        if (isValidationError) {
+                            setImportErrors(err.errors);
+                        } else {
+                            setError(err.detail || "Upload failed due to an unknown issue.");
+                        }
                     } else {
-                        setError(err?.detail || "Upload failed.");
+                        const fallbackMessage =
+                            typeof err?.detail === "string" && err.detail.trim().length > 0
+                                ? err.detail
+                                : "Unexpected error occurred while uploading.";
+                        setError(fallbackMessage);
                     }
+
                 } else {
-                    const html = await res.text();
-                    const match = html.match(/<title>(.*?)<\/title>/i);
-                    const titleMsg = match?.[1] || "Upload failed with HTML error.";
-                    setError(`Import failed: ${titleMsg}`);
+                    // fallback: HTML error (e.g., 500, 403)
+                    const rawText = await res.text();
+                    const titleMatch = rawText.match(/<title>(.*?)<\/title>/i);
+                    const title = titleMatch?.[1] ?? "Unexpected server error";
+                    setError(`Import failed: ${title}`);
                 }
+
                 return;
             }
+
 
             if (["aasx", "json", "xml"].includes(extension)) {
                 const data = await res.json();
@@ -320,9 +363,24 @@ export default function ProductListPage() {
                     alert("Missing product ID in response.");
                 }
             } else {
-                setImportErrors([]);
-                router.push(redirectPath);
+                const data = await res.json();
+
+                if (Array.isArray(data) && data.length === 1 && data[0]?.id) {
+                    const productId = data[0].id;
+                    router.push(`/product-list/emissions-tree?id=${productId}&cid=${companyId}`);
+                } else {
+                    const importedCount = Array.isArray(data) ? data.length : 0;
+
+                    const rawMsg = `Successfully imported ${importedCount} product(s). Any duplicates were skipped.`;
+                    const userFriendlyMsg = translateImportError(rawMsg);
+
+                    setImportNotice(userFriendlyMsg);
+                    setImportErrors([]);
+                    await fetchProducts();
+                }
             }
+
+
         } catch (err) {
             console.error("Upload failed:", err);
             alert("Unexpected upload error.");
@@ -337,40 +395,45 @@ export default function ProductListPage() {
     };
 
     // Actually calls DELETE once confirmed
-    const confirmDelete = async () => {
-        if (!toDeleteProduct) return;
-        setIsDeleting(true);
-        try {
-            const token = typeof window !== "undefined" ? localStorage.getItem("access_token") : null;
-            const company_pk =
-                typeof window !== "undefined" ? localStorage.getItem("selected_company_id") : null;
-            if (!token || !company_pk) {
-                router.push("/login");
-                return;
-            }
-            const res = await fetch(
-                `${process.env.NEXT_PUBLIC_API_URL}/companies/${company_pk}/products/${toDeleteProduct.id}/`,
-                {method: "DELETE", headers: {Authorization: `Bearer ${token}`}}
-            );
-            if (!res.ok) {
-                const errData = await res.json().catch(() => null);
-                throw new Error(errData?.detail || "Failed to delete product");
-            }
-            setProducts(prev => prev.filter(p => p.id !== toDeleteProduct.id));
+  const confirmDelete = async () => {
+    if (!toDeleteProduct) return;
+    setIsDeleting(true);
+    try {
+      const token = typeof window !== "undefined" ? localStorage.getItem("access_token") : null;
+      const company_pk = typeof window !== "undefined" ? localStorage.getItem("selected_company_id") : null;
+      if (!token || !company_pk) {
+        router.push("/login");
+        return;
+      }
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/companies/${company_pk}/products/${toDeleteProduct.id}/`,
+        {method: "DELETE", headers: {Authorization: `Bearer ${token}`}}
+      );
+      if (!res.ok) {
+        const errData = await res.json().catch(() => null);
+        throw new Error(errData?.detail || "Failed to delete product");
+      }
+      setProducts(prev => prev.filter(p => p.id !== toDeleteProduct.id));
 
-            // Announce deletion
-            const liveRegion = document.getElementById("status-announcements");
-            if (liveRegion) {
-                liveRegion.textContent = `Product ${toDeleteProduct.name} deleted`;
-            }
-        } catch (e) {
-            console.error("Error deleting product:", e);
-        } finally {
-            setIsDeleting(false);
-            setToDeleteProduct(null);
-            setConfirmInput("");
-        }
-    };
+      // Set success message
+      setSuccessMessage(`Product "${toDeleteProduct.name}" has been successfully deleted`);
+
+      // Clear success message after 5 seconds
+      setTimeout(() => setSuccessMessage(""), 5000);
+
+      // Announce deletion (for screen readers)
+      const liveRegion = document.getElementById("status-announcements");
+      if (liveRegion) {
+        liveRegion.textContent = `Product ${toDeleteProduct.name} deleted`;
+      }
+    } catch (e) {
+      console.error("Error deleting product:", e);
+    } finally {
+      setIsDeleting(false);
+      setToDeleteProduct(null);
+      setConfirmInput("");
+    }
+  };
 
     const handleEdit = (id: string) => {
         router.push(`/product-list/product?product_id=${id}`);
@@ -468,13 +531,24 @@ export default function ProductListPage() {
             <div className="mb-4">
                 <h1 className="text-3xl font-bold mb-2">Products</h1>
 
+<<<<<<< HEAD
+=======
+                {dataLoading && (
+                    <div className="flex items-center text-sm text-gray-500 mb-2">
+                        <div
+                            className="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-gray-500 mr-2"></div>
+                        Loading product data...
+                    </div>
+                )}
+
+>>>>>>> main
                 <p className="text-gray-500 dark:text-gray-400">
                     Manage your products and calculate their carbon footprint
                 </p>
             </div>
 
             {/* Search + Add Product */}
-            <div className="mb-6 flex items-center gap-2 relative" ref={dropdownRef}>
+            <div className="mb-4 flex items-center gap-2 relative" ref={dropdownRef}>
                 <div className="flex-grow min-h-[44px] max-h-[44px] h-[44px]"> {/* This is the same height as the button class */}
                     <label htmlFor="product-search" className="sr-only">
                         Search products by name, SKU, or manufacturer
@@ -482,7 +556,7 @@ export default function ProductListPage() {
                     <input
                         id="product-search"
                         type="text"
-                        placeholder="Search by product, SKU or manufacturer name..."
+                        placeholder="Search by product, SKU or manufacturer name... (At least 4 characters)"
                         value={searchQuery}
                         onChange={e => setSearchQuery(e.target.value)}
                         aria-describedby="search-help"
@@ -569,26 +643,41 @@ export default function ProductListPage() {
                 )}
             </div>
 
+            {/* Success message */}
+            {successMessage && (
+              <div className="mb-4 p-3 bg-green-100 text-green-800 rounded-md" role="alert" aria-live="polite">
+                {successMessage}
+              </div>
+            )}
+
             {error && (
                 <div className="mb-4 p-3 bg-red-100 text-red-800 rounded-md" role="alert" aria-live="assertive">
                     {error}
                 </div>
             )}
 
-            {importErrors.length > 0 && (
-                <div className="mb-4 p-4 bg-yellow-50 border border-yellow-300 rounded-md text-sm text-gray-900">
-                    <p className="font-semibold mb-2 text-yellow-800">Import validation errors:</p>
-                    <ul className="list-disc pl-5 space-y-1">
-                        {importErrors.map((err, idx) => (
-                            <li key={idx}>
-                                <span className="font-mono text-gray-700">
-                                    {err.attr === "__all__" ? "General Error" : err.attr.replace(/^row\./, "")}
-                                </span>: {err.detail}
-                            </li>
-                        ))}
-                    </ul>
+            {importNotice && (
+                <div className="mb-4 p-3 bg-blue-50 border-l-4 border-blue-500 text-sm text-blue-900 rounded-md">
+                    <p className="font-bold text-blue-700 mb-1">ℹ️ Import Notice</p>
+                    <p>{importNotice}</p>
                 </div>
             )}
+
+            {importErrors.length > 0 && (
+                <div className="mb-6 space-y-4">
+                    {Object.entries(
+                        importErrors.reduce((acc, err) => {
+                            const row = err.attr.match(/^(\d+)/)?.[1] ?? "unknown";
+                            if (!acc[row]) acc[row] = [];
+                            acc[row].push(err);
+                            return acc;
+                        }, {} as Record<string, { attr: string; detail: string }[]>)
+                    ).map(([row, errors]) => (
+                        <ImportErrorCard key={row} row={row} errors={errors}/>
+                    ))}
+                </div>
+            )}
+
 
             {/* Table card */}
             <Card className="p-4">
@@ -762,7 +851,8 @@ export default function ProductListPage() {
                                         </p>
                                     </div>
                                     <div className="flex justify-end">
-                                        <div className="grid grid-cols-2 [@media(min-width:480px)]:grid-cols-4 gap-2 mt-3">
+                                        <div
+                                            className="grid grid-cols-2 [@media(min-width:480px)]:grid-cols-4 gap-2 mt-3">
                                             {/* Export */}
                                             <Button
                                                 variant="outline"
