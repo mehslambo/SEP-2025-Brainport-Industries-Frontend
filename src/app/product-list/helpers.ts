@@ -1,4 +1,4 @@
-import {translateImportError} from "@/utils/translateImportError";
+import { translateImportError } from "@/utils/translateImportError";
 
 /**
  * Handles the product deletion process including state management
@@ -8,7 +8,7 @@ export const confirmDelete = async ({
   setIsDeleting,
   setDeleteSuccess,
   setDeleteError,
-  router
+  router,
 }: {
   toDeleteProduct: any;
   setIsDeleting: (isDeleting: boolean) => void;
@@ -17,24 +17,24 @@ export const confirmDelete = async ({
   router: any;
 }) => {
   if (!toDeleteProduct) return;
-  
+
   setIsDeleting(true);
-  
+
   try {
     const token = typeof window !== "undefined" ? localStorage.getItem("access_token") : null;
-    const company_pk = 
+    const company_pk =
       typeof window !== "undefined" ? localStorage.getItem("selected_company_id") : null;
-    
+
     if (!token || !company_pk) {
       router.push("/login");
       return;
     }
-    
+
     const res = await fetch(
       `${process.env.NEXT_PUBLIC_API_URL}/companies/${company_pk}/products/${toDeleteProduct.id}/`,
       { method: "DELETE", headers: { Authorization: `Bearer ${token}` } }
     );
-    
+
     if (!res.ok) {
       const errData = await res.json().catch(() => null);
       throw new Error(errData?.detail || "Failed to delete product");
@@ -42,12 +42,11 @@ export const confirmDelete = async ({
 
     // Show success message
     setDeleteSuccess(true);
-    
+
     // Redirect after a short delay
     setTimeout(() => {
       router.push("/product-list");
     }, 1500);
-
   } catch (e) {
     console.error("Error deleting product:", e);
     setDeleteError("Failed to delete product. Please try again.");
@@ -64,7 +63,7 @@ export const handleRequestProductAdvice = async ({
   productName,
   setAiModalStep,
   setAiAdvice,
-  setPendingProductName
+  setPendingProductName,
 }: {
   productId: string;
   prompt: string;
@@ -114,7 +113,7 @@ export const handleProductExport = ({
   product,
   event,
   setSelectedProductForExport,
-  setShowExportModal
+  setShowExportModal,
 }: {
   product: any;
   event: React.MouseEvent;
@@ -131,7 +130,7 @@ export const handleProductExport = ({
  */
 export const closeExportModal = ({
   setShowExportModal,
-  setSelectedProductForExport
+  setSelectedProductForExport,
 }: {
   setShowExportModal: (show: boolean) => void;
   setSelectedProductForExport: (product: any | null) => void;
@@ -148,7 +147,7 @@ export const initiateAIAdvice = ({
   productName,
   setPendingProductId,
   setPendingProductName,
-  setAiModalStep
+  setAiModalStep,
 }: {
   productId: string;
   productName: string;
@@ -164,13 +163,7 @@ export const initiateAIAdvice = ({
 /**
  * Navigates to the product edit page
  */
-export const navigateToProductEdit = ({
-  id,
-  router
-}: {
-  id: string;
-  router: any;
-}) => {
+export const navigateToProductEdit = ({ id, router }: { id: string; router: any }) => {
   router.push(`/product-list/product?product_id=${id}`);
 };
 
@@ -180,7 +173,7 @@ export const navigateToProductEdit = ({
 export const setupProductDeletion = ({
   product,
   setToDeleteProduct,
-  setConfirmInput
+  setConfirmInput,
 }: {
   product: any;
   setToDeleteProduct: (product: any) => void;
@@ -194,17 +187,17 @@ export const setupProductDeletion = ({
  * Downloads a product import template in the specified format
  */
 export const handleTemplateDownload = async (
-  format: 'csv' | 'xlsx',
+  format: "csv" | "xlsx",
   options: {
     apiBaseUrl?: string;
     setError?: (message: string) => void;
     liveRegionId?: string;
   } = {}
 ): Promise<void> => {
-  const { 
-    apiBaseUrl = process.env.NEXT_PUBLIC_API_URL || '',
+  const {
+    apiBaseUrl = process.env.NEXT_PUBLIC_API_URL || "",
     setError,
-    liveRegionId = "status-announcements" 
+    liveRegionId = "status-announcements",
   } = options;
 
   try {
@@ -229,8 +222,8 @@ export const handleTemplateDownload = async (
     // Make the request
     const response = await fetch(url, {
       headers: {
-        Authorization: `Bearer ${token}`
-      }
+        Authorization: `Bearer ${token}`,
+      },
     });
 
     if (!response.ok) {
@@ -242,13 +235,13 @@ export const handleTemplateDownload = async (
     const objectUrl = URL.createObjectURL(blob);
 
     // Create a download link and trigger it
-    const link = document.createElement('a');
+    const link = document.createElement("a");
     link.href = objectUrl;
 
     // Get filename from Content-Disposition header or use default
-    const contentDisposition = response.headers.get('Content-Disposition');
+    const contentDisposition = response.headers.get("Content-Disposition");
     const fileName = contentDisposition
-      ? contentDisposition.split('filename=')[1].replace(/"/g, '')
+      ? contentDisposition.split("filename=")[1].replace(/"/g, "")
       : `product_template.${format}`;
 
     link.download = fileName;
@@ -288,13 +281,13 @@ export const fetchProducts = async (options: {
   const {
     companyId = localStorage.getItem("selected_company_id"),
     query = "",
-    apiBaseUrl = process.env.NEXT_PUBLIC_API_URL || '',
+    apiBaseUrl = process.env.NEXT_PUBLIC_API_URL || "",
     onLoadingChange,
     onError,
     setProducts,
     onAuthError,
     statusRegionId = "status-announcements",
-    errorRegionId = "error-announcements"
+    errorRegionId = "error-announcements",
   } = options;
 
   if (!companyId) {
@@ -304,7 +297,7 @@ export const fetchProducts = async (options: {
 
   try {
     if (onLoadingChange) onLoadingChange(true);
-    
+
     // Announce loading status
     const liveRegion = document.getElementById(statusRegionId);
     if (liveRegion) {
@@ -335,7 +328,7 @@ export const fetchProducts = async (options: {
 
     // Parse response
     const data = await res.json();
-    
+
     // Update state if callback provided
     if (setProducts) setProducts(data);
 
@@ -348,7 +341,7 @@ export const fetchProducts = async (options: {
     return data;
   } catch (err: unknown) {
     const errorMessage = err instanceof Error ? err.message : "Something went wrong";
-    
+
     // Update error state if callback provided
     if (onError) onError(errorMessage);
 
@@ -357,7 +350,7 @@ export const fetchProducts = async (options: {
     if (urgentRegion) {
       urgentRegion.textContent = "Error loading products";
     }
-    
+
     return [];
   } finally {
     if (onLoadingChange) onLoadingChange(false);
@@ -372,7 +365,7 @@ export const handleFileUpload = async ({
   setImportErrors,
   setError,
   setDataLoading,
-  setProducts
+  setProducts,
 }: {
   file: File;
   type: "aasx" | "csv";
@@ -416,7 +409,9 @@ export const handleFileUpload = async ({
         .map(line => line.trim())
         .filter(line => line.length > 0);
       if (nonEmptyLines.length <= 1) {
-        setImportNotice("The uploaded file was empty or contained only headers. Nothing was imported.");
+        setImportNotice(
+          "The uploaded file was empty or contained only headers. Nothing was imported."
+        );
         return;
       }
     }
@@ -447,7 +442,7 @@ export const handleFileUpload = async ({
   try {
     const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}${endpoint}`, {
       method: "POST",
-      headers: {Authorization: `Bearer ${token}`},
+      headers: { Authorization: `Bearer ${token}` },
       body: formData,
     });
 
@@ -510,7 +505,7 @@ export const handleFileUpload = async ({
           onLoadingChange: setDataLoading,
           onError: setError,
           setProducts,
-          onAuthError: () => router.push("/login")
+          onAuthError: () => router.push("/login"),
         });
       }
     }

@@ -28,10 +28,10 @@ export default function DeleteProductModal({
   setDeleteError,
   setToDeleteProduct,
   setConfirmInput,
-  onModalClose
+  onModalClose,
 }: DeleteProductModalProps) {
   const router = useRouter();
-  
+
   if (!isOpen || !toDeleteProduct) return null;
 
   return (
@@ -40,31 +40,45 @@ export default function DeleteProductModal({
       confirmationRequiredText={!deleteSuccess ? toDeleteProduct.name : undefined}
       confirmLabel={!deleteSuccess ? "Delete Product" : undefined}
       onConfirm={
-        !deleteSuccess 
-          ? () => Helpers.confirmDelete({
-              toDeleteProduct,
-              setIsDeleting,
-              setDeleteSuccess,
-              setDeleteError, 
-              router
-            })
+        !deleteSuccess
+          ? () =>
+              Helpers.confirmDelete({
+                toDeleteProduct,
+                setIsDeleting,
+                setDeleteSuccess,
+                setDeleteError,
+                router,
+              })
           : undefined
       }
-      onClose={onModalClose || (() => {
-        if (deleteSuccess) {
-          router.push("/product-list");
-        } else {
-          setToDeleteProduct(null);
-          setConfirmInput("");
-          setDeleteError("");
-        }
-      })}
+      onClose={
+        onModalClose ||
+        (() => {
+          if (deleteSuccess) {
+            router.push("/product-list");
+          } else {
+            setToDeleteProduct(null);
+            setConfirmInput("");
+            setDeleteError("");
+          }
+        })
+      }
     >
       {deleteSuccess ? (
         <div className="text-center py-4" role="alert" aria-live="assertive">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-green-100 mb-4">
-            <svg className="h-6 w-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
+            <svg
+              className="h-6 w-6 text-green-600"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
+                d="M5 13l4 4L19 7"
+              />
             </svg>
           </div>
           <p className="text-lg font-medium text-gray-900 mb-2">Successfully deleted</p>
