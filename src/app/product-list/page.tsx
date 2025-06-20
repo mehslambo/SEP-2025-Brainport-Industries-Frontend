@@ -8,8 +8,6 @@ import {Edit, Info, Trash, FileDown, Boxes, Sparkles} from "lucide-react";
 import Link from "next/link";
 import {useAuth} from "../context/AuthContext";
 import LoadingSkeleton from "../components/ui/LoadingSkeleton";
-import Modal from "../components/ui/PopupModal";
-import ReactMarkdown from "react-markdown";
 import ExportModal from "../components/ui/ExportModal";
 import {TableRow} from "../components/ui/tableRow";
 import {Product} from "@/lib/api/productApi";
@@ -18,8 +16,8 @@ import {ChevronDown} from "lucide-react";
 import ImportErrorCard from "../components/ui/ImportErrorCard";
 import {translateImportError} from "@/utils/translateImportError";
 import * as Helpers from "./helpers";
-import AIAdviceModal from "./components/AIAdviceModal";
-import DeleteProductModal from "./components/DeleteProductModal";
+import AIAdviceModal from "../components/product-list/AIAdviceModal";
+import DeleteProductModal from "../components/product-list/DeleteProductModal";
 
 
 // Set page title
@@ -46,6 +44,7 @@ export default function ProductListPage() {
     const [error, setError] = useState("");
     const [importErrors, setImportErrors] = useState<{ attr: string; detail: string }[]>([]);
     const [mounted, setMounted] = useState(false);
+    const [successMessage, setSuccessMessage] = useState<string | null>(null); 
 
     // UI modes
     const [editMode, setEditMode] = useState(false); // AI-selection toggle
@@ -414,43 +413,6 @@ export default function ProductListPage() {
         setSelectedProductForExport(null);
     };
 
-    // AI advice workflow
-    const handleRequestProductAdvice = async (productId: string, prompt: string) => {
-        const API_URL = process.env.NEXT_PUBLIC_API_URL;
-        const token = typeof window !== "undefined" ? localStorage.getItem("access_token") : null;
-        const company =
-            typeof window !== "undefined" ? localStorage.getItem("selected_company_id") : null;
-
-        if (!API_URL || !token || !company) return;
-
-        try {
-            setAiModalStep("loading");
-
-            const res = await fetch(`${API_URL}/companies/${company}/products/${productId}/ai/`, {
-                method: "POST",
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify({
-                    product_id: productId,
-                    user_prompt: prompt,
-                }),
-            });
-
-            const data = await res.json();
-            const product = products.find(p => p.id === productId);
-
-            setAiAdvice(data.response);
-            setPendingProductName(product?.name ?? "this product");
-            setAiModalStep("result");
-        } catch (err) {
-            console.error("Failed to request AI advice", err);
-            setAiModalStep(null);
-            setAiAdvice(null);
-        }
-    };
-
     // Row click (AI selection mode)
     const handleProductClick = (id: string) => {
         if (editMode) {
@@ -604,11 +566,11 @@ export default function ProductListPage() {
             </div>
 
             {/* Success message */}
-            {/* {successMessage && (
+            {successMessage && (
               <div className="mb-4 p-3 bg-green-100 text-green-800 rounded-md" role="alert" aria-live="polite">
                 {successMessage}
               </div>
-            )} */}
+            )}
 
             {error && (
                 <div className="mb-4 p-3 bg-red-100 text-red-800 rounded-md" role="alert" aria-live="assertive">
@@ -962,85 +924,32 @@ export default function ProductListPage() {
             )}
 
             {/* AI modal (confirm → loading → result) */}
-            {aiModalStep && (
-                <Modal
-                    title={
-                        aiModalStep === "confirm"
-                            ? "Send product data to AI?"
-                            : aiModalStep === "loading"
-                                ? "Generating AI Advice..."
-                                : `AI Advice for ${pendingProductName}`
+            <AIAdviceModal
+                isOpen={aiModalStep !== null}
+                onClose={() => {
+                    setAiModalStep(null);
+                    setAiAdvice(null);
+                    setPendingProductId(null);
+                    setUserPromptInput("");
+                }}
+                step={aiModalStep}
+                productName={pendingProductName}
+                aiAdvice={aiAdvice}
+                userPromptInput={userPromptInput}
+                setUserPromptInput={setUserPromptInput}
+                onRequestAdvice={async (prompt) => {
+                    if (pendingProductId !== null) {
+                        await Helpers.handleRequestProductAdvice({
+                            productId: pendingProductId,
+                            prompt,
+                            productName: pendingProductName,
+                            setAiModalStep,
+                            setAiAdvice,
+                            setPendingProductName
+                        });
                     }
-                    onClose={() => {
-                        setAiModalStep(null);
-                        setAiAdvice(null);
-                        setPendingProductId(null);
-                        setUserPromptInput("");
-                    }}
-                >
-                    {aiModalStep === "confirm" && (
-                        <>
-                            <p className="text-sm text-gray-800 dark:text-gray-300 whitespace-pre-line mb-2">
-                                You're about to share product data for <strong>{pendingProductName}</strong> with
-                                our AI system to receive tailored carbon reduction recommendations.{"\n\n"}
-                                By clicking <strong>Ask AI</strong>, you consent to this use.{"\n\n"}
-                                You may also enter a specific question below to guide the response.{"\n\n"}
-                                <strong>No personal or sensitive data will be stored.</strong>
-                            </p>
-
-                            <label htmlFor="ai-prompt-input" className="sr-only">
-                                Enter your specific question for AI analysis
-                            </label>
-                            <textarea
-                                id="ai-prompt-input"
-                                value={userPromptInput}
-                                onChange={e => setUserPromptInput(e.target.value)}
-                                placeholder="Ask a specific question about this product..."
-                                className="w-full border rounded px-3 py-2 text-sm mb-4 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                                rows={4}
-                                aria-describedby="ai-prompt-help"
-                            />
-                            <span id="ai-prompt-help" className="sr-only">
-                Optional: Enter a specific question to guide the AI response
-              </span>
-
-                            <div className="flex justify-end gap-2">
-                                <Button
-                                    onClick={async () => {
-                                        if (pendingProductId !== null) {
-                                            await handleRequestProductAdvice(
-                                                pendingProductId,
-                                                userPromptInput ||
-                                                "Please analyze this product and suggest solutions to reduce carbon footprint. (in 150 words)"
-                                            );
-                                        }
-                                    }}
-                                >
-                                    Send to AI
-                                </Button>
-                            </div>
-                        </>
-                    )}
-
-                    {aiModalStep === "loading" && (
-                        <div className="flex flex-col items-center justify-center py-8" role="status"
-                             aria-live="polite">
-                            <div
-                                className="animate-spin h-8 w-8 border-4 border-blue-500 border-t-transparent rounded-full mb-4"
-                                aria-hidden="true"/>
-                            <p className="text-sm text-gray-800 dark:text-gray-100">AI is thinking, please wait...</p>
-                        </div>
-                    )}
-
-                    {aiModalStep === "result" && aiAdvice && (
-                        <div className="prose prose-sm max-w-none text-gray-800 dark:text-gray-100" role="main"
-                             aria-labelledby="ai-advice-heading">
-                            <h3 id="ai-advice-heading" className="sr-only">AI Recommendations</h3>
-                            <ReactMarkdown>{aiAdvice}</ReactMarkdown>
-                        </div>
-                    )}
-                </Modal>
-            )}
+                }}
+            />
 
             {/* Delete Confirmation Modal */}
             <DeleteProductModal
@@ -1054,6 +963,23 @@ export default function ProductListPage() {
                 setDeleteError={setDeleteError}
                 setToDeleteProduct={setToDeleteProduct}
                 setConfirmInput={setConfirmInput}
+                onModalClose={() => {
+                    if (deleteSuccess) {
+                        // Filter out the deleted product from the products array
+                        if (toDeleteProduct) {
+                            setProducts(products.filter(p => p.id !== toDeleteProduct.id));
+                        }
+                        // Reset modal states
+                        setToDeleteProduct(null);
+                        setDeleteSuccess(false);
+                        setDeleteError("");
+                        setConfirmInput("");
+                    } else {
+                        setToDeleteProduct(null);
+                        setConfirmInput("");
+                        setDeleteError("");
+                    }
+                }}
             />
         </div>
     );

@@ -59,14 +59,14 @@ export const confirmDelete = async ({
 export const handleRequestProductAdvice = async ({
   productId,
   prompt,
-  product,
+  productName,
   setAiModalStep,
   setAiAdvice,
   setPendingProductName
 }: {
   productId: string;
   prompt: string;
-  product: any | null;
+  productName: string;
   setAiModalStep: (step: "confirm" | "loading" | "result" | null) => void;
   setAiAdvice: (advice: string | null) => void;
   setPendingProductName: (name: string) => void;
@@ -96,7 +96,7 @@ export const handleRequestProductAdvice = async ({
     const data = await res.json();
 
     setAiAdvice(data.response);
-    setPendingProductName(product?.name ?? "this product");
+    setPendingProductName(productName ?? "this product");
     setAiModalStep("result");
   } catch (err) {
     console.error("Failed to request AI advice", err);

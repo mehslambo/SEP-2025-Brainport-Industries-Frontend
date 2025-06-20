@@ -1,6 +1,6 @@
 import { useRouter } from "next/navigation";
-import Modal from "../../components/ui/PopupModal";
-import * as Helpers from "../helpers";
+import Modal from "../ui/PopupModal";
+import * as Helpers from "../../product-list/helpers";
 import { Product } from "@/lib/api/productApi";
 
 interface DeleteProductModalProps {
@@ -14,6 +14,7 @@ interface DeleteProductModalProps {
   setDeleteError: (error: string) => void;
   setToDeleteProduct: (product: Product | null) => void;
   setConfirmInput: (input: string) => void;
+  onModalClose?: () => void;
 }
 
 export default function DeleteProductModal({
@@ -26,7 +27,8 @@ export default function DeleteProductModal({
   setDeleteSuccess,
   setDeleteError,
   setToDeleteProduct,
-  setConfirmInput
+  setConfirmInput,
+  onModalClose
 }: DeleteProductModalProps) {
   const router = useRouter();
   
@@ -48,7 +50,7 @@ export default function DeleteProductModal({
             })
           : undefined
       }
-      onClose={() => {
+      onClose={onModalClose || (() => {
         if (deleteSuccess) {
           router.push("/product-list");
         } else {
@@ -56,7 +58,7 @@ export default function DeleteProductModal({
           setConfirmInput("");
           setDeleteError("");
         }
-      }}
+      })}
     >
       {deleteSuccess ? (
         <div className="text-center py-4" role="alert" aria-live="assertive">

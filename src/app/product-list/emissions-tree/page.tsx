@@ -14,8 +14,8 @@ import AuditLog from "@/app/components/ui/AuditLog";
 import { auditLogApi, LogItem } from "@/lib/api/auditLogApi";
 import { productApi, EmissionTrace, Product } from "@/lib/api/productApi";
 import * as Helpers from "../helpers";
-import AIAdviceModal from "../components/AIAdviceModal";
-import DeleteProductModal from "../components/DeleteProductModal";
+import AIAdviceModal from "../../components/product-list/AIAdviceModal";
+import DeleteProductModal from "../../components/product-list/DeleteProductModal";
 
 function EmissionsTreePageContent() {
   const { isLoading, requireAuth } = useAuth();
@@ -326,7 +326,7 @@ function EmissionsTreePageContent() {
             await Helpers.handleRequestProductAdvice({
               productId: pendingProductId,
               prompt,
-              product,
+              productName: product?.name || "",
               setAiModalStep,
               setAiAdvice,
               setPendingProductName
