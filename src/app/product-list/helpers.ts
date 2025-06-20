@@ -56,7 +56,7 @@ export const confirmDelete = async ({
 /**
  * Handles AI product advice requests including state management
  */
-export const requestProductAdvice = async ({
+export const handleRequestProductAdvice = async ({
   productId,
   prompt,
   product,

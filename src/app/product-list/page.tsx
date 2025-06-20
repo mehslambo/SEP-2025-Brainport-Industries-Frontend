@@ -17,6 +17,9 @@ import {useRef} from "react";
 import {ChevronDown} from "lucide-react";
 import ImportErrorCard from "../components/ui/ImportErrorCard";
 import {translateImportError} from "@/utils/translateImportError";
+import * as Helpers from "./helpers";
+import AIAdviceModal from "./components/AIAdviceModal";
+import DeleteProductModal from "./components/DeleteProductModal";
 
 
 // Set page title
@@ -70,7 +73,8 @@ export default function ProductListPage() {
     const [toDeleteProduct, setToDeleteProduct] = useState<Product | null>(null);
     const [confirmInput, setConfirmInput] = useState("");
     const [isDeleting, setIsDeleting] = useState(false);
-    const [successMessage, setSuccessMessage] = useState<string>("");
+    const [deleteSuccess, setDeleteSuccess] = useState(false);
+    const [deleteError, setDeleteError] = useState("");
 
     // Ensure component is mounted
     useEffect(() => {
@@ -394,47 +398,6 @@ export default function ProductListPage() {
         setConfirmInput("");
     };
 
-    // Actually calls DELETE once confirmed
-  const confirmDelete = async () => {
-    if (!toDeleteProduct) return;
-    setIsDeleting(true);
-    try {
-      const token = typeof window !== "undefined" ? localStorage.getItem("access_token") : null;
-      const company_pk = typeof window !== "undefined" ? localStorage.getItem("selected_company_id") : null;
-      if (!token || !company_pk) {
-        router.push("/login");
-        return;
-      }
-      const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/companies/${company_pk}/products/${toDeleteProduct.id}/`,
-        {method: "DELETE", headers: {Authorization: `Bearer ${token}`}}
-      );
-      if (!res.ok) {
-        const errData = await res.json().catch(() => null);
-        throw new Error(errData?.detail || "Failed to delete product");
-      }
-      setProducts(prev => prev.filter(p => p.id !== toDeleteProduct.id));
-
-      // Set success message
-      setSuccessMessage(`Product "${toDeleteProduct.name}" has been successfully deleted`);
-
-      // Clear success message after 5 seconds
-      setTimeout(() => setSuccessMessage(""), 5000);
-
-      // Announce deletion (for screen readers)
-      const liveRegion = document.getElementById("status-announcements");
-      if (liveRegion) {
-        liveRegion.textContent = `Product ${toDeleteProduct.name} deleted`;
-      }
-    } catch (e) {
-      console.error("Error deleting product:", e);
-    } finally {
-      setIsDeleting(false);
-      setToDeleteProduct(null);
-      setConfirmInput("");
-    }
-  };
-
     const handleEdit = (id: string) => {
         router.push(`/product-list/product?product_id=${id}`);
     };
@@ -641,11 +604,11 @@ export default function ProductListPage() {
             </div>
 
             {/* Success message */}
-            {successMessage && (
+            {/* {successMessage && (
               <div className="mb-4 p-3 bg-green-100 text-green-800 rounded-md" role="alert" aria-live="polite">
                 {successMessage}
               </div>
-            )}
+            )} */}
 
             {error && (
                 <div className="mb-4 p-3 bg-red-100 text-red-800 rounded-md" role="alert" aria-live="assertive">
@@ -1080,33 +1043,18 @@ export default function ProductListPage() {
             )}
 
             {/* Delete Confirmation Modal */}
-            {toDeleteProduct && (
-                <Modal
-                    title="Confirm Delete Product"
-                    confirmationRequiredText={toDeleteProduct.name}
-                    confirmLabel="Delete Product"
-                    onConfirm={confirmDelete}
-                    onClose={() => {
-                        setToDeleteProduct(null);
-                        setConfirmInput("");
-                    }}
-                >
-                    <div className="space-y-4">
-                        <p className="text-sm text-gray-600 dark:text-gray-400">
-                            Are you sure you want to delete this product? This action will:
-                        </p>
-                        <ul className="list-disc list-inside text-sm text-gray-600 dark:text-gray-400 space-y-1">
-                            <li>
-                                Permanently delete <strong>{toDeleteProduct.name}</strong> and remove it from your
-                                company.
-                            </li>
-                        </ul>
-                        <p className="text-sm font-medium text-red-600 dark:text-red-400">
-                            This action cannot be undone.
-                        </p>
-                    </div>
-                </Modal>
-            )}
+            <DeleteProductModal
+                isOpen={!!toDeleteProduct}
+                toDeleteProduct={toDeleteProduct}
+                deleteSuccess={deleteSuccess}
+                deleteError={deleteError}
+                isDeleting={isDeleting}
+                setIsDeleting={setIsDeleting}
+                setDeleteSuccess={setDeleteSuccess}
+                setDeleteError={setDeleteError}
+                setToDeleteProduct={setToDeleteProduct}
+                setConfirmInput={setConfirmInput}
+            />
         </div>
     );
 }

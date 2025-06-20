@@ -1,6 +1,6 @@
 import { useRouter } from "next/navigation";
 import Modal from "../../components/ui/PopupModal";
-import * as Helpers from "../emissions-tree/helpers";
+import * as Helpers from "../helpers";
 import { Product } from "@/lib/api/productApi";
 
 interface DeleteProductModalProps {
@@ -68,9 +68,6 @@ export default function DeleteProductModal({
           <p className="text-lg font-medium text-gray-900 mb-2">Successfully deleted</p>
           <p className="text-sm text-gray-500">
             <strong>{toDeleteProduct.name}</strong> has been permanently deleted.
-          </p>
-          <p className="text-xs text-gray-400 mt-4">
-            Redirecting to product list...
           </p>
         </div>
       ) : (
