@@ -1,5 +1,5 @@
 import { useRouter } from "next/navigation";
-import Modal from "../ui/PopupModal";
+import Modal from "@/app/components/ui/PopupModal";
 import * as Helpers from "../../product-list/helpers";
 import { Product } from "@/lib/api/productApi";
 

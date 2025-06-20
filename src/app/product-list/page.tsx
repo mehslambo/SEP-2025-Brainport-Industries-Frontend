@@ -14,11 +14,9 @@ import {Product} from "@/lib/api/productApi";
 import {useRef} from "react";
 import {ChevronDown} from "lucide-react";
 import ImportErrorCard from "../components/ui/ImportErrorCard";
-import {translateImportError} from "@/utils/translateImportError";
 import * as Helpers from "./helpers";
-import AIAdviceModal from "../components/product-list/AIAdviceModal";
-import DeleteProductModal from "../components/product-list/DeleteProductModal";
-
+import AIAdviceModal from "./components/AIAdviceModal";
+import DeleteProductModal from "./components/DeleteProductModal";
 
 // Set page title
 if (typeof document !== "undefined") {
@@ -60,7 +58,6 @@ export default function ProductListPage() {
     const [showImportDropdown, setShowImportDropdown] = useState(false);
     const dropdownRef = useRef<HTMLDivElement>(null);
 
-
     // AI advice flow
     const [pendingProductId, setPendingProductId] = useState<string | null>(null);
     const [pendingProductName, setPendingProductName] = useState<string>("");
@@ -97,69 +94,7 @@ export default function ProductListPage() {
         };
     }, [showImportDropdown]);
 
-  // Add this new function to your component
-  const handleTemplateDownload = async (format: 'csv' | 'xlsx') => {
-    try {
-      const companyId = localStorage.getItem("selected_company_id");
-      const token = localStorage.getItem("access_token");
-
-      if (!companyId || !token) {
-        setError("Company ID or authentication token not found.");
-        return;
-      }
-
-      // Create a live region announcement for screen readers
-      const liveRegion = document.getElementById("status-announcements");
-      if (liveRegion) {
-        liveRegion.textContent = `Downloading ${format.toUpperCase()} template...`;
-      }
-
-      // Construct the API URL
-      const url = `${process.env.NEXT_PUBLIC_API_URL}/companies/${companyId}/products/export/${format}/?template=true`;
-
-      // Make the request
-      const response = await fetch(url, {
-        headers: {
-          Authorization: `Bearer ${token}`
-        }
-      });
-
-      if (!response.ok) {
-        throw new Error(`Failed to download template: ${response.statusText}`);
-      }
-
-      // Get the blob and create an object URL
-      const blob = await response.blob();
-      const objectUrl = URL.createObjectURL(blob);
-
-      // Create a download link and trigger it
-      const link = document.createElement('a');
-      link.href = objectUrl;
-
-      // Get filename from Content-Disposition header or use default
-      const contentDisposition = response.headers.get('Content-Disposition');
-      const fileName = contentDisposition
-        ? contentDisposition.split('filename=')[1].replace(/"/g, '')
-        : `product_template.${format}`;
-
-      link.download = fileName;
-      document.body.appendChild(link);
-      link.click();
-
-      // Clean up
-      document.body.removeChild(link);
-      URL.revokeObjectURL(objectUrl);
-
-      if (liveRegion) {
-        liveRegion.textContent = `${format.toUpperCase()} template downloaded successfully`;
-      }
-    } catch (err) {
-      console.error("Error downloading template:", err);
-      setError(err instanceof Error ? err.message : "Failed to download template");
-    }
-  };
-
-    // --- NEW helper: per-row AI button click ---
+    // --- Per-row AI button click ---
     const handleAIButtonClick = (productId: string) => {
         const product = products.find(p => p.id === productId);
         setPendingProductId(productId);
@@ -180,58 +115,16 @@ export default function ProductListPage() {
         setInitializing(false);
     }, [router, mounted]);
 
-    // Data fetch with loading announcement
-    const fetchProducts = async (query = "") => {
-        if (!companyId) return;
-
-        try {
-            setDataLoading(true);
-            setError("");
-
-            const liveRegion = document.getElementById("status-announcements");
-            if (liveRegion) {
-                liveRegion.textContent = "Loading products...";
-            }
-
-            const token = typeof window !== "undefined" ? localStorage.getItem("access_token") : null;
-            if (!token) {
-                router.push("/login");
-                return;
-            }
-
-            const searchParam = query.length >= 4 ? `?search=${encodeURIComponent(query)}` : "";
-            const url = `${process.env.NEXT_PUBLIC_API_URL}/companies/${companyId}/products${searchParam}`;
-
-            const res = await fetch(url, {
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                    "Content-Type": "application/json",
-                },
-            });
-
-            if (!res.ok) throw new Error("Failed to fetch products");
-
-            const data = await res.json();
-            setProducts(data);
-
-            // Announce completion
-            if (liveRegion) {
-                liveRegion.textContent = `${data.length} products loaded`;
-            }
-        } catch (err: unknown) {
-            setError(err instanceof Error ? err.message : "Something went wrong");
-
-            const urgentRegion = document.getElementById("error-announcements");
-            if (urgentRegion) {
-                urgentRegion.textContent = "Error loading products";
-            }
-        } finally {
-            setDataLoading(false);
-        }
-    };
-
     useEffect(() => {
-        if (companyId && mounted) fetchProducts();
+        if (companyId && mounted) {
+            Helpers.fetchProducts({
+                companyId,
+                onLoadingChange: setDataLoading,
+                onError: setError,
+                setProducts,
+                onAuthError: () => router.push("/login")
+            });
+        }
     }, [companyId, mounted]);
 
     // Debounced search
@@ -242,7 +135,14 @@ export default function ProductListPage() {
             if (!companyId) return;
 
             if (searchQuery.length === 0 || searchQuery.length >= 4) {
-                fetchProducts(searchQuery);
+                Helpers.fetchProducts({
+                    companyId,
+                    query: searchQuery,
+                    onLoadingChange: setDataLoading,
+                    onError: setError,
+                    setProducts,
+                    onAuthError: () => router.push("/login")
+                });
                 setCurrentPage(1);
             } else {
                 setProducts([]);
@@ -253,140 +153,18 @@ export default function ProductListPage() {
     }, [searchQuery, companyId, mounted]);
 
     // CRUD actions
-
-    const handleFileUpload = async (file: File, type: "aasx" | "csv") => {
-        const token = localStorage.getItem("access_token");
-        const companyId = localStorage.getItem("selected_company_id");
-        if (!token || !companyId) return;
-
-        const extension = file.name.split(".").pop()?.toLowerCase();
-        if (!extension || !["aasx", "json", "xml", "csv", "xlsx"].includes(extension)) {
-            alert("Unsupported file type.");
-            return;
-        }
-
-        if (file.size > 25 * 1024 * 1024) {
-            alert("File size exceeds 25MB limit.");
-            return;
-        }
-
-        const formData = new FormData();
-        formData.append("file", file);
-
-        // Empty file check
-        if (["csv", "json", "xml", "aasx"].includes(extension)) {
-            const rawText = await file.text();
-            const cleaned = rawText.replace(/\s+/g, "");
-            if (cleaned.length === 0) {
-                setImportNotice("The uploaded file appears to be empty. Nothing was imported.");
-                return;
-            }
-
-            if (extension === "csv") {
-                const nonEmptyLines = rawText
-                    .split("\n")
-                    .map(line => line.trim())
-                    .filter(line => line.length > 0);
-                if (nonEmptyLines.length <= 1) {
-                    setImportNotice("The uploaded file was empty or contained only headers. Nothing was imported.");
-                    return;
-                }
-            }
-        } else if (extension === "xlsx") {
-            if (file.size < 500) {
-                setImportNotice("The uploaded XLSX file appears to be empty or invalid.");
-                return;
-            }
-        }
-
-        let endpoint = "";
-        let redirectPath = "";
-
-        if (["aasx", "json", "xml"].includes(extension)) {
-            if (extension === "aasx") {
-                endpoint = `/companies/${companyId}/products/import/aas_aasx/`;
-            } else if (extension === "json") {
-                endpoint = `/companies/${companyId}/products/import/aas_json/`;
-            } else if (extension === "xml") {
-                endpoint = `/companies/${companyId}/products/import/aas_xml/`;
-            }
-            redirectPath = "/product-list/product";
-        } else {
-            endpoint = `/companies/${companyId}/products/import/tabular/`;
-            redirectPath = "/product-list/emissions-tree";
-        }
-
-        try {
-            const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}${endpoint}`, {
-                method: "POST",
-                headers: {Authorization: `Bearer ${token}`},
-                body: formData,
+    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>, type: "aasx" | "csv") => {
+        if (e.target.files?.[0]) {
+            Helpers.handleFileUpload({
+                file: e.target.files[0],
+                type,
+                router,
+                setImportNotice,
+                setImportErrors,
+                setError,
+                setDataLoading,
+                setProducts
             });
-
-            if (!res.ok) {
-                const contentType = res.headers.get("Content-Type");
-
-                if (contentType?.includes("application/json")) {
-                    const err = await res.json().catch(() => null);
-
-                    if (err?.errors && Array.isArray(err.errors)) {
-                        const isValidationError = err.type === "validation_error";
-
-                        if (isValidationError) {
-                            setImportErrors(err.errors);
-                        } else {
-                            setError(err.detail || "Upload failed due to an unknown issue.");
-                        }
-                    } else {
-                        const fallbackMessage =
-                            typeof err?.detail === "string" && err.detail.trim().length > 0
-                                ? err.detail
-                                : "Unexpected error occurred while uploading.";
-                        setError(fallbackMessage);
-                    }
-
-                } else {
-                    // fallback: HTML error (e.g., 500, 403)
-                    const rawText = await res.text();
-                    const titleMatch = rawText.match(/<title>(.*?)<\/title>/i);
-                    const title = titleMatch?.[1] ?? "Unexpected server error";
-                    setError(`Import failed: ${title}`);
-                }
-
-                return;
-            }
-
-
-            if (["aasx", "json", "xml"].includes(extension)) {
-                const data = await res.json();
-                const productId = data?.id;
-                if (productId) {
-                    router.push(`/product-list/emissions-tree?id=${productId}&cid=${companyId}`);
-                } else {
-                    alert("Missing product ID in response.");
-                }
-            } else {
-                const data = await res.json();
-
-                if (Array.isArray(data) && data.length === 1 && data[0]?.id) {
-                    const productId = data[0].id;
-                    router.push(`/product-list/emissions-tree?id=${productId}&cid=${companyId}`);
-                } else {
-                    const importedCount = Array.isArray(data) ? data.length : 0;
-
-                    const rawMsg = `Successfully imported ${importedCount} product(s). Any duplicates were skipped.`;
-                    const userFriendlyMsg = translateImportError(rawMsg);
-
-                    setImportNotice(userFriendlyMsg);
-                    setImportErrors([]);
-                    await fetchProducts();
-                }
-            }
-
-
-        } catch (err) {
-            console.error("Upload failed:", err);
-            alert("Unexpected upload error.");
         }
     };
 
@@ -512,9 +290,7 @@ export default function ProductListPage() {
                     ref={aasxInputRef}
                     accept=".aasx,.json,.xml"
                     className="hidden"
-                    onChange={(e) => {
-                        if (e.target.files?.[0]) handleFileUpload(e.target.files[0], "aasx");
-                    }}
+                    onChange={(e) => handleInputChange(e, "aasx")}
                 />
 
                 <input
@@ -522,9 +298,7 @@ export default function ProductListPage() {
                     ref={csvInputRef}
                     accept=".csv,.xlsx"
                     className="hidden"
-                    onChange={(e) => {
-                        if (e.target.files?.[0]) handleFileUpload(e.target.files[0], "csv");
-                    }}
+                    onChange={(e) => handleInputChange(e, "csv")}
                 />
                 {/* Dropdown Menu */}
                 {showImportDropdown && (
@@ -547,14 +321,14 @@ export default function ProductListPage() {
                                 <span className="block text-gray-400 text-xs mt-1">Max file size: 25MB</span>
                             </button>
                           <button
-                            onClick={() => handleTemplateDownload('csv')}
+                            onClick={() => Helpers.handleTemplateDownload('csv', { setError })}
                             className="text-left w-full hover:bg-gray-100 dark:hover:bg-gray-700 rounded"
                           >
                             Download CSV Template
                             <span className="block text-gray-400 text-xs mt-1">Get started with a blank template</span>
                           </button>
                           <button
-                            onClick={() => handleTemplateDownload('xlsx')}
+                            onClick={() => Helpers.handleTemplateDownload('xlsx', { setError })}
                             className="text-left w-full hover:bg-gray-100 dark:hover:bg-gray-700 rounded"
                           >
                             Download XLSX Template

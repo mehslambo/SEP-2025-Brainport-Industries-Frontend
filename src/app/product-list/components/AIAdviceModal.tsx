@@ -1,8 +1,8 @@
 "use client";
 
 import ReactMarkdown from "react-markdown";
-import Button from "../ui/Button";
-import Modal from "../ui/PopupModal";
+import Button from "@/app/components/ui/Button";
+import Modal from "@/app/components/ui/PopupModal";
 
 interface AIAdviceModalProps {
   isOpen: boolean;
