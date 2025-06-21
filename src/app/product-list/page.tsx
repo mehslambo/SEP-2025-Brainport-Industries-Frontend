@@ -690,7 +690,9 @@ export default function ProductListPage() {
                                 <tr className="text-left border-b">
                                     <th scope="col" className="p-2">Manufacturer</th>
                                     <th scope="col" className="p-2">Product name</th>
-                                    <th scope="col" className="p-2">SKU</th>
+                                    <th scope="col" className="p-2">
+                                        <abbr title="Stock Keeping Unit">SKU</abbr>
+                                    </th>
                                     <th scope="col" className="p-2">
                                         <abbr title="Product Carbon Footprint">PCF</abbr>
                                     </th>
