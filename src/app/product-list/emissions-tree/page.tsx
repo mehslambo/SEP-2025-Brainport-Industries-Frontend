@@ -185,7 +185,7 @@ function EmissionsTreePageContent() {
                   <span className="ml-1">{product.manufacturer_name || "—"}</span>
                 </div>
                 <div>
-                  <span className="font-semibold">SKU:</span>
+                  <span className="font-semibold"><abbr title="Stock Keeping Unit">SKU</abbr>:</span>
                   <span className="ml-1">{product.sku || "—"}</span>
                 </div>
                 <div>
