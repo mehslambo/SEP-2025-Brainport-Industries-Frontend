@@ -57,9 +57,9 @@ const Index = forwardRef<TabHandle, DataPassedToTabs>(
     // Parse productId
     const productId = () => {
       const id = parseInt(productIdString || "", 10);
-      if (isNaN(id)) {
-        throw new Error("productId is not a number");
-      }
+      // if (isNaN(id)) {
+      //   throw new Error("productId is not a number");
+      // }
       return id;
     };
 

@@ -21,6 +21,34 @@ if (typeof document !== "undefined") {
   document.title = "Products - CarbonInsight";
 }
 
+/**
+ * ProductListPage - Main product management interface
+ * 
+ * This component provides a comprehensive UI for managing product data in the CarbonInsight platform.
+ * It handles product listing, searching, creation, editing, deletion, import/export operations,
+ * and AI-assisted product optimization.
+ * 
+ * Features:
+ * - Product listing with pagination and search functionality
+ * - Creation of new products with redirect to product form
+ * - Editing of existing product details
+ * - Deletion of products with confirmation workflow
+ * - Import of product data from multiple formats (AASX, JSON, XML, CSV, XLSX)
+ * - Export of product data to various formats
+ * - AI-powered analysis and recommendations for products
+ * 
+ * Authentication:
+ * - Requires user to be authenticated via AuthContext
+ * - Redirects to login if authentication fails
+ * - Requires company selection (stored in localStorage)
+ * 
+ * State management:
+ * - Manages complex UI states for modals, loading states, and error handling
+ * - Implements debounced search to optimize API calls
+ * - Handles pagination locally to improve performance
+ * 
+ * @returns {JSX.Element} The rendered product list page with all interactive components
+ */
 export default function ProductListPage() {
   // Page navigation
   const router = useRouter();
