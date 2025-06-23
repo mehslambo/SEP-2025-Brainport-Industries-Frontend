@@ -21,7 +21,6 @@ if (typeof document !== "undefined") {
   document.title = "Products - CarbonInsight";
 }
 
-// Component
 export default function ProductListPage() {
   // Page navigation
   const router = useRouter();
@@ -365,6 +364,7 @@ export default function ProductListPage() {
         </div>
       )}
 
+      {/* Error message */}
       {error && (
         <div
           className="mb-4 p-3 bg-red-100 text-red-800 rounded-md"
@@ -375,6 +375,7 @@ export default function ProductListPage() {
         </div>
       )}
 
+      {/* Notices about imports */}
       {importNotice && (
         <div className="mb-4 p-3 bg-blue-50 border-l-4 border-blue-500 text-sm text-blue-900 rounded-md">
           <p className="font-bold text-blue-700 mb-1">ℹ️ Import Notice</p>
@@ -382,6 +383,7 @@ export default function ProductListPage() {
         </div>
       )}
 
+      {/* Error display */}
       {importErrors.length > 0 && (
         <div className="mb-6 space-y-4">
           {Object.entries(
