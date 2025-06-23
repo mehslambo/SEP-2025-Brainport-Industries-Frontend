@@ -172,45 +172,52 @@ function EmissionsTreePageContent() {
             </h2>
           </div>
           <div className="flex flex-col md:flex-row gap-6">
-            {/* Product information */}
-            <div className="flex-grow grid grid-cols-1 md:grid-cols-2 gap-y-2 gap-x-8">
-              <div>
-                <span className="font-semibold">SKU:</span>
-                <span className="ml-1">{product.sku || "—"}</span>
+            {/* Two-column detail section */}
+            <div className="flex-1 flex flex-col md:flex-row gap-8">
+              {/* Left column */}
+              <div className="flex-1 space-y-2">
+                <div>
+                  <span className="font-semibold">Supplier:</span>
+                  <span className="ml-1">{product.supplier_name || "—"}</span>
+                </div>
+                <div>
+                  <span className="font-semibold">Manufacturer:</span>
+                  <span className="ml-1">{product.manufacturer_name || "—"}</span>
+                </div>
+                <div>
+                  <span className="font-semibold"><abbr title="Stock Keeping Unit">SKU</abbr>:</span>
+                  <span className="ml-1">{product.sku || "—"}</span>
+                </div>
+                <div>
+                  <span className="font-semibold">Public:</span>
+                  <span className="ml-1">{product.is_public ? "Yes" : "No"}</span>
+                </div>
+                <div className="md:col-span-2">
+                  <span className="font-semibold">Description:</span>
+                  <span className="ml-1">{product.description}</span>
+                </div>
               </div>
-              <div>
-                <span className="font-semibold">Manufacturer:</span>
-                <span className="ml-1">{product.manufacturer_name || "—"}</span>
-              </div>
-              <div>
-                <span className="font-semibold">Supplier:</span>
-                <span className="ml-1">{product.supplier_name || "—"}</span>
-              </div>
-              <div>
-                <span className="font-semibold">Total emissions:</span>
-                <span className="ml-1" aria-label={`${product.emission_total} kilograms CO2 equivalent`}>
-                  {product.emission_total || "—"} kg CO₂-eq
-                </span>
-              </div>
-              <div>
-                <span className="font-semibold">Biogenic emissions:</span>
-                <span className="ml-1" aria-label={`${product.emission_total_biogenic} kilograms CO2 equivalent biogenic`}>
-                  {product.emission_total_biogenic} kg CO₂-eq
-                </span>
-              </div>
-              <div>
-                <span className="font-semibold">Non-biogenic emissions:</span>
-                <span className="ml-1" aria-label={`${product.emission_total_non_biogenic} kilograms CO2 equivalent non-biogenic`}>
-                  {product.emission_total_non_biogenic} kg CO₂-eq
-                </span>
-              </div>
-              <div>
-                <span className="font-semibold">Public:</span>
-                <span className="ml-1">{product.is_public ? "Yes" : "No"}</span>
-              </div>
-              <div className="md:col-span-2">
-                <span className="font-semibold">Description:</span>
-                <span className="ml-1">{product.description}</span>
+
+              {/* Right column */}
+              <div className="flex-1 space-y-2">
+                <div>
+                  <span className="font-semibold">Total emissions:</span>
+                  <span className="ml-1" aria-label={`${product.emission_total} kilograms CO2 equivalent`}>
+                    {product.emission_total} kg CO₂-eq
+                  </span>
+                </div>
+                <div>
+                  <span className="font-semibold">Biogenic emissions:</span>
+                  <span className="ml-1" aria-label={`${product.emission_total_biogenic} kilograms CO2 equivalent biogenic`}>
+                    {product.emission_total_biogenic} kg CO₂-eq
+                  </span>
+                </div>
+                <div>
+                  <span className="font-semibold">Non-biogenic emissions:</span>
+                  <span className="ml-1" aria-label={`${product.emission_total_non_biogenic} kilograms CO2 equivalent non-biogenic`}>
+                    {product.emission_total_non_biogenic} kg CO₂-eq
+                  </span>
+                </div>
               </div>
             </div>
 
