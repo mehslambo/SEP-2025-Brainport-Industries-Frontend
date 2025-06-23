@@ -539,14 +539,19 @@ export default function ProductListPage() {
             }
           }}
           onDeleteSuccess={() => {
-            // This will only run after successful deletion, so we don't need another deleteSuccess check
-            if (toDeleteProduct) {
-              setProducts(products.filter(p => p.id !== toDeleteProduct.id));
-            }
-            setToDeleteProduct(null);
-            setSuccessMessage("Product deleted successfully.");
-            setDeleteSuccess(false);
-            setDeleteError("");
+              // This will only run after successful deletion, so we don't need another deleteSuccess check
+              if (toDeleteProduct) {
+                  setProducts(products.filter(p => p.id !== toDeleteProduct.id));
+              }
+              // Set success message
+              if (toDeleteProduct) {
+                setSuccessMessage(`Product "${toDeleteProduct.name}" has been successfully deleted`);
+              }
+              // Clear success message after 5 seconds
+              setTimeout(() => setSuccessMessage(""), 5000);
+              setToDeleteProduct(null);
+              setDeleteSuccess(false);
+              setDeleteError("");
           }}
         />
       </div>
