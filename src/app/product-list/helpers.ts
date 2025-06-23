@@ -1,67 +1,7 @@
 import { translateImportError } from "@/utils/translateImportError";
+import { productApi } from "@/lib/api/productApi";
 
-/**
- * Handles the product deletion process including state management
- */
-export const confirmDelete = async ({
-  toDeleteProduct,
-  setIsDeleting,
-  setDeleteSuccess,
-  setDeleteError,
-  onDeleteSuccess,
-  router,
-}: {
-  toDeleteProduct: any;
-  onDeleteSuccess?: () => void;
-  setIsDeleting: (isDeleting: boolean) => void;
-  setDeleteSuccess: (isSuccess: boolean) => void;
-  setDeleteError: (error: string) => void;
-  router: any;
-}) => {
-  if (!toDeleteProduct) return;
-
-  setIsDeleting(true);
-
-  try {
-    const token = typeof window !== "undefined" ? localStorage.getItem("access_token") : null;
-    const company_pk =
-      typeof window !== "undefined" ? localStorage.getItem("selected_company_id") : null;
-
-    if (!token || !company_pk) {
-      router.push("/login");
-      return;
-    }
-
-    const res = await fetch(
-      `${process.env.NEXT_PUBLIC_API_URL}/companies/${company_pk}/products/${toDeleteProduct.id}/`,
-      { method: "DELETE", headers: { Authorization: `Bearer ${token}` } }
-    );
-
-    if (!res.ok) {
-      const errData = await res.json().catch(() => null);
-      throw new Error(errData?.detail || "Failed to delete product");
-    }
-
-    // Show success message
-    setDeleteSuccess(true);
-
-    // Call the success callback after deletion is confirmed
-    if (onDeleteSuccess) onDeleteSuccess();
-
-    // Redirect after a short delay
-    setTimeout(() => {
-      router.push("/product-list");
-    }, 2000);
-  } catch (e) {
-    console.error("Error deleting product:", e);
-    setDeleteError("Failed to delete product. Please try again.");
-    setIsDeleting(false);
-  }
-};
-
-/**
- * Handles AI product advice requests including state management
- */
+// Handles AI product advice requests including state management
 export const handleRequestProductAdvice = async ({
   productId,
   prompt,
@@ -78,6 +18,7 @@ export const handleRequestProductAdvice = async ({
   setPendingProductName: (name: string) => void;
 }) => {
   const API_URL = process.env.NEXT_PUBLIC_API_URL;
+  // Verify token and company ID to prevent unauthorized API access
   const token = typeof window !== "undefined" ? localStorage.getItem("access_token") : null;
   const company =
     typeof window !== "undefined" ? localStorage.getItem("selected_company_id") : null;
@@ -86,20 +27,7 @@ export const handleRequestProductAdvice = async ({
 
   try {
     setAiModalStep("loading");
-
-    const res = await fetch(`${API_URL}/companies/${company}/products/${productId}/ai/`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        product_id: productId,
-        user_prompt: prompt,
-      }),
-    });
-
-    const data = await res.json();
+    const data = await productApi.requestProductAdvice(company, productId, prompt);
 
     setAiAdvice(data.response);
     setPendingProductName(productName ?? "this product");
@@ -111,9 +39,7 @@ export const handleRequestProductAdvice = async ({
   }
 };
 
-/**
- * Handles initiating the export workflow
- */
+// Handles initiating the export workflow
 export const handleProductExport = ({
   product,
   event,
@@ -125,14 +51,15 @@ export const handleProductExport = ({
   setSelectedProductForExport: (product: any) => void;
   setShowExportModal: (show: boolean) => void;
 }) => {
+  // Prevent event bubbling to parent elements (stops row click from triggering)
   event.stopPropagation();
+  // Store the selected product in state for use by the export modal
   setSelectedProductForExport(product);
+  // Show the export modal dialog by updating its visibility state
   setShowExportModal(true);
 };
 
-/**
- * Handles closing the export modal
- */
+// Handles closing the export modal
 export const closeExportModal = ({
   setShowExportModal,
   setSelectedProductForExport,
@@ -140,13 +67,13 @@ export const closeExportModal = ({
   setShowExportModal: (show: boolean) => void;
   setSelectedProductForExport: (product: any | null) => void;
 }) => {
+  // Hide the export modal by setting its visibility state to false
   setShowExportModal(false);
+  // Clear the selected product data to prevent stale references and free memory
   setSelectedProductForExport(null);
 };
 
-/**
- * Sets up the AI advisor modal state
- */
+// Sets up the AI advisor modal state
 export const initiateAIAdvice = ({
   productId,
   productName,
@@ -160,21 +87,20 @@ export const initiateAIAdvice = ({
   setPendingProductName: (name: string) => void;
   setAiModalStep: (step: "confirm" | "loading" | "result" | null) => void;
 }) => {
+  // Store the product ID for which AI advice is being requested
   setPendingProductId(productId);
+  // Store the product name to display in the modal for better user context
   setPendingProductName(productName);
+  // Set modal to confirmation step where user can review before proceeding with AI analysis
   setAiModalStep("confirm");
 };
 
-/**
- * Navigates to the product edit page
- */
+// Navigates to the product edit page
 export const navigateToProductEdit = ({ id, router }: { id: string; router: any }) => {
   router.push(`/product-list/product?product_id=${id}`);
 };
 
-/**
- * Prepares the product deletion workflow
- */
+// Prepares the product deletion workflow
 export const setupProductDeletion = ({
   product,
   setToDeleteProduct
@@ -185,9 +111,7 @@ export const setupProductDeletion = ({
   setToDeleteProduct(product);
 };
 
-/**
- * Downloads a product import template in the specified format
- */
+// Downloads a product import template in the specified format
 export const handleTemplateDownload = async (
   format: "csv" | "xlsx",
   options: {
@@ -197,63 +121,48 @@ export const handleTemplateDownload = async (
   } = {}
 ): Promise<void> => {
   const {
-    apiBaseUrl = process.env.NEXT_PUBLIC_API_URL || "",
-    setError,
     liveRegionId = "status-announcements",
+    setError,
   } = options;
 
   try {
     const companyId = localStorage.getItem("selected_company_id");
-    const token = localStorage.getItem("access_token");
-
-    if (!companyId || !token) {
-      const errorMsg = "Company ID or authentication token not found.";
+    
+    if (!companyId) {
+      const errorMsg = "Company ID not found.";
       if (setError) setError(errorMsg);
       return;
     }
 
-    // Create a live region announcement for screen readers
+    // Live region announcements provide real-time updates for screen reader users
     const liveRegion = document.getElementById(liveRegionId);
     if (liveRegion) {
       liveRegion.textContent = `Downloading ${format.toUpperCase()} template...`;
     }
-
-    // Construct the API URL
-    const url = `${apiBaseUrl}/companies/${companyId}/products/export/${format}/?template=true`;
-
-    // Make the request
-    const response = await fetch(url, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    });
-
-    if (!response.ok) {
-      throw new Error(`Failed to download template: ${response.statusText}`);
-    }
-
-    // Get the blob and create an object URL
-    const blob = await response.blob();
+    
+    // Use the API wrapper instead of direct fetch
+    const blob = await productApi.getExport(companyId, format, "true");
+    
+    // Create an object URL from the blob
     const objectUrl = URL.createObjectURL(blob);
 
     // Create a download link and trigger it
     const link = document.createElement("a");
     link.href = objectUrl;
-
-    // Get filename from Content-Disposition header or use default
-    const contentDisposition = response.headers.get("Content-Disposition");
-    const fileName = contentDisposition
-      ? contentDisposition.split("filename=")[1].replace(/"/g, "")
-      : `product_template.${format}`;
-
+    
+    // Set filename (Content-Disposition header not accessible through API wrapper)
+    const fileName = `product_template.${format}`;
+    
+    // Set up download link and trigger automatic download
     link.download = fileName;
     document.body.appendChild(link);
     link.click();
 
-    // Clean up
+    // Clean up DOM elements and free memory resources
     document.body.removeChild(link);
     URL.revokeObjectURL(objectUrl);
 
+    // Update accessibility announcement for screen reader users
     if (liveRegion) {
       liveRegion.textContent = `${format.toUpperCase()} template downloaded successfully`;
     }
@@ -264,9 +173,7 @@ export const handleTemplateDownload = async (
   }
 };
 
-/**
- * Fetches products with accessibility announcements and error handling
- */
+// Fetches products with accessibility announcements and error handling
 export const fetchProducts = async (options: {
   companyId?: string | null;
   query?: string;
@@ -281,7 +188,6 @@ export const fetchProducts = async (options: {
   const {
     companyId = localStorage.getItem("selected_company_id"),
     query = "",
-    apiBaseUrl = process.env.NEXT_PUBLIC_API_URL || "",
     onLoadingChange,
     onError,
     setProducts,
@@ -313,21 +219,8 @@ export const fetchProducts = async (options: {
 
     // Build the API URL with search parameter
     const searchParam = query.length >= 4 ? `?search=${encodeURIComponent(query)}` : "";
-    const url = `${apiBaseUrl}/companies/${companyId}/products${searchParam}`;
-
-    // Make the request
-    const res = await fetch(url, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
-      },
-    });
-
-    // Handle errors
-    if (!res.ok) throw new Error("Failed to fetch products");
-
     // Parse response
-    const data = await res.json();
+    const data = await productApi.searchProducts(companyId, searchParam);
 
     // Update state if callback provided
     if (setProducts) setProducts(data);
@@ -357,9 +250,9 @@ export const fetchProducts = async (options: {
   }
 };
 
+// Handles file upload for product import with appropriate validation and error handling
 export const handleFileUpload = async ({
   file,
-  type,
   router,
   setImportNotice,
   setImportErrors,
@@ -376,25 +269,29 @@ export const handleFileUpload = async ({
   setDataLoading: (loading: boolean) => void;
   setProducts: (products: any[]) => void;
 }) => {
+  // Get authentication and company info from localStorage
   const token = localStorage.getItem("access_token");
   const companyId = localStorage.getItem("selected_company_id");
   if (!token || !companyId) return;
 
+  // Validate file extension
   const extension = file.name.split(".").pop()?.toLowerCase();
   if (!extension || !["aasx", "json", "xml", "csv", "xlsx"].includes(extension)) {
     alert("Unsupported file type.");
     return;
   }
 
+  // Check file size (25MB limit)
   if (file.size > 25 * 1024 * 1024) {
     alert("File size exceeds 25MB limit.");
     return;
   }
 
+  // Prepare form data for upload
   const formData = new FormData();
   formData.append("file", file);
 
-  // Empty file check
+  // Detect empty files to prevent unnecessary API calls
   if (["csv", "json", "xml", "aasx"].includes(extension)) {
     const rawText = await file.text();
     const cleaned = rawText.replace(/\s+/g, "");
@@ -403,7 +300,9 @@ export const handleFileUpload = async ({
       return;
     }
 
+    // Special handling for CSV to check if it only contains a header row
     if (extension === "csv") {
+      // Process CSV content by splitting into lines, trimming whitespace, and keeping non-empty lines
       const nonEmptyLines = rawText
         .split("\n")
         .map(line => line.trim())
@@ -416,16 +315,19 @@ export const handleFileUpload = async ({
       }
     }
   } else if (extension === "xlsx") {
+    // Basic size check for XLSX files
     if (file.size < 500) {
       setImportNotice("The uploaded XLSX file appears to be empty or invalid.");
       return;
     }
   }
 
+  // Determine API endpoint based on file type
   let endpoint = "";
   let redirectPath = "";
 
   if (["aasx", "json", "xml"].includes(extension)) {
+    // AAS-based formats
     if (extension === "aasx") {
       endpoint = `/companies/${companyId}/products/import/aas_aasx/`;
     } else if (extension === "json") {
@@ -435,21 +337,25 @@ export const handleFileUpload = async ({
     }
     redirectPath = "/product-list/product";
   } else {
+    // Tabular formats (CSV/XLSX)
     endpoint = `/companies/${companyId}/products/import/tabular/`;
     redirectPath = "/product-list/emissions-tree";
   }
 
   try {
+    // Make API request to upload the file
     const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}${endpoint}`, {
       method: "POST",
       headers: { Authorization: `Bearer ${token}` },
       body: formData,
     });
 
+    // Handle error responses
     if (!res.ok) {
       const contentType = res.headers.get("Content-Type");
 
       if (contentType?.includes("application/json")) {
+        // Handle JSON error responses with structured error data
         const err = await res.json().catch(() => null);
 
         if (err?.errors && Array.isArray(err.errors)) {
@@ -468,8 +374,9 @@ export const handleFileUpload = async ({
           setError(fallbackMessage);
         }
       } else {
-        // fallback: HTML error (e.g., 500, 403)
+        // Extract error message from HTML response for server errors
         const rawText = await res.text();
+        // Extract error messages from HTML responses when JSON isn't available
         const titleMatch = rawText.match(/<title>(.*?)<\/title>/i);
         const title = titleMatch?.[1] ?? "Unexpected server error";
         setError(`Import failed: ${title}`);
@@ -478,28 +385,37 @@ export const handleFileUpload = async ({
       return;
     }
 
+    // Handle successful imports
     if (["aasx", "json", "xml"].includes(extension)) {
+      // Parse response and navigate to product view for AAS format files
       const data = await res.json();
       const productId = data?.id;
       if (productId) {
+        // Redirect to emissions tree with product ID
         router.push(`/product-list/emissions-tree?id=${productId}&cid=${companyId}`);
       } else {
         alert("Missing product ID in response.");
       }
     } else {
+      // Handle tabular format response (CSV/XLSX)
       const data = await res.json();
 
       if (Array.isArray(data) && data.length === 1 && data[0]?.id) {
+        // Single product import - navigate directly to product view
         const productId = data[0].id;
         router.push(`/product-list/emissions-tree?id=${productId}&cid=${companyId}`);
       } else {
+        // Bulk import - show success message and refresh product list
         const importedCount = Array.isArray(data) ? data.length : 0;
 
+        // Generate user-friendly notification message
         const rawMsg = `Successfully imported ${importedCount} product(s). Any duplicates were skipped.`;
         const userFriendlyMsg = translateImportError(rawMsg);
 
+        // Update UI state and refresh product list
         setImportNotice(userFriendlyMsg);
         setImportErrors([]);
+        // For bulk imports, update the product list automatically to show new additions
         await fetchProducts({
           companyId,
           onLoadingChange: setDataLoading,

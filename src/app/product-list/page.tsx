@@ -518,40 +518,20 @@ export default function ProductListPage() {
         setDeleteSuccess={setDeleteSuccess}
         setDeleteError={setDeleteError}
         setToDeleteProduct={setToDeleteProduct}
-        onModalClose={() => {
-          // Only execute this block if the product was successfully deleted on the server
-          if (deleteSuccess) {
+        onDeleteSuccess={() => {
+            // This will only run after successful deletion, so we don't need another deleteSuccess check
             if (toDeleteProduct) {
-              // Remove the deleted product from the local products array to update the UI without a refetch
-              setProducts(products.filter(p => p.id !== toDeleteProduct.id));
+                setProducts(products.filter(p => p.id !== toDeleteProduct.id));
             }
-            // Clear the reference to the deleted product
+            // Set success message
+            if (toDeleteProduct) {
+            setSuccessMessage(`Product "${toDeleteProduct.name}" has been successfully deleted`);
+            }
+            // Clear success message after 5 seconds
+            setTimeout(() => setSuccessMessage(""), 5000);
             setToDeleteProduct(null);
-            // Reset the success flag to prepare for future deletion operations
             setDeleteSuccess(false);
-            // Clear any previous error messages
             setDeleteError("");
-          } else {
-            // If deletion failed or was cancelled, just reset the modal state without updating the products list
-            setToDeleteProduct(null);
-            // Clear any error messages from the failed deletion attempt
-              setDeleteError("");
-            }
-          }}
-          onDeleteSuccess={() => {
-              // This will only run after successful deletion, so we don't need another deleteSuccess check
-              if (toDeleteProduct) {
-                  setProducts(products.filter(p => p.id !== toDeleteProduct.id));
-              }
-              // Set success message
-              if (toDeleteProduct) {
-                setSuccessMessage(`Product "${toDeleteProduct.name}" has been successfully deleted`);
-              }
-              // Clear success message after 5 seconds
-              setTimeout(() => setSuccessMessage(""), 5000);
-              setToDeleteProduct(null);
-              setDeleteSuccess(false);
-              setDeleteError("");
           }}
         />
       </div>
