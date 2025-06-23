@@ -23,6 +23,7 @@ if (typeof document !== "undefined") {
 
 // Component
 export default function ProductListPage() {
+  // Page navigation
   const router = useRouter();
   const { isLoading, requireAuth } = useAuth();
 
@@ -74,42 +75,60 @@ export default function ProductListPage() {
   // External Click Detection Logic
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
+      // Check if the click is outside the dropdown
+      // If the dropdown is open and the click is outside, close the dropdown
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
         setShowImportDropdown(false);
       }
     };
 
+    // Only add the event listener if the dropdown is open
     if (showImportDropdown) {
+      // Add event listener to detect clicks outside the dropdown
       document.addEventListener("mousedown", handleClickOutside);
     }
 
+    // Cleanup function to remove the event listener
     return () => {
+      // Remove the event listener when the component unmounts or dropdown state changes
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, [showImportDropdown]);
 
-  // --- Per-row AI button click ---
+  // Handler for AI advice button clicks in the product table
+  // Initiates the AI advice workflow by setting up the necessary state
+  // and opening the confirmation step of the modal
   const handleAIButtonClick = (productId: string) => {
+    // Find the product by ID to get its name from the products array
     const product = products.find(p => p.id === productId);
+    // Store the product ID in state for later use in the AI advice request
     setPendingProductId(productId);
+    // Store the product name in state, falling back to empty string if product is undefined
     setPendingProductName(product?.name ?? "");
+    // Set the AI modal to the first step ("confirm") to begin the advice workflow
     setAiModalStep("confirm");
   };
 
-  // Init
+  // Initial company ID setup - retrieves the selected company from local storage
   useEffect(() => {
+    // Skip effect if running on server-side or if component isn't mounted yet
     if (typeof window === "undefined" || !mounted) return;
-
+    // Retrieve the selected company ID from browser's localStorage
     const id = localStorage.getItem("selected_company_id");
+    // If no company ID is found, redirect user to the company selection page
     if (!id) {
       router.push("/list-companies");
     } else {
+      // Store the retrieved company ID in component state
       setCompanyId(id);
     }
+    // Mark initialization as complete to hide loading indicators
     setInitializing(false);
   }, [router, mounted]);
 
+  // Fetch products on company ID change
   useEffect(() => {
+    // Only fetch products when both company ID is available and component is mounted
     if (companyId && mounted) {
       Helpers.fetchProducts({
         companyId,
@@ -125,9 +144,13 @@ export default function ProductListPage() {
   useEffect(() => {
     if (!mounted) return; 
 
+    // Implement debounced search with 300ms delay to avoid excessive API calls
     const t = setTimeout(() => {
+      // Skip fetching if no company is selected
       if (!companyId) return;
 
+      // Only search when query is empty (show all) or has sufficient characters (at least 4)
+      // This prevents sending too many requests for very short queries
       if (searchQuery.length === 0 || searchQuery.length >= 4) {
         Helpers.fetchProducts({
           companyId,
@@ -137,8 +160,10 @@ export default function ProductListPage() {
           setProducts,
           onAuthError: () => router.push("/login"),
         });
+        // Reset to first page when search results change
         setCurrentPage(1);
       } else {
+        // Clear products when query is too short (1-3 characters)
         setProducts([]);
       }
     }, 300);
@@ -146,8 +171,11 @@ export default function ProductListPage() {
     return () => clearTimeout(t);
   }, [searchQuery, companyId, mounted]);
 
-  // CRUD actions
+  // Handles file upload events for product data import
+  // Processes both AASX/JSON/XML and CSV/XLSX file formats
+  // and delegates to the appropriate helper function
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>, type: "aasx" | "csv") => {
+    // Check if user has selected at least one file before proceeding
     if (e.target.files?.[0]) {
       Helpers.handleFileUpload({
         file: e.target.files[0],
@@ -168,23 +196,30 @@ export default function ProductListPage() {
     setToDeleteProduct(prod);
   };
 
+  // Navigate to edit product page of the selected product
   const handleEdit = (id: string) => {
     router.push(`/product-list/product?product_id=${id}`);
   };
 
-  // Export workflow with announcement
+  // Export workflow with announcement - Handles clicking the export button for a product
   const handleExportClick = (product: Product, e: React.MouseEvent) => {
+    // Prevent event bubbling to parent elements (stops row click from triggering)
     e.stopPropagation();
+    // Store the selected product in state for use by the export modal
     setSelectedProductForExport(product);
+    // Show the export modal dialog by updating its visibility state
     setShowExportModal(true);
   };
-
+  
+  // Close export modal and reset selected product
   const handleExportModalClose = () => {
+    // Hide the export modal by setting its visibility state to false
     setShowExportModal(false);
+    // Clear the selected product from state to prevent memory leaks and reset UI state
     setSelectedProductForExport(null);
   };
 
-  // Row click
+  // Row click handler to navigate to product overview
   const handleProductClick = (id: string) => {
       router.push(`/product-list/emissions-tree/?id=${id}`);
   };
@@ -204,6 +239,8 @@ export default function ProductListPage() {
     );
   }
 
+  // Initializing state
+  // Show loading spinner and message while company information is being initialized
   if (initializing) {
     return (
       <div className="flex items-center justify-center min-h-screen">
@@ -213,7 +250,7 @@ export default function ProductListPage() {
     );
   }
 
-    // Render
+    // Render the main product list page
     return (
         <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             {/* Header  */}
@@ -350,14 +387,24 @@ export default function ProductListPage() {
           {Object.entries(
             importErrors.reduce(
               (acc, err) => {
+                // Extract row number from the error attribute using regex
+                // The pattern looks for digits at the start of the string
+                // If no match is found, default to "unknown" row
                 const row = err.attr.match(/^(\d+)/)?.[1] ?? "unknown";
+                
+                // Initialize an array for this row if it doesn't exist yet
                 if (!acc[row]) acc[row] = [];
+                
+                // Add the current error to the array for this row
                 acc[row].push(err);
                 return acc;
               },
+              // Initialize the accumulator as an empty object with type annotation
               {} as Record<string, { attr: string; detail: string }[]>
             )
+          // Convert the grouped errors object to an array of [row, errors] pairs
           ).map(([row, errors]) => (
+            // Render an ImportErrorCard component for each row with its errors
             <ImportErrorCard key={row} row={row} errors={errors} />
           ))}
         </div>
@@ -401,9 +448,13 @@ export default function ProductListPage() {
       <AIAdviceModal
         isOpen={aiModalStep !== null}
         onClose={() => {
+          // Reset modal step to close the AI advice modal
           setAiModalStep(null);
+          // Clear any previously generated AI advice content
           setAiAdvice(null);
+          // Clear the stored product ID that was pending for AI advice
           setPendingProductId(null);
+          // Reset the user's prompt input field to empty string
           setUserPromptInput("");
         }}
         step={aiModalStep}
@@ -438,16 +489,21 @@ export default function ProductListPage() {
         setToDeleteProduct={setToDeleteProduct}
         onModalClose={() => {
           if (deleteSuccess) {
-            // Filter out the deleted product from the products array
+            // Only execute this block if the product was successfully deleted on the server
             if (toDeleteProduct) {
+              // Remove the deleted product from the local products array to update the UI without a refetch
               setProducts(products.filter(p => p.id !== toDeleteProduct.id));
             }
-            // Reset modal states
+            // Clear the reference to the deleted product to prevent memory leaks
             setToDeleteProduct(null);
+            // Reset the success flag to prepare for future deletion operations
             setDeleteSuccess(false);
+            // Clear any previous error messages
             setDeleteError("");
           } else {
+            // If deletion failed or was cancelled, just reset the modal state without updating the products list
             setToDeleteProduct(null);
+            // Clear any error messages from the failed deletion attempt
             setDeleteError("");
           }
         }}
