@@ -513,18 +513,19 @@ export default function ProductListPage() {
         deleteSuccess={deleteSuccess}
         deleteError={deleteError}
         isDeleting={isDeleting}
+        displaySuccessModal={false}
         setIsDeleting={setIsDeleting}
         setDeleteSuccess={setDeleteSuccess}
         setDeleteError={setDeleteError}
         setToDeleteProduct={setToDeleteProduct}
         onModalClose={() => {
+          // Only execute this block if the product was successfully deleted on the server
           if (deleteSuccess) {
-            // Only execute this block if the product was successfully deleted on the server
             if (toDeleteProduct) {
               // Remove the deleted product from the local products array to update the UI without a refetch
               setProducts(products.filter(p => p.id !== toDeleteProduct.id));
             }
-            // Clear the reference to the deleted product to prevent memory leaks
+            // Clear the reference to the deleted product
             setToDeleteProduct(null);
             // Reset the success flag to prepare for future deletion operations
             setDeleteSuccess(false);
@@ -534,10 +535,20 @@ export default function ProductListPage() {
             // If deletion failed or was cancelled, just reset the modal state without updating the products list
             setToDeleteProduct(null);
             // Clear any error messages from the failed deletion attempt
+              setDeleteError("");
+            }
+          }}
+          onDeleteSuccess={() => {
+            // This will only run after successful deletion, so we don't need another deleteSuccess check
+            if (toDeleteProduct) {
+              setProducts(products.filter(p => p.id !== toDeleteProduct.id));
+            }
+            setToDeleteProduct(null);
+            setSuccessMessage("Product deleted successfully.");
+            setDeleteSuccess(false);
             setDeleteError("");
-          }
-        }}
-      />
-    </div>
-  );
+          }}
+        />
+      </div>
+    );
 }

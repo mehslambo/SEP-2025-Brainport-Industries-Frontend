@@ -9,11 +9,13 @@ interface DeleteProductModalProps {
   deleteSuccess: boolean;
   deleteError: string;
   isDeleting: boolean;
+  displaySuccessModal?: boolean;
   setIsDeleting: (isDeleting: boolean) => void;
   setDeleteSuccess: (success: boolean) => void;
   setDeleteError: (error: string) => void;
   setToDeleteProduct: (product: Product | null) => void;
   onModalClose?: () => void;
+  onDeleteSuccess?: () => void;
 }
 
 export default function DeleteProductModal({
@@ -22,15 +24,21 @@ export default function DeleteProductModal({
   deleteSuccess,
   deleteError,
   isDeleting,
+  displaySuccessModal,
   setIsDeleting,
   setDeleteSuccess,
   setDeleteError,
   setToDeleteProduct,
   onModalClose,
+  onDeleteSuccess,
 }: DeleteProductModalProps) {
   const router = useRouter();
 
-  if (!isOpen || !toDeleteProduct) return null;
+  // Return null if any of these conditions are met:
+  // 1. Modal is closed
+  // 2. No product is selected
+  // 3. Delete was successful but we don't want to show success message
+  if (!isOpen || !toDeleteProduct || (deleteSuccess && displaySuccessModal === false)) return null;
 
   return (
     <Modal
@@ -46,6 +54,7 @@ export default function DeleteProductModal({
                 setDeleteSuccess,
                 setDeleteError,
                 router,
+                onDeleteSuccess
               })
           : undefined
       }
@@ -64,19 +73,6 @@ export default function DeleteProductModal({
       {deleteSuccess ? (
         <div className="text-center py-4" role="alert" aria-live="assertive">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-green-100 mb-4">
-            <svg
-              className="h-6 w-6 text-green-600"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2"
-                d="M5 13l4 4L19 7"
-              />
-            </svg>
           </div>
           <p className="text-lg font-medium text-gray-900 mb-2">Successfully deleted</p>
           <p className="text-sm text-gray-500">
@@ -84,6 +80,7 @@ export default function DeleteProductModal({
           </p>
         </div>
       ) : (
+        // Confirmation dialog
         <div className="space-y-4">
           <p className="text-sm text-gray-600 dark:text-gray-400">
             Are you sure you want to delete this product? This action will:

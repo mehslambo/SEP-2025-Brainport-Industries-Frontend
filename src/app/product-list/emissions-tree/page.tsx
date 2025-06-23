@@ -346,6 +346,7 @@ function EmissionsTreePageContent() {
         toDeleteProduct={toDeleteProduct}
         deleteSuccess={deleteSuccess}
         deleteError={deleteError}
+        displaySuccessModal={true}
         isDeleting={isDeleting}
         setIsDeleting={setIsDeleting}
         setDeleteSuccess={setDeleteSuccess}

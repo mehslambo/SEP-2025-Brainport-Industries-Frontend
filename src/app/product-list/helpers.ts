@@ -8,9 +8,11 @@ export const confirmDelete = async ({
   setIsDeleting,
   setDeleteSuccess,
   setDeleteError,
+  onDeleteSuccess,
   router,
 }: {
   toDeleteProduct: any;
+  onDeleteSuccess?: () => void;
   setIsDeleting: (isDeleting: boolean) => void;
   setDeleteSuccess: (isSuccess: boolean) => void;
   setDeleteError: (error: string) => void;
@@ -43,10 +45,13 @@ export const confirmDelete = async ({
     // Show success message
     setDeleteSuccess(true);
 
+    // Call the success callback after deletion is confirmed
+    if (onDeleteSuccess) onDeleteSuccess();
+
     // Redirect after a short delay
     setTimeout(() => {
       router.push("/product-list");
-    }, 1500);
+    }, 2000);
   } catch (e) {
     console.error("Error deleting product:", e);
     setDeleteError("Failed to delete product. Please try again.");
@@ -258,8 +263,6 @@ export const handleTemplateDownload = async (
     if (setError) setError(errorMsg);
   }
 };
-
-// ...existing code...
 
 /**
  * Fetches products with accessibility announcements and error handling
