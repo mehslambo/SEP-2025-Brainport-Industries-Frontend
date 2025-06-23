@@ -13,7 +13,6 @@ interface DeleteProductModalProps {
   setDeleteSuccess: (success: boolean) => void;
   setDeleteError: (error: string) => void;
   setToDeleteProduct: (product: Product | null) => void;
-  setConfirmInput: (input: string) => void;
   onModalClose?: () => void;
 }
 
@@ -27,7 +26,6 @@ export default function DeleteProductModal({
   setDeleteSuccess,
   setDeleteError,
   setToDeleteProduct,
-  setConfirmInput,
   onModalClose,
 }: DeleteProductModalProps) {
   const router = useRouter();
@@ -58,7 +56,6 @@ export default function DeleteProductModal({
             router.push("/product-list");
           } else {
             setToDeleteProduct(null);
-            setConfirmInput("");
             setDeleteError("");
           }
         })

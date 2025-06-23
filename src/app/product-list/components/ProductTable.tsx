@@ -71,7 +71,7 @@ export default function ProductTable({
                     Product name
                   </th>
                   <th scope="col" className="p-2">
-                    SKU
+                    <abbr title="Stock Keeping Unit">SKU</abbr>
                   </th>
                   <th scope="col" className="p-2">
                     <abbr title="Product Carbon Footprint">PCF</abbr>
@@ -215,7 +215,7 @@ export default function ProductTable({
                 </div>
                 <div className="text-sm text-gray-600 dark:text-gray-300 space-y-1">
                   <p>Manufacturer: {product.manufacturer_name}</p>
-                  <p>SKU: {product.sku}</p>
+                  <p><abbr title="Stock Keeping Unit">SKU</abbr>: {product.sku}</p>
                   <p>Method: {product.pcf_calculation_method}</p>
                   <p className="flex items-center gap-1">
                     <abbr title="Product Carbon Footprint">PCF</abbr>: {product.emission_total}

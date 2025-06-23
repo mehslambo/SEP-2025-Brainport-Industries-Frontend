@@ -47,7 +47,6 @@ function EmissionsTreePageContent() {
 
   // Deletion states
   const [toDeleteProduct, setToDeleteProduct] = useState<Product | null>(null);
-  const [confirmInput, setConfirmInput] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteSuccess, setDeleteSuccess] = useState(false);
   const [deleteError, setDeleteError] = useState("");
@@ -286,8 +285,7 @@ function EmissionsTreePageContent() {
                   e.stopPropagation();
                   Helpers.setupProductDeletion({
                     product,
-                    setToDeleteProduct,
-                    setConfirmInput
+                    setToDeleteProduct
                   });
                 }}
                 disabled={isDeleting}
@@ -353,7 +351,6 @@ function EmissionsTreePageContent() {
         setDeleteSuccess={setDeleteSuccess}
         setDeleteError={setDeleteError}
         setToDeleteProduct={setToDeleteProduct}
-        setConfirmInput={setConfirmInput}
       />
 
       {/* Emissions Breakdown Card */}

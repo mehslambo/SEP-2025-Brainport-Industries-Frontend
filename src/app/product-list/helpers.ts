@@ -172,15 +172,12 @@ export const navigateToProductEdit = ({ id, router }: { id: string; router: any 
  */
 export const setupProductDeletion = ({
   product,
-  setToDeleteProduct,
-  setConfirmInput,
+  setToDeleteProduct
 }: {
   product: any;
   setToDeleteProduct: (product: any) => void;
-  setConfirmInput: (input: string) => void;
 }) => {
   setToDeleteProduct(product);
-  setConfirmInput("");
 };
 
 /**

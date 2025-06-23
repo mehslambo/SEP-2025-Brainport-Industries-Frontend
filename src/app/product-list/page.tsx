@@ -62,7 +62,6 @@ export default function ProductListPage() {
 
   // Deletion confirmation state
   const [toDeleteProduct, setToDeleteProduct] = useState<Product | null>(null);
-  const [confirmInput, setConfirmInput] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteSuccess, setDeleteSuccess] = useState(false);
   const [deleteError, setDeleteError] = useState("");
@@ -167,7 +166,6 @@ export default function ProductListPage() {
   const handleDelete = (id: string) => {
     const prod = products.find(p => p.id === id) ?? null;
     setToDeleteProduct(prod);
-    setConfirmInput("");
   };
 
   const handleEdit = (id: string) => {
@@ -438,7 +436,6 @@ export default function ProductListPage() {
         setDeleteSuccess={setDeleteSuccess}
         setDeleteError={setDeleteError}
         setToDeleteProduct={setToDeleteProduct}
-        setConfirmInput={setConfirmInput}
         onModalClose={() => {
           if (deleteSuccess) {
             // Filter out the deleted product from the products array
@@ -449,10 +446,8 @@ export default function ProductListPage() {
             setToDeleteProduct(null);
             setDeleteSuccess(false);
             setDeleteError("");
-            setConfirmInput("");
           } else {
             setToDeleteProduct(null);
-            setConfirmInput("");
             setDeleteError("");
           }
         }}
