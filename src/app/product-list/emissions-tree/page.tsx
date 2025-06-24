@@ -13,7 +13,7 @@ import { Suspense } from "react";
 import AuditLog from "@/app/components/ui/AuditLog";
 import { auditLogApi, LogItem } from "@/lib/api/auditLogApi";
 import { productApi, EmissionTrace, Product } from "@/lib/api/productApi";
-import * as Helpers from "./helpers";
+import * as Helpers from "../helpers";
 import AIAdviceModal from "../components/AIAdviceModal";
 import DeleteProductModal from "../components/DeleteProductModal";
 
@@ -47,7 +47,6 @@ function EmissionsTreePageContent() {
 
   // Deletion states
   const [toDeleteProduct, setToDeleteProduct] = useState<Product | null>(null);
-  const [confirmInput, setConfirmInput] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteSuccess, setDeleteSuccess] = useState(false);
   const [deleteError, setDeleteError] = useState("");
@@ -286,8 +285,7 @@ function EmissionsTreePageContent() {
                   e.stopPropagation();
                   Helpers.setupProductDeletion({
                     product,
-                    setToDeleteProduct,
-                    setConfirmInput
+                    setToDeleteProduct
                   });
                 }}
                 disabled={isDeleting}
@@ -330,10 +328,10 @@ function EmissionsTreePageContent() {
         setUserPromptInput={setUserPromptInput}
         onRequestAdvice={async (prompt) => {
           if (pendingProductId !== null) {
-            await Helpers.requestProductAdvice({
+            await Helpers.handleRequestProductAdvice({
               productId: pendingProductId,
               prompt,
-              product,
+              productName: product?.name || "",
               setAiModalStep,
               setAiAdvice,
               setPendingProductName
@@ -348,12 +346,12 @@ function EmissionsTreePageContent() {
         toDeleteProduct={toDeleteProduct}
         deleteSuccess={deleteSuccess}
         deleteError={deleteError}
+        displaySuccessModal={true}
         isDeleting={isDeleting}
         setIsDeleting={setIsDeleting}
         setDeleteSuccess={setDeleteSuccess}
         setDeleteError={setDeleteError}
         setToDeleteProduct={setToDeleteProduct}
-        setConfirmInput={setConfirmInput}
       />
 
       {/* Emissions Breakdown Card */}
