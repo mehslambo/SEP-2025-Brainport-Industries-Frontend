@@ -167,8 +167,8 @@ export default function DeleteProductModal({
       {deleteSuccess ? (
         // Success state - show confirmation message after successful deletion
         <div className="text-center py-4" role="alert" aria-live="assertive">
-          <p className="text-lg font-medium text-gray-900 mb-2">Successfully deleted</p>
-          <p className="text-sm text-gray-500">
+          <p className="text-lg font-medium text-gray-900 dark:text-white mb-2">Successfully deleted</p>
+          <p className="text-sm text-gray-500 dark:text-white">
             <strong>{toDeleteProduct.name}</strong> has been permanently deleted.
           </p>
         </div>
