@@ -67,7 +67,7 @@ const BillOfMaterials = forwardRef<TabHandle, DataPassedToTabs>(
         apiCalls.fetchBOMItems(company_pk, productId, setMaterials)
         setIsTableLoading(false);
       }
-    }, [mode, company_pk, productId]);
+    }, [mode, company_pk, productId_string]);
 
     // Update company search useEffect
     useEffect(() => {
