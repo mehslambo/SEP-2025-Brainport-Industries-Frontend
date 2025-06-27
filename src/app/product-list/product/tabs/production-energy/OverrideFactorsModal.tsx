@@ -1,6 +1,6 @@
 "use client";
 
-/* ── Imports ───────────────────────────────────────────────────────────── */
+/* Imports */
 import React from "react";
 import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
 import Button from "@/app/components/ui/Button";
@@ -8,7 +8,7 @@ import Button from "@/app/components/ui/Button";
 import { ProductionEnergyEmission } from "@/lib/api/productionEmissionApi";
 import { lifecycleOptions } from "./types";
 
-/* ── Prop types ─────────────────────────────────────────────────────────── */
+/* Prop types */
 type OverrideFactorsModalProps = {
     showFactorsForEmission: ProductionEnergyEmission | null;
     setShowFactorsForEmission: React.Dispatch<
@@ -16,13 +16,13 @@ type OverrideFactorsModalProps = {
     >;
 };
 
-/* ── Component ──────────────────────────────────────────────────────────── */
+/*  Component */
 const OverrideFactorsModal: React.FC<OverrideFactorsModalProps> = ({
     showFactorsForEmission,
     setShowFactorsForEmission,
 }) => {
     return (
-        /* ── Override Factors Modal ─────────────────────────────── */
+        /* Override Factors Modal */
         <Dialog
             open={!!showFactorsForEmission}
             as="div"

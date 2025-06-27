@@ -25,8 +25,9 @@ import * as Helpers from "./helpers";
 import { FormData, lifecycleOptions } from "./types";
 import { on } from "node:stream";
 import BomLineItemsSection from "./BomLineItemsSection";
+import ReferenceSection from "./ReferenceSection";
 
-/* Prop types */
+/* Prop types for AddEditModal, extending off from OverrideFactorsModal */
 type AddEditModalProps = {
     /* modal control */
     isModalOpen: boolean;
@@ -157,75 +158,14 @@ const AddEditModal: React.FC<AddEditModalProps> = ({
                         </div>
 
                         {/* Reference Section */}
-                        <div>
-                            <label
-                                htmlFor="reference-select"
-                                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-                            >
-                                Reference
-                            </label>
-                            <div className="relative">
-                                {/* Reference Combobox */}
-                                <Combobox
-                                    value={
-                                        formData.reference
-                                            ? references.find(ref => ref.id.toString() === formData.reference)
-                                                ?.name || ""
-                                            : ""
-                                    }
-                                    onChange={(value: string | null) => {
-                                        if (!value) {
-                                            setFormData({ ...formData, reference: "" });
-                                            return;
-                                        }
-                                        const selected = references.find(ref => ref.name === value);
-                                        setFormData({
-                                            ...formData,
-                                            reference: selected ? selected.id.toString() : "",
-                                        });
-                                    }}
-                                >
-                                    <div
-                                        className="relative w-full cursor-default overflow-hidden rounded-lg bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-left">
-                                        <ComboboxInput
-                                            id="reference-select"
-                                            className="w-full border-none py-2 pl-3 pr-10 text-sm leading-5 text-gray-900 dark:text-white focus:ring-0 bg-white dark:bg-gray-700"
-                                            displayValue={(value: string) => value}
-                                            onChange={event => setReferenceQuery(event.target.value)}
-                                            placeholder="Select a reference"
-                                            aria-describedby="reference-help"
-                                        />
-                                        <ComboboxButton
-                                            className="absolute inset-y-0 right-0 flex items-center pr-2">
-                                            <ChevronDown className="h-5 w-5 text-gray-400" aria-hidden="true" />
-                                        </ComboboxButton>
-                                    </div>
-                                    <span id="reference-help" className="sr-only">
-                                        Select an emission reference database for calculations
-                                    </span>
-                                    <div className="relative w-full">
-                                        <ComboboxOptions
-                                            className="absolute z-[200] max-h-60 w-full overflow-auto rounded-md bg-white dark:bg-gray-700 py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
-                                            {references
-                                                .filter(
-                                                    ref =>
-                                                        referenceQuery === "" ||
-                                                        ref.name.toLowerCase().includes(referenceQuery.toLowerCase())
-                                                )
-                                                .map(ref => (
-                                                    <ComboboxOption
-                                                        key={ref.id}
-                                                        value={ref.name}
-                                                        className="relative cursor-default select-none w-full py-2 pl-3 pr-9 text-gray-900 dark:text-white data-focus:bg-red-100 dark:data-focus:bg-red data-hover:bg-gray-100 dark:data-hover:bg-gray-600"
-                                                    >
-                                                        {ref.name}
-                                                    </ComboboxOption>
-                                                ))}
-                                        </ComboboxOptions>
-                                    </div>
-                                </Combobox>
-                            </div>
-                        </div>
+                        <ReferenceSection
+                            formData={formData}
+                            setFormData={setFormData}
+                            references={references}
+                            referenceQuery={referenceQuery}
+                            setReferenceQuery={setReferenceQuery}
+                        />
+
 
                         {/* BOM Line Items Section */}
                         <BomLineItemsSection
