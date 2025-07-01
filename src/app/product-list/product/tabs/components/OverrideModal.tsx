@@ -1,51 +1,45 @@
 "use client";
 
-import React, { forwardRef, useImperativeHandle, useState, useEffect } from "react";
-import { DataPassedToTabs, TabHandle } from "../../page";
-import { TransportEmission } from "@/lib/api/transportEmissionApi";
-import { LineItem } from "@/lib/api/bomApi";
-import { EmissionReference } from "@/lib/api/emissionReferenceApi";
-import Button from "@/app/components/ui/Button";
-import { Info, Plus, X, AlertCircle, ChevronDown } from "lucide-react";
-import {
-  Combobox,
-  ComboboxButton,
-  ComboboxInput,
-  ComboboxOption,
-  ComboboxOptions,
-  Dialog,
-  DialogPanel,
-  DialogTitle,
-} from "@headlessui/react";
+// Import necessary React and UI components
+import React from "react";
+import { Info, X } from "lucide-react";
 import { Tooltip } from "../components/ToolTip";
-import { OurTable } from "@/app/components/ui/OurTable";
+// Import helpers and type definitions
 import * as Helpers from "./OverrideHelpers";
 import { LifecycleStageChoice } from "@/lib/api";
 import DropdownFieldGeneric from "./DropDownFieldGeneric";
 import { OverrideFactor } from "@/lib/api";
 import { FieldKey } from "../product-info/types";
 
-// type OverrideModalProps<T extends { override_factors: OverrideFactor[] }> = {
-//     formData: T;
-//     setFormData: (a: T) => void
-//     lifecycleChoices: LifecycleChoice[];
-// };
-
+// Type definition for form data that includes override factors
 export type FormDataWithOverrideFactors = {
   override_factors: OverrideFactor[];
   [key: string]: any; // allows any other fields
 };
 
+// Props interface for the OverrideModal component
 type OverrideModalProps = {
+  // Form data containing override factors and other fields
   formData: FormDataWithOverrideFactors;
+  // Function to update the form data state
   setFormData: (data: FormDataWithOverrideFactors) => void;
+  // Available lifecycle stages for dropdown selection
   lifecycleChoices: LifecycleStageChoice[];
+  // Controls visibility of the modal
   isModalOpen: boolean;
+  // Function to toggle modal visibility
   setIsModalOpen: (isOpen: boolean) => void;
-  onFieldChange: (data: OverrideFactor[]) => void; // Optional callback for field changes
+  // Optional callback for field changes
+  onFieldChange: (data: OverrideFactor[]) => void;
+  // Function to render custom form fields
   renderField: (fieldKey: FieldKey) => React.JSX.Element;
 };
 
+// Main component for managing emission override factors in the carbon accounting system.
+// This component provides a flexible interface for users to define custom emission factors
+// across different lifecycle stages, enabling more accurate carbon footprint calculations
+// when standard reference values aren't appropriate. It supports both biogenic and non-biogenic
+// CO2 emission factor overrides with appropriate tooltips explaining the IPCC methodologies.
 export default function OverrideModal({
   formData,
   setFormData,
@@ -53,13 +47,13 @@ export default function OverrideModal({
   onFieldChange,
   renderField,
 }: OverrideModalProps) {
-  console.log("OverrideModal formData");
-
   // ── Filter options based on query ──────────────────────────────
   return (
     <>
+      {/* Render PCF calculation method field */}
       {renderField("pcf_calculation_method")}
       <div>
+        {/* Header section with title and add button */}
         <div className="flex justify-between items-center mb-2 pt-2">
           <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
             Override Emissions
@@ -73,11 +67,13 @@ export default function OverrideModal({
           </button>
         </div>
 
+        {/* Map and render each override factor */}
         {formData.override_factors.map((factor, index) => (
           <div
             key={index}
             className="mb-4 border p-3 rounded-lg dark:border-gray-700 relative"
           >
+            {/* Remove button for this override factor */}
             <button
               type="button"
               onClick={() => Helpers.handleRemoveOverrideFactor(formData, setFormData, index)}
@@ -95,6 +91,7 @@ export default function OverrideModal({
                 label="Lifecycle Stage"
                 value={factor.lifecycle_stage || ""}
                 options={lifecycleChoices}
+                // Handle selection of lifecycle stage
                 onFieldChange={(value: string) => {
                   Helpers.handleOverrideFactorChange(
                     formData,
@@ -129,12 +126,21 @@ export default function OverrideModal({
                 <input
                   type="number"
                   min="0"
+                  // Format the value to handle both numbers and empty fields
                   value={
                     Number.isFinite(factor.co_2_emission_factor_biogenic)
                       ? factor.co_2_emission_factor_biogenic
                       : ""
                   }
+                  // Update biogenic emission factor on change
                   onChange={e => {
+                    // Update the biogenic emission factor in the form data
+                    // Parameters:
+                    // - formData: Current form state containing all override factors
+                    // - setFormData: State setter function to update form data
+                    // - index: Position of this override factor in the array
+                    // - "biogenic": Field identifier for the biogenic emission factor
+                    // - e.target.value: New value from the input element
                     Helpers.handleOverrideFactorChange(
                       formData,
                       setFormData,
@@ -142,6 +148,8 @@ export default function OverrideModal({
                       "biogenic",
                       e.target.value
                     );
+                    // Notify parent component about the change to enable further processing
+                    // (like validation, calculations, or API updates)
                     onFieldChange(formData.override_factors);
                   }}
                   className="w-full p-2 border rounded-lg dark:bg-gray-700 dark:border-gray-600 dark:text-white"
@@ -171,11 +179,13 @@ export default function OverrideModal({
                 <input
                   type="number"
                   min="0"
+                  // Format the value to handle both numbers and empty fields
                   value={
                     Number.isFinite(factor.co_2_emission_factor_non_biogenic)
                       ? factor.co_2_emission_factor_non_biogenic
                       : ""
                   }
+                  // Update non-biogenic emission factor on change
                   onChange={e => {
                     Helpers.handleOverrideFactorChange(
                       formData,
