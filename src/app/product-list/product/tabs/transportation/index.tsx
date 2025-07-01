@@ -56,11 +56,7 @@ const Index = forwardRef<TabHandle, DataPassedToTabs>(
 
     // Parse productId
     const productId = () => {
-      const id = parseInt(productIdString || "", 10);
-      // if (isNaN(id)) {
-      //   throw new Error("productId is not a number");
-      // }
-      return id;
+      return parseInt(productIdString || "", 10);
     };
 
     // Company primary key from localStorage
@@ -430,8 +426,9 @@ const Index = forwardRef<TabHandle, DataPassedToTabs>(
                 <OverrideModal
                   formData={formData}
                   setFormData={setFormData as (a: FormDataWithOverrideFactors) => void}
-                  //setFormData={Helpers.setFormDataWrapper(setFormData)}
                   lifecycleChoices={lifecycleChoices}
+                  isModalOpen={isModalOpen} // Use the parent modal's state
+                  setIsModalOpen={setIsModalOpen} // Use the parent modal's state setter
                   onFieldChange={onFieldChange}
                   renderField={(fieldKey: string) => <></>}
                 />
