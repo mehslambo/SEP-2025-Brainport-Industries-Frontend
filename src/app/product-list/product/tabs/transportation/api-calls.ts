@@ -96,7 +96,7 @@ export const handleSubmit = async (
   setIsLoading: (a: boolean) => void,
   setEmissions: (a: TransportEmission[]) => void,
   setIsModalOpen: (a: boolean) => void,
-  onFieldChange: () => void
+  onFieldChange: (field?: string, value?: any, meta?: any) => void
 ) => {
   const distanceNum = parseFloat(formData.distance);
   const weightNum = parseFloat(formData.weight);
@@ -162,7 +162,7 @@ export const handleSubmit = async (
     // Refresh list and close modal
     await fetchEmissions(setIsLoading, company_pk, productId, setEmissions);
     setIsModalOpen(false);
-    onFieldChange();
+    onFieldChange('transport_emissions', null);
   } catch (error) {
     console.error("Error saving transport emission:", error);
   } finally {
@@ -177,14 +177,14 @@ export const handleDelete = async (
   setEmissions: (a: TransportEmission[]) => void,
   emissions: TransportEmission[],
   setIsDeleteModalOpen: (a: boolean) => void,
-  onFieldChange: () => void
+  onFieldChange: (field?: string, value?: any, meta?: any) => void // Updated signature
 ) => {
   if (deletingEmissionId === null) return;
   try {
     await transportEmissionApi.deleteTransportEmission(company_pk, productId(), deletingEmissionId);
     setEmissions(emissions.filter(e => e.id !== deletingEmissionId));
     setIsDeleteModalOpen(false);
-    onFieldChange();
+    onFieldChange('transport_emissions', null); // Call with arguments
   } catch (error) {
     console.error("Error deleting transport emission:", error);
   }

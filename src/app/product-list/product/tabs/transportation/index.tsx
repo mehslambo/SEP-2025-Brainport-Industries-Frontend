@@ -7,13 +7,8 @@ import { TransportEmission } from "@/lib/api/transportEmissionApi";
 import { LineItem } from "@/lib/api/bomApi";
 import { EmissionReference } from "@/lib/api/emissionReferenceApi";
 import Button from "@/app/components/ui/Button";
-import { Plus, X, AlertCircle, ChevronDown } from "lucide-react";
+import { Plus, AlertCircle } from "lucide-react";
 import {
-  Combobox,
-  ComboboxButton,
-  ComboboxInput,
-  ComboboxOption,
-  ComboboxOptions,
   Dialog,
   DialogPanel,
   DialogTitle,
@@ -23,8 +18,7 @@ import * as apiCalls from "./api-calls";
 import * as Helpers from "./helpers";
 import { FormData, getTransportColumns } from "./types";
 import { LifecycleStageChoice } from "@/lib/api";
-import OverrideModal from "../components/OverrideModal";
-import { FormDataWithOverrideFactors } from "../components/OverrideModal";
+import TransportEmissionModal from "./TransportEmissionModal";
 
 const Index = forwardRef<TabHandle, DataPassedToTabs>(
   ({ productId: productIdString, onFieldChange }, ref) => {
@@ -178,293 +172,28 @@ const Index = forwardRef<TabHandle, DataPassedToTabs>(
         )}
 
         {/* Add/Edit Emission Modal */}
-        <Dialog
-          open={isModalOpen}
-          as="div"
-          className="fixed inset-0 overflow-y-auto pt-12 z-20"
-          onClose={() => Helpers.handleCloseModal(setIsModalOpen, setCurrentEmission)}
-        >
-          <div className="min-h-screen px-4 text-center">
-            <div className="fixed inset-0 bg-black/50" />
-            <span className="inline-block h-screen align-middle" aria-hidden="true">
-              &#8203;
-            </span>
-            <DialogPanel className="relative inline-block w-full max-w-lg p-6 my-8 overflow-visible text-left align-middle bg-white dark:bg-gray-800 shadow-xl rounded-lg z-30">
-              <div className="flex justify-between items-center mb-4">
-                <DialogTitle
-                  as="h3"
-                  className="text-lg font-semibold text-gray-900 dark:text-white"
-                >
-                  {currentEmission ? "Edit Transport Emission" : "Add Transport Emission"}
-                </DialogTitle>
-                <button
-                  onClick={() => Helpers.handleCloseModal(setIsModalOpen, setCurrentEmission)}
-                  className="p-1 rounded-full hover:bg-gray-100 dark:hover:bg-gray-900"
-                  aria-label="Close modal"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-
-              <div className="space-y-4">
-                {/* Distance Field */}
-                <div>
-                  <label
-                    htmlFor="distance"
-                    className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-                  >
-                    Distance (km) *
-                  </label>
-                  <input
-                    type="number"
-                    id="distance"
-                    min="0"
-                    step="0.01"
-                    value={formData.distance ?? ""}
-                    onChange={e =>
-                      setFormData({
-                        ...formData,
-                        distance: e.target.value,
-                      })
-                    }
-                    className="w-full p-2 border rounded-lg dark:bg-gray-700 dark:border-gray-600 dark:text-white"
-                    required
-                  />
-                </div>
-
-                {/* Weight Field */}
-                <div>
-                  <label
-                    htmlFor="weight"
-                    className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-                  >
-                    Weight (tonnes) *
-                  </label>
-                  <input
-                    type="number"
-                    id="weight"
-                    min="0"
-                    step="0.01"
-                    value={formData.weight ?? ""}
-                    onChange={e =>
-                      setFormData({
-                        ...formData,
-                        weight: e.target.value,
-                      })
-                    }
-                    className="w-full p-2 border rounded-lg dark:bg-gray-700 dark:border-gray-600 dark:text-white"
-                    required
-                  />
-                </div>
-
-                {/* Reference Combobox */}
-                <div>
-                  <label
-                    htmlFor="reference"
-                    className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
-                  >
-                    Reference Emission Factor *
-                  </label>
-                  <div className="relative">
-                    <Combobox
-                      value={
-                        formData.reference
-                          ? references.find(ref => ref.id.toString() === formData.reference)
-                              ?.name || ""
-                          : ""
-                      }
-                      onChange={(value: string | null) => {
-                        if (!value) {
-                          setFormData({
-                            ...formData,
-                            reference: "",
-                          });
-                          return;
-                        }
-                        const selected = references.find(ref => ref.name === value);
-                        setFormData({
-                          ...formData,
-                          reference: selected ? selected.id.toString() : "",
-                        });
-                      }}
-                    >
-                      <div className="relative w-full cursor-default overflow-hidden rounded-lg bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-left">
-                        <ComboboxInput
-                          className="w-full border-none py-2 pl-3 pr-10 text-sm leading-5 text-gray-900 dark:text-white focus:ring-0 bg-white dark:bg-gray-700"
-                          displayValue={(val: string) => val}
-                          onChange={e => setReferenceQuery(e.target.value)}
-                          placeholder="Select a reference"
-                        />
-                        <ComboboxButton className="absolute inset-y-0 right-0 flex items-center pr-2">
-                          <ChevronDown className="h-5 w-5 text-gray-400" aria-hidden="true" />
-                        </ComboboxButton>
-                      </div>
-                      <div className="relative w-full">
-                        <ComboboxOptions className="absolute z-[200] max-h-60 w-full overflow-auto rounded-md bg-white dark:bg-gray-700 py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
-                          {references
-                            .filter(
-                              ref =>
-                                referenceQuery === "" ||
-                                ref.name.toLowerCase().includes(referenceQuery.toLowerCase())
-                            )
-                            .map(ref => (
-                              <ComboboxOption
-                                key={ref.id}
-                                value={ref.name}
-                                className="relative cursor-default select-none py-2 pl-3 pr-9 text-gray-900 dark:text-white data-focus:bg-red-100 dark:data-focus:bg-red data-hover:bg-gray-100 dark:data-hover:bg-gray-600"
-                              >
-                                {ref.name}
-                              </ComboboxOption>
-                            ))}
-                        </ComboboxOptions>
-                      </div>
-                    </Combobox>
-                  </div>
-                </div>
-
-                {/* BOM Line Items Combobox */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                    Associated BOM Items
-                  </label>
-                  {formData.line_items.length > 0 && (
-                    <div className="flex flex-wrap gap-2 mb-2">
-                      {formData.line_items.map(itemId => {
-                        const item = bomLineItems.find(i => i.id === itemId);
-                        return (
-                          <div
-                            key={itemId}
-                            className="bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded-md text-sm flex items-center gap-1"
-                          >
-                            <span>{item ? item.line_item_product.name : `Item #${itemId}`}</span>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setFormData({
-                                  ...formData,
-                                  line_items: formData.line_items.filter(id => id !== itemId),
-                                });
-                              }}
-                              className="text-gray-500 hover:text-red-500"
-                            >
-                              <X className="w-3 h-3" />
-                            </button>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-                  <div className="relative">
-                    <Combobox
-                      value=""
-                      onChange={(value: any) => {
-                        if (value && !formData.line_items.includes(value)) {
-                          setFormData({
-                            ...formData,
-                            line_items: [...formData.line_items, value],
-                          });
-                        }
-                      }}
-                    >
-                      <div className="relative w-full cursor-default overflow-hidden rounded-lg bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-left">
-                        <ComboboxInput
-                          className="w-full border-none py-2 pl-3 pr-10 text-sm leading-5 text-gray-900 dark:text-white focus:ring-0 bg-white dark:bg-gray-700"
-                          displayValue={() => bomLineItemQuery}
-                          onChange={e => setBomLineItemQuery(e.target.value)}
-                          placeholder="Select BOM items to associate"
-                        />
-                        <ComboboxButton className="absolute inset-y-0 right-0 flex items-center pr-2">
-                          <ChevronDown className="h-5 w-5 text-gray-400" aria-hidden="true" />
-                        </ComboboxButton>
-                      </div>
-                      <div className="relative w-full">
-                        <ComboboxOptions className="absolute z-[200] max-h-60 w-full overflow-auto rounded-md bg-white dark:bg-gray-700 py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
-                          {bomLineItems.length === 0 ? (
-                            <div className="relative cursor-default select-none py-2 px-4 text-gray-700 dark:text-gray-300">
-                              No BOM items available. Add items in the Bill of Materials tab first.
-                            </div>
-                          ) : bomLineItems.filter(
-                              item =>
-                                !formData.line_items.includes(item.id) &&
-                                (bomLineItemQuery === "" ||
-                                  item.line_item_product.name
-                                    .toLowerCase()
-                                    .includes(bomLineItemQuery.toLowerCase()))
-                            ).length === 0 ? (
-                            <div className="relative cursor-default select-none py-2 px-4 text-gray-700 dark:text-gray-300">
-                              {bomLineItemQuery === ""
-                                ? "All BOM items already selected."
-                                : "No matching items found."}
-                            </div>
-                          ) : (
-                            bomLineItems
-                              .filter(
-                                item =>
-                                  !formData.line_items.includes(item.id) &&
-                                  (bomLineItemQuery === "" ||
-                                    item.line_item_product.name
-                                      .toLowerCase()
-                                      .includes(bomLineItemQuery.toLowerCase()))
-                              )
-                              .map(item => (
-                                <ComboboxOption
-                                  key={item.id}
-                                  value={item.id}
-                                  className="relative cursor-default select-none py-2 pl-3 pr-9 text-gray-900 dark:text-white data-focus:bg-red-100 dark:data-focus:bg-red data-hover:bg-gray-100 dark:data-hover:bg-gray-600"
-                                >
-                                  {item.line_item_product.name}
-                                </ComboboxOption>
-                              ))
-                          )}
-                        </ComboboxOptions>
-                      </div>
-                    </Combobox>
-                  </div>
-                </div>
-
-                {/* Override Factors Section */}
-                <OverrideModal
-                  formData={formData}
-                  setFormData={setFormData as (a: FormDataWithOverrideFactors) => void}
-                  lifecycleChoices={lifecycleChoices}
-                  isModalOpen={isModalOpen} // Use the parent modal's state
-                  setIsModalOpen={setIsModalOpen} // Use the parent modal's state setter
-                  onFieldChange={onFieldChange}
-                  renderField={(fieldKey: string) => <></>}
-                />
-              </div>
-
-              {/* Modal Footer */}
-              <div className="flex justify-end gap-2 mt-6 pt-4 border-t dark:border-t-gray-700">
-                <Button
-                  onClick={() => Helpers.handleCloseModal(setIsModalOpen, setCurrentEmission)}
-                  variant="outline"
-                >
-                  Cancel
-                </Button>
-                <Button
-                  onClick={() =>
-                    apiCalls.handleSubmit(
-                      formData,
-                      setIsSubmitting,
-                      currentEmission,
-                      company_pk,
-                      productId,
-                      setIsLoading,
-                      setEmissions,
-                      setIsModalOpen,
-                      onFieldChange
-                    )
-                  }
-                  variant="primary"
-                  disabled={isSubmitting || Helpers.formIncomplete(formData)}
-                >
-                  {isSubmitting ? "Saving..." : "Save"}
-                </Button>
-              </div>
-            </DialogPanel>
-          </div>
-        </Dialog>
+        <TransportEmissionModal
+          isModalOpen={isModalOpen}
+          setIsModalOpen={setIsModalOpen}
+          currentEmission={currentEmission}
+          setCurrentEmission={setCurrentEmission}
+          formData={formData}
+          setFormData={setFormData}
+          isSubmitting={isSubmitting}
+          setIsSubmitting={setIsSubmitting}
+          references={references}
+          referenceQuery={referenceQuery}
+          setReferenceQuery={setReferenceQuery}
+          bomLineItems={bomLineItems}
+          bomLineItemQuery={bomLineItemQuery}
+          setBomLineItemQuery={setBomLineItemQuery}
+          lifecycleChoices={lifecycleChoices}
+          onFieldChange={onFieldChange}
+          company_pk={company_pk}
+          productId={productId}
+          setEmissions={setEmissions}
+          setIsLoading={setIsLoading}
+        />
 
         {/* Delete Confirmation Modal */}
         {isDeleteModalOpen && (
