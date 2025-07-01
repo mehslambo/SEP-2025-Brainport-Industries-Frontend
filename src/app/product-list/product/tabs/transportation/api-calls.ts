@@ -255,39 +255,41 @@ export const handleSubmit = async (
 
 // Handle deletion of a transport emission
 export const handleDelete = async (
-  // ID of emission to delete
   deletingEmissionId: number | null,
-  // Company identifier
   company_pk: number,
-  // Function to get product ID
   productId: () => number,
-  // Function to update emissions list
   setEmissions: (a: TransportEmission[]) => void, 
-  // Current list of emissions
   emissions: TransportEmission[],
-  // Function to control delete modal visibility
   setIsDeleteModalOpen: (a: boolean) => void,
-  // Callback for field changes
-  onFieldChange: (field?: string, value?: any, meta?: any) => void 
+  onFieldChange: (field?: string, value?: any, meta?: any) => void,
+  setIsDeleting: (a: boolean) => void
 ) => {
   // Validate emission ID before proceeding
   if (deletingEmissionId === null) return;
   
   try {
+    // Set deleting state to true to show loading state
+    setIsDeleting(true);
+    
     // Call API to delete the emission
     await transportEmissionApi.deleteTransportEmission(company_pk, productId(), deletingEmissionId);
     
-    // Update local state by filtering out the deleted emission
-    // This avoids having to make another API call to refresh the data
+    // Update the UI by removing the emission from state
     setEmissions(emissions.filter(e => e.id !== deletingEmissionId));
-    
-    // Close the delete confirmation modal
-    setIsDeleteModalOpen(false);
     
     // Notify parent component that transport emissions have changed
     onFieldChange('transport_emissions', null);
+    
+    // Close the modal after successful deletion
+    setIsDeleteModalOpen(false);
   } catch (error) {
     // Log deletion errors to console
     console.error("Error deleting transport emission:", error);
+    
+    // Don't show alert, just log the error
+    // The modal will stay open so the user can try again
+  } finally {
+    // Always reset deleting state when done, even if there was an error
+    setIsDeleting(false);
   }
 };

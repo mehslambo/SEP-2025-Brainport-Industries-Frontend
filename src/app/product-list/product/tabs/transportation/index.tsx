@@ -70,6 +70,8 @@ const Index = forwardRef<TabHandle, DataPassedToTabs>(
       useState<TransportEmission | null>(null);
     // Modal for uploading templates
     const [showTemplateModal, setShowTemplateModal] = useState(false);
+    // State for managing deletion confirmation
+    const [isDeleting, setIsDeleting] = useState(false);
 
     // Convert string product ID to number
     const productId = () => {
@@ -286,13 +288,15 @@ const Index = forwardRef<TabHandle, DataPassedToTabs>(
                         setEmissions,
                         emissions,
                         setIsDeleteModalOpen,
-                        onFieldChange
+                        onFieldChange,
+                        setIsDeleting
                       )
                     }
                     variant="primary"
+                    disabled={isDeleting}
                     className="bg-red hover:bg-red-800 text-white"
                   >
-                    Delete
+                    {isDeleting ? "Deleting..." : "Delete"}
                   </Button>
                 </div>
               </DialogPanel>
