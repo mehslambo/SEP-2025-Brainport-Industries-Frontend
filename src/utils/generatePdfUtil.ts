@@ -1,7 +1,8 @@
 import { Product } from "@/lib/api/productApi";
 
 // Main function that generates HTML for PDF reports
-// Takes product data and emission trace data and returns an HTML string
+// Takes product data and emission trace data
+// and returns an HTML string
 // This HTML can be rendered in a new window and printed as PDF
 export function generatePDFReportHTML(product: Product, emissionTrace: any): string {
   // Helper function to format the emissions subtotal section
@@ -27,7 +28,8 @@ export function generatePDFReportHTML(product: Product, emissionTrace: any): str
         
         // Generate HTML list item for this lifecycle stage with nested details
         // The stage name is displayed prominently with the total
-        // Biogenic and non-biogenic values are shown as sub-items with bullet points
+        // Biogenic and non-biogenic values are shown as
+        // sub-items with bullet points
         return `<li>
                   ${stage}: ${total} kg CO₂-eq<br />
                   <span style="font-size: 0.9em;">
@@ -52,11 +54,13 @@ export function generatePDFReportHTML(product: Product, emissionTrace: any): str
   }
 
   // Recursive function to render the emission trace hierarchy
-  // Each trace can have child traces, and this function handles the nested structure
+  // Each trace can have child traces, and this function handles
+  // the nested structure
   // The depth parameter is used for indentation levels in the UI
   // Optional quantity parameter shows quantity for non-emission traces
   const renderEmissionTrace = (trace: any, depth: number = 0, quantity?: number): string => {
-    // Calculate left margin based on the hierarchical depth - increases indentation for nested items
+    // Calculate left margin based on the hierarchical depth - 
+    // increases indentation for nested items
     // 20px per level provides clear visual hierarchy without taking too much horizontal space
     const marginLeft = depth * 20;
 
@@ -136,8 +140,6 @@ export function generatePDFReportHTML(product: Product, emissionTrace: any): str
         }
       </div>
 
-      // Visual separator between trace entries for better readability
-      // Particularly important for complex products with many components
       <div style="border-top: 3px solid #999; margin: 30px 0;"></div>
     `;
 
@@ -169,12 +171,10 @@ export function generatePDFReportHTML(product: Product, emissionTrace: any): str
     <head>
       <title>Carbon Footprint Report - ${product.name}</title>
       <style>
-        // Print-specific styling to ensure proper page margins
         @media print {
           body { margin: 0; }
           @page { margin: 2cm; }
         }
-        // Basic document styling
         body {
           font-family: Arial, sans-serif;
           line-height: 1.6;
@@ -183,7 +183,6 @@ export function generatePDFReportHTML(product: Product, emissionTrace: any): str
           margin: 0 auto;
           padding: 20px;
         }
-        // Header styling with brand color
         .header {
           text-align: center;
           border-bottom: 3px solid #c20016;
@@ -200,7 +199,6 @@ export function generatePDFReportHTML(product: Product, emissionTrace: any): str
           margin: 10px 0 0 0;
           font-size: 1.5em;
         }
-        // Section styling for document structure
         .section {
           margin-bottom: 30px;
         }
@@ -209,7 +207,6 @@ export function generatePDFReportHTML(product: Product, emissionTrace: any): str
           border-bottom: 2px solid #e5e5e5;
           padding-bottom: 5px;
         }
-        // Product info box styling
         .product-info {
           background: #f8f8f8;
           padding: 20px;
@@ -228,7 +225,6 @@ export function generatePDFReportHTML(product: Product, emissionTrace: any): str
           font-weight: bold;
           width: 200px;
         }
-        // Total emissions summary box with highlight color
         .total-emissions {
           background: #e8f5e8;
           padding: 15px;
@@ -249,7 +245,6 @@ export function generatePDFReportHTML(product: Product, emissionTrace: any): str
           font-size: 0.9em;
           font-weight: normal;
         }
-        // Footer styling
         .footer {
           text-align: center;
           margin-top: 50px;
@@ -258,7 +253,6 @@ export function generatePDFReportHTML(product: Product, emissionTrace: any): str
           color: #666;
           font-size: 0.9em;
         }
-        // List styling
         ul {
           list-style-type: disc;
           margin-left: 20px;
