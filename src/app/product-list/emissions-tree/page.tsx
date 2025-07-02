@@ -32,7 +32,17 @@ import DeleteProductModal from "../components/DeleteProductModal";
 // Import data fetching service
 import { fetchEmissionsTreeData } from "./emissionsTreeService";
 
-// Main content component for emissions tree visualization page
+// Main content component for emissions tree visualization page that displays detailed carbon
+// footprint information for products. This component handles authentication verification,
+// data fetching from the API, state management for product details, emissions data, and
+// audit logs. It provides interactive features including product editing, deletion, data
+// export capabilities, and AI-powered recommendations for emission reduction. The component
+// renders a responsive layout with detailed product information cards, emissions breakdown
+// visualizations, and a comprehensive audit trail. It also manages multiple modal interfaces
+// for user interactions and implements loading states, error handling, and accessibility features
+// to ensure a robust user experience. This serves as the primary display interface within the
+// product emissions tracking system, supporting sustainability reporting and carbon footprint
+// analysis workflows.
 function EmissionsTreePageContent() {
   // Get authentication state and helper functions
   const { isLoading, requireAuth } = useAuth();
@@ -60,21 +70,30 @@ function EmissionsTreePageContent() {
   // Extract product ID from URL search parameters
   const productId = searchParams.get("id");
 
-  // Export modal state management
+  // Controls the visibility state of the export modal dialog - when true, the modal is displayed to the user
   const [showExportModal, setShowExportModal] = useState(false);
+
+  // Stores the currently selected product object that will be exported when the export process is confirmed
   const [selectedProductForExport, setSelectedProductForExport] = useState<Product | null>(null);
 
-  // AI advice feature state management
+  // Tracks the ID of the product currently being processed for AI recommendations - null when no product is pending
   const [pendingProductId, setPendingProductId] = useState<string | null>(null);
+  // Stores the name of the product for which AI advice is being requested - used in the AI modal interface
   const [pendingProductName, setPendingProductName] = useState<string>("");
+  // Manages the multi-step AI advice workflow - can be "confirm" (user confirmation), "loading" (fetching advice), "result" (displaying advice), or null (modal closed)
   const [aiModalStep, setAiModalStep] = useState<"confirm" | "loading" | "result" | null>(null);
+  // Stores the AI-generated recommendation text returned from the API - displayed to the user in the results step
   const [aiAdvice, setAiAdvice] = useState<string | null>(null);
+  // Captures the custom prompt text that the user inputs to guide the AI recommendation engine
   const [userPromptInput, setUserPromptInput] = useState<string>("");
 
-  // Product deletion state management
+  // Holds the reference to the product that has been selected for deletion - used by the confirmation dialog
   const [toDeleteProduct, setToDeleteProduct] = useState<Product | null>(null);
+  // Tracks whether a product deletion operation is currently in progress - used to disable UI elements during deletion
   const [isDeleting, setIsDeleting] = useState(false);
+  // Indicates whether the most recent deletion attempt completed successfully - used for success messaging
   const [deleteSuccess, setDeleteSuccess] = useState(false);
+  // Stores any error message encountered during the product deletion process - displayed to the user
   const [deleteError, setDeleteError] = useState("");
 
   // API endpoint configuration with fallback
