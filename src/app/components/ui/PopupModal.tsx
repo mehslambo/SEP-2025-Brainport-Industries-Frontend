@@ -144,7 +144,7 @@ return ReactDOM.createPortal(
               variant="icon"
               onClick={onClose}
               ariaLabel="Close dialog"
-              className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 -m-2"
+              className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 dark:hover:bg-gray-700"
             >
               <svg
                 className="w-6 h-6"
