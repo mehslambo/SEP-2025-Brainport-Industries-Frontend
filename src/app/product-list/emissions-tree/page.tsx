@@ -2,8 +2,6 @@
 
 // Import React core hooks for state management and side effects
 import { Suspense } from "react";
-// Import Next.js navigation hooks
-import { useRouter, useSearchParams } from "next/navigation";
 // Import UI components
 import LoadingSkeleton from "../../components/ui/LoadingSkeleton";
 import AuditLog from "@/app/components/ui/AuditLog";
@@ -59,6 +57,10 @@ function EmissionsTreePageContent() {
   } = useEmissionsTreeState();
 
   // Show loading state while authentication or data is being fetched
+  // This handles both initial authentication verification through the useAuth hook
+  // and subsequent data loading from the emissions tree API. The loading state
+  // ensures users see a skeleton UI instead of empty content during async operations,
+  // providing better UX and preventing layout shifts when data arrives.
   if (isLoading || dataLoading) {
     return (
       <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -68,6 +70,12 @@ function EmissionsTreePageContent() {
   }
 
   // Show error state if something went wrong
+  // This catches and displays any errors that occur during authentication, API calls,
+  // or data processing. Error scenarios include network failures, invalid product IDs,
+  // unauthorized access, server errors, or missing data. The error state provides
+  // a user-friendly message with context about what failed and includes a navigation
+  // option to go back to the previous page. The error display uses proper ARIA
+  // attributes for accessibility and screen reader support.
   if (error) {
     return (
       <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -88,6 +96,13 @@ function EmissionsTreePageContent() {
   }
 
   // Main content render when data is successfully loaded
+  // This section displays the complete emissions tree interface with all product information,
+  // emissions data, and interactive components. The layout is structured with a semantic
+  // header containing the product name and description, followed by the main content areas
+  // including product details card with action buttons, modal manager for user interactions,
+  // emissions breakdown visualization table, and comprehensive audit log section. All
+  // components are properly organized with accessibility attributes and responsive design
+  // to ensure optimal user experience across different devices and screen readers.
   return (
     <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       {/* Page Header with product name and description */}

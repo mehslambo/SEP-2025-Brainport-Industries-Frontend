@@ -1,93 +1,28 @@
-import { useState, useEffect } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
-import { useAuth } from "../../../context/AuthContext";
-import { LogItem } from "@/lib/api/auditLogApi";
-import { EmissionTrace, Product } from "@/lib/api/productApi";
-import { fetchEmissionsTreeData } from "../emissionsTreeService";
+import { useEmissionsTreeData } from "./useEmissionsTreeData";
+import { useExportModal } from "./useExportModal";
+import { useAIModal } from "./useAIModal";
+import { useDeleteModal } from "./useDeleteModal";
 
+// Main composite hook that combines all emissions tree state management
+// This hook orchestrates the various modal states and core data management
+// by composing smaller, focused hooks for better maintainability and separation of concerns
 export function useEmissionsTreeState() {
-  const { isLoading, requireAuth } = useAuth();
-  const router = useRouter();
-  const searchParams = useSearchParams();
+  // Core data and authentication state
+  const coreData = useEmissionsTreeData();
   
-  // Core data state
-  const [dataLoading, setDataLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [emissions, setEmissions] = useState<EmissionTrace | null>(null);
-  const [product, setProduct] = useState<Product | null>(null);
-  const [logItems, setLogItems] = useState<LogItem[]>([]);
-  const [companyId, setCompanyId] = useState<string | null>(null);
-  
-  // Modal states
-  const [showExportModal, setShowExportModal] = useState(false);
-  const [selectedProductForExport, setSelectedProductForExport] = useState<Product | null>(null);
-  const [pendingProductId, setPendingProductId] = useState<string | null>(null);
-  const [pendingProductName, setPendingProductName] = useState<string>("");
-  const [aiModalStep, setAiModalStep] = useState<"confirm" | "loading" | "result" | null>(null);
-  const [aiAdvice, setAiAdvice] = useState<string | null>(null);
-  const [userPromptInput, setUserPromptInput] = useState<string>("");
-  
-  // Delete states
-  const [toDeleteProduct, setToDeleteProduct] = useState<Product | null>(null);
-  const [isDeleting, setIsDeleting] = useState(false);
-  const [deleteSuccess, setDeleteSuccess] = useState(false);
-  const [deleteError, setDeleteError] = useState("");
-
-  const productId = searchParams.get("id");
-
-  requireAuth();
-
-  useEffect(() => {
-    if (!isLoading) {
-      fetchEmissionsTreeData({
-        searchParams,
-        productId,
-        setDataLoading,
-        setError,
-        setCompanyId,
-        setEmissions,
-        setProduct,
-        setLogItems
-      });
-    }
-  }, [isLoading, searchParams, productId]);
+  // Modal state management hooks
+  const exportModal = useExportModal();
+  const aiModal = useAIModal();
+  const deleteModal = useDeleteModal();
 
   return {
-    // Auth state
-    isLoading,
-    // Core data
-    dataLoading,
-    error,
-    emissions,
-    product,
-    logItems,
-    companyId,
-    productId,
-    router,
+    // Core data and auth state
+    ...coreData,
     // Export modal state
-    showExportModal,
-    setShowExportModal,
-    selectedProductForExport,
-    setSelectedProductForExport,
+    ...exportModal,
     // AI modal state
-    pendingProductId,
-    setPendingProductId,
-    pendingProductName,
-    setPendingProductName,
-    aiModalStep,
-    setAiModalStep,
-    aiAdvice,
-    setAiAdvice,
-    userPromptInput,
-    setUserPromptInput,
-    // Delete state
-    toDeleteProduct,
-    setToDeleteProduct,
-    isDeleting,
-    setIsDeleting,
-    deleteSuccess,
-    setDeleteSuccess,
-    deleteError,
-    setDeleteError,
+    ...aiModal,
+    // Delete modal state
+    ...deleteModal,
   };
 }
