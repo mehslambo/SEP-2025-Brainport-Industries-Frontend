@@ -23,6 +23,27 @@ interface ProductTableProps {
   onRowsPerPageChange: (rows: number) => void;
 }
 
+/**
+ * ProductTable component displays a paginated, searchable, and interactive table of products.
+ * It supports desktop/tablet and mobile layouts, and provides actions for exporting, AI recommendations, editing, and deleting products.
+ *
+ * @param {ProductTableProps} props - The props for the ProductTable component.
+ * @param {Product[]} props.products - The full list of products (for pagination and counts).
+ * @param {Product[]} props.paginatedProducts - The products to display on the current page.
+ * @param {boolean} props.dataLoading - Whether product data is currently loading.
+ * @param {string | null} props.error - Error message, if any.
+ * @param {number} props.currentPage - The current page number.
+ * @param {number} props.rowsPerPage - Number of rows to display per page.
+ * @param {boolean} props.isDeleting - Whether a delete operation is in progress.
+ * @param {string} props.searchQuery - The current search query string.
+ * @param {(id: string) => void} props.onProductClick - Handler for clicking a product row.
+ * @param {(product: Product, e: React.MouseEvent) => void} props.onExportClick - Handler for export button click.
+ * @param {(id: string) => void} props.onAIButtonClick - Handler for AI recommendation button click.
+ * @param {(id: string) => void} props.onEdit - Handler for edit button click.
+ * @param {(id: string) => void} props.onDelete - Handler for delete button click.
+ * @param {(page: number) => void} props.onPageChange - Handler for changing the page.
+ * @param {(rows: number) => void} props.onRowsPerPageChange - Handler for changing rows per page.
+ */
 export default function ProductTable({
   products,
   paginatedProducts,
@@ -42,6 +63,7 @@ export default function ProductTable({
 }: ProductTableProps) {
   return (
     <>
+      {/* Show loading spinner if data is loading */}
       {dataLoading ? (
         <div className="flex justify-center items-center py-8" role="status" aria-live="polite">
           <div
@@ -51,6 +73,7 @@ export default function ProductTable({
           <span className="ml-3">Loading products...</span>
         </div>
       ) : error ? (
+        // Show error message if error exists
         <p className="text-red-500" role="alert">
           {error}
         </p>
@@ -83,6 +106,7 @@ export default function ProductTable({
               </thead>
 
               <tbody className="text-base">
+                {/* Render each product as a table row */}
                 {paginatedProducts.map(product => (
                   <TableRow
                     key={product.id}
@@ -97,7 +121,7 @@ export default function ProductTable({
                     </td>
                     <td className="p-2">
                       <div className="flex items-center justify-end gap-2">
-                        {/* Export */}
+                        {/* Export button */}
                         <Button
                           variant="outline"
                           size="sm"
@@ -109,13 +133,13 @@ export default function ProductTable({
                           <span>Export</span>
                         </Button>
 
-                        {/* Ask AI */}
+                        {/* Ask AI button */}
                         <Button
                           variant="outline"
                           size="sm"
                           className="group flex items-center gap-1 text-xs hover:bg-gradient-to-r from-purple-500 to-blue-500 hover:text-white hover:cursor-pointer"
                           onClick={e => {
-                            e.stopPropagation();
+                            e.stopPropagation(); // Prevent row click
                             onAIButtonClick(product.id);
                           }}
                           aria-label={`Get AI recommendations for ${product.name}`}
@@ -127,12 +151,12 @@ export default function ProductTable({
                           Ask AI
                         </Button>
 
-                        {/* Edit */}
+                        {/* Edit button */}
                         <Button
                           size="sm"
                           className="flex items-center gap-1 text-xs !bg-blue-500 !border-blue-500 !text-white hover:cursor-pointer"
                           onClick={e => {
-                            e.stopPropagation();
+                            e.stopPropagation(); // Prevent row click
                             onEdit(product.id);
                           }}
                           aria-label={`Edit ${product.name}`}
@@ -140,12 +164,12 @@ export default function ProductTable({
                           <Edit className="w-4 h-4" aria-hidden="true" />
                         </Button>
 
-                        {/* Delete */}
+                        {/* Delete button */}
                         <Button
                           size="sm"
                           className="flex items-center gap-1 text-xs !bg-red-500 !border-red-500 !text-white hover:cursor-pointer"
                           onClick={e => {
-                            e.stopPropagation();
+                            e.stopPropagation(); // Prevent row click
                             onDelete(product.id);
                           }}
                           disabled={isDeleting}
@@ -158,7 +182,7 @@ export default function ProductTable({
                   </TableRow>
                 ))}
 
-                {/* Empty state */}
+                {/* Empty state for desktop/tablet */}
                 {paginatedProducts.length === 0 && !dataLoading && (
                   <tr>
                     <td colSpan={5} className="text-center py-8">
@@ -193,6 +217,7 @@ export default function ProductTable({
 
           {/* Phone only stacked list */}
           <div className="sm:hidden space-y-4">
+            {/* Render each product as a card for mobile */}
             {paginatedProducts.map(product => (
               <div
                 key={product.id}
@@ -224,7 +249,7 @@ export default function ProductTable({
                 </div>
                 <div className="flex justify-end">
                   <div className="grid grid-cols-2 [@media(min-width:480px)]:grid-cols-4 gap-2 mt-3">
-                    {/* Export */}
+                    {/* Export button */}
                     <Button
                       variant="outline"
                       size="sm"
@@ -238,7 +263,7 @@ export default function ProductTable({
                       <span>Export</span>
                     </Button>
 
-                    {/* Ask AI */}
+                    {/* Ask AI button */}
                     <Button
                       variant="outline"
                       size="sm"
@@ -246,7 +271,7 @@ export default function ProductTable({
                                                             motion-safe:hover:animate-hue
                                                             motion-safe:active:animate-hue-fast hover:cursor-pointer"
                       onClick={e => {
-                        e.stopPropagation();
+                        e.stopPropagation(); // Prevent card click
                         onAIButtonClick(product.id);
                       }}
                       aria-label={`Get AI recommendations for ${product.name}`}
@@ -255,12 +280,12 @@ export default function ProductTable({
                       <span>Ask&nbsp;AI</span>
                     </Button>
 
-                    {/* Edit */}
+                    {/* Edit button */}
                     <Button
                       size="sm"
                       className="flex items-center gap-1 text-xs !bg-blue-500 !border-blue-500 !text-white hover:cursor-pointer"
                       onClick={e => {
-                        e.stopPropagation();
+                        e.stopPropagation(); // Prevent card click
                         onEdit(product.id);
                       }}
                       aria-label={`Edit ${product.name}`}
@@ -268,12 +293,12 @@ export default function ProductTable({
                       <Edit className="w-4 h-4 text-white" />
                     </Button>
 
-                    {/* Delete */}
+                    {/* Delete button */}
                     <Button
                       size="sm"
                       className="flex items-center gap-1 text-xs !bg-red-500 !border-red-500 !text-white hover:cursor-pointer"
                       onClick={e => {
-                        e.stopPropagation();
+                        e.stopPropagation(); // Prevent card click
                         onDelete(product.id);
                       }}
                       disabled={isDeleting}
@@ -311,13 +336,14 @@ export default function ProductTable({
             )}
           </div>
 
-          {/* Pagination */}
+          {/* Pagination controls, only shown if there are products */}
           {products.length > 0 && (
             <nav
               className="flex justify-between items-center mt-4"
               aria-label="Product list pagination"
             >
               <div className="flex items-center gap-2">
+                {/* Previous page button */}
                 <Button
                   className="px-2 py-1 rounded hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors"
                   onClick={() => onPageChange(Math.max(1, currentPage - 1))}
@@ -329,6 +355,7 @@ export default function ProductTable({
                 <span className="text-sm" aria-current="page" aria-live="polite">
                   Page {currentPage} of {Math.ceil(products.length / rowsPerPage)}
                 </span>
+                {/* Next page button */}
                 <Button
                   className="px-2 py-1 rounded hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors"
                   onClick={() => onPageChange(currentPage + 1)}
@@ -342,6 +369,7 @@ export default function ProductTable({
                 <label htmlFor="rows-per-page" className="text-sm">
                   Rows per page:
                 </label>
+                {/* Rows per page selector */}
                 <select
                   id="rows-per-page"
                   className="border rounded px-2 py-1 text-sm ml-2 bg-white text-gray-900 dark:bg-gray-800 dark:text-gray-100 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -349,7 +377,7 @@ export default function ProductTable({
                   onChange={e => {
                     const newValue = Number(e.target.value);
                     onRowsPerPageChange(newValue);
-                    onPageChange(1);
+                    onPageChange(1); // Reset to first page when rows per page changes
                   }}
                   aria-label="Select number of rows per page"
                 >
