@@ -18,18 +18,22 @@ import Link from "next/link";
  * - Accessibility features overview
  * - Contact information for accessibility support
  * - Known limitations and workarounds
+ * - Progressive enhancement for authenticated users
+ * - Responsive design with proper semantic structure
  */
 export default function AccessibilityStatementPage() {
   // State to track if component is mounted (prevents hydration issues)
   const [mounted, setMounted] = useState(false);
   
   // Contact information and last updated date for the accessibility statement
+  // These values should be updated when significant accessibility changes are made
   const lastUpdated = "May 2025";
   const contactEmail = "accessibility@carboninsight.win.tue.nl";
 
   /**
    * Ensure component is mounted before displaying date-sensitive content
    * This prevents hydration mismatches between server and client rendering
+   * Critical for maintaining consistent accessibility across SSR and client-side rendering
    */
   useEffect(() => {
     setMounted(true);
@@ -38,6 +42,7 @@ export default function AccessibilityStatementPage() {
   return (
     <div className="py-12 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
       {/* Page header with title and description */}
+      {/* Semantic heading structure provides clear document outline for screen readers */}
       <div className="text-center mb-12">
         <h1 className="text-3xl font-extrabold tracking-tight text-gray-900 dark:text-white sm:text-4xl">
           Accessibility Statement
@@ -46,11 +51,13 @@ export default function AccessibilityStatementPage() {
           Our commitment to digital accessibility for all users
         </p>
         {/* Display last updated date only after component mounts */}
+        {/* Prevents hydration mismatch between server and client rendering */}
         <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">Last updated: {lastUpdated}</p>
       </div>
 
       <div className="space-y-8">
         {/* Accessibility Commitment Section - outlines our dedication to inclusive design */}
+        {/* Uses Card component for consistent styling and semantic structure */}
         <Card className="mb-8">
           <h2 className="text-2xl font-semibold mb-6">Our Accessibility Commitment</h2>
           <p className="text-gray-600 dark:text-gray-400 mb-4">
@@ -65,6 +72,7 @@ export default function AccessibilityStatementPage() {
         </Card>
 
         {/* Conformance Status Section - explains current compliance level */}
+        {/* Transparency about compliance status helps users understand what to expect */}
         <Card className="mb-8">
           <h2 className="text-2xl font-semibold mb-6">Conformance Status</h2>
           <p className="text-gray-600 dark:text-gray-400 mb-4">
@@ -73,6 +81,7 @@ export default function AccessibilityStatementPage() {
             accessibility standard.
           </p>
           {/* Information box highlighting our ongoing efforts */}
+          {/* Visual distinction helps emphasize our commitment to improvement */}
           <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-md p-4">
             <p className="text-sm text-blue-800 dark:text-blue-300">
               We are actively working to achieve full WCAG 2.1 AA compliance and address any
@@ -82,10 +91,12 @@ export default function AccessibilityStatementPage() {
         </Card>
 
         {/* Accessibility Features Section - detailed breakdown of supported features */}
+        {/* Organized into logical subsections for easier scanning and comprehension */}
         <Card className="mb-8">
           <h2 className="text-2xl font-semibold mb-6">Accessibility Features</h2>
           <div className="space-y-4">
             {/* Visual Accessibility subsection */}
+            {/* Covers features for users with visual impairments */}
             <div>
               <h3 className="text-lg font-medium mb-2">Visual Accessibility</h3>
               <p className="text-gray-600 dark:text-gray-400">
@@ -98,6 +109,7 @@ export default function AccessibilityStatementPage() {
             </div>
 
             {/* Navigation and Interaction subsection */}
+            {/* Focuses on keyboard accessibility and interaction patterns */}
             <div>
               <h3 className="text-lg font-medium mb-2">Navigation and Interaction</h3>
               <p className="text-gray-600 dark:text-gray-400">
@@ -109,6 +121,7 @@ export default function AccessibilityStatementPage() {
             </div>
 
             {/* Content and Forms subsection */}
+            {/* Addresses form accessibility and content structure */}
             <div>
               <h3 className="text-lg font-medium mb-2">Content and Forms</h3>
               <p className="text-gray-600 dark:text-gray-400">
@@ -122,6 +135,7 @@ export default function AccessibilityStatementPage() {
         </Card>
 
         {/* Guidelines for Visually Impaired Users - comprehensive support information */}
+        {/* Dedicated section for users who rely on assistive technologies */}
         <Card className="mb-8">
           <h2 className="text-2xl font-semibold mb-6">
             Guidelines for Users with Visual Impairments
@@ -132,6 +146,7 @@ export default function AccessibilityStatementPage() {
             </p>
 
             {/* Screen Reader Compatibility details */}
+            {/* Lists specific screen readers and compatibility information */}
             <div>
               <h3 className="text-lg font-medium mb-2">Screen Reader Compatibility</h3>
               <p className="text-gray-600 dark:text-gray-400">
@@ -143,6 +158,7 @@ export default function AccessibilityStatementPage() {
             </div>
 
             {/* Magnification and Zoom support */}
+            {/* Important for users with low vision who rely on magnification */}
             <div>
               <h3 className="text-lg font-medium mb-2">Magnification and Zoom</h3>
               <p className="text-gray-600 dark:text-gray-400">
@@ -153,6 +169,7 @@ export default function AccessibilityStatementPage() {
             </div>
 
             {/* High Contrast Support */}
+            {/* Addresses needs of users with various visual sensitivities */}
             <div>
               <h3 className="text-lg font-medium mb-2">High Contrast Support</h3>
               <p className="text-gray-600 dark:text-gray-400">
@@ -165,12 +182,14 @@ export default function AccessibilityStatementPage() {
         </Card>
 
         {/* Keyboard Navigation Section - detailed keyboard interaction guide */}
+        {/* Essential information for users who cannot use a mouse */}
         <Card className="mb-8">
           <h2 className="text-2xl font-semibold mb-6">Keyboard Navigation</h2>
           <p className="text-gray-600 dark:text-gray-400 mb-4">
             You can navigate CarbonInsight entirely using your keyboard.
           </p>
           {/* Keyboard shortcuts reference table */}
+          {/* Table format provides clear structure for keyboard combinations and their functions */}
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
               <caption className="sr-only">Keyboard shortcuts for navigation</caption>
@@ -192,6 +211,7 @@ export default function AccessibilityStatementPage() {
               </thead>
               <tbody className="bg-white dark:bg-gray-900 divide-y divide-gray-200 dark:divide-gray-700">
                 {/* Basic keyboard navigation shortcuts */}
+                {/* These are standard interactions that work throughout the application */}
                 <tr>
                   <td className="px-6 py-4 whitespace-nowrap text-sm font-mono">Tab</td>
                   <td className="px-6 py-4 text-sm text-gray-700 dark:text-gray-300">
@@ -234,6 +254,7 @@ export default function AccessibilityStatementPage() {
         </Card>
 
         {/* Application-Specific Keyboard Shortcuts Section */}
+        {/* Custom shortcuts that enhance productivity for power users */}
         <Card className="mb-8" id="keyboard-shortcuts">
           <h2 className="text-2xl font-semibold mb-6">Keyboard Shortcuts</h2>
           <p className="text-gray-600 dark:text-gray-400 mb-4">
@@ -242,6 +263,7 @@ export default function AccessibilityStatementPage() {
           </p>
 
           {/* Application-specific shortcuts table */}
+          {/* Provides context-aware shortcuts that improve efficiency */}
           <div className="overflow-x-auto mb-6">
             <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
               <caption className="sr-only">Available keyboard shortcuts in CarbonInsight</caption>
@@ -269,6 +291,7 @@ export default function AccessibilityStatementPage() {
               </thead>
               <tbody className="bg-white dark:bg-gray-900 divide-y divide-gray-200 dark:divide-gray-700">
                 {/* Custom application shortcuts */}
+                {/* Each shortcut includes notes about its context and behavior */}
                 <tr>
                   <td className="px-6 py-4 whitespace-nowrap">
                     <kbd className="bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded text-sm font-mono">
@@ -326,6 +349,7 @@ export default function AccessibilityStatementPage() {
           </div>
 
           {/* Important notes about keyboard shortcuts */}
+          {/* Provides context about when shortcuts are active and their safety */}
           <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-md p-4">
             <h3 className="font-medium text-blue-800 dark:text-blue-300 mb-2">Important Notes:</h3>
             <ul className="text-sm text-blue-700 dark:text-blue-200 space-y-1">
@@ -340,6 +364,7 @@ export default function AccessibilityStatementPage() {
         </Card>
 
         {/* Known Limitations Section - transparency about current accessibility gaps */}
+        {/* Honesty about limitations builds trust and helps users plan their interaction */}
         <Card className="mb-8">
           <h2 className="text-2xl font-semibold mb-6">Known Limitations</h2>
           <p className="text-gray-600 dark:text-gray-400 mb-4">
@@ -347,6 +372,7 @@ export default function AccessibilityStatementPage() {
           </p>
           <div className="space-y-3">
             {/* Data Visualizations limitations */}
+            {/* Complex charts remain a challenge for accessibility */}
             <div>
               <h3 className="font-medium text-gray-900 dark:text-white">Data Visualizations</h3>
               <p className="text-gray-600 dark:text-gray-400">
@@ -355,6 +381,7 @@ export default function AccessibilityStatementPage() {
               </p>
             </div>
             {/* PDF Export limitations */}
+            {/* Generated PDFs may not inherit web accessibility features */}
             <div>
               <h3 className="font-medium text-gray-900 dark:text-white">PDF Exports</h3>
               <p className="text-gray-600 dark:text-gray-400">
@@ -363,6 +390,7 @@ export default function AccessibilityStatementPage() {
               </p>
             </div>
             {/* Third-party content limitations */}
+            {/* External integrations may not meet our accessibility standards */}
             <div>
               <h3 className="font-medium text-gray-900 dark:text-white">Third-party Content</h3>
               <p className="text-gray-600 dark:text-gray-400">
@@ -374,6 +402,7 @@ export default function AccessibilityStatementPage() {
         </Card>
 
         {/* Feedback and Contact Section - support information */}
+        {/* Provides clear channels for users to report accessibility issues */}
         <Card className="mb-8">
           <h2 className="text-2xl font-semibold mb-6">Feedback and Contact</h2>
           <p className="text-gray-600 dark:text-gray-400 mb-4">
@@ -381,6 +410,7 @@ export default function AccessibilityStatementPage() {
             you encounter accessibility barriers:
           </p>
           {/* Contact information box */}
+          {/* Prominently displays contact details for accessibility support */}
           <div className="bg-gray-50 dark:bg-gray-800 rounded-md p-4">
             <p className="font-medium mb-2">Accessibility Support:</p>
             <p className="text-gray-600 dark:text-gray-400">
@@ -397,6 +427,7 @@ export default function AccessibilityStatementPage() {
             </p>
           </div>
           {/* Guidelines for reporting issues */}
+          {/* Helps users provide comprehensive information for faster resolution */}
           <div className="mt-4">
             <p className="font-medium text-gray-900 dark:text-white mb-2">
               When reporting an issue, please include:
@@ -409,6 +440,7 @@ export default function AccessibilityStatementPage() {
         </Card>
 
         {/* Technical and Legal Information Section */}
+        {/* Provides transparency about our technical approach and compliance methods */}
         <Card>
           <h2 className="text-2xl font-semibold mb-6">Technical Specifications</h2>
           <div className="space-y-2 text-gray-600 dark:text-gray-400">
@@ -430,6 +462,7 @@ export default function AccessibilityStatementPage() {
         </Card>
 
         {/* Contact Support button - call to action */}
+        {/* Provides alternative pathway to support for users who prefer direct navigation */}
         <div className="text-center mt-8">
           <Link href="/support">
             <button className="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-red hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500">
