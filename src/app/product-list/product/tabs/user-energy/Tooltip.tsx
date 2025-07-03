@@ -12,7 +12,7 @@ import React, { FC, ReactNode } from "react";
 import * as RadixTooltip from "@radix-ui/react-tooltip";
 
 /**
- * Props for the Tooltip component.
+ * Props for the Tooltip component..
  * @property content - The content to display inside the tooltip (ReactNode).
  * @property children - The element that triggers the tooltip on hover or focus.
  */

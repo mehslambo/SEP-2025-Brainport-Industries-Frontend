@@ -1,6 +1,6 @@
 "use client";
 
-// Import React and dependencies
+// Import React and dependencies.
 import React from "react";
 // Import Headless UI Dialog components
 import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react";

@@ -12,7 +12,7 @@
 
 "use client";
 
-// Section: Module and dependency imports
+// Section: Module and dependency imports.
 // ── Imports ────────────────────────────────────────────────────────────────
 // Import React core, hooks, and utilities
 import React, { forwardRef, useImperativeHandle, useState, useEffect } from "react";

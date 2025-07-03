@@ -54,7 +54,7 @@ interface OverrideFactorsListProps {
  * a lifecycle stage selector and numeric inputs for biogenic and non-biogenic values.
  * 
  * @param props Component props containing formData and setFormData
- * @returns React component for managing override factors
+ * @returns React component for managing override factors.
  */
 export default function OverrideFactorsList({ formData, setFormData }: OverrideFactorsListProps) {
   // State for tracking the current search query in the combobox

@@ -6,7 +6,7 @@
 // ---------------------------------------------------------------------------
 "use client";
 
-// Import React and useState hook for component state
+// Import React and useState hook for component state.
 import React, { useState } from "react";
 // Import icons for dropdown arrows and removal buttons
 import { ChevronDown, X } from "lucide-react";

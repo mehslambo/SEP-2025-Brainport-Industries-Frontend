@@ -18,7 +18,7 @@ import { FormData } from "./types";
 
 // Handler: Opens modal for creating or editing an energy emission entry.
 // Populates form data and triggers BOM line items fetch.
-// ── Open modal for add/edit emission ────────────────────────
+// ── Open modal for add/edit emission. ────────────────────────
 export const handleOpenModal = (
   setCurrentEmission: (a: UserEnergyEmission | null) => void,
   setFormData: (a: FormData) => void,

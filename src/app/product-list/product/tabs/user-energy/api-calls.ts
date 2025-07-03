@@ -19,13 +19,17 @@ export const fetchEmissions = async (
   if (isNaN(productId())) {
     return;
   }
+  // Set loading indicator before fetching emissions
   setIsLoading(true);
   try {
     const data = await userEnergyEmissionApi.getAllUserEnergyEmissions(company_pk, productId());
     setEmissions(data);
+  // Handle errors that occur during the fetch call
   } catch (error) {
     console.error("Error fetching emissions:", error);
-  } finally {
+  }
+  // Always executed after try/catch to reset loading
+  finally {
     setIsLoading(false);
   }
 };
@@ -71,6 +75,7 @@ export const handleSubmit = async (
   try {
     const reference = formData.reference ? parseInt(formData.reference) : null;
 
+    // Construct payload object with validated form data
     const data = {
       energy_consumption: energyConsumption,
       reference,
@@ -95,6 +100,7 @@ export const handleSubmit = async (
 
     // Refresh the list of emissions
     await fetchEmissions(setIsLoading, company_pk, productId, setEmissions);
+    // Close modal after successful submission
     setIsModalOpen(false);
     onFieldChange(); // Notify parent component of changes
   } catch (error) {
@@ -126,9 +132,11 @@ export const handleDelete = async (
       productId(),
       deletingEmissionId
     );
+    // Update local state to remove deleted emission
     setEmissions(emissions.filter(emission => emission.id !== deletingEmissionId));
     setIsDeleteModalOpen(false);
     setDeletingEmissionId(null);
+    // Trigger parent update after deletion
     onFieldChange(); // Notify parent component of changes
   } catch (error) {
     console.error("Error deleting emission:", error);
@@ -146,6 +154,7 @@ export const fetchBomLineItems = async (
   // Begin API call to retrieve all BOM line items
   try {
     const data = await bomApi.getAllLineItems(company_pk, productId());
+    // Update state with fetched BOM items
     setBomLineItems(data);
   } catch (error) {
     console.error("Error fetching BOM items:", error);

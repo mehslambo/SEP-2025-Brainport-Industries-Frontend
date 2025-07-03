@@ -12,7 +12,7 @@ import { Edit, Trash } from "lucide-react";
 import * as Helpers from "./helpers";
 import { EmissionReference } from "@/lib/api/emissionReferenceApi";
 
-// FormData: shape of the form state for user energy entries
+// FormData: shape of the form state for user energy entries.
 // energy_consumption: kWh value as string for controlled input
 // reference: selected emission reference ID
 // override_factors: list of custom override entries

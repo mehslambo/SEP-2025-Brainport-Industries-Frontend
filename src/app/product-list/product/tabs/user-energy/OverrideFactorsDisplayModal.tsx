@@ -9,7 +9,7 @@ import { Dialog, DialogPanel, DialogTitle } from "@headlessui/react";
 import Button from "@/app/components/ui/Button";
 // Type definition for user energy emission data structure
 import { UserEnergyEmission } from "@/lib/api/userEnergyEmissionApi";
-// Available lifecycle stage options for energy emissions
+// Available lifecycle stage options for energy emissions.
 import { lifecycleOptions } from "./types";
 
 // Props interface for the override factors display modal

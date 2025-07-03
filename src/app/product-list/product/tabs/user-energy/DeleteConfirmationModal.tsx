@@ -1,4 +1,4 @@
-// Force client-side rendering for modal dialog functionality
+// Force client-side rendering for modal dialog functionality.
 "use client";
 
 import React from "react";
