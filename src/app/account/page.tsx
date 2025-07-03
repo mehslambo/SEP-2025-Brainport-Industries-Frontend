@@ -1,36 +1,92 @@
+// Next.js directive to force client-side rendering for this component
+// This is necessary because the component uses browser-specific APIs like localStorage
+// and requires user authentication state management that depends on client-side execution
 "use client";
 
+// React hooks for state management and lifecycle control
+// useEffect: Manages side effects like populating form data when user data loads
+// useState: Handles multiple pieces of local component state for form management
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+// UI components from the local design system
+// Card: Provides consistent styling and layout structure for content sections
+// Button: Standardized button component with consistent styling and accessibility features
+// Modal: Popup component for confirmation dialogs and critical user actions
+// LoadingSkeleton: Placeholder component shown during data loading states
 import Card from "../components/ui/Card";
 import Button from "../components/ui/Button";
-import { useAuth } from "../context/AuthContext";
 import Modal from "../components/ui/PopupModal";
-import { userApi } from "@/lib/api/userApi";
 import LoadingSkeleton from "../components/ui/LoadingSkeleton";
+// Authentication context hook for managing user login state and authentication requirements
+// Provides access to current user data, logout functionality, and authentication guards
+import { useAuth } from "../context/AuthContext";
+// API service for user-related operations like profile updates, password changes, and account deletion
+// Centralizes all user data management and provides consistent error handling across the application
+import { userApi } from "@/lib/api/userApi";
 
+// Main account management page component that allows users to view and modify their account settings
+// This component handles three main sections: profile information, security (password), and account deletion
+// It includes comprehensive form validation, error handling, and user feedback mechanisms
 export default function AccountPage() {
-  const router = useRouter();
+  // Extract authentication-related functions and state from the auth context
+  // user: Contains current user's profile information (name, email, username, etc.)
+  // logout: Function to clear authentication state and redirect to login page
+  // isLoading: Boolean indicating if authentication state is still being determined
+  // requireAuth: Function that enforces authentication requirement for this page
   const { user, logout, isLoading, requireAuth } = useAuth();
 
-  // Require authentication for this page
+  // Enforce authentication requirement for accessing this page
+  // This will redirect unauthenticated users to the login page automatically
+  // Must be called at the component level to ensure proper authentication flow
   requireAuth();
 
+  // State management for various UI and form states throughout the component
+  // These states control loading indicators, form visibility, and user interactions
+
+  // Loading state for profile information save operation
+  // Controls the save button disabled state and loading text during API calls
   const [isSaving, setIsSaving] = useState(false);
+  
+  // Loading state for account deletion process
+  // Prevents multiple deletion requests and shows processing feedback to user
   const [isDeleting, setIsDeleting] = useState(false);
+  
+  // Controls visibility of the account deletion confirmation modal
+  // Modal includes username confirmation requirement for security
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  
+  // Stores user input for username confirmation in delete account flow
+  // Must match exactly with user's actual username to enable deletion
   const [confirmInput, setConfirmInput] = useState("");
+  
+  // Boolean flag that determines if the confirmation input matches the username
+  // Used to enable/disable the final delete confirmation button for safety
   const isConfirmMatch = user?.username ? confirmInput === user.username : false;
 
-  // Password state
+  // Password-related state management for the security section
+  // Controls the visibility and submission state of the password change form
+  
+  // Toggle state for showing/hiding the password change form
+  // Allows users to expand the password section when needed
   const [showPasswordForm, setShowPasswordForm] = useState(false);
+  
+  // Loading state specifically for password change operations
+  // Prevents multiple simultaneous password change requests
   const [isPasswordSubmitting, setIsPasswordSubmitting] = useState(false);
 
-  // Error and success messages
+  // Global error and success message state for user feedback
+  // These messages appear at the top of the page to inform users of operation results
+  
+  // Error message state - displays API errors or validation failures
+  // Cleared before each new operation to prevent stale error messages
   const [error, setError] = useState<string | null>(null);
+  
+  // Success message state - displays confirmation of successful operations
+  // Provides positive feedback for completed actions like profile updates
   const [success, setSuccess] = useState<string | null>(null);
 
-  // Form data
+  // Form data state for profile information editing
+  // Mirrors the user's profile fields and allows for temporary modifications before saving
+  // TypeScript interface ensures type safety for form field names and values
   const [formData, setFormData] = useState<{
     first_name: string;
     last_name: string;
@@ -41,14 +97,22 @@ export default function AccountPage() {
     email: "",
   });
 
+  // Form data state for password change functionality
+  // Includes current password for verification and new password with confirmation
+  // All fields are required and new password fields must match for validation
   const [passwordData, setPasswordData] = useState({
     current_password: "",
     new_password: "",
     confirm_password: "",
   });
 
+  // Effect to populate form data when user information becomes available
+  // This runs whenever the user object changes (e.g., after login or data refresh)
+  // Handles cases where user data might be null initially during authentication loading
   useEffect(() => {
     if (user) {
+      // Populate form fields with current user data, using empty strings as fallbacks
+      // This ensures form fields are never undefined and provides a clean editing experience
       setFormData({
         first_name: user.first_name || "",
         last_name: user.last_name || "",
@@ -57,46 +121,88 @@ export default function AccountPage() {
     }
   }, [user]);
 
+  // Generic form input change handler for profile information fields
+  // Uses controlled components pattern to maintain form state in React
+  // Dynamically updates the appropriate field based on input name attribute
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
+    // Spread operator preserves existing form data while updating only the changed field
+    // This pattern ensures immutability and proper React re-rendering
     setFormData(prev => ({
       ...prev,
       [name]: value,
     }));
   };
 
+  // Specialized form input change handler for password-related fields
+  // Separate from profile handler to maintain clear separation of concerns
+  // Manages current password, new password, and confirmation fields independently
   const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
+    // Similar immutable update pattern for password form state
+    // Ensures password fields are managed separately from profile data
     setPasswordData(prev => ({
       ...prev,
       [name]: value,
     }));
   };
 
+  // Async function to handle profile information form submission
+  // Manages the complete flow: validation, API call, state updates, and user feedback
+  // Includes comprehensive error handling and loading state management
   const handleProfileSubmit = async (e: React.FormEvent) => {
+    // Prevent default form submission to handle with JavaScript
+    // This allows for custom validation and API integration
     e.preventDefault();
+    
+    // Clear any existing messages to provide fresh feedback for this operation
+    // Ensures users see relevant messages for the current action
     setError(null);
     setSuccess(null);
+    
+    // Set loading state to disable form and show progress indicator
+    // Prevents duplicate submissions and provides visual feedback
     setIsSaving(true);
 
     try {
-      // Using userApi.updateProfile instead of direct fetch
+      // Call the centralized API service to update user profile
+      // This abstracts the HTTP request details and provides consistent error handling
       await userApi.updateProfile(formData);
+      
+      // Display success message to confirm the operation completed successfully
+      // Provides positive feedback and reassurance to the user
       setSuccess("Your profile has been updated successfully!");
     } catch (error) {
+      // Log error for debugging purposes while providing user-friendly error message
+      // Console logging helps with development and production troubleshooting
       console.error("Error updating profile:", error);
+      
+      // Extract meaningful error message from Error object or provide fallback
+      // Type guard ensures safe access to error message property
       setError(error instanceof Error ? error.message : "An unknown error occurred");
     } finally {
+      // Always reset loading state regardless of success or failure
+      // Ensures UI returns to interactive state after operation completes
       setIsSaving(false);
     }
   };
 
+  // Async function to handle password change form submission
+  // Includes client-side validation for password confirmation matching
+  // Manages API communication and provides comprehensive user feedback
   const handlePasswordSubmit = async (e: React.FormEvent) => {
+    // Prevent default form submission behavior
     e.preventDefault();
+    
+    // Reset message states for clean feedback on new operation
     setError(null);
     setSuccess(null);
+    
+    // Set loading state to indicate processing and prevent duplicate submissions
     setIsPasswordSubmitting(true);
 
+    // Client-side validation: ensure new password fields match
+    // This provides immediate feedback without requiring server round-trip
     if (passwordData.new_password !== passwordData.confirm_password) {
       setError("New passwords don't match.");
       setIsPasswordSubmitting(false);
@@ -104,63 +210,97 @@ export default function AccountPage() {
     }
 
     try {
-      // Using userApi.changePassword instead of direct fetch
+      // Call API service with properly formatted password change data
+      // API expects specific field names for old and new password validation
       await userApi.changePassword({
         old_password: passwordData.current_password,
         new_password: passwordData.new_password,
         new_password_confirm: passwordData.confirm_password,
       });
 
+      // Provide success feedback to confirm password was changed
       setSuccess("Your password has been changed successfully!");
 
+      // Clear sensitive password data from state for security
+      // Prevents password information from remaining in component memory
       setPasswordData({
         current_password: "",
         new_password: "",
         confirm_password: "",
       });
+      
+      // Hide the password form after successful submission
+      // Returns user to the clean security section view
       setShowPasswordForm(false);
     } catch (error) {
+      // Log error details for debugging while showing user-friendly message
       console.error("Error changing password:", error);
+      
+      // Extract and display appropriate error message to user
       setError(error instanceof Error ? error.message : "An unknown error occurred");
     } finally {
+      // Reset loading state to restore form interactivity
       setIsPasswordSubmitting(false);
     }
   };
 
+  // Function to initiate the account deletion confirmation process
+  // Opens the confirmation modal and resets any previous confirmation input
+  // Provides a deliberate, multi-step process for this destructive action
   const handleDeleteAccount = () => {
+    // Show the deletion confirmation modal
     setShowDeleteConfirm(true);
+    
+    // Clear any previous confirmation input to ensure fresh validation
     setConfirmInput("");
   };
 
+  // Async function to execute the actual account deletion after confirmation
+  // Handles the complete deletion flow: API call, cleanup, user feedback, and logout
+  // Includes comprehensive error handling and graceful user experience
   const confirmDeleteAccount = async () => {
+    // Set deletion loading state to prevent multiple deletion attempts
     setIsDeleting(true);
+    
+    // Clear any existing error messages for clean feedback
     setError(null);
 
     try {
-      // Delete the account via API
+      // Execute account deletion via API service
+      // This is the point of no return for the user's account and data
       await userApi.deleteAccount();
 
-      // Show success message briefly before logout
+      // Provide immediate feedback about successful deletion
+      // Brief message before automatic logout and redirect
       setSuccess("Account successfully deleted. Redirecting to login...");
 
-      // Clear all user-related localStorage data
+      // Clean up browser storage of user-related data
+      // Ensures no stale data remains after account deletion
       if (typeof window !== "undefined") {
         localStorage.removeItem("selected_company_id");
         localStorage.removeItem("currentAssessmentId"); // For future PCF calculation data
       }
 
-      // Brief delay to show success message
+      // Delay logout slightly to allow user to see success message
+      // Provides closure and confirmation before redirect to login
       setTimeout(() => {
         logout(); // This handles token cleanup and redirect to /login
       }, 1500);
     } catch (error) {
+      // Log deletion error for debugging purposes
       console.error("Error deleting account:", error);
+      
+      // Display error message and reset relevant states
+      // Allows user to retry deletion if needed
       setError(error instanceof Error ? error.message : "An unknown error occurred");
       setIsDeleting(false);
       setShowDeleteConfirm(false);
     }
   };
 
+  // Conditional rendering for loading state during authentication initialization
+  // Shows skeleton loader while determining user authentication status
+  // Prevents flashing of content before authentication is confirmed
   if (isLoading) {
     return (
       <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
