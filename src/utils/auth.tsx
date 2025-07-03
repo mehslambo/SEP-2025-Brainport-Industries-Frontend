@@ -1,1 +1,1 @@
-//Intentionally empty.
+//Intentional empty file
