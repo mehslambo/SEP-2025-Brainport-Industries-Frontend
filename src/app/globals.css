@@ -2,7 +2,28 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-/* Custom variant for dark mode targeting */
+/*!
+ * Tailwind-based Custom Stylesheet
+ *
+ * This stylesheet integrates Tailwind CSS and custom font faces,
+ * defines theme variables for light and dark modes, and includes
+ * accessibility improvements and UI component styling.
+ *
+ * Key features:
+ * - Dark mode support with custom variants and root variables
+ * - Custom "Kievit" font-family with multiple weights
+ * - Color and radius variables for consistent theming
+ * - Smooth transitions and reduced motion support for accessibility
+ * - Focus styles optimized for keyboard navigation and screen readers
+ * - Utility classes for layout, tables, and responsive design
+ * - WCAG-compliant color overrides for better contrast
+ * - Support for interactive elements like dropdowns, buttons, and tours
+ *
+ * Author: [Your Name or Team]
+ * Last Updated: [Date]
+ */
+
+
 @custom-variant dark (&:is(.dark *));
 
 /* Configure dark mode for Tailwind v4 */

@@ -4,9 +4,31 @@ import reactPlugin from "eslint-plugin-react";
 import reactHooksPlugin from "eslint-plugin-react-hooks";
 import nextPlugin from "@next/eslint-plugin-next";
 
+//───────────────────────────────────────────────────────────────
+//ESLint Configuration
+//
+//This configuration is designed for a modern React + TypeScript
+//project using Next.js. It combines recommended rule sets from:
+//- ESLint core
+//- typescript-eslint
+//- eslint-plugin-react
+//- eslint-plugin-react-hooks
+//- @next/eslint-plugin-next
+//
+//Includes custom rules tailored for code quality, consistency,
+//and compatibility with Prettier formatting.
+//───────────────────────────────────────────────────────────────
+
 export default [
+  // ─────────────────────────────────────────────────────────────
+  // Base rule sets: ESLint and TypeScript recommended rules
+  // ─────────────────────────────────────────────────────────────
   eslint.configs.recommended,
   ...tseslint.configs.recommended,
+
+  // ─────────────────────────────────────────────────────────────
+  // Common JS/TSX rule overrides and plugin configurations
+  // ─────────────────────────────────────────────────────────────
   {
     files: ["**/*.{js,jsx,ts,tsx}"],
     plugins: {
@@ -39,6 +61,7 @@ export default [
       "arrow-body-style": ["error", "as-needed"],
       "prefer-arrow-callback": "error",
     },
+    // ── Plugin Settings ───
     settings: {
       react: {
         version: "detect",
