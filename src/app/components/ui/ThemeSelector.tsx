@@ -93,10 +93,13 @@ export default function ThemeSelector() {
   return (
     <div
       className="flex items-center justify-between px-4 py-1"
-      role="radiogroup"
-      aria-label="Choose theme"
+      role="radiogroup" // ARIA role for theme selection group
+      aria-label="Choose theme" // Accessible label for the control group
     >
+      {/* Label for the theme selector */}
       <span className="text-xs font-medium text-gray-500 dark:text-gray-400">Theme:</span>
+      
+      {/* Theme option buttons */}
       <div className="flex gap-1">
         {themes.map(({ value, label, icon: Icon }) => (
           <button
@@ -104,14 +107,15 @@ export default function ThemeSelector() {
             onClick={() => handleThemeChange(value)}
             className={`p-1.5 rounded transition-colors ${
               theme === value
-                ? "bg-red text-white"
+                ? "bg-red text-white" // Active state styling
                 : "text-gray-500 hover:text-gray-700 hover:bg-gray-100 dark:text-gray-400 dark:hover:text-gray-200 dark:hover:bg-gray-600"
             }`}
-            role="radio"
-            aria-checked={theme === value}
-            aria-label={`${label} theme`}
-            title={`Switch to ${label.toLowerCase()} theme`}
+            role="radio" // ARIA role for individual theme option
+            aria-checked={theme === value} // Indicates current selection
+            aria-label={`${label} theme`} // Accessible label for each option
+            title={`Switch to ${label.toLowerCase()} theme`} // Tooltip text
           >
+            {/* Theme icon with proper accessibility hiding */}
             <Icon size={14} aria-hidden="true" />
           </button>
         ))}

@@ -80,16 +80,17 @@ export default function Button({
     <button
       type={type}
       className={`${baseStyles} ${variantStyles[variant]} ${variant !== "icon" ? sizeStyles[size] : ""} ${focusVisibleStyles} ${className}`}
-      disabled={disabled || loading}
+      disabled={disabled || loading} // Disable when explicitly disabled or loading
       aria-label={ariaLabel}
       aria-pressed={ariaPressed}
       aria-expanded={ariaExpanded}
       aria-controls={ariaControls}
       aria-describedby={ariaDescribedBy}
-      aria-busy={loading}
+      aria-busy={loading} // Indicates loading state to assistive technology
       aria-disabled={disabled || loading}
       {...props}
     >
+      {/* Loading spinner displayed when button is in loading state */}
       {loading && (
         <>
           <span className="sr-only">Loading, please wait</span>

@@ -324,15 +324,18 @@ export default function CompanyDetailsPage() {
 
   return (
     <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+      {/* Error message display */}
       {error && <div className="p-4 bg-red-50 text-red-800 rounded">{error}</div>}
+      {/* Success message display */}
       {successMessage && (
         <div className="p-4 bg-green-50 text-green-800 rounded">{successMessage}</div>
       )}
 
-      {/* Edit Company Form */}
+      {/* Company Edit Form Section */}
       <Card className="max-w-md mx-auto">
         <h2 className="text-xl font-semibold mb-4">Edit Company Details</h2>
         <form onSubmit={handleSave} className="space-y-4">
+          {/* Business Name Field */}
           <div>
             <label htmlFor="name" className="block text-sm font-medium">
               Business Name
@@ -346,8 +349,11 @@ export default function CompanyDetailsPage() {
               required
               className="mt-1 p-2 w-full border rounded focus:ring focus:ring-green-300"
             />
+            {/* Field-specific error display */}
             {fieldErrors.name && <p className="mt-1 text-sm text-red-600">{fieldErrors.name[0]}</p>}
           </div>
+          
+          {/* VAT Number Field */}
           <div>
             <label htmlFor="vat_number" className="block text-sm font-medium">
               VAT Number
@@ -360,10 +366,13 @@ export default function CompanyDetailsPage() {
               onChange={handleChange}
               className="mt-1 p-2 w-full border rounded focus:ring focus:ring-green-300"
             />
+            {/* Field-specific error display */}
             {fieldErrors.vat_number && (
               <p className="mt-1 text-sm text-red-600">{fieldErrors.vat_number[0]}</p>
             )}
           </div>
+          
+          {/* Business Registration Number Field */}
           <div>
             <label htmlFor="business_registration_number" className="block text-sm font-medium">
               Registration #
@@ -376,12 +385,15 @@ export default function CompanyDetailsPage() {
               onChange={handleChange}
               className="mt-1 p-2 w-full border rounded focus:ring focus:ring-green-300"
             />
+            {/* Field-specific error display */}
             {fieldErrors.business_registration_number && (
               <p className="mt-1 text-sm text-red-600">
                 {fieldErrors.business_registration_number[0]}
               </p>
             )}
           </div>
+          
+          {/* Save button with loading state */}
           <div className="text-right">
             <Button type="submit" disabled={isLoading}>
               {isLoading ? "Updating…" : "Save Changes"}
@@ -390,7 +402,7 @@ export default function CompanyDetailsPage() {
         </form>
       </Card>
 
-      {/* Delete Company Card */}
+      {/* Company Deletion Section - Dangerous Operations */}
       <Card className="max-w-md mx-auto mt-8">
         <h2 className="text-xl font-semibold mb-4">Delete Company</h2>
         <div className="bg-red-50 border border-red-200 rounded-md p-4 dark:bg-red-900/20 dark:border-red-900">
@@ -410,7 +422,7 @@ export default function CompanyDetailsPage() {
         </div>
       </Card>
 
-      {/* Confirmation Modal */}
+      {/* Delete Confirmation Modal */}
       {showDeleteConfirm && (
         <PopupModal
           title="Confirm Delete Company"
@@ -423,6 +435,7 @@ export default function CompanyDetailsPage() {
           }}
         >
           <div className="space-y-4">
+            {/* Warning message about deletion consequences */}
             <p className="text-sm text-gray-600 dark:text-gray-400">
               Are you sure you want to delete this company? This action will:
             </p>

@@ -45,7 +45,7 @@ export default function DashboardPage() {
   const router = useRouter();
 
   // Enforce authentication requirement for this protected route
-  // This will redirect unauthenticated users to the login page
+  // This will redirect unauthenticated users to the login page automatically
   requireAuth();
 
   // State variables for dashboard metrics and data

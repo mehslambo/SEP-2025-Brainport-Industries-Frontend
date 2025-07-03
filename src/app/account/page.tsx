@@ -311,6 +311,7 @@ export default function AccountPage() {
 
   return (
     <div className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      {/* Page header with title and description */}
       <div className="text-center mb-12">
         <h1 className="text-3xl font-extrabold tracking-tight text-gray-900 dark:text-white sm:text-4xl">
           Account Settings
@@ -320,12 +321,14 @@ export default function AccountPage() {
         </p>
       </div>
 
+      {/* Global error message display */}
       {error && (
         <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-md text-red-700 dark:bg-red-900/20 dark:border-red-900 dark:text-red-300">
           {error}
         </div>
       )}
 
+      {/* Global success message display */}
       {success && (
         <div className="mb-6 p-4 bg-green-50 border border-green-200 rounded-md text-green-700 dark:bg-green-900/20 dark:border-green-900 dark:text-green-300">
           {success}
@@ -333,9 +336,11 @@ export default function AccountPage() {
       )}
 
       <div className="space-y-8">
+        {/* Profile Information Section */}
         <Card className="max-w-3xl mx-auto">
           <h2 className="text-xl font-semibold mb-6">Profile Information</h2>
           <form onSubmit={handleProfileSubmit} className="space-y-6">
+            {/* Name fields in a responsive grid layout */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
                 <label
@@ -372,6 +377,7 @@ export default function AccountPage() {
               </div>
             </div>
 
+            {/* Email field - full width */}
             <div>
               <label
                 htmlFor="email"
@@ -389,6 +395,7 @@ export default function AccountPage() {
               />
             </div>
 
+            {/* Save button with loading state */}
             <div className="flex justify-end">
               <Button type="submit" disabled={isSaving}>
                 {isSaving ? "Saving..." : "Save Changes"}
@@ -397,10 +404,13 @@ export default function AccountPage() {
           </form>
         </Card>
 
+        {/* Security Section - Password Management */}
         <Card className="max-w-3xl mx-auto">
           <h2 className="text-xl font-semibold mb-6">Security</h2>
 
+          {/* Password change toggle or form display */}
           {!showPasswordForm ? (
+            // Password change invitation when form is hidden
             <div className="flex justify-between items-center">
               <div>
                 <h3 className="text-lg font-medium text-gray-900 dark:text-white">Password</h3>
@@ -413,7 +423,9 @@ export default function AccountPage() {
               </Button>
             </div>
           ) : (
+            // Password change form when visible
             <form onSubmit={handlePasswordSubmit} className="space-y-6">
+              {/* Current password field */}
               <div>
                 <label
                   htmlFor="current_password"
@@ -432,6 +444,7 @@ export default function AccountPage() {
                 />
               </div>
 
+              {/* New password field with validation help text */}
               <div>
                 <label
                   htmlFor="new_password"
@@ -454,6 +467,7 @@ export default function AccountPage() {
                 </p>
               </div>
 
+              {/* Confirm password field */}
               <div>
                 <label
                   htmlFor="confirm_password"
@@ -472,12 +486,14 @@ export default function AccountPage() {
                 />
               </div>
 
+              {/* Form action buttons */}
               <div className="flex justify-end space-x-4">
                 <Button
                   variant="outline"
                   type="button"
                   onClick={() => {
                     setShowPasswordForm(false);
+                    // Reset password form data when canceling
                     setPasswordData({
                       current_password: "",
                       new_password: "",
@@ -495,9 +511,11 @@ export default function AccountPage() {
           )}
         </Card>
 
+        {/* Account Management Section - Dangerous Actions */}
         <Card className="max-w-3xl mx-auto">
           <h2 className="text-xl font-semibold mb-6">Account Management</h2>
 
+          {/* Account deletion warning section */}
           <div className="bg-red-50 border border-red-200 rounded-md p-4 dark:bg-red-900/20 dark:border-red-900">
             <h3 className="text-lg font-medium text-red-800 dark:text-red-300">Delete Account</h3>
             <p className="mt-1 text-sm text-red-700 dark:text-red-200">
@@ -518,6 +536,7 @@ export default function AccountPage() {
           </div>
         </Card>
 
+        {/* Account Deletion Confirmation Modal */}
         {showDeleteConfirm && (
           <Modal
             title="Confirm Delete Account"
@@ -530,6 +549,7 @@ export default function AccountPage() {
             }}
           >
             <div className="space-y-4">
+              {/* Warning message and consequences list */}
               <p className="text-sm text-grey-400 dark:white">
                 Are you sure you want to delete your account? This action will:
               </p>

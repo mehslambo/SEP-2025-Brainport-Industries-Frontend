@@ -27,20 +27,24 @@ export default function EmptyState({ message, icon, action, description }: Empty
     // aria-live="polite" ensures updates are announced without interrupting user flow
     // Generous padding provides comfortable whitespace for reading and visual balance
     <div className="text-center py-12 px-4" role="status" aria-live="polite">
+      {/* Optional icon section */}
       {icon && (
         <div className="mb-4 flex justify-center" aria-hidden="true">
           {icon}
         </div>
       )}
 
+      {/* Main message heading */}
       <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">{message}</h3>
 
+      {/* Optional description text */}
       {description && (
         <p className="text-sm text-gray-500 dark:text-gray-400 max-w-md mx-auto mb-6">
           {description}
         </p>
       )}
 
+      {/* Optional call-to-action button */}
       {action && (
         <button
           onClick={action.onClick}

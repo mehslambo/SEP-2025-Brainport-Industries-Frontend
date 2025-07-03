@@ -5,10 +5,10 @@ import { ReactNode } from "react";
 // Props interface for table row component with interaction and styling options
 // Supports click handling, edit mode states, and custom styling
 type TableRowProps = {
-  children: ReactNode;
-  onClick?: () => void;
-  editMode?: boolean;
-  className?: string;
+  children: ReactNode; // Table cell content (td elements)
+  onClick?: () => void; // Optional click handler for row interaction
+  editMode?: boolean; // Whether row is in edit mode (affects styling)
+  className?: string; // Additional CSS classes for customization
 };
 
 // Enhanced table row component with hover effects and interactive states

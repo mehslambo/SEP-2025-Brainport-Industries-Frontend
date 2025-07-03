@@ -45,16 +45,22 @@ export default function ImportErrorCard({ row, errors }: Props) {
 
   return (
     <Card className="p-4 bg-red-50 border-l-4 border-red-500 text-sm text-gray-900">
+      {/* Error header with row information */}
       <p className="font-bold text-red-800 mb-1">⚠️ Import Error in Row {row}</p>
+      
+      {/* Main error message with human-readable translation */}
       <p className="text-gray-800 mb-2">
         {translateImportError(summary || fieldErrors[0]?.detail)}
       </p>
 
+      {/* Detailed field-level errors if available */}
       {fieldErrors.length > 0 && (
         <div className="bg-white border rounded p-3 text-sm text-gray-700">
           <p className="font-semibold mb-1">Affected Fields:</p>
+          {/* Grid layout for field errors with responsive columns */}
           <ul className="grid grid-cols-2 gap-x-6 gap-y-1 font-mono text-xs">
             {fieldErrors.map((e, i) => {
+              // Clean up field name by removing row prefix
               const field = e.attr.replace(/^\d+\.row\./, "");
               return (
                 <li key={i}>

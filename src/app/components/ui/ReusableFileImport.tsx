@@ -63,7 +63,7 @@ export default function ReusableFileImport({
       if (allowedExtensions.includes(fileExtension || "")) {
         // Valid file: update state and clear any previous errors
         setSelectedFile(file);
-        setFileError(null);
+        setFileError(null); // Clear any previous errors
       } else {
         // Invalid file: clear selection and show error message
         setSelectedFile(null);
@@ -179,6 +179,7 @@ export default function ReusableFileImport({
 
   return (
     <>
+      {/* Hidden file input element */}
       <input
         type="file"
         accept={allowedExtensions.map(ext => `.${ext}`).join(", ")}
@@ -186,24 +187,31 @@ export default function ReusableFileImport({
         ref={fileInputRef}
         onChange={handleFileChange}
       />
+      
+      {/* Main import interface */}
       <div className="flex justify-between">
         <div className="flex flex-col items-start">
+          {/* Upload trigger button */}
           <Button onClick={handleUploadClick}>Upload</Button>
 
+          {/* Selected file display */}
           {selectedFile && (
             <p className="mt-4 text-sm text-gray-700 dark:text-gray-300">
               Selected file: {selectedFile.name}
             </p>
           )}
 
+          {/* Error message display */}
           {fileError && <p className="mt-4 text-sm text-red-600 dark:text-red-500">{fileError}</p>}
 
+          {/* Format information */}
           <p className="mt-2 mb-2 text-xs text-gray-500 dark:text-gray-400">
             {acceptedFormatsLabel}
           </p>
         </div>
 
         <div className="flex flex-col items-end">
+          {/* Submit button */}
           <Button
             onClick={selectedFile ? handleSubmit : undefined}
             disabled={!selectedFile}
@@ -211,6 +219,8 @@ export default function ReusableFileImport({
           >
             Go to results
           </Button>
+          
+          {/* Validation message */}
           {!selectedFile && (
             <p className="mt-2 text-xs text-amber-500">Please upload a valid file first</p>
           )}

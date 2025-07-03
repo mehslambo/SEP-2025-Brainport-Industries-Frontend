@@ -213,10 +213,10 @@ export default function ExportModal({ isOpen, onClose, product, companyId }: Exp
 
   return ReactDOM.createPortal(
     <>
-      {/* Backdrop */}
+      {/* Modal backdrop with click-to-close functionality */}
       <div className="fixed inset-0 bg-black/50 z-50" aria-hidden="true" onClick={handleClose} />
 
-      {/* Modal */}
+      {/* Modal container with proper positioning */}
       <div
         className="fixed inset-0 flex items-center justify-center z-50 p-4"
         role="dialog"
@@ -229,7 +229,7 @@ export default function ExportModal({ isOpen, onClose, product, companyId }: Exp
           className="bg-white dark:bg-gray-800 rounded-lg w-full max-w-md max-h-[90vh] overflow-hidden transform shadow-xl"
           tabIndex={-1}
         >
-          {/* Header */}
+          {/* Modal header with title and close button */}
           <header className="flex justify-between items-center p-4 border-b border-gray-200 dark:border-gray-700">
             <h2
               id="export-modal-title"
@@ -248,10 +248,10 @@ export default function ExportModal({ isOpen, onClose, product, companyId }: Exp
             </Button>
           </header>
 
-          {/* Content */}
+          {/* Modal content area */}
           <div className="p-4 overflow-y-auto max-h-[calc(90vh-120px)]">
             <div className="space-y-4">
-              {/* Product Info - Compact */}
+              {/* Product information summary */}
               <div className="bg-gray-50 dark:bg-gray-700 rounded-lg p-3">
                 <h3 className="font-semibold text-base mb-2 text-gray-900 dark:text-white">
                   {product.name}
@@ -271,7 +271,7 @@ export default function ExportModal({ isOpen, onClose, product, companyId }: Exp
                 </div>
               </div>
 
-              {/* Format Selection */}
+              {/* Export format selection */}
               <div>
                 <fieldset>
                   <legend className="block text-sm font-medium mb-2 text-gray-900 dark:text-white">
@@ -280,12 +280,14 @@ export default function ExportModal({ isOpen, onClose, product, companyId }: Exp
                   <div id="export-modal-description" className="sr-only">
                     Select the format for exporting your product data
                   </div>
+                  {/* Scrollable format selection area */}
                   <div className="space-y-1 max-h-48 overflow-y-auto" role="radiogroup">
                     {exportFormats.map(format => (
                       <label
                         key={format.value}
                         className="flex items-start space-x-2 p-2 border border-gray-200 dark:border-gray-600 rounded cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700 text-sm transition-colors"
                       >
+                        {/* Radio button for format selection */}
                         <input
                           type="radio"
                           name="exportFormat"
@@ -295,6 +297,7 @@ export default function ExportModal({ isOpen, onClose, product, companyId }: Exp
                           className="mt-0.5 flex-shrink-0 text-red-600 focus:ring-red-500"
                           aria-describedby={`format-desc-${format.value}`}
                         />
+                        {/* Format information */}
                         <div className="flex-1 min-w-0">
                           <div className="font-medium text-sm text-gray-900 dark:text-white">
                             {format.label}
@@ -312,7 +315,7 @@ export default function ExportModal({ isOpen, onClose, product, companyId }: Exp
                 </fieldset>
               </div>
 
-              {/* Status Messages */}
+              {/* Status messages for errors and success */}
               {error && (
                 <div
                   className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-900 rounded-md p-3"
@@ -344,7 +347,7 @@ export default function ExportModal({ isOpen, onClose, product, companyId }: Exp
             </div>
           </div>
 
-          {/* Footer with Action Buttons */}
+          {/* Modal footer with action buttons */}
           <div className="flex justify-end space-x-3 p-4 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800">
             <Button variant="outline" onClick={handleClose} disabled={isExporting}>
               Cancel
@@ -355,6 +358,7 @@ export default function ExportModal({ isOpen, onClose, product, companyId }: Exp
               aria-busy={isExporting}
               className="flex items-center space-x-2"
             >
+              {/* Dynamic button content based on export state */}
               {isExporting ? (
                 <>
                   <span className="sr-only">Exporting, please wait</span>

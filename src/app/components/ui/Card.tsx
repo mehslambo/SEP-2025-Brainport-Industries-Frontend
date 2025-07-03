@@ -52,24 +52,29 @@ export default function Card({
     "aria-labelledby": ariaLabelledBy || (title ? titleId : undefined),
   };
 
+  // Card content with optional header section
   const content = (
     <>
+      {/* Optional card header with title */}
       {title && (
         <div className="px-4 py-5 sm:px-6 border-b border-gray-200 dark:border-gray-700">
+          {/* Dynamically create heading element based on headingLevel prop */}
           {createElement(
-            `h${headingLevel}`,
+            `h${headingLevel}`, // Creates h1, h2, h3, etc. based on prop
             {
-              id: titleId,
+              id: titleId, // Links to aria-labelledby for accessibility
               className: "text-lg font-medium leading-6 text-gray-900 dark:text-white",
             },
             title
           )}
         </div>
       )}
+      {/* Main card content area with responsive padding */}
       <div className="px-4 py-5 sm:p-6">{children}</div>
     </>
   );
 
+  // Render card using specified semantic element
   return (
     <Component className={baseClasses} {...ariaAttributes}>
       {content}

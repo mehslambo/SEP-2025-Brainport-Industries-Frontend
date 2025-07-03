@@ -195,6 +195,7 @@ const ImportExportDropdown = ({companyId, productId, section, onImportComplete, 
 
     return (
         <div className="relative inline-block">
+            {/* Dropdown trigger button */}
             <button
                 onClick={() => setOpen(!open)}
                 className="bg-red text-white px-4 py-2 min-h-[44px] rounded-md ml-2 hover:bg-red-700 focus:ring focus:ring-red-500 flex items-center justify-center"
@@ -203,13 +204,17 @@ const ImportExportDropdown = ({companyId, productId, section, onImportComplete, 
                 <ChevronDown className="w-4 h-4"/>
             </button>
 
+            {/* Dropdown menu with import/export options */}
             {open && (
                 <div className="absolute z-10 mt-2 w-64 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5">
                     <div className="py-1 text-sm text-gray-700">
+                        {/* Import option */}
                         <button onClick={handleImportClick}
                                 className="block w-full text-left px-4 py-2 hover:bg-gray-100">
                             Import from CSV/XLSX
                         </button>
+                        
+                        {/* Template download options */}
                         <button onClick={() => handleDownload("csv", true)}
                                 className="block w-full text-left px-4 py-2 hover:bg-gray-100">
                             Download CSV Template
@@ -218,6 +223,8 @@ const ImportExportDropdown = ({companyId, productId, section, onImportComplete, 
                                 className="block w-full text-left px-4 py-2 hover:bg-gray-100">
                             Download XLSX Template
                         </button>
+                        
+                        {/* Data export options */}
                         <button onClick={() => handleDownload("csv")}
                                 className="block w-full text-left px-4 py-2 hover:bg-gray-100">
                             Download CSV File
@@ -230,6 +237,7 @@ const ImportExportDropdown = ({companyId, productId, section, onImportComplete, 
                 </div>
             )}
 
+            {/* Hidden file input for import functionality */}
             <input
                 type="file"
                 accept=".csv,.xlsx"
@@ -237,6 +245,8 @@ const ImportExportDropdown = ({companyId, productId, section, onImportComplete, 
                 onChange={handleImportFile}
                 className="hidden"
             />
+            
+            {/* Success modal for completed uploads */}
             {showSuccessModal && (
                 <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/50 backdrop-blur-sm">
                     <div className="bg-white dark:bg-gray-800 rounded-lg p-6 w-full max-w-md shadow-lg">
@@ -258,6 +268,7 @@ const ImportExportDropdown = ({companyId, productId, section, onImportComplete, 
                 </div>
             )}
 
+            {/* Template validation error modal */}
             {showTemplateModal && (
                 <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/50 backdrop-blur-sm">
                     <div className="bg-white dark:bg-gray-800 rounded-lg p-6 w-full max-w-md shadow-lg">
