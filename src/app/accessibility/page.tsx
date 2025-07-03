@@ -1,45 +1,87 @@
+// Next.js 13+ App Router directive that forces this component to render exclusively on the client side.
+// This is essential for components that use browser-specific APIs, state management, or need to access
+// the DOM directly. Without this directive, Next.js would attempt server-side rendering (SSR) which
+// could cause hydration mismatches, especially when dealing with dynamic content or browser APIs.
+// Client-side rendering ensures consistent behavior across different environments and prevents
+// server/client rendering discrepancies that could break accessibility features or cause layout shifts.
 "use client";
 
+// React core imports for state management and lifecycle effects:
+// - useState: Manages local component state, crucial for tracking mount status and preventing hydration issues
+// - useEffect: Handles side effects and lifecycle events, used here to safely set mounted state after hydration
+// These hooks are fundamental for creating interactive, stateful components in modern React applications
+// and are essential for proper client-side state management and component lifecycle control.
 import { useState, useEffect } from "react";
+// Custom UI Card component import from the local component library. This Card component likely provides
+// consistent styling, accessibility features, and layout structure across the application. Using a
+// centralized Card component ensures design system consistency, easier maintenance, and standardized
+// accessibility patterns throughout the entire application interface.
 import Card from "../components/ui/Card";
+// Next.js optimized Link component for client-side navigation. This component provides prefetching,
+// automatic code splitting, and performance optimizations compared to standard HTML anchor tags.
+// It enables seamless single-page application (SPA) navigation while maintaining SEO benefits
+// and accessibility features like proper focus management and keyboard navigation support.
 import Link from "next/link";
 
-/**
- * Accessibility Statement Page Component
- * 
- * This component renders a comprehensive accessibility statement for CarbonInsight,
- * covering WCAG 2.1 AA compliance, keyboard navigation, screen reader support,
- * and contact information for accessibility feedback.
- * 
- * Features:
- * - WCAG 2.1 AA compliance information
- * - Keyboard shortcuts documentation
- * - Screen reader compatibility details
- * - Accessibility features overview
- * - Contact information for accessibility support
- * - Known limitations and workarounds
- * - Progressive enhancement for authenticated users
- * - Responsive design with proper semantic structure
- */
+// Main functional component that renders the comprehensive accessibility statement page for CarbonInsight.
+// This component serves as a detailed documentation page that explains the platform's commitment to
+// digital accessibility, compliance standards, available features, known limitations, and contact
+// information for accessibility support. It follows WCAG guidelines and provides transparency about
+// the application's accessibility status to help users understand what assistive technologies are
+// supported and how to effectively navigate and use the platform regardless of their abilities.
 export default function AccessibilityStatementPage() {
-  // State to track if component is mounted (prevents hydration issues)
+  // React state hook to track component mount status and prevent hydration mismatches between server and client.
+  // This is a critical pattern in Next.js applications to avoid hydration errors that occur when the server
+  // renders different content than what the client expects. The mounted state starts as false during SSR
+  // and becomes true only after the component mounts on the client side, ensuring consistent rendering.
+  // This prevents accessibility features from breaking due to hydration inconsistencies and ensures
+  // that dynamic content (like timestamps) renders correctly without causing layout shifts or errors.
   const [mounted, setMounted] = useState(false);
-  
-  // Contact information and last updated date for the accessibility statement
-  // These values should be updated when significant accessibility changes are made
+  // Static constant containing the last update date for the accessibility statement. This provides
+  // transparency to users about when the accessibility information was last reviewed and updated.
+  // Regular updates to this date indicate ongoing commitment to accessibility compliance and help
+  // users understand the currency of the accessibility information provided on this page.
+  // The date format is human-readable and follows common documentation practices for version control.
   const lastUpdated = "May 2025";
+  // Contact email address specifically designated for accessibility-related inquiries, feedback, and support.
+  // Having a dedicated accessibility email ensures that accessibility concerns are routed to the appropriate
+  // team members who can address compliance issues, provide assistance with assistive technologies,
+  // and respond to user feedback about accessibility barriers. This direct communication channel is
+  // essential for maintaining ongoing accessibility compliance and demonstrates organizational commitment
+  // to inclusive design and user support across all ability levels.
   const contactEmail = "accessibility@carboninsight.win.tue.nl";
 
-  /**
-   * Ensure component is mounted before displaying date-sensitive content
-   * This prevents hydration mismatches between server and client rendering
-   * Critical for maintaining consistent accessibility across SSR and client-side rendering
-   */
+  // React useEffect hook that executes after the component mounts to set the mounted state to true.
+  // This effect runs only once (due to the empty dependency array) after the initial render cycle
+  // completes, ensuring that any content dependent on client-side rendering is properly handled.
+  // This pattern is essential for preventing hydration mismatches in Next.js applications and ensures
+  // that features requiring browser APIs or client-side state are properly initialized. The effect
+  // helps maintain accessibility by preventing rendering inconsistencies that could confuse screen
+  // readers or other assistive technologies during the hydration process.
   useEffect(() => {
+    // Critical state update that marks the component as fully mounted and hydrated on the client side.
+    // This boolean flag transition from false to true serves multiple important purposes:
+    // 1. Prevents hydration mismatches by ensuring server and client render the same initial content
+    // 2. Enables conditional rendering of client-only features that depend on browser APIs
+    // 3. Ensures accessibility features that require DOM manipulation work correctly after hydration
+    // 4. Provides a safe mechanism to show dynamic content (like current timestamps) only after mount
+    // 5. Maintains consistent user experience across different rendering environments (SSR vs CSR)
+    // This pattern is crucial for accessibility compliance as it prevents screen readers from
+    // encountering inconsistent content during the hydration process, which could cause confusion
+    // or navigation issues for users relying on assistive technologies.
     setMounted(true);
   }, []);
 
   return (
+    // Main container div that serves as the page wrapper with comprehensive responsive design:
+    // - py-12: Applies 3rem (48px) padding top and bottom for generous vertical spacing
+    // - max-w-4xl: Constrains maximum width to 56rem (896px) for optimal reading line length
+    // - mx-auto: Centers the container horizontally using automatic left/right margins
+    // - px-4: Base horizontal padding of 1rem (16px) for mobile devices
+    // - sm:px-6: Increases to 1.5rem (24px) horizontal padding on small screens (640px+)
+    // - lg:px-8: Further increases to 2rem (32px) horizontal padding on large screens (1024px+)
+    // This creates a responsive layout that maintains readability across all device sizes
+    // while ensuring adequate breathing room and preventing content from touching screen edges
     <div className="py-12 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
       {/* Page header with title and description */}
       {/* Semantic heading structure provides clear document outline for screen readers */}
@@ -56,8 +98,7 @@ export default function AccessibilityStatementPage() {
       </div>
 
       <div className="space-y-8">
-        {/* Accessibility Commitment Section - outlines our dedication to inclusive design */}
-        {/* Uses Card component for consistent styling and semantic structure */}
+        {/* Accessibility Commitment Section */}
         <Card className="mb-8">
           <h2 className="text-2xl font-semibold mb-6">Our Accessibility Commitment</h2>
           <p className="text-gray-600 dark:text-gray-400 mb-4">
@@ -71,8 +112,7 @@ export default function AccessibilityStatementPage() {
           </p>
         </Card>
 
-        {/* Conformance Status Section - explains current compliance level */}
-        {/* Transparency about compliance status helps users understand what to expect */}
+        {/* WCAG Conformance Status Section */}
         <Card className="mb-8">
           <h2 className="text-2xl font-semibold mb-6">Conformance Status</h2>
           <p className="text-gray-600 dark:text-gray-400 mb-4">
@@ -80,8 +120,7 @@ export default function AccessibilityStatementPage() {
             conformant means that some parts of the content do not fully conform to the
             accessibility standard.
           </p>
-          {/* Information box highlighting our ongoing efforts */}
-          {/* Visual distinction helps emphasize our commitment to improvement */}
+
           <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-md p-4">
             <p className="text-sm text-blue-800 dark:text-blue-300">
               We are actively working to achieve full WCAG 2.1 AA compliance and address any
@@ -90,8 +129,7 @@ export default function AccessibilityStatementPage() {
           </div>
         </Card>
 
-        {/* Accessibility Features Section - detailed breakdown of supported features */}
-        {/* Organized into logical subsections for easier scanning and comprehension */}
+        {/* Platform Accessibility Features Section */}
         <Card className="mb-8">
           <h2 className="text-2xl font-semibold mb-6">Accessibility Features</h2>
           <div className="space-y-4">
@@ -134,8 +172,7 @@ export default function AccessibilityStatementPage() {
           </div>
         </Card>
 
-        {/* Guidelines for Visually Impaired Users - comprehensive support information */}
-        {/* Dedicated section for users who rely on assistive technologies */}
+        {/* Guidelines for Visually Impaired Users Section */}
         <Card className="mb-8">
           <h2 className="text-2xl font-semibold mb-6">
             Guidelines for Users with Visual Impairments
@@ -168,8 +205,7 @@ export default function AccessibilityStatementPage() {
               </p>
             </div>
 
-            {/* High Contrast Support */}
-            {/* Addresses needs of users with various visual sensitivities */}
+            {/* High contrast support subsection */}
             <div>
               <h3 className="text-lg font-medium mb-2">High Contrast Support</h3>
               <p className="text-gray-600 dark:text-gray-400">
@@ -181,8 +217,7 @@ export default function AccessibilityStatementPage() {
           </div>
         </Card>
 
-        {/* Keyboard Navigation Section - detailed keyboard interaction guide */}
-        {/* Essential information for users who cannot use a mouse */}
+        {/* Keyboard Navigation Section */}
         <Card className="mb-8">
           <h2 className="text-2xl font-semibold mb-6">Keyboard Navigation</h2>
           <p className="text-gray-600 dark:text-gray-400 mb-4">
@@ -253,8 +288,7 @@ export default function AccessibilityStatementPage() {
           </div>
         </Card>
 
-        {/* Application-Specific Keyboard Shortcuts Section */}
-        {/* Custom shortcuts that enhance productivity for power users */}
+        {/* Custom Keyboard Shortcuts Section */}
         <Card className="mb-8" id="keyboard-shortcuts">
           <h2 className="text-2xl font-semibold mb-6">Keyboard Shortcuts</h2>
           <p className="text-gray-600 dark:text-gray-400 mb-4">
@@ -363,8 +397,7 @@ export default function AccessibilityStatementPage() {
           </div>
         </Card>
 
-        {/* Known Limitations Section - transparency about current accessibility gaps */}
-        {/* Honesty about limitations builds trust and helps users plan their interaction */}
+        {/* Known Accessibility Limitations Section */}
         <Card className="mb-8">
           <h2 className="text-2xl font-semibold mb-6">Known Limitations</h2>
           <p className="text-gray-600 dark:text-gray-400 mb-4">
@@ -401,8 +434,7 @@ export default function AccessibilityStatementPage() {
           </div>
         </Card>
 
-        {/* Feedback and Contact Section - support information */}
-        {/* Provides clear channels for users to report accessibility issues */}
+        {/* User Feedback and Contact Section */}
         <Card className="mb-8">
           <h2 className="text-2xl font-semibold mb-6">Feedback and Contact</h2>
           <p className="text-gray-600 dark:text-gray-400 mb-4">
@@ -439,8 +471,7 @@ export default function AccessibilityStatementPage() {
           </div>
         </Card>
 
-        {/* Technical and Legal Information Section */}
-        {/* Provides transparency about our technical approach and compliance methods */}
+        {/* Technical Specifications Section */}
         <Card>
           <h2 className="text-2xl font-semibold mb-6">Technical Specifications</h2>
           <div className="space-y-2 text-gray-600 dark:text-gray-400">

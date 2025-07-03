@@ -1,85 +1,122 @@
-/**
- * ExportModal component provides a comprehensive interface for exporting product data.
- * Supports multiple export formats (PDF, AASX, CSV, XML, JSON) with format descriptions.
- * Includes accessibility features, keyboard navigation, focus trapping, and progress feedback.
- */
-
+// Client-side component directive for Next.js App Router
+// Required for components using React hooks and browser APIs
 "use client";
 
+// React core imports for state management, side effects, and DOM references
+// useState: Manages modal state, export progress, and user feedback
+// useEffect: Handles focus management, keyboard navigation, and accessibility
+// useRef: Provides direct DOM access for focus trapping and modal management
 import { useState, useEffect, useRef } from "react";
+// ReactDOM portal functionality for rendering modal outside component tree
+// Essential for proper z-index layering and accessibility isolation
 import ReactDOM from "react-dom";
+// Custom button component with accessibility features and consistent styling
 import Button from "./Button";
+// Lucide React icons for intuitive user interface elements
+// Download: Success state indication, FileDown: Export action, X: Modal dismissal
 import { Download, FileDown, X } from "lucide-react";
+// Backend export utilities for product data export functionality
+// ExportFormat: TypeScript type for export format options
+// exportProduct: Generic product export for various formats
+// exportProductPDFReport: Specialized PDF report generation
+// getExportFormats: Available export format configuration
 import {
   ExportFormat,
   exportProduct,
   exportProductPDFReport,
   getExportFormats,
 } from "@/utils/backendExportUtils";
+// Product API types for type safety and data structure consistency
 import { Product } from "@/lib/api/productApi";
 
-// Interface defining props for ExportModal component
+// Props interface for export modal component with required context data
+// Supports controlled modal visibility and product export functionality
+// Designed for integration with product management workflows
 interface ExportModalProps {
-  isOpen: boolean; // Controls modal visibility
-  onClose: () => void; // Callback for closing modal
-  product: Product; // Product data to export
-  companyId: string; // Company ID for API calls
+  isOpen: boolean;        // Controls modal visibility and lifecycle management
+  onClose: () => void;    // Callback for modal dismissal and cleanup
+  product: Product;       // Product data to be exported with full type safety
+  companyId: string;      // Company context for multi-tenant export operations
 }
 
-/**
- * ExportModal component for product data export with multiple format options
- * @param isOpen - Boolean controlling modal visibility
- * @param onClose - Function called when modal should be closed
- * @param product - Product object containing data to be exported
- * @param companyId - Company identifier for API authentication
- * @returns Modal dialog with export format selection and progress feedback
- */
+// Comprehensive export modal component with advanced accessibility and UX features
+// Implements WCAG 2.1 AA compliance with focus trapping and keyboard navigation
+// Supports multiple export formats with progress indication and error handling
+// Features portal rendering for proper z-index management and accessibility isolation
+// Includes automatic focus management and screen reader announcements
 export default function ExportModal({ isOpen, onClose, product, companyId }: ExportModalProps) {
-  // State management for export process
+  // Export format selection state with default ZIP format for broad compatibility
+  // Provides user choice between different export formats and data structures
   const [selectedFormat, setSelectedFormat] = useState<ExportFormat>("zip");
+  
+  // Export progress state for UI feedback and interaction prevention
+  // Prevents multiple simultaneous exports and provides loading indication
   const [isExporting, setIsExporting] = useState(false);
+  
+  // Error state management for user feedback and troubleshooting
+  // Displays export failures with descriptive messages for user understanding
   const [error, setError] = useState<string | null>(null);
+  
+  // Success state management for positive user feedback
+  // Confirms successful exports with format-specific messaging
   const [success, setSuccess] = useState<string | null>(null);
 
-  // References for focus management and accessibility
+  // DOM references for advanced modal accessibility and focus management
+  // modalRef: Direct modal container access for focus trapping and keyboard navigation
+  // previousActiveElement: Stores focus state for proper restoration after modal closure
   const modalRef = useRef<HTMLDivElement>(null);
   const previousActiveElement = useRef<HTMLElement | null>(null);
 
-  // Get available export formats with descriptions
+  // Available export formats configuration from utility function
+  // Provides dynamic format options with descriptions and metadata
   const exportFormats = getExportFormats();
 
-  // Focus management and scroll lock when modal opens
+  // Focus management and scroll prevention effect for modal accessibility
+  // Implements proper modal behavior with focus restoration and background interaction prevention
+  // Follows WCAG guidelines for modal dialog accessibility patterns
   useEffect(() => {
     if (isOpen) {
-      // Store currently focused element for restoration
+      // Store currently focused element for restoration after modal closure
+      // Essential for maintaining user's navigation context and screen reader position
       previousActiveElement.current = document.activeElement as HTMLElement;
-      // Prevent background scrolling
+      
+      // Prevent background scrolling while modal is active
+      // Improves user experience by maintaining modal focus and preventing confusion
       document.body.style.overflow = "hidden";
 
-      // Focus the modal container
+      // Set initial focus to the modal container for immediate accessibility
+      // Ensures screen readers and keyboard users are aware of modal activation
       modalRef.current?.focus();
 
-      // Cleanup function
+      // Cleanup function for proper state restoration
       return () => {
+        // Restore background scrolling capability
         document.body.style.overflow = "";
-        // Restore focus to previously focused element
+        // Return focus to previously focused element for seamless navigation
+        // Critical for accessibility and user experience continuity
         previousActiveElement.current?.focus();
       };
     }
   }, [isOpen]);
 
-  // Keyboard navigation and focus trapping
+  // Comprehensive keyboard navigation handler for modal accessibility
+  // Implements escape key dismissal and focus trapping for WCAG compliance
+  // Prevents focus from leaving modal bounds during keyboard navigation
   useEffect(() => {
     if (!isOpen) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      // Close modal on Escape key (unless exporting)
+      // Escape key handling for intuitive modal dismissal
+      // Disabled during export to prevent accidental cancellation of ongoing operations
       if (e.key === "Escape" && !isExporting) {
         handleClose();
       }
 
-      // Implement focus trapping for accessibility
+      // Focus trapping implementation for accessibility compliance
+      // Ensures keyboard users cannot navigate outside modal boundaries
       if (e.key === "Tab") {
+        // Query all focusable elements within modal for navigation control
+        // Comprehensive selector covers all interactive elements for complete accessibility
         const focusableElements = modalRef.current?.querySelectorAll(
           'a[href], button, textarea, input[type="text"], input[type="radio"], input[type="checkbox"], select, [tabindex]:not([tabindex="-1"])'
         );
@@ -88,7 +125,9 @@ export default function ExportModal({ isOpen, onClose, product, companyId }: Exp
           const firstElement = focusableElements[0] as HTMLElement;
           const lastElement = focusableElements[focusableElements.length - 1] as HTMLElement;
 
-          // Trap focus within modal
+          // Reverse tab navigation (Shift+Tab) from first element cycles to last
+          // Forward tab navigation from last element cycles to first
+          // Creates seamless navigation loop within modal boundaries
           if (e.shiftKey && document.activeElement === firstElement) {
             e.preventDefault();
             lastElement.focus();
@@ -100,30 +139,37 @@ export default function ExportModal({ isOpen, onClose, product, companyId }: Exp
       }
     };
 
+    // Attach keyboard event listener for modal-specific navigation
     document.addEventListener("keydown", handleKeyDown);
+    // Cleanup listener to prevent memory leaks and conflicting behavior
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, isExporting]);
 
-  /**
-   * Handles the export process based on selected format
-   */
+  // Asynchronous export handler with comprehensive error handling and user feedback
+  // Supports multiple export formats with format-specific processing logic
+  // Implements proper loading states and accessibility announcements
   const handleExport = async () => {
+    // Set loading state to prevent multiple simultaneous exports
     setIsExporting(true);
+    // Clear previous states for clean user feedback
     setError(null);
     setSuccess(null);
 
     try {
-      // Handle PDF export differently from other formats
+      // Format-specific export logic with different backend endpoints
+      // PDF exports use specialized report generation, others use generic export
       if (selectedFormat === "pdf") {
         await exportProductPDFReport(companyId, product);
       } else {
         await exportProduct(companyId, product.id, selectedFormat, product.name);
       }
 
-      // Show success message
+      // Set success message with specific product and format information
       setSuccess(`Successfully exported ${product.name} as ${selectedFormat.toUpperCase()}`);
 
-      // Announce success to screen readers
+      // Create screen reader announcement for export success
+      // Uses ARIA live region for immediate accessibility feedback
+      // Temporary DOM element ensures announcement without visual interference
       const announcement = document.createElement("div");
       announcement.setAttribute("role", "status");
       announcement.setAttribute("aria-live", "polite");
@@ -131,31 +177,38 @@ export default function ExportModal({ isOpen, onClose, product, companyId }: Exp
       announcement.textContent = `Export successful. ${product.name} exported as ${selectedFormat.toUpperCase()}`;
       document.body.appendChild(announcement);
 
-      // Auto-close modal after brief success display
+      // Automatic modal closure with cleanup after success feedback display
+      // Provides users time to read success message before dismissal
       setTimeout(() => {
         document.body.removeChild(announcement);
         onClose();
         setSuccess(null);
       }, 2000);
     } catch (err) {
+      // Comprehensive error handling with user-friendly messaging
+      // Provides specific error details when available, generic fallback otherwise
       setError(err instanceof Error ? err.message : "Export failed");
     } finally {
+      // Always reset loading state regardless of success or failure
       setIsExporting(false);
     }
   };
 
-  /**
-   * Handles modal close with export state validation
-   */
+  // Modal closure handler with export state validation
+  // Prevents accidental closure during active export operations
+  // Ensures clean state reset for subsequent modal usage
   const handleClose = () => {
     if (!isExporting) {
+      // Clear all feedback states for clean next usage
       setError(null);
       setSuccess(null);
+      // Trigger parent component closure callback
       onClose();
     }
   };
 
-  // Don't render anything if modal is closed
+  // Early return for closed modal state - prevents unnecessary rendering
+  // Optimizes performance by avoiding portal creation when modal not needed
   if (!isOpen) return null;
 
   return ReactDOM.createPortal(

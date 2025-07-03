@@ -1,120 +1,159 @@
-/**
- * ImportExportDropdown component provides import/export functionality for emission data.
- * Supports CSV and XLSX formats with template downloads and data import validation.
- * Includes modal feedback, file validation, and proper error handling for user guidance.
- */
-
+// Client-side component directive for Next.js App Router
+// Required for components using browser APIs like localStorage and file handling
 "use client";
 
+// React hooks for state management and DOM references
+// useState: Manages dropdown visibility and modal states
+// useRef: Provides direct access to file input element for programmatic triggering
 import {useState, useRef} from "react";
+// Lucide React chevron down icon for dropdown indicator
+// Provides visual cue for expandable menu functionality
 import {ChevronDown} from "lucide-react";
 
-// Interface defining props for ImportExportDropdown component
+// Props interface for import/export dropdown component
+// Supports multi-tenant product emissions data management
+// Designed for section-specific data import/export workflows
 interface Props {
-    companyId: number; // Company identifier for API calls
-    productId: number; // Product identifier for API calls
-    section: "production" | "user" | "transport"; // Emission section type
-    onImportComplete?: () => void; // Callback for successful import completion
-    showTemplateModal?: boolean; // External state for template validation modal
-    setShowTemplateModal?: React.Dispatch<React.SetStateAction<boolean>>; // State setter for template modal
+    companyId: number;              // Company identifier for multi-tenant data isolation
+    productId: number;              // Product identifier for specific emissions data context
+    section: "production" | "user" | "transport";  // Emissions section type for API endpoint routing
+    onImportComplete?: () => void;  // Optional callback triggered after successful import completion
+    showTemplateModal?: boolean;    // External modal state for template upload prevention
+    setShowTemplateModal?: React.Dispatch<React.SetStateAction<boolean>>;  // Modal state setter from parent
 }
 
-/**
- * ImportExportDropdown component for emission data management
- * @param companyId - Company ID for API authentication and data scope
- * @param productId - Product ID for specific product emission data
- * @param section - Emission section type (production, user, or transport)
- * @param onImportComplete - Callback executed when import operation succeeds
- * @param showTemplateModal - Boolean controlling template error modal visibility
- * @param setShowTemplateModal - Function to control template modal state
- * @returns Dropdown interface with import/export options and validation feedback
- */
+// Import/export dropdown component for emissions data management
+// Provides file upload, template download, and data export functionality
+// Implements section-specific API endpoints for production, user, and transport emissions
+// Features template validation to prevent accidental template file uploads
+// Supports both CSV and XLSX formats for broad compatibility
 const ImportExportDropdown = ({companyId, productId, section, onImportComplete, showTemplateModal, setShowTemplateModal}: Props) => {
-    // State management for dropdown and modal functionality
-    const [open, setOpen] = useState(false); // Controls dropdown menu visibility
-    const [showSuccessModal, setShowSuccessModal] = useState(false); // Controls success feedback modal
-    const fileInputRef = useRef<HTMLInputElement | null>(null); // Reference to hidden file input
+    // Dropdown visibility state for menu open/close behavior
+    // Controls display of import/export options in overlay menu
+    const [open, setOpen] = useState(false);
+    
+    // Success modal state for positive user feedback after successful imports
+    // Displays confirmation message with product update notification
+    const [showSuccessModal, setShowSuccessModal] = useState(false);
+    
+    // File input DOM reference for programmatic file selection triggering
+    // Enables custom styled import button while using native file picker
+    const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-    // Map section names to API endpoint paths
+    // Section-to-API-path mapping for backend endpoint construction
+    // Translates UI section names to corresponding API resource paths
+    // Ensures consistent API routing across different emissions categories
     const sectionPath = {
-        production: "production_energy",
-        user: "user_energy", 
-        transport: "transport",
+        production: "production_energy",  // Maps to production energy emissions endpoint
+        user: "user_energy",             // Maps to user energy emissions endpoint  
+        transport: "transport",          // Maps to transport emissions endpoint
     }[section];
 
-    /**
-     * Handles file download requests for templates and data exports
-     * @param type - File format type (csv or xlsx)
-     * @param template - Whether to download template or actual data
-     */
+    // Asynchronous download handler for both templates and data files
+    // Supports multiple file formats (CSV, XLSX) with template flag option
+    // Implements secure API communication with bearer token authentication
     const handleDownload = async (
-        type: "csv" | "xlsx",
-        template = false
+        type: "csv" | "xlsx",        // File format selection for download
+        template = false             // Flag to determine template vs data download
     ) => {
+        // Retrieve authentication token from localStorage for API access
+        // Essential for secure multi-tenant data access control
         const token = localStorage.getItem("access_token");
-        const query = template ? "?template=true" : ""; // Add template parameter if needed
+        
+        // Construct query parameter for template requests
+        // Backend uses this flag to return empty template structure vs actual data
+        const query = template ? "?template=true" : "";
+        
+        // Build complete API endpoint URL with all required parameters
+        // Follows RESTful pattern: /companies/{id}/products/{id}/emissions/{section}/export/{format}
         const url = `${process.env.NEXT_PUBLIC_API_URL}/companies/${companyId}/products/${productId}/emissions/${sectionPath}/export/${type}/${query}`;
 
+        // Execute API request with authorization header
+        // Uses fetch API for modern async HTTP communication
         const response = await fetch(url, {
             headers: {Authorization: `Bearer ${token}`},
         });
 
-        // Handle download failure
+        // Handle API error responses with user notification
+        // Provides immediate feedback for failed download attempts
         if (!response.ok) {
             alert("Download failed.");
             return;
         }
 
-        // Create and trigger download of the file
+        // Convert response to blob for file download handling
+        // Blob format enables browser file save functionality
         const blob = await response.blob();
+        
+        // Create temporary anchor element for programmatic download
+        // Modern browser-compatible approach for file downloads
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
+        
+        // Generate descriptive filename with section and type information
+        // Helps users identify downloaded files in their filesystem
         a.download = `emissions_${section}_${template ? "template" : "data"}.${type}`;
+        
+        // Trigger download by programmatically clicking anchor element
         a.click();
-        URL.revokeObjectURL(a.href); // Clean up object URL
+        
+        // Clean up object URL to prevent memory leaks
+        // Essential for proper resource management in browser
+        URL.revokeObjectURL(a.href);
     };
 
-    /**
-     * Triggers the hidden file input for import functionality
-     */
+    // Import trigger handler for custom file selection button
+    // Provides styled import button while using native file picker functionality
+    // Improves UX by hiding default file input styling
     const handleImportClick = () => {
         fileInputRef.current?.click();
     };
 
-    /**
-     * Handles file selection and upload process with validation
-     * @param e - File input change event containing selected file
-     */
+    // Comprehensive file import handler with validation and error handling
+    // Processes selected files, validates content, and uploads to backend API
+    // Implements template file prevention and success/error feedback
     const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        // Extract selected file from input event
+        // Handles case where no file is selected gracefully
         const file = e.target.files?.[0];
         if (!file) return;
 
-        // Prevent uploading template files (validation by filename)
+        // Template file validation to prevent accidental template uploads
+        // Uses case-insensitive regex to detect "template" in filename
+        // Triggers modal warning instead of processing invalid files
         if (/template/i.test(file.name)) {
             setShowTemplateModal?.(true);
             return;
         }
 
-        // Prepare form data for file upload
+        // Create FormData object for multipart file upload
+        // Required format for file uploads to backend API
         const formData = new FormData();
         formData.append("file", file);
 
+        // Retrieve and validate authentication token
+        // Ensures user has valid session before attempting upload
         const token = localStorage.getItem("access_token");
         if (!token) {
             alert("Missing authentication token.");
             return;
         }
 
+        // Construct API endpoint for tabular data import
+        // Follows RESTful pattern with section-specific routing
         const endpoint = `/companies/${companyId}/products/${productId}/emissions/${sectionPath}/import/tabular/`;
 
         try {
-            // Submit file to backend API
+            // Execute POST request with file data and authentication
+            // Uses FormData for proper multipart encoding
             const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}${endpoint}`, {
                 method: "POST",
                 headers: {Authorization: `Bearer ${token}`},
                 body: formData,
             });
 
+            // Handle API error responses with detailed logging
+            // Provides both user notification and developer debugging information
             if (!response.ok) {
                 const errorText = await response.text();
                 console.error("Upload failed:", errorText);
@@ -122,23 +161,33 @@ const ImportExportDropdown = ({companyId, productId, section, onImportComplete, 
                 return;
             }
 
-            // Handle successful upload
+            // Process successful upload response
+            // Triggers completion callback and success modal display
             const result = await response.json();
             console.log("Upload success:", result);
-            if (onImportComplete) onImportComplete(); // Trigger callback
-            setShowSuccessModal(true); // Show success feedback
             
-            // Temporarily disable file input to prevent multiple uploads
+            // Notify parent component of successful import completion
+            // Enables data refresh or UI updates in parent context
+            if (onImportComplete) onImportComplete();
+            
+            // Display success modal for positive user feedback
+            setShowSuccessModal(true);
+            
+            // Temporarily disable file input to prevent duplicate uploads
+            // Prevents user confusion during processing
             if (fileInputRef.current) {
                 fileInputRef.current.disabled = true;
             }
 
         } catch (err) {
+            // Handle unexpected errors with comprehensive logging
+            // Provides fallback error handling for network issues or unexpected failures
             console.error("Unexpected upload error:", err);
             alert("Unexpected error during upload.");
         }
         
-        // Reset file input value to allow re-selection of same file
+        // Clear file input value to allow re-upload of same file if needed
+        // Ensures onChange event fires even for identical file selections
         if (fileInputRef.current) {
             fileInputRef.current.value = "";
         }

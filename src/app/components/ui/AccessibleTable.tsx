@@ -1,23 +1,9 @@
-/**
- * AccessibleTable component provides a responsive table wrapper with proper accessibility features.
- * Includes horizontal scrolling support, screen reader captions, and semantic markup.
- * Used throughout the application for displaying tabular data in an accessible manner.
- */
-
-// Interface defining the props for the AccessibleTable component
 interface AccessibleTableProps {
-  caption: string; // Screen reader caption describing the table content
-  children: React.ReactNode; // Table content (thead, tbody, etc.)
-  className?: string; // Optional additional CSS classes
+  caption: string;
+  children: React.ReactNode;
+  className?: string;
 }
 
-/**
- * AccessibleTable component that wraps table content with accessibility features
- * @param caption - Descriptive text for screen readers about table content
- * @param children - Table elements to be rendered inside
- * @param className - Additional CSS classes to apply
- * @returns JSX element with accessible table wrapper
- */
 export default function AccessibleTable({
   caption,
   children,

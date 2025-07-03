@@ -1,13 +1,7 @@
-/**
- * LoadingSkeleton component provides visual feedback during data loading states.
- * Displays an animated spinner with accessible text for screen readers.
- * Used throughout the application to indicate ongoing operations and improve perceived performance.
- */
+// Loading skeleton component with accessible spinner and proper ARIA attributes
+// Provides visual feedback during async operations with screen reader support
+// Features responsive design with consistent styling and animation patterns
 
-/**
- * Simple loading skeleton component with accessibility features
- * @returns Centered loading indicator with spinner animation and screen reader text
- */
 export default function LoadingSkeleton() {
   return (
     // Container with proper ARIA attributes for loading states
