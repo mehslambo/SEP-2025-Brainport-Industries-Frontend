@@ -4,6 +4,25 @@ import Button from "@/app/components/ui/Button";
 import { TableRow } from "@/app/components/ui/tableRow";
 import { Product } from "@/lib/api/productApi";
 
+/**
+ * Props interface for the ProductTable component
+ * @interface ProductTableProps
+ * @property {Product[]} products - The full list of products (for pagination and counts)
+ * @property {Product[]} paginatedProducts - The products to display on the current page
+ * @property {boolean} dataLoading - Whether product data is currently loading
+ * @property {string | null} error - Error message, if any
+ * @property {number} currentPage - The current page number
+ * @property {number} rowsPerPage - Number of rows to display per page
+ * @property {boolean} isDeleting - Whether a delete operation is in progress
+ * @property {string} searchQuery - The current search query string
+ * @property {(id: string) => void} onProductClick - Handler for clicking a product row
+ * @property {(product: Product, e: React.MouseEvent) => void} onExportClick - Handler for export button click
+ * @property {(id: string) => void} onAIButtonClick - Handler for AI recommendation button click
+ * @property {(id: string) => void} onEdit - Handler for edit button click
+ * @property {(id: string) => void} onDelete - Handler for delete button click
+ * @property {(page: number) => void} onPageChange - Handler for changing the page
+ * @property {(rows: number) => void} onRowsPerPageChange - Handler for changing rows per page
+ */
 interface ProductTableProps {
   products: Product[];
   paginatedProducts: Product[];
@@ -26,6 +45,15 @@ interface ProductTableProps {
 /**
  * ProductTable component displays a paginated, searchable, and interactive table of products.
  * It supports desktop/tablet and mobile layouts, and provides actions for exporting, AI recommendations, editing, and deleting products.
+ * 
+ * Features include:
+ * - Responsive design with desktop table and mobile card layouts
+ * - Pagination controls with configurable rows per page
+ * - Search functionality with minimum character requirements
+ * - Loading and error states
+ * - Action buttons for each product (export, AI, edit, delete)
+ * - Empty states with helpful messaging
+ * - Accessibility features with proper ARIA labels
  *
  * @param {ProductTableProps} props - The props for the ProductTable component.
  * @param {Product[]} props.products - The full list of products (for pagination and counts).
@@ -121,7 +149,7 @@ export default function ProductTable({
                     </td>
                     <td className="p-2">
                       <div className="flex items-center justify-end gap-2">
-                        {/* Export button */}
+                        {/* Export button - allows downloading product data */}
                         <Button
                           variant="outline"
                           size="sm"
@@ -133,7 +161,7 @@ export default function ProductTable({
                           <span>Export</span>
                         </Button>
 
-                        {/* Ask AI button */}
+                        {/* Ask AI button - provides AI-powered recommendations */}
                         <Button
                           variant="outline"
                           size="sm"
@@ -151,7 +179,7 @@ export default function ProductTable({
                           Ask AI
                         </Button>
 
-                        {/* Edit button */}
+                        {/* Edit button - opens product editing interface */}
                         <Button
                           size="sm"
                           className="flex items-center gap-1 text-xs !bg-blue-500 !border-blue-500 !text-white hover:cursor-pointer"
@@ -164,7 +192,7 @@ export default function ProductTable({
                           <Edit className="w-4 h-4" aria-hidden="true" />
                         </Button>
 
-                        {/* Delete button */}
+                        {/* Delete button - removes product from the system */}
                         <Button
                           size="sm"
                           className="flex items-center gap-1 text-xs !bg-red-500 !border-red-500 !text-white hover:cursor-pointer"
@@ -249,7 +277,7 @@ export default function ProductTable({
                 </div>
                 <div className="flex justify-end">
                   <div className="grid grid-cols-2 [@media(min-width:480px)]:grid-cols-4 gap-2 mt-3">
-                    {/* Export button */}
+                    {/* Export button for mobile */}
                     <Button
                       variant="outline"
                       size="sm"
@@ -263,7 +291,7 @@ export default function ProductTable({
                       <span>Export</span>
                     </Button>
 
-                    {/* Ask AI button */}
+                    {/* Ask AI button for mobile */}
                     <Button
                       variant="outline"
                       size="sm"
@@ -280,7 +308,7 @@ export default function ProductTable({
                       <span>Ask&nbsp;AI</span>
                     </Button>
 
-                    {/* Edit button */}
+                    {/* Edit button for mobile */}
                     <Button
                       size="sm"
                       className="flex items-center gap-1 text-xs !bg-blue-500 !border-blue-500 !text-white hover:cursor-pointer"
@@ -293,7 +321,7 @@ export default function ProductTable({
                       <Edit className="w-4 h-4 text-white" />
                     </Button>
 
-                    {/* Delete button */}
+                    {/* Delete button for mobile */}
                     <Button
                       size="sm"
                       className="flex items-center gap-1 text-xs !bg-red-500 !border-red-500 !text-white hover:cursor-pointer"
