@@ -38,11 +38,7 @@ export default function DashboardPage() {
   const [error, setError] = useState<string | null>(null);
   const [dataLoading, setDataLoading] = useState(true);
   const [mounted, setMounted] = useState(false);
-  const [companyStats, setCompanyStats] = useState<{
-    total_emissions_across_products: number;
-    products_using_count: number;
-    companies_using_count: number;
-  }>({
+  const [companyStats, setCompanyStats] = useState({
     total_emissions_across_products: 0,
     products_using_count: 0,
     companies_using_count: 0,
@@ -56,27 +52,17 @@ export default function DashboardPage() {
     setMounted(true);
   }, []);
 
-  // Check if company is selected
+  // Check if company is selected and handle tour navigation
   useEffect(() => {
-    if (
-      !isLoading &&
-      mounted &&
-      typeof window !== "undefined" &&
-      !localStorage.getItem("selected_company_id")
-    ) {
+    if (!isLoading && mounted && typeof window !== "undefined" && !localStorage.getItem("selected_company_id")) {
       router.push("/list-companies");
     }
   }, [isLoading, router, mounted]);
 
-  // Handle navigation with tour support
   const handleTourNavigation = (path: string, tourAction?: string) => {
     const activeTour = sessionStorage.getItem("activeTour");
     if (activeTour && tourAction) {
-      window.dispatchEvent(
-        new CustomEvent("tourAction", {
-          detail: { action: tourAction },
-        })
-      );
+      window.dispatchEvent(new CustomEvent("tourAction", { detail: { action: tourAction } }));
     }
     router.push(path);
   };
@@ -173,20 +159,9 @@ export default function DashboardPage() {
           // Fetch product sharing requests and count pending ones
           try {
             const sharingRequests = await productApi.getProductSharingRequests(selectedCompanyId);
-            const pendingCount = sharingRequests.filter(
-              request => request.status === "Pending"
-            ).length;
-            setPendingRequestsCount(pendingCount);
+            setPendingRequestsCount(sharingRequests.filter(request => request.status === "Pending").length);
           } catch (err) {
-            if (
-              typeof err === 'object' &&
-              err !== null &&
-              'response' in err &&
-              typeof err.response === 'object' &&
-              err.response !== null &&
-              'status' in err.response &&
-              err.response.status === 401
-            ) {
+            if (typeof err === 'object' && err !== null && 'response' in err && typeof err.response === 'object' && err.response !== null && 'status' in err.response && err.response.status === 401) {
               handleUnauthorized(401);
               return;
             }
@@ -194,17 +169,14 @@ export default function DashboardPage() {
             setPendingRequestsCount(0);
           }
 
-          // Load audit log items
+          // Load audit log items and set company stats
           try {
-            const auditLogItems = await auditLogApi.getCompanyAuditLogs(
-              parseInt(selectedCompanyId)
-            );
+            const auditLogItems = await auditLogApi.getCompanyAuditLogs(parseInt(selectedCompanyId));
             setLogItems(auditLogItems);
           } catch (err) {
             console.error("Error fetching audit logs:", err);
           }
 
-          // fetch company details on external usage
           setCompanyStats({
             total_emissions_across_products: companyData.total_emissions_across_products || 0,
             products_using_count: companyData.products_using_count || 0,
@@ -254,9 +226,7 @@ export default function DashboardPage() {
             : user?.first_name || user?.username}
         </h1>
         <p className="mt-2 text-lg text-gray-500 dark:text-gray-400">
-          {selectedCompany
-            ? `Managing ${selectedCompany.name}`
-            : "Select a company to manage your products and carbon footprint data"}
+          {selectedCompany ? `Managing ${selectedCompany.name}` : "Select a company to manage your products and carbon footprint data"}
         </p>
       </div>
 
