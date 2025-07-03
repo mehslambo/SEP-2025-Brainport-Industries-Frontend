@@ -1,15 +1,32 @@
+// React imports for component functionality and state management
+// ReactNode: Enables flexible content types for title, field values, and actions
+// useState: Manages expansion state for field content visibility
 import { ReactNode, useState } from "react";
 
+// Props type definition for mobile table card component
+// Designed for responsive table data display on small screens
+// Supports expandable content, custom actions, and flexible field structures
 type MobileTableCardProps = {
-  title: ReactNode;
-  fields: { label: string; value: ReactNode }[];
-  onClick?: () => void;
-  actions?: ReactNode;
+  title: ReactNode;                               // Card header content - can be text, elements, or components
+  fields: { label: string; value: ReactNode }[]; // Array of label-value pairs for data display
+  onClick?: () => void;                           // Optional click handler for custom card interactions
+  actions?: ReactNode;                            // Optional action buttons or controls for the card
 };
 
+// Mobile-optimized table card component for responsive data display
+// Provides alternative to traditional tables on small screens with better touch interaction
+// Features expandable content, hover states, and action button integration
+// Implements click handling with expansion fallback for improved mobile UX
 export const MobileTableCard = ({ title, fields, onClick, actions }: MobileTableCardProps) => {
+  // Expansion state for toggling field content visibility
+  // Controls whether field values are truncated or fully displayed
+  // Enables progressive disclosure for better mobile readability
   const [expanded, setExpanded] = useState(false);
 
+  // Click handler with conditional behavior based on props
+  // If onClick prop provided, executes custom handler for navigation or actions
+  // Otherwise toggles expansion state for content visibility control
+  // Provides flexible interaction patterns for different use cases
   const handleClick = () => {
     if (onClick) {
       onClick();

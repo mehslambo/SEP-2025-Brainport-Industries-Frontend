@@ -1,3 +1,7 @@
+// Loading skeleton component with accessible spinner and proper ARIA attributes
+// Provides visual feedback during async operations with screen reader support
+// Features responsive design with consistent styling and animation patterns
+
 export default function LoadingSkeleton() {
   return (
     <div
